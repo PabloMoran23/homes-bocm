@@ -269,12 +269,13 @@ class GeographyTest(unittest.TestCase):
                                          "source_original": {"lat": 40.2, "lng": -3.8, "coordinates_crs": "EPSG:4326", "municipal_boundary": BOUNDARY}}], [], [], []]
         with patch("municipio.geography_replay.load_manifest", side_effect=FileNotFoundError), patch("municipio.geography_control.official_boundary", return_value=BOUNDARY):
             report = inspect_database(connection)
-        connection.set_session.assert_called_once_with(readonly=True)
+        connection.set_session.assert_not_called()
+        self.assertEqual(cursor.execute.call_args_list[0].args[0], "SET TRANSACTION READ ONLY")
         self.assertEqual(report["needs_replay"], 2)
         self.assertEqual(report["quarantined"], 1)
         self.assertEqual(report["replay_queue"][1]["action"], "publish_validated_replay")
         self.assertEqual(report["replay_queue"][1]["proposed_geography"]["lat"], 40.2)
-        for call in cursor.execute.call_args_list:
+        for call in cursor.execute.call_args_list[1:]:
             self.assertTrue(call.args[0].startswith("SELECT"))
         source = {"geom_geojson": POLY, "geometry_crs": "EPSG:4326", "_entity_policy": {"status": "x"}, "_semantic_contract": {"status": "y"}}
         checked = normalize_record(source, cfg=CFG, municipality="Test")

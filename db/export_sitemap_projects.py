@@ -93,8 +93,9 @@ def main() -> None:
         raise SystemExit("Falta SUPABASE_DB_URL o DATABASE_URL")
 
     with psycopg2.connect(url, connect_timeout=15) as conn:
-        conn.set_session(readonly=True)
         with conn.cursor() as cur:
+            # Solo esta transacción; set_session(readonly) se filtra por el pooler.
+            cur.execute("SET TRANSACTION READ ONLY")
             # Solo para esta transacción de lectura; no cambia la configuración de la BD.
             cur.execute("SET LOCAL statement_timeout = '300s'")
             cur.execute(QUERY, {"limit": limit})

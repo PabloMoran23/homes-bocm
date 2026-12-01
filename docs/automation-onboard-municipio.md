@@ -43,7 +43,7 @@ Cuando actualices geometría u otras reglas en el `.md`, **repega en la automati
 
 ### Variables de entorno (opcional)
 
-El sync a Supabase **no corre en Cursor** — lo hace GitHub Actions tras merge (`municipio-post-merge.yml`) con el secret `SUPABASE_DB_URL` del repo.
+El sync a Supabase **no corre en Cursor** — lo hace el cron Refresh municipios de GitHub Actions tras el merge, con el secret `SUPABASE_DB_URL` del repo.
 
 ## Cola de municipios
 
@@ -90,7 +90,7 @@ PYTHONPATH=. python -m municipio queue done --municipio torrejon-de-ardoz --pr-u
 
 ```
 [Onboard bot]  claim → portal → PR (sin tocar queue.yaml)
-[Merge bot]    validate → merge → GitHub Actions post-merge (queue + sync)
+[Merge bot]    validate → merge → cron Refresh municipios (ingesta + sync)
 ```
 
 Manual completo:

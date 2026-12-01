@@ -64,15 +64,13 @@ no determina la selección de la cola de refresco. Un nuevo manifest habilitado
 queda disponible para la próxima ejecución programada. No marcarlo como publicado
 antes de que termine correctamente su extracción y sync.
 
-El workflow `Municipio post-merge` solo admite ejecución manual; no tiene trigger
-por push. Su publicación inmediata se reserva para una petición explícita y se
-puede lanzar con una lista separada por comas:
+No hay workflow de post-merge (se retiró en diciembre de 2026). La primera
+ingesta la hace el cron **Refresh municipios**. Si hace falta publicar un
+municipio de inmediato, se hace en local, de uno en uno:
 
 ```bash
-gh workflow run municipio-post-merge.yml -f 'slug=slug-uno,slug-dos'
+scripts/post-merge-municipio.sh <slug> [pr-url]
 ```
 
-Ese dispatch ejecuta extracción, validación y publicación a Supabase; no forma
-parte de la integración de PRs. La publicación utiliza el secret del repositorio
-en GitHub Actions. Sus informes individuales quedan como artifacts y solo las
-publicaciones confirmadas actualizan la cola de onboarding.
+Ese script marca la cola, ejecuta el pipeline completo y sincroniza con Supabase
+usando `SUPABASE_DB_URL` del entorno local.

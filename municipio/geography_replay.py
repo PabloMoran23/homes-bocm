@@ -31,13 +31,15 @@ def replay_file(path: Path, *, cfg: dict, municipality: str, apply: bool = False
 def inspect_database(connection, *, slugs: list[str] | None = None) -> dict:
     """Read-only live control and replay queue; never executes UPDATE/INSERT."""
     from psycopg2.extras import RealDictCursor
-    connection.set_session(readonly=True)
+    # Solo lectura para esta transacción. Nunca set_session(readonly=True): por el
+    # pooler de Supabase se queda pegado al backend y rompe escrituras de otros.
     result = {"rows": 0, "quarantined": 0, "needs_replay": 0, "replay_queue": []}
     queries = {
         "proyectos": "SELECT id::text AS id, municipio, municipio_slug, lat, lng, geom_geojson, raw_features_json AS source_original FROM homes.proyecto",
         "licencias": "SELECT licencia_key AS id, municipio_slug, lat, lng, raw_json AS source_original FROM homes.licencia",
     }
     with connection.cursor(cursor_factory=RealDictCursor) as cursor:
+        cursor.execute("SET TRANSACTION READ ONLY")
         for dataset, sql in queries.items():
             if slugs:
                 cursor.execute(sql + " WHERE municipio_slug = ANY(%s)", (slugs,))

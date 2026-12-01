@@ -51,7 +51,7 @@ asociado al despliegue y el resultado en el dominio público. Véase `AGENTS.md`
    - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
    - Opcional al tener dominio: `NEXT_PUBLIC_SITE_URL=https://tu-dominio.es`
 3. Deploy automático en cada push a `main`, salvo cambios **solo** de pipeline
-   municipio (adapters, `data/municipios/`, cola, workflow de post-merge):
+   municipio (adapters, `data/municipios/`, cola):
    `web/scripts/vercel-should-build.sh` + `ignoreCommand` en `vercel.json` omiten el build.
 
 Las previews comparan toda la rama con su ancestro común con `main`, incluso

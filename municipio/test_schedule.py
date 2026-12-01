@@ -288,3 +288,68 @@ class DuePlanTest(TestCase):
             dead_letters={"oviedo"},
         )
         self.assertEqual([r["slug"] for r in forced["picked"]], ["oviedo"])
+
+
+class RobustezTest(TestCase):
+    """Reintento por red, límite por municipio, presupuesto y semáforo de la corrida."""
+
+    OK = {"steps": {"sync_supabase": {"status": "ok"}}}
+
+    def _plan(self, slugs):
+        return due_plan(slugs=slugs, timestamps={}, dead_letters=set(), now=NOW)
+
+    def test_network_error_of_source_is_retried_once(self) -> None:
+        flaky = {"steps": {"proyectos_update": {"error": "IncompleteRead(0 bytes read)"}}}
+        with patch("municipio.schedule.due_plan", return_value=self._plan(["oviedo"])), patch(
+            "municipio.schedule._run_bounded", side_effect=[flaky, self.OK]
+        ) as runner, patch("municipio.schedule._sleep") as sleep, patch("ingest.release_dead_letter"):
+            result = run_due()
+        self.assertEqual(runner.call_count, 2)
+        sleep.assert_called_once()
+        self.assertEqual((result["ok"], result["failed"]), (1, 0))
+        self.assertTrue(result["results"][0]["retried"])
+
+    def test_timeout_is_not_retried(self) -> None:
+        with patch("municipio.schedule.due_plan", return_value=self._plan(["oviedo"])), patch(
+            "municipio.schedule._run_bounded", side_effect=TimeoutError("municipio_timeout: oviedo exceeded 1800 seconds")
+        ) as runner, patch("municipio.schedule._sleep"), patch("ingest.park_dead_letter"):
+            result = run_due()
+        self.assertEqual(runner.call_count, 1)
+        self.assertEqual(result["failed"], 1)
+        self.assertEqual(result["db_errors"], 0)
+
+    def test_manifest_timeout_extends_but_is_capped(self) -> None:
+        from municipio.schedule import MAX_TIMEOUT_SECONDS, municipio_timeout_seconds
+        with patch("municipio.schedule._schedule_config", return_value={"timeout_minutes": 60}):
+            self.assertEqual(municipio_timeout_seconds("valencia", 1800), 3600)
+        with patch("municipio.schedule._schedule_config", return_value={"timeout_minutes": 500}):
+            self.assertEqual(municipio_timeout_seconds("valencia", 1800), MAX_TIMEOUT_SECONDS)
+        with patch("municipio.schedule._schedule_config", return_value={"timeout_minutes": 5}):
+            self.assertEqual(municipio_timeout_seconds("valencia", 1800), 1800)
+        with patch("municipio.schedule._schedule_config", return_value={}):
+            self.assertEqual(municipio_timeout_seconds("leon", 1800), 1800)
+
+    def test_municipio_that_does_not_fit_the_budget_is_deferred(self) -> None:
+        with patch("municipio.schedule.due_plan", return_value=self._plan(["leon", "valencia"])), patch(
+            "municipio.schedule._schedule_config",
+            side_effect=lambda slug: {"timeout_minutes": 80} if slug == "valencia" else {},
+        ), patch("municipio.schedule._run_bounded", return_value=self.OK) as runner, patch("ingest.release_dead_letter"):
+            result = run_due(timeout_seconds=1800, budget_seconds=60 * 60)
+        self.assertEqual(runner.call_count, 1)
+        self.assertEqual(result["deferred"], ["valencia"])
+        self.assertEqual(result["ok"], 1)
+
+    def test_run_should_fail_only_on_db_errors_or_many_failures(self) -> None:
+        from municipio.schedule import run_should_fail
+        self.assertFalse(run_should_fail({"ok": 9, "failed": 1, "db_errors": 0}, 0.3))
+        self.assertTrue(run_should_fail({"ok": 6, "failed": 4, "db_errors": 0}, 0.3))
+        self.assertTrue(run_should_fail({"ok": 10, "failed": 0, "db_errors": 1}, 0.3))
+        self.assertFalse(run_should_fail({"ok": 0, "failed": 0, "db_errors": 0}, 0.3))
+
+    def test_cli_tolerates_isolated_failure_with_ratio(self) -> None:
+        from municipio.cli import main
+        payload = {"ok": 9, "failed": 1, "db_errors": 0, "results": [], "plan": {}}
+        with patch("municipio.schedule.run_due", return_value=payload), patch.dict(os.environ, {}, clear=False):
+            os.environ.pop("GITHUB_STEP_SUMMARY", None)
+            self.assertEqual(main(["schedule", "run", "--max-fail-ratio", "0.3"]), 0)
+            self.assertEqual(main(["schedule", "run"]), 1)

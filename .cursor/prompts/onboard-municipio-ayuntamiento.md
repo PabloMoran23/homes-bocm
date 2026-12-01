@@ -177,7 +177,7 @@ Sync manual (si hace falta repetir):
 python3 db/sync_municipio_to_supabase.py --municipio <slug>
 ```
 
-Si no hay `SUPABASE_DB_URL` en el entorno del agente, el sync queda `skipped` — **GitHub Actions** lo ejecuta tras merge (`municipio-post-merge.yml`).
+Si no hay `SUPABASE_DB_URL` en el entorno del agente, el sync queda `skipped` — el cron **Refresh municipios** de GitHub Actions hace la ingesta tras el merge.
 
 ---
 
@@ -224,7 +224,7 @@ EOF
 
 5. Guarda la URL de la PR que devuelve `gh pr create`.
 
-**No marques la cola como `done` en esta PR.** La automation `merge-municipio-prs` mergeará y ejecutará `post-merge-municipio.sh` en `main`.
+**No marques la cola como `done` en esta PR.** La automation `merge-municipio-prs` la mergeará y el cron Refresh municipios hará la ingesta.
 
 Si no puedes completar el municipio tras investigación seria (portal inaccesible, sin datos públicos):
 

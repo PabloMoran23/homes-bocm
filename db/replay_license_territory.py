@@ -56,9 +56,10 @@ def main():
     evidence = evidence_index(args.evidence_jsonl)
     counts = Counter()
     with psycopg2.connect(pg_url()) as con:
-        if not args.apply:
-            con.set_session(readonly=True)
         with con.cursor(cursor_factory=RealDictCursor) as cur:
+            if not args.apply:
+                # Solo esta transacción; set_session(readonly) se filtra por el pooler.
+                cur.execute('SET TRANSACTION READ ONLY')
             cur.execute('SELECT id, municipio_slug, fuente, raw_json FROM homes.licencia ORDER BY id')
             for row in cur.fetchall():
                 territory, raw = replay_record(row, evidence)

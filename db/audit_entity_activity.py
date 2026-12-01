@@ -8,6 +8,7 @@ import argparse
 from datetime import date
 import json
 from pathlib import Path
+import zlib
 
 
 def evaluate(rows):
@@ -32,14 +33,24 @@ def main():
     from ingest import connect
     from entity_reprocess import require_policy_active
     with connect() as conn:
-        conn.set_session(readonly=True)
         with conn.cursor() as cur:
+            # Solo esta transacción; set_session(readonly) se filtra por el pooler.
+            cur.execute("SET TRANSACTION READ ONLY")
+            cur.execute("SET LOCAL statement_timeout = '60s'")
             require_policy_active(cur)
+            # Muestra por páginas (TABLESAMPLE) y luego filtro de elegibilidad por
+            # clave primaria: no recorre las tablas enteras. El ORDER BY md5 de
+            # toda la vista agotaba el statement_timeout en producción.
+            seed = zlib.crc32(args.seed.encode("utf-8")) % 2_000_000_000
             cur.execute("""SELECT kind,id,title,url FROM (
-                SELECT 'proyecto' AS kind,id::text AS id,denominacion AS title,enlace AS url FROM homes.proyecto_actividad
+                SELECT 'proyecto' AS kind,a.id::text AS id,a.denominacion AS title,a.enlace AS url
+                FROM homes.proyecto_actividad a
+                WHERE a.id IN (SELECT id FROM homes.proyecto TABLESAMPLE SYSTEM (3) REPEATABLE (%s))
                 UNION ALL
-                SELECT 'licencia',id::text,objeto,COALESCE(raw_json->>'url',raw_json->>'source_dataset') FROM homes.licencia_actividad
-                ) sample ORDER BY md5(kind || id || %s) LIMIT 200""", (args.seed,))
+                SELECT 'licencia',a.id::text,a.objeto,COALESCE(a.raw_json->>'url',a.raw_json->>'source_dataset')
+                FROM homes.licencia_actividad a
+                WHERE a.id IN (SELECT id FROM homes.licencia TABLESAMPLE SYSTEM (3) REPEATABLE (%s))
+                ) sample ORDER BY md5(kind || id || %s) LIMIT 200""", (seed, seed, args.seed))
             rows = [{"kind": k, "id": i, "title": t, "url": u, "identifiable_activity": None, "generic_form": None} for k, i, t, u in cur.fetchall()]
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(rows, ensure_ascii=False, indent=2) + "\n")

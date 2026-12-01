@@ -12,10 +12,11 @@ on:
         type: string
         default: ""
   schedule:
-    # Lunes 03:17 UTC (~05:17 CEST en verano) — SIGMA + visor
-    - cron: "17 3 * * 1"
-    # Día 17 de cada mes 03:17 UTC — refresco adicional
-    - cron: "17 3 17 * *"
+    # Lunes 01:23 UTC — SIGMA + visor. Lejos de las tareas de pg_cron de las
+    # 03:00–04:30 (licencias, snapshots, cortesía) y de horas en punto.
+    - cron: "23 1 * * 1"
+    # Día 17 de cada mes 01:23 UTC — refresco adicional
+    - cron: "23 1 17 * *"
 
 # Web data is published to Supabase Storage (bucket web-data), not to git.
 permissions:
@@ -76,7 +77,9 @@ jobs:
   refresh:
     if: github.event_name != 'workflow_dispatch' || inputs.seed_from_ref == ''
     runs-on: ubuntu-latest
-    timeout-minutes: 180
+    # Cada paso pesado lleva su propio límite: mejor fallar pronto que
+    # quedarse colgado tres horas.
+    timeout-minutes: 150
     env:
       PGCONNECT_TIMEOUT: "15"
       PGOPTIONS: "-c statement_timeout=300000 -c lock_timeout=30000"
@@ -213,17 +216,22 @@ jobs:
           python3 -m db.refresh_madrid "${args[@]}"
 
       - name: Activate classification policy when needed
-        timeout-minutes: 60
+        timeout-minutes: 40
         env:
           SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
         run: python3 -m db.entity_reprocess --ensure-active
 
+      # Muestra para revisión humana: no bloquea la publicación si falla.
       - name: Prepare blind entity review sample
+        id: entity-sample
+        continue-on-error: true
+        timeout-minutes: 5
         env:
           SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
         run: python3 db/audit_entity_activity.py --output output/entity-review.json
 
       - uses: actions/upload-artifact@v4
+        if: steps.entity-sample.outcome == 'success'
         with:
           name: entity-review-sample
           path: output/entity-review.json
@@ -251,6 +259,7 @@ jobs:
           "
 
       - name: Verify production build
+        timeout-minutes: 20
         working-directory: web
         env:
           NEXT_PUBLIC_EDITION: public
@@ -259,6 +268,7 @@ jobs:
 
       # Every check above ran on these exact files. manifest.json switches last.
       - name: Publish web data to Supabase Storage
+        timeout-minutes: 15
         working-directory: web
         env:
           SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}

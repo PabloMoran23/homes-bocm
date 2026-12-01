@@ -47,3 +47,6 @@ geometry:
         - [[-0.78, 37.86], [-0.52, 37.86], [-0.52, 38.10], [-0.78, 38.10], [-0.78, 37.86]]
       crs: "EPSG:4326"
       axis_order: "xy"
+schedule:
+  # Scrape largo: límite propio por municipio (Refresh municipios).
+  timeout_minutes: 75

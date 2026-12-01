@@ -27,9 +27,9 @@ class PreflightTests(unittest.TestCase):
             root = Path(tmp)
             workflows = root / '.github/workflows'
             workflows.mkdir(parents=True)
-            target = workflows / 'municipio-post-merge.yml'
+            target = workflows / 'manual-job.yml'
             target.write_text('on:\n  workflow_dispatch:\n')
-            self.assertEqual(preflight.assert_workflows(root), {'municipio-post-merge.yml': ['workflow_dispatch']})
+            self.assertEqual(preflight.assert_workflows(root), {'manual-job.yml': ['workflow_dispatch']})
             target.write_text('on: [push, workflow_dispatch]\n')
             with self.assertRaisesRegex(ValueError, 'Unreviewed workflow'):
                 preflight.assert_workflows(root)

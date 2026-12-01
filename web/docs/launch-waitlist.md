@@ -45,7 +45,7 @@ Hay que aplicar la misma migración para que la tabla de analítica acepte esos 
 
 ## Informe diario
 
-En este repositorio no hay un informe diario de producto. La tarea programada de analítica solo borra eventos de más de 90 días (`/api/analytics/retention`). El panel `/admin/analitica` no es ese informe. La sección «Seguir proyecto» (vistas por posición, altas, tasas, ficha, municipio, segmento y top 10) queda para el informe operativo externo. No se añade aquí otro sistema ni Search Console.
+En este repositorio no hay un informe diario de producto. La única tarea programada de analítica es la retención en pg_cron, que borra eventos de más de 12 meses (`homes.analytics_retencion()`). El panel `/admin/analitica` no es ese informe. La sección «Seguir proyecto» (vistas por posición, altas, tasas, ficha, municipio, segmento y top 10) queda para el informe operativo externo. No se añade aquí otro sistema ni Search Console.
 
 ## Privacidad
 

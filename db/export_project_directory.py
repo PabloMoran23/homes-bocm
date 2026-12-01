@@ -113,8 +113,9 @@ def main():
     if not url:
         raise SystemExit("Falta SUPABASE_DB_URL o DATABASE_URL")
     with psycopg2.connect(url, connect_timeout=15) as conn:
-        conn.set_session(readonly=True)
         with conn.cursor(cursor_factory=RealDictCursor) as cur:
+            # Solo esta transacción; set_session(readonly) se filtra por el pooler.
+            cur.execute("SET TRANSACTION READ ONLY")
             require_policy_active(cur)
             cur.execute("""
                 SELECT p.id, p.bocm_primary_id, p.expediente_grupo,
