@@ -8,7 +8,7 @@ import {
   type AlertFrequency, type BillingInterval, type RadarPlan, type RadarPlanId, type RadarZone,
 } from '@/lib/radar-plans';
 import {RadarDialog, formatDate} from './RadarDetails';
-import {formatNumber, relativeDate} from './radarFormat';
+import {approxCount, relativeDate} from './radarFormat';
 import {radarFetch} from './radarSession';
 import type {useRadarAccount} from './useRadarAccount';
 import styles from './RadarApp.module.css';
@@ -45,7 +45,7 @@ export function RadarPlans({account, onSignIn}: {account: Account; onSignIn: () 
         <div><p className={styles.kicker}>Planes</p><h1 id="plans-title">Entérate antes de lo que se mueve en tu zona</h1>
           <p>Tu primera suscripción incluye 14 días de prueba. Cancela cuando quieras desde tu cuenta. Precios sin IVA.</p></div>
       </header>
-      {!account.configured.payments && <p className={styles.status}>Los pagos aún no están configurados en este entorno (falta STRIPE_SECRET_KEY).</p>}
+      {account.ready && !account.loadFailed && !account.configured.payments && <p className={styles.status}>Los pagos aún no están configurados en este entorno.</p>}
       <div className={styles.billingToggle} role="radiogroup" aria-label="Periodo de facturación">
         {BILLING_INTERVALS.map(value => <button key={value} type="button" role="radio" aria-checked={interval === value}
           onClick={() => setBilling(value)}>{INTERVAL_LABEL[value]}</button>)}
@@ -111,10 +111,10 @@ function ZoneEditor({account, info, onSaved}: {account: Account; info: RadarCata
   const key = (zone: RadarZone) => `${zone.type}:${zone.value}`;
   const options: {zone: RadarZone; text: string}[] = isMunicipality ? [
     ...(info?.municipalities || []).filter(m => m.slug !== MUNICIPIO_POR_DISTRITOS)
-      .map(m => ({zone: {type: 'municipio' as const, value: m.slug}, text: `${m.name} (${m.province}) · ${formatNumber(m.recent)} novedades`})),
-    ...(info?.districts || []).map(d => ({zone: {type: 'distrito' as const, value: d.slug}, text: `Madrid · ${d.name} (distrito) · ${formatNumber(d.recent)} novedades`})),
+      .map(m => ({zone: {type: 'municipio' as const, value: m.slug}, text: `${m.name} (${m.province}) · ${approxCount(m.recent)} novedades`})),
+    ...(info?.districts || []).map(d => ({zone: {type: 'distrito' as const, value: d.slug}, text: `Madrid · ${d.name} (distrito) · ${approxCount(d.recent)} novedades`})),
   ].sort((x, y) => x.text.localeCompare(y.text, 'es'))
-    : (info?.provinces || []).map(p => ({zone: {type: 'provincia' as const, value: p.name}, text: `${p.name} · ${formatNumber(p.recent)} novedades`}));
+    : (info?.provinces || []).map(p => ({zone: {type: 'provincia' as const, value: p.name}, text: `${p.name} · ${approxCount(p.recent)} novedades`}));
   const changed = JSON.stringify(zones) !== JSON.stringify(saved);
   return (
     <div className={styles.stack}>

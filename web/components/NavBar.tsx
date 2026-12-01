@@ -17,6 +17,7 @@ const navLinks = [
   { href: "/radar", label: "Radar" },
   { href: "/madrid/estadisticas", label: DASHBOARD },
   { href: "/boletin", label: "Tu zona" },
+  { href: "/planes", label: "Planes" },
 ] as const;
 
 function isNavActive(pathname: string, href: string) {

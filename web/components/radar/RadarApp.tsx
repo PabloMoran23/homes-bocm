@@ -7,7 +7,7 @@ import {
   type RadarCatalogInfo, type RadarTagGroup, type RadarFilters, type RadarItem, type RadarOpportunity, type RadarScope, type RadarSearch, type RadarSort,
 } from '@/lib/radar';
 import {RadarComparison, RadarDetails, RadarDialog, formatDate} from './RadarDetails';
-import {changeLabel, completenessLabel, formatNumber, headlineFacts, relativeDate} from './radarFormat';
+import {approxCount, changeLabel, completenessLabel, formatNumber, headlineFacts, relativeDate} from './radarFormat';
 import {PHASE_HINT, PHASE_ORDER, PHASE_STEPS, phaseTone} from './radarTheme';
 import {exportRadarCatalog, useRadarCatalog, useRadarDetail, useRadarRecords} from './useRadarCatalog';
 import {useRadarAccount} from './useRadarAccount';
@@ -97,7 +97,7 @@ function PhaseBar({counts, value, onChange}: {counts: Record<string, number>; va
             title={PHASE_HINT[phase]} style={{...tone(phase), flexGrow: Math.log10(counts[phase] + 1) + 2}}
             onClick={() => onChange(value === phase ? '' : phase)}>
             <span className={styles.phaseFill} />
-            <span className={styles.phaseCount}>{formatNumber(counts[phase])}</span>
+            <span className={styles.phaseCount}>{approxCount(counts[phase])}</span>
             <span className={styles.phaseName}>{phase}</span>
           </button>
         ))}
@@ -126,7 +126,7 @@ function ZonePicker({filters, onChange, info, zones}: {
       <select id="radar-province" value={filters.province} data-set={Boolean(filters.province)}
         onChange={event => onChange({province: event.target.value, municipality: ''})}>
         <option value="">{limited ? 'Toda mi zona' : 'Toda España'}</option>
-        {provinces.map(p => <option key={p.name} value={p.name}>{p.name} · {formatNumber(p.recent)} novedades</option>)}
+        {provinces.map(p => <option key={p.name} value={p.name}>{p.name} · {approxCount(p.recent)} novedades</option>)}
       </select>
       <label className={styles.sr} htmlFor="radar-municipality">Municipio</label>
       <select id="radar-municipality" value={filters.municipality} data-set={Boolean(filters.municipality)}
@@ -136,7 +136,7 @@ function ZonePicker({filters, onChange, info, zones}: {
         }}>
         <option value="">Todos los municipios</option>
         {municipalities.map(place => <option key={place.slug} value={place.slug}>
-          {place.name}{!filters.province && place.province ? ` (${place.province})` : ''} · {formatNumber(place.recent)}
+          {place.name}{!filters.province && place.province ? ` (${place.province})` : ''} · {approxCount(place.recent)}
         </option>)}
       </select>
     </div>
@@ -231,7 +231,7 @@ function TagSelect({group, label, filters, onChange, info, disabled = false}: {
     <label>{label}
       <select value={filters[group]} data-set={Boolean(filters[group])} disabled={disabled} onChange={event => onChange({[group]: event.target.value})}>
         <option value="">Cualquiera</option>
-        {options.map(option => <option key={option.value} value={option.value}>{option.text} ({formatNumber(option.count)})</option>)}
+        {options.map(option => <option key={option.value} value={option.value}>{option.text} ({approxCount(option.count)})</option>)}
       </select>
     </label>
   );
@@ -542,7 +542,7 @@ export function RadarApp() {
             <button key={scope.value} type="button" role="tab" aria-selected={(access?.scope || filters.alcance) === scope.value} title={scope.hint}
               onClick={() => changeFilters({alcance: scope.value})}>
               {scope.label}
-              {zoneTotals && scope.value !== 'archivo' && <span>{formatNumber(scope.value === 'novedades' ? zoneTotals.recent : zoneTotals.total)}</span>}
+              {zoneTotals && scope.value !== 'archivo' && <span>{approxCount(scope.value === 'novedades' ? zoneTotals.recent : zoneTotals.total)}</span>}
             </button>
           ))}
           <p>{scopes.find(scope => scope.value === filters.alcance)?.hint}{filters.alcance !== 'archivo' ? ` en ${zoneName}.` : '.'}</p>
@@ -556,11 +556,11 @@ export function RadarApp() {
             <div className={styles.resultBar}>
               <div>
                 <h2 aria-live="polite">{catalog.pending && !result ? 'Buscando…' : catalog.error ? 'Error al buscar'
-                  : `${formatNumber(count)} ${count === 1 ? 'operación' : 'operaciones'}`}</h2>
+                  : `${approxCount(count)} ${count === 1 ? 'operación' : 'operaciones'}`}</h2>
                 {result && <p className={styles.summary}>
-                  <span><strong>{formatNumber(result.summary.municipalities)}</strong> {result.summary.municipalities === 1 ? 'municipio' : 'municipios'}</span>
-                  <span><strong>{formatNumber(result.summary.withHomes)}</strong> con viviendas cuantificadas</span>
-                  <span><strong>{formatNumber(result.summary.withPromoter)}</strong> con promotor</span>
+                  <span><strong>{approxCount(result.summary.municipalities)}</strong> {result.summary.municipalities === 1 ? 'municipio' : 'municipios'}</span>
+                  <span><strong>{approxCount(result.summary.withHomes)}</strong> con viviendas cuantificadas</span>
+                  <span><strong>{approxCount(result.summary.withPromoter)}</strong> con promotor</span>
                 </p>}
               </div>
               <div className={styles.actions}>
@@ -587,7 +587,7 @@ export function RadarApp() {
             {catalog.error ? <div className={styles.empty} role="alert">
               <p>{catalog.error}</p><button type="button" onClick={catalog.retry}>Reintentar</button>
             </div> : !result ? <p className={styles.contextLine} role="status">Consultando el catálogo…</p> : map ? <div className={styles.mapFrame} data-pending={catalog.pending}>
-              <p className={styles.contextLine}>{formatNumber(result.summary.located)} de {formatNumber(count)} operaciones ubicadas.
+              <p className={styles.contextLine}>{approxCount(result.summary.located)} de {approxCount(count)} operaciones ubicadas.
                 {result.points.length < result.summary.located && ` Se muestran las ${formatNumber(result.points.length)} más recientes.`}
                 {' '}Los puntos huecos están en el centro del municipio porque la fuente no delimita el ámbito.</p>
               {result.points.length > 0 ? <RadarMap points={result.points} onOpen={openDetails} /> : <p className={styles.empty}>Sin operaciones ubicadas con estos filtros.</p>}
@@ -595,12 +595,12 @@ export function RadarApp() {
               <Results opportunities={results} items={items} selected={selected} onSelect={toggleSelection} onOpen={openDetails}
                 onUnlock={() => showPlans()} selectable={plan.compare || plan.exportRows > 0} />
               {access?.showcase && lastPage > 1 ? <div className={styles.showcaseMore}>
-                <p>Hay <strong>{formatNumber(count)}</strong> operaciones con estos criterios. {access.signedIn ? 'Elige tu zona para recorrerlas todas.' : 'Entra para recorrerlas en tu zona.'}</p>
+                <p>Hay <strong>{approxCount(count)}</strong> operaciones con estos criterios. {access.signedIn ? 'Elige tu zona para recorrerlas todas.' : 'Entra para recorrerlas en tu zona.'}</p>
                 {access.signedIn ? <button type="button" className={styles.primary} onClick={() => setView('Mi cuenta')}>Elegir zona</button>
                   : <button type="button" className={styles.primary} onClick={() => ws.signIn()}>Entrar</button>}
               </div> : lastPage > 1 && <nav className={styles.pagination} aria-label="Paginación de resultados">
                 <button type="button" disabled={result.page <= 1} onClick={() => goToPage(result.page - 1)}>Anterior</button>
-                <span>Página {formatNumber(result.page)} de {formatNumber(lastPage)}</span>
+                <span>Página {formatNumber(result.page)}</span>
                 <button type="button" disabled={result.page >= lastPage} onClick={() => goToPage(result.page + 1)}>Siguiente</button>
               </nav>}
             </div> : <div className={styles.empty}>
