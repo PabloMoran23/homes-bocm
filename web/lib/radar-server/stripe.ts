@@ -175,18 +175,17 @@ export async function syncSubscription(userId: string, subscription: Stripe.Subs
   const unpaidNow = ['unpaid', 'paused'].includes(subscription.status)
     || (subscription.status === 'canceled' && subscription.cancellation_details?.reason === 'payment_failed');
   // La gracia cuenta desde la factura que falló (no desde el inicio del periodo, que puede estar pagado).
-  // Si lo que falló no es la renovación (p. ej. una diferencia suelta), el periodo actual está pagado y se respeta.
-  let failedAt = start ?? now;
-  let renewal = true;
-  if (subscription.status === 'past_due' && subscription.latest_invoice) {
-    const invoice = typeof subscription.latest_invoice === 'string'
-      ? await stripe().invoices.retrieve(subscription.latest_invoice).catch(() => null) : subscription.latest_invoice;
-    if (invoice?.created) failedAt = Math.max(failedAt, invoice.created);
-    if (invoice?.billing_reason && invoice.billing_reason !== 'subscription_cycle') renewal = false;
+  // Se mira la renovación impagada más antigua (no la última factura: un cambio de plan posterior
+  // no puede alargar el acceso). Sin renovación pendiente, el periodo actual está pagado.
+  let grace: number | null = null;
+  if (subscription.status === 'past_due') {
+    grace = (start ?? now) + PAYMENT_GRACE_DAYS * 86400;
+    const open = await stripe().invoices.list({subscription: subscription.id, status: 'open', limit: 20}).catch(() => null);
+    if (open) {
+      const renewals = open.data.filter(invoice => invoice.billing_reason === 'subscription_cycle').map(invoice => invoice.created);
+      grace = renewals.length ? Math.min(...renewals) + PAYMENT_GRACE_DAYS * 86400 : null;
+    }
   }
-  const grace = subscription.status === 'past_due' && renewal
-    ? failedAt + PAYMENT_GRACE_DAYS * 86400
-    : null;
   const periodEnd = unpaidNow ? (subscription.ended_at ?? now)
     : grace ?? item?.current_period_end ?? legacy.current_period_end;
   const estado = STATUS[subscription.status];
@@ -235,7 +234,7 @@ async function customerFor(account: RadarAccount) {
  * Cambia a un plan de pago. Con suscripción activa se cambia el precio en el
  * acto (con prorrateo); si no, abre el checkout de Stripe con 14 días de prueba.
  */
-export async function startPlan(account: RadarAccount, plan: RadarPaidPlanId, interval: BillingInterval, origin: string): Promise<{url: string} | {changed: true}> {
+export async function startPlan(account: RadarAccount, plan: RadarPaidPlanId, interval: BillingInterval, origin: string): Promise<{url: string} | {changed: true} | {error: string}> {
   const api = stripe();
   const [price, vat] = await Promise.all([planPrices().then(all => all[plan][interval]), vatTaxRate()]);
   // Una sola suscripción por cliente: si ya hay una en curso (aunque la cuenta no la
@@ -247,17 +246,29 @@ export async function startPlan(account: RadarAccount, plan: RadarPaidPlanId, in
     : null;
   if (live) {
     const current = live;
+    if (['past_due', 'unpaid', 'paused'].includes(current.status)) {
+      // Con un pago pendiente no se cambia de plan: primero hay que pagar desde Facturación.
+      return {error: 'Tienes un pago pendiente. Actualiza la tarjeta en «Facturación y facturas» y después cambia de plan.'};
+    }
     if (!['canceled', 'incomplete_expired'].includes(current.status)) {
-      // IVA y reactivación por separado: un cambio «pendiente» solo admite precio y prorrateo.
-      await api.subscriptions.update(current.id, {cancel_at_period_end: false, default_tax_rates: [vat]});
       // El cambio de precio solo se aplica si el cobro de la diferencia sale bien: si la tarjeta
       // falla o pide verificación, el cliente se queda en su plan pagado (no pasa a impago).
       const updated = await api.subscriptions.update(current.id, {
         items: [{id: current.items.data[0].id, price: price.id}],
         proration_behavior: 'always_invoice',
         payment_behavior: 'pending_if_incomplete',
+        expand: ['latest_invoice'],
       });
-      await syncSubscription(account.userId, updated);
+      if (updated.pending_update) {
+        // Falta el pago (tarjeta rechazada o verificación del banco): se manda a pagarlo.
+        const invoice = updated.latest_invoice && typeof updated.latest_invoice !== 'string' ? updated.latest_invoice : null;
+        if (invoice?.hosted_invoice_url) return {url: invoice.hosted_invoice_url};
+        return {error: 'El banco no ha aceptado el cobro del cambio de plan. Revisa la tarjeta en «Facturación y facturas».'};
+      }
+      // Cambio hecho: IVA y reactivación (si había pedido la baja) por separado, porque un
+      // cambio «pendiente» solo admite precio y prorrateo.
+      const final = await api.subscriptions.update(current.id, {cancel_at_period_end: false, default_tax_rates: [vat]});
+      await syncSubscription(account.userId, final);
       return {changed: true};
     }
   }

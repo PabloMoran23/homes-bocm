@@ -73,8 +73,8 @@ export async function computeAlerts(deadline: number) {
       const searchesAllowed = plan.searchAlerts && (plan.zone.type === 'nacional' || zones.length > 0);
       const zone = plan.zone.type === 'nacional' ? {} : zoneParams(zones);
       for (const search of searchesAllowed ? [...account.busquedas].sort((x, y) => x.id.localeCompare(y.id)).slice(0, plan.maxSearches) : []) {
-        // Sin tiempo: la tanda no se registra y se repite entera en la próxima pasada.
-        if (Date.now() > deadline) {outOfTime = true; break batches;}
+        // Sin tiempo: se deja la tanda sin terminar (se repite en la próxima pasada).
+        if (Date.now() > deadline) {outOfTime = true; break;}
         const filters = readFilters(search.filters);
         if (!filters) continue;
         const usable = plan.advancedFilters ? filters : basicFilters(filters);
@@ -87,13 +87,24 @@ export async function computeAlerts(deadline: number) {
       }
     }
     // Un evento que llega por cartera y por búsqueda genera un solo aviso (el de cartera, primero).
-    // Si alguna búsqueda falló, se guardan los avisos encontrados pero el cursor no avanza:
-    // la tanda se repite (el registro no duplica) y no se pierde ningún aviso.
-    const ok = failures.length === 0;
-    alerts += await adminRpc<number>('radar_avisos_registrar', {p: rows, p_hasta: ok ? batch[batch.length - 1].id : pending.desde});
-    if (!ok) break;
+    // Si alguna búsqueda falló o faltó tiempo, se guardan los avisos encontrados pero el cursor
+    // no avanza: la tanda se repite (el registro no duplica). Tras 3 pasadas seguidas sin poder
+    // completarla se avanza igualmente, para que una búsqueda rota no bloquee a todos.
+    const complete = failures.length === 0 && !outOfTime;
+    let advance = complete;
+    if (!complete) {
+      const attempts = await adminRpc<number>('radar_avisos_reintento', {p_fallo: true});
+      advance = attempts >= 3;
+      if (advance) console.error('[radar avisos] tanda incompleta tras 3 pasadas: se avanza', {desde: batch[0].id, hasta: batch[batch.length - 1].id, failures: failures.slice(0, 10)});
+    }
+    alerts += await adminRpc<number>('radar_avisos_registrar', {p: rows, p_hasta: advance ? batch[batch.length - 1].id : pending.desde});
+    if (!complete) {
+      if (advance) await adminRpc('radar_avisos_reintento', {p_fallo: false});
+      break batches;
+    }
     processed += batch.length;
   }
+  if (processed > 0 && failures.length === 0 && !outOfTime) await adminRpc('radar_avisos_reintento', {p_fallo: false}).catch(() => undefined);
   if (failures.length) console.error('[radar avisos] búsquedas que fallaron', failures.slice(0, 20));
   return {events: processed, pending: events.length - processed, alerts, failures: failures.length, outOfTime};
 }

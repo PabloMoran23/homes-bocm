@@ -17,7 +17,9 @@ export async function POST(request: Request) {
       // Mientras el acceso abierto esté activo nadie paga: todos tienen ya el plan Equipo.
       if (OPEN_ACCESS) return Response.json({error: 'Los planes de pago se activarán muy pronto.'}, {status: 403});
       const interval: BillingInterval = BILLING_INTERVALS.includes(body.interval as BillingInterval) ? body.interval as BillingInterval : 'mensual';
-      return Response.json(await startPlan(viewer.account, body.plan, interval, origin));
+      const result = await startPlan(viewer.account, body.plan, interval, origin);
+      if ('error' in result) return Response.json({error: result.error}, {status: 409});
+      return Response.json(result);
     }
     if (body?.action === 'confirm' && typeof body.sessionId === 'string' && /^cs_[A-Za-z0-9_]+$/.test(body.sessionId)) {
       await confirmCheckout(viewer.account, body.sessionId);
