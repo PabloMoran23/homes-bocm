@@ -149,11 +149,11 @@ function MadridTab({
         {lic.coverageStatus === "complete" ? "Periodos con cierre acreditado." : "Datos parciales: cierre de fuente sin acreditar. Los recuentos observados pueden cambiar."}
         {" "}{lic.comparisonLabel || "Comparación no disponible sin cierre acreditado."}
       </p>
-      <div className="grid gap-4 lg:grid-cols-12">
-        <article className="flex flex-col justify-between rounded-[1.6rem] bg-[var(--portal-accent)] p-6 text-[var(--portal-paper)] shadow-lg shadow-[var(--portal-accent)]/15 lg:col-span-4">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
+        <article className="flex min-w-0 flex-col justify-between rounded-[1.6rem] bg-[var(--portal-accent)] p-6 text-[var(--portal-paper)] shadow-lg shadow-[var(--portal-accent)]/15 lg:col-span-4">
           <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-white/70">2025</p>
           <div>
-            <p className="mt-6 text-6xl font-semibold tabular-nums tracking-tight">
+            <p className="mt-6 text-5xl font-semibold tabular-nums tracking-tight sm:text-6xl">
               {fmt(lic.cambiosLocal2025)}
             </p>
             <p className="mt-3 text-lg leading-snug">
@@ -210,7 +210,7 @@ function MadridTab({
         </div>
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-12">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
         <div className="lg:col-span-7">
           <GroupedBarChart
             title="Locales y reformas de piso"
@@ -248,7 +248,7 @@ function MadridTab({
         </article>
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-12">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
         <div className="lg:col-span-7">
           <YearEvolutionChart
             title="El pulso de la obra"
@@ -289,7 +289,7 @@ function MadridTab({
         .
       </p>
 
-      <div className="grid gap-4 lg:grid-cols-12">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
         <article className="rounded-[1.6rem] bg-white p-6 ring-1 ring-[var(--portal-paper-deep)] lg:col-span-7">
           <div className="flex items-end justify-between gap-4">
             <div>
@@ -345,7 +345,7 @@ function MadridTab({
         </div>
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-12">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
         <div className="lg:col-span-7">
           <YearEvolutionChart
             title="Planes que arrancan"
@@ -605,11 +605,11 @@ function EspanaTab({ espana }: { espana: EspanaPresentacion | null }) {
         Fuentes: {espana.scope.sources.join(", ")}. Periodo: {rango}.
         Última comprobación: {espana.scope.checkedAt}. Denominador: todos los anuncios publicados.
       </p>
-      <div className="grid gap-4 lg:grid-cols-12">
-        <article className="flex flex-col justify-between rounded-[1.6rem] bg-[var(--portal-accent)] p-6 text-[var(--portal-paper)] lg:col-span-4">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
+        <article className="flex min-w-0 flex-col justify-between rounded-[1.6rem] bg-[var(--portal-accent)] p-6 text-[var(--portal-paper)] lg:col-span-4">
           <div>
             <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-white/70">{espana.scope.title}</p>
-            <p className="mt-6 text-6xl font-semibold tabular-nums tracking-tight">{fmt(espana.anuncios)}</p>
+            <p className="mt-6 text-5xl font-semibold tabular-nums tracking-tight sm:text-6xl">{fmt(espana.anuncios)}</p>
             <p className="mt-3 text-lg leading-snug">anuncios publicados en las fuentes incluidas.</p>
           </div>
           <p className="mt-6 text-sm text-white/75">
@@ -642,7 +642,7 @@ function EspanaTab({ espana }: { espana: EspanaPresentacion | null }) {
         </div>
       ) : null}
 
-      <div className="grid gap-4 lg:grid-cols-12">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
         <article className="rounded-[1.6rem] bg-white p-5 ring-1 ring-[var(--portal-paper-deep)] lg:col-span-7">
           <h3 className="text-[15px] font-semibold text-slate-900">Dónde se publica más</h3>
           <p className="mt-0.5 text-xs text-slate-500">Anuncios en los territorios cubiertos; la cobertura entre comunidades no es homogénea.</p>

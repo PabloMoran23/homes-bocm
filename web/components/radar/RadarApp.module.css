@@ -531,8 +531,10 @@
   .scopeTabs p {flex-basis: 100%; margin: 0 0 8px}
 }
 @media (max-width: 720px) {
-  .zone {flex-wrap: wrap}
+  .zone {flex-wrap: wrap; min-width: 0}
   .zoneLabel {flex-basis: 100%}
+  /* Sin esto, el nombre de municipio más largo fija el ancho mínimo del select y la zona se sale de la pantalla. */
+  .app .zone select {flex: 1 1 100%; min-width: 0; width: 100%}
   .app .scopeTabs button {padding-inline: 10px; font-size: .84rem}
   .journey li {font-size: .62rem}
 }

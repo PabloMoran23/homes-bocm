@@ -728,3 +728,11 @@ body > :not(header) {
 .area-news-meta { font-size:10px; line-height:1.4; color:#5c6e5b; }
 .area-summary-note { margin-top:10px; font-size:11px; line-height:1.5; color:#697360; }
 @media(max-width:600px) { .area-news-summary { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; } .area-news-card { padding:15px; min-height:112px; } }
+
+/* En pantallas táctiles, un campo con letra < 16px hace que iOS amplíe la página al
+   enfocarlo y el formulario (acceso, buscadores, filtros) se sale de la pantalla. */
+@media (pointer: coarse) {
+  input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=file]),
+  select,
+  textarea { font-size: max(16px, 1em) !important; }
+}

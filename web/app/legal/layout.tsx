@@ -16,7 +16,7 @@ export default function LegalLayout({children}: {children: React.ReactNode}) {
         <strong>Borrador pendiente de revisión jurídica.</strong> Este texto está preparado para que lo revise un abogado
         antes de empezar a cobrar; puede cambiar. Última actualización: {LEGAL_UPDATED}.
       </p>
-      <article className="legal-text space-y-4 text-[15px] leading-relaxed text-slate-700 [&_a]:text-[var(--portal-accent)] [&_a]:underline [&_h1]:text-3xl [&_h1]:font-semibold [&_h1]:tracking-tight [&_h1]:text-slate-900 [&_h2]:mt-10 [&_h2]:text-lg [&_h2]:font-semibold [&_h2]:text-slate-900 [&_li]:ml-5 [&_li]:list-disc [&_li]:pl-1 [&_strong]:text-slate-900 [&_table]:w-full [&_table]:text-sm [&_td]:border-t [&_td]:border-slate-200 [&_td]:py-2 [&_td]:pr-3 [&_td]:align-top [&_th]:pb-2 [&_th]:pr-3 [&_th]:text-left [&_th]:font-semibold">
+      <article className="legal-text space-y-4 text-[15px] leading-relaxed text-slate-700 [&_a]:text-[var(--portal-accent)] [&_a]:underline [&_h1]:text-3xl [&_h1]:font-semibold [&_h1]:tracking-tight [&_h1]:text-slate-900 [&_h2]:mt-10 [&_h2]:text-lg [&_h2]:font-semibold [&_h2]:text-slate-900 [&_li]:ml-5 [&_li]:list-disc [&_li]:pl-1 [&_strong]:text-slate-900 [&_table]:w-full [&_table]:text-sm max-sm:[&_table]:block max-sm:[&_table]:overflow-x-auto max-sm:[&_table]:text-[13px] [&_td]:border-t [&_td]:border-slate-200 [&_td]:py-2 [&_td]:pr-3 [&_td]:align-top [&_th]:pb-2 [&_th]:pr-3 [&_th]:text-left [&_th]:font-semibold">
         {children}
       </article>
     </div>
