@@ -42,14 +42,15 @@ def main():
             # una búsqueda por clave primaria en la vista de actividad (LATERAL
             # con OFFSET 0 para que el planificador no la convierta en un join
             # que evalúe el filtro jsonb sobre toda la tabla). Así solo se leen
-            # los JSON de las filas muestreadas. El ORDER BY md5 de toda la
+            # los JSON de las filas muestreadas (como mucho 1500 por tabla, para
+            # que el coste no crezca con el tamaño de las tablas). El ORDER BY md5 de toda la
             # vista agotaba el statement_timeout en producción.
             seed = zlib.crc32(args.seed.encode("utf-8")) % 2_000_000_000
             cur.execute("""
                 WITH sp AS MATERIALIZED (
-                    SELECT id FROM homes.proyecto TABLESAMPLE SYSTEM (5) REPEATABLE (%s)
+                    SELECT id FROM homes.proyecto TABLESAMPLE SYSTEM (5) REPEATABLE (%s) LIMIT 1500
                 ), sl AS MATERIALIZED (
-                    SELECT id FROM homes.licencia TABLESAMPLE SYSTEM (5) REPEATABLE (%s)
+                    SELECT id FROM homes.licencia TABLESAMPLE SYSTEM (5) REPEATABLE (%s) LIMIT 1500
                 )
                 SELECT kind, id, title, url FROM (
                     SELECT 'proyecto' AS kind, x.id::text AS id, x.denominacion AS title, x.enlace AS url

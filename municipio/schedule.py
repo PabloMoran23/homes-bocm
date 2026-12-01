@@ -283,7 +283,7 @@ def municipio_timeout_seconds(slug: str, default: float) -> float:
         own = 0.0
     if not math.isfinite(own) or own <= 0:
         return default
-    return min(max(own, default), MAX_TIMEOUT_SECONDS)
+    return min(max(own, default), max(MAX_TIMEOUT_SECONDS, default))
 
 
 def _is_transient(text: str) -> bool:
@@ -313,7 +313,26 @@ def _is_db_exception(exc: BaseException) -> bool:
     if type(exc).__module__.split(".")[0] == "psycopg2":
         return True
     text = str(exc)
-    return any(name in text for name in _DB_ERROR_NAMES)
+    # Un timeout del municipio en plena escritura: la base iba lenta o bloqueada.
+    if isinstance(exc, TimeoutError) and f"({DB_STEP})" in text:
+        return True
+    return any(text.startswith(name) or f"{name}:" in text for name in _DB_ERROR_NAMES)
+
+
+def _sync_db_failure(result: dict[str, Any]) -> bool:
+    """El paso de Supabase falló por la base (no por datos mal formados)."""
+    payload = (result.get("steps") or {}).get(DB_STEP)
+    if not isinstance(payload, dict) or not payload.get("error"):
+        return False
+    kind = str(payload.get("type") or "")
+    if kind:
+        return any(name in kind for name in _DB_ERROR_NAMES)
+    return any(name in str(payload["error"]) for name in _DB_ERROR_NAMES)
+
+
+def retry_overhead_seconds() -> float:
+    """Lo que puede añadir el segundo intento por encima del límite del municipio."""
+    return RETRY_MAX_FIRST_ATTEMPT_SECONDS + RETRY_WAIT_SECONDS
 
 
 def _attempt(slug: str, step: str, timeout_seconds: float) -> dict[str, Any]:
@@ -324,7 +343,7 @@ def _attempt(slug: str, step: str, timeout_seconds: float) -> dict[str, Any]:
         failed = _step_errors(result)
         # Solo se reintenta un fallo de la web fuente: si también falló la
         # escritura en Supabase, o no se pudo aparcar, no se repite el scrape.
-        db_failed = DB_STEP in failed or result.get("dead_letter_error")
+        db_failed = _sync_db_failure(result) or result.get("dead_letter_error")
         error_text = _scrape_error_text(result) if failed and not db_failed else ""
         first_exc: Exception | None = None
     except Exception as exc:
@@ -412,21 +431,24 @@ def run_due(
         "results": [],
         "ok": 0,
         "failed": 0,
-        # Fallos al escribir en la base (cola de fallos): son los graves.
+        # Municipios con error de base de datos (como mucho uno por municipio)
+        # más errores al leer el estado de la cola: son los graves.
         "db_errors": 0,
         # Municipios que no cabían en el presupuesto: van en la siguiente corrida.
         "deferred": [],
         "load_errors": list(_LOAD_ERRORS),
     }
-    out["db_errors"] += len(out["load_errors"])
     if dry_run:
+        out["db_errors"] = len(out["load_errors"])
         out["status"] = "dry_run"
         return out
 
     for item in plan["picked"]:
         slug = item["slug"]
         own_timeout = municipio_timeout_seconds(slug, timeout_seconds)
-        if budget_seconds is not None and time.monotonic() - started + own_timeout > budget_seconds:
+        # Se reserva también el posible segundo intento.
+        needed = own_timeout + retry_overhead_seconds()
+        if budget_seconds is not None and time.monotonic() - started + needed > budget_seconds:
             out["deferred"].append(slug)
             print(f"  DEFER {slug}: no cabe en el tiempo que queda de la corrida", flush=True)
             continue
@@ -452,11 +474,10 @@ def run_due(
                 row["retry"] = "dead_letter"
             except Exception as park_exc:
                 row["dead_letter_error"] = str(park_exc)
-                out["db_errors"] += 1
+                row["db_error"] = True
                 print(f"  DLQ FAIL {slug}: {park_exc}", flush=True)
             if _is_db_exception(exc):
                 row["db_error"] = True
-                out["db_errors"] += 1
             out["results"].append(row)
             out["failed"] += 1
             print(f"  FAIL {slug}: {exc}", flush=True)
@@ -509,41 +530,48 @@ def run_due(
                     slug=slug, operation="salida de la cola de fallos",
                 )
             except Exception as exc:
-                row.update(ok=False, dead_letter_error=str(exc))
+                row.update(ok=False, dead_letter_error=str(exc), db_error=True)
                 out["failed"] += 1
-                out["db_errors"] += 1
                 print(f"  DLQ FAIL {slug}: {exc}", flush=True)
                 continue
             out["ok"] += 1
             print(f"  OK {slug}", flush=True)
         else:
             out["failed"] += 1
-            if DB_STEP in errors and not empty_output:
+            if not empty_output and _sync_db_failure(result):
                 # La ingesta llegó a Supabase y falló allí (timeout, bloqueo,
                 # solo lectura…): es un problema de la base, no de la web.
                 row["db_error"] = True
-                out["db_errors"] += 1
             if (park_error := result.get("dead_letter_error")):
                 row["dead_letter_error"] = park_error
-                out["db_errors"] += 1
+                row["db_error"] = True
                 print(f"  DLQ FAIL {slug}: {park_error}", flush=True)
             print(f"  FAIL {slug}: {errors}", flush=True)
 
+    out["db_errors"] = len(out["load_errors"]) + sum(bool(r.get("db_error")) for r in out["results"])
     out["status"] = "ok" if out["failed"] == 0 else "partial"
     return out
 
 
-def run_should_fail(payload: dict[str, Any], max_fail_ratio: float) -> bool:
-    """Rojo solo si falló la base o falló más de la proporción tolerada del lote.
+def run_should_fail(payload: dict[str, Any], max_fail_ratio: float, *, strict: bool = False) -> bool:
+    """Decide si la corrida sale en rojo.
 
-    Que una web municipal caiga es normal: ese municipio queda aparcado o se
-    reintenta en la siguiente corrida, y no debe poner en rojo todo el lote.
+    Siempre: errores de base de datos, o que todos los elegidos se aplacen sin
+    intentar ninguno. Con ``strict`` (municipios pedidos a mano o --force):
+    cualquier fallo o aplazamiento. En la corrida programada, una web municipal
+    caída es normal: rojo solo si fallan al menos MIN_FAILED_FOR_RED y más de
+    la proporción tolerada del lote.
     """
     if payload.get("db_errors"):
         return True
     failed = int(payload.get("failed", 0))
     attempted = int(payload.get("ok", 0)) + failed
-    if not attempted or failed < MIN_FAILED_FOR_RED:
+    deferred = len(payload.get("deferred") or [])
+    if deferred and not attempted:
+        return True
+    if strict or max_fail_ratio >= 1.0:
+        return bool(failed or (strict and deferred))
+    if failed < MIN_FAILED_FOR_RED:
         return False
     return failed / attempted > max_fail_ratio
 

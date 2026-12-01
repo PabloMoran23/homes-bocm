@@ -135,8 +135,9 @@ def main(argv: list[str] | None = None) -> int:
     run_p.add_argument("--budget-minutes", type=float, default=None,
                        help="Tiempo total de la corrida: no empieza un municipio que no quepa")
     run_p.add_argument("--max-fail-ratio", type=float, default=1.0,
-                       help="Proporción de municipios fallidos tolerada antes de salir con error "
-                            "(default 1.0: cualquier fallo de base de datos sí da error)")
+                       help="Proporción de municipios fallidos tolerada en la corrida programada "
+                            "(default 1.0: cualquier fallo da error). Los errores de base de datos "
+                            "y, con --municipio o --force, cualquier fallo o aplazamiento dan error siempre")
     run_p.add_argument("--dry-run", action="store_true", help="Solo mostrar el lote, no scrapear")
     run_p.add_argument(
         "--force",
@@ -190,20 +191,19 @@ def main(argv: list[str] | None = None) -> int:
                 timeout_seconds=args.timeout_minutes * 60,
                 shard=args.shard,
                 shards=args.shards,
-                # Con slugs explícitos o --force se ha pedido un municipio
-                # concreto: no se aplaza nunca (el cron no lo recogería si
-                # está aparcado).
-                budget_seconds=(args.budget_minutes * 60
-                                if args.budget_minutes and not slugs and not args.force else None),
+                budget_seconds=args.budget_minutes * 60 if args.budget_minutes else None,
             )
             print(json.dumps(payload, indent=2, ensure_ascii=False, default=str))
             summary_path = os.environ.get("GITHUB_STEP_SUMMARY")
             if summary_path and not args.dry_run:
                 with open(summary_path, "a", encoding="utf-8") as fh:
                     fh.write(smod.step_summary_markdown(payload))
-            if args.max_fail_ratio >= 1.0:
-                return 1 if payload.get("failed") else 0
-            return 1 if smod.run_should_fail(payload, args.max_fail_ratio) else 0
+            if args.dry_run:
+                return 0
+            # Con municipios pedidos a mano o --force, cualquier fallo o
+            # aplazamiento es rojo: alguien espera ver ese municipio hecho.
+            strict = bool(slugs) or args.force
+            return 1 if smod.run_should_fail(payload, args.max_fail_ratio, strict=strict) else 0
 
     if args.command == "audit-geometry":
         from municipio.geometry_audit import audit_slugs, load_queue_done_slugs, write_audit

@@ -3,7 +3,8 @@
 --
 -- Antes la borraba a 90 días un cron de Vercel (/api/analytics/retention) con
 -- un cliente que corta a los 4 s: si el DELETE tardaba más, fallaba sin aviso.
--- Ahora el borrado vive en la base, una vez al mes, por tandas pequeñas.
+-- Ahora el borrado vive en la base, cada día, por tandas pequeñas. Diario para
+-- que nada pase de 12 meses (con un cron mensual llegaría a 13).
 --
 -- Los límites de peticiones ya los limpia homes_analytics_ingest en cada
 -- llamada; aquí no hace falta.
@@ -22,10 +23,14 @@ DECLARE
   limite timestamptz := clock_timestamp() + interval '45 seconds';
 BEGIN
   LOOP
+    -- occurred_at tiene índice (homes_analytics_events_time) y, desde
+    -- 20261021170000, la ingesta lo iguala a la hora de recepción: el filtro
+    -- por occurred_at recorre el índice en vez de la tabla entera en cada tanda.
     DELETE FROM public.homes_analytics_events
     WHERE ctid IN (
       SELECT ctid FROM public.homes_analytics_events
-      WHERE received_at < now() - interval '12 months'
+      WHERE occurred_at < now() - interval '12 months'
+        AND received_at < now() - interval '12 months'
       LIMIT 5000
     );
     GET DIAGNOSTICS n = ROW_COUNT;
@@ -55,8 +60,9 @@ DROP FUNCTION IF EXISTS public.homes_analytics_report_filtered(text, integer, te
 DO $$
 BEGIN
   PERFORM cron.unschedule(jobid) FROM cron.job WHERE jobname = 'analytics-retencion';
-  -- Día 3 de cada mes, 02:23 UTC: fuera de las horas en que corren las cargas.
-  PERFORM cron.schedule('analytics-retencion', '23 2 3 * *', 'SELECT homes.analytics_retencion()');
+  -- Cada día a las 02:23 UTC: fuera de las horas en que corren las cargas.
+  -- Sin nada que borrar, es una sola lectura del índice.
+  PERFORM cron.schedule('analytics-retencion', '23 2 * * *', 'SELECT homes.analytics_retencion()');
 EXCEPTION WHEN undefined_function OR invalid_schema_name THEN
   RAISE WARNING 'pg_cron no disponible: programar a mano SELECT homes.analytics_retencion()';
 END $$;
