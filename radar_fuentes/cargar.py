@@ -56,12 +56,24 @@ def subir(con, filas, inicial=False, seco=False):
     t = time.time()
     for i in range(0, len(cambiadas), LOTE):
         lote = [tuple(f[c] for c in cols) for f in cambiadas[i:i + LOTE]]
-        tx(con, lambda cur: execute_values(cur, f"""
+        def escribir(cur, lote=lote, ids_lote=[f['id'] for f in cambiadas[i:i + LOTE]]):
+            execute_values(cur, f"""
             INSERT INTO homes.radar_licencia AS l ({', '.join(cols)}) VALUES %s
             ON CONFLICT (id) DO UPDATE SET {upd}
-            WHERE l.licencia_id IS NULL AND l.huella IS DISTINCT FROM EXCLUDED.huella""", lote, template=plantilla, page_size=LOTE))
+            WHERE l.licencia_id IS NULL AND l.huella IS DISTINCT FROM EXCLUDED.huella""", lote, template=plantilla, page_size=LOTE)
+            if inicial:
+                # Referencia de avisos en la misma transacción: ningún refresco puede verlas sin ella.
+                cur.execute(REFERENCIA, (ids_lote,))
+        tx(con, escribir)
     print(f'  escritas en {time.time() - t:.1f} s', flush=True)
     return [f['id'] for f in cambiadas], nuevas
+
+
+REFERENCIA = """
+    INSERT INTO homes.radar_estado (proyecto_id, reglas, etapa, hito, hito_fecha, viviendas, superficie_m2, tiene_promotor)
+    SELECT l.id, 2, l.etapa, l.hito, l.hito_fecha, l.viviendas, l.superficie_m2, l.promotor IS NOT NULL
+    FROM homes.radar_licencia l WHERE l.id = ANY (%s)
+    ON CONFLICT (proyecto_id) DO NOTHING"""
 
 
 def publicar(con, ids, nuevas, inicial):
@@ -94,11 +106,16 @@ def main():
     a = ap.parse_args()
 
     con = psycopg2.connect(db_url())
-    # Sin carga inicial previa, el modo diario daría por nuevas todas las fichas y avisaría de todas.
+    # Sin carga inicial previa de cada fuente, el modo diario daría por nuevas todas sus fichas
+    # y avisaría de todas. Se comprueba por fuente (prefijo de id).
     if not a.inicial and not a.seco:
-        hay = tx(con, lambda cur: (cur.execute("SELECT EXISTS (SELECT 1 FROM homes.radar_licencia WHERE licencia_id IS NULL)"), cur.fetchone()[0])[1])
-        if not hay:
-            raise SystemExit('No hay carga inicial de fuentes externas: ejecuta primero con --inicial.')
+        prefijos = {'cataluna': ['cat-'], 'valencia': ['vlc-', 'cv-']}
+        for fuente in (['cataluna', 'valencia'] if a.fuente == 'todas' else [a.fuente]):
+            hay = tx(con, lambda cur, ps=prefijos[fuente]: (cur.execute(
+                "SELECT EXISTS (SELECT 1 FROM homes.radar_licencia WHERE licencia_id IS NULL AND id LIKE ANY (%s))",
+                ([p + '%' for p in ps],)), cur.fetchone()[0])[1])
+            if not hay:
+                raise SystemExit(f'No hay carga inicial de {fuente}: ejecuta primero con --fuente {fuente} --inicial.')
     munis = tx(con, Municipios)
     filas = []
     if a.fuente in ('valencia', 'todas'):

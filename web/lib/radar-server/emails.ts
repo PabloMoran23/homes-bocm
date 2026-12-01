@@ -84,7 +84,7 @@ export type DigestItem = {
  * Resumen de avisos. `oneClickUrl` es la baja en un clic (POST) que Gmail ofrece
  * junto al remitente; `unsubscribeUrl` la página con botón del pie del correo.
  */
-export function digestMail(to: string, items: DigestItem[], appUrl: string, unsubscribeUrl: string, frequency: string, oneClickUrl?: string): RadarMail {
+export function digestMail(to: string, items: DigestItem[], appUrl: string, unsubscribeUrl: string, frequency: string, oneClickUrl?: string, more = 0): RadarMail {
   const subject = items.length === 1
     ? `Homes Radar · ${items[0].change}: ${items[0].title}`.slice(0, 140)
     : `Homes Radar · ${items.length} cambios en tus operaciones y búsquedas`;
@@ -96,10 +96,12 @@ ${item.facts.length ? `<div style="font-size:13px;color:${INK}">${item.facts.map
 ${item.milestone ? `<div style="font-size:13px;color:${MUTED}">${escape(item.milestone)}</div>` : ''}
 <div style="margin-top:4px;font-size:12px;color:${MUTED}">${escape(item.reason)}</div>
 </td></tr>`).join('');
+  const moreRow = more > 0 ? `
+<tr><td style="padding:14px 0;border-top:1px solid #ece5d8;font-size:14px;color:${MUTED}">Y ${more} ${more === 1 ? 'cambio más' : 'cambios más'}: <a href="${escape(appUrl)}" style="color:${ACCENT};font-weight:600">míralos en el radar</a>.</td></tr>` : '';
   const html = layout(subject, `
 <h1 style="margin:0 0 6px;font-size:22px;line-height:1.25">${items.length === 1 ? 'Hay un cambio' : `Hay ${items.length} cambios`} en lo que sigues</h1>
 <p style="margin:0 0 10px;font-size:14px;color:${MUTED}">Detectados en boletines, sedes municipales e investigación de Homes.</p>
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0">${rows}</table>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0">${rows}${moreRow}</table>
 <p style="margin:20px 0 0"><a href="${escape(appUrl)}" style="display:inline-block;background:${ACCENT};color:#fffdf8;text-decoration:none;font-weight:600;padding:11px 20px;border-radius:999px">Abrir el radar</a></p>`,
   `Recibes este correo porque tienes avisos activos en Homes Radar (${escape(frequency.toLowerCase())}). <a href="${escape(unsubscribeUrl)}" style="color:${MUTED}">Dejar de recibir avisos</a>.`);
   const text = [

@@ -36,7 +36,7 @@ async function withDistricts(viewer: RadarViewer, rows: RadarOpportunity[]) {
  * que sigue sí las ven completas. Se leen en el servidor, no se fían del cliente.
  */
 async function followedByAccount(viewer: RadarViewer): Promise<Set<string>> {
-  if (viewer.plan.fullCards || !viewer.user || !viewer.account) return new Set();
+  if ((viewer.plan.fullCards && !missingZone(viewer)) || !viewer.user || !viewer.account) return new Set();
   const space = await adminRpc<{items: {opportunity_id: string}[]}>('radar_espacio', {p_user: viewer.user.id});
   return new Set((space?.items || []).slice(0, viewer.plan.maxPortfolio).map(item => item.opportunity_id));
 }
@@ -77,7 +77,7 @@ export async function POST(request: Request) {
     if (!filters) return Response.json({error: 'Filtros inválidos.'}, {status: 400});
     const followed = validIds(input.followed);
     // Sin fichas completas no se ordena por cifras que no se ven.
-    const allowedSorts: RadarSort[] = viewer.plan.fullCards ? SORTS : ['date', 'title'];
+    const allowedSorts: RadarSort[] = viewer.plan.fullCards && !missingZone(viewer) ? SORTS : ['date', 'title'];
     const sort: RadarSort = allowedSorts.includes(input.sort) ? input.sort : 'date';
     const scope = allowedScope(viewer, filters.alcance);
     const zone = zoneQuery(viewer);

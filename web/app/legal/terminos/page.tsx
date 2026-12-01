@@ -59,7 +59,7 @@ export default function Terminos() {
       <h2>3. Renovación y pago</h2>
       <ul>
         <li>La suscripción se renueva automáticamente al final de cada periodo (cada mes o cada año, según lo contratado), en la misma fecha, hasta que la canceles.</li>
-        <li>Si un cobro falla, Stripe lo reintentará durante unos días y te avisaremos por correo. Mientras tanto mantienes el acceso. Si el pago no se completa, la suscripción se cancela y la cuenta pasa al plan Gratis.</li>
+        <li>Si falla el cobro de una renovación, Stripe lo reintentará y te avisaremos por correo. Mientras tanto mantienes el acceso durante 14 días. Si el pago no se completa, la suscripción se cancela y la cuenta pasa al plan Gratis.</li>
         <li>Si cambiamos el precio, te lo comunicaremos por correo con al menos 30 días de antelación; el nuevo precio se aplicará en la siguiente renovación y podrás cancelar antes sin coste.</li>
       </ul>
 
@@ -72,8 +72,9 @@ export default function Terminos() {
 
       <h2>5. Cambio de plan</h2>
       <p>
-        Puedes subir o bajar de plan en cualquier momento. El cambio es inmediato y la diferencia se prorratea: se
-        cobra o se abona en la siguiente factura la parte proporcional de los días que quedan del periodo. También
+        Puedes subir o bajar de plan en cualquier momento. La diferencia se prorratea por los días que quedan del
+        periodo: al subir, se cobra en el acto y el cambio se aplica cuando el cobro se completa; al bajar, lo que
+        corresponde queda como saldo a tu favor para las próximas facturas. También
         puedes pasar de facturación mensual a anual, o al revés, desde «Facturación».
       </p>
 

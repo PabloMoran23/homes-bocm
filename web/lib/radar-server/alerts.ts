@@ -22,7 +22,9 @@ type Card = {
 };
 type Delivery = {
   cuenta: RadarAccount;
-  avisos: {id: number; motivo: 'cartera' | 'busqueda'; busqueda: string | null;
+  /** Avisos pendientes en total (el correo lleva los 40 más recientes). */
+  pendientes?: number;
+  avisos: {id: number; motivo: 'cartera' | 'busqueda'; busqueda: string | null; creadoAt?: string;
     evento: {tipo: string; detalle: Record<string, unknown>; hechoFecha: string | null}; tarjeta: Card | null}[];
 };
 
@@ -30,8 +32,6 @@ const number = new Intl.NumberFormat('es-ES', {maximumFractionDigits: 0});
 
 /** Eventos por tanda: el cursor avanza al terminar cada una (nada se pierde si se corta). */
 const EVENT_BATCH = 1000;
-/** Tiempo máximo de cada paso del cron (la función de Vercel corta a los 300 s). */
-const STEP_BUDGET_MS = 120_000;
 
 /**
  * Paso 1: cruza los eventos nuevos con la cartera y las búsquedas guardadas de
@@ -39,8 +39,7 @@ const STEP_BUDGET_MS = 120_000;
  * de eventos y registra cada una con su cursor; una búsqueda que falla no para
  * las demás.
  */
-export async function computeAlerts() {
-  const started = Date.now();
+export async function computeAlerts(deadline: number) {
   const pending = await adminRpc<Pending>('radar_avisos_pendientes');
   if (!pending.eventos.length) return {events: 0, alerts: 0};
   if (!pending.desde) {
@@ -52,8 +51,9 @@ export async function computeAlerts() {
   let processed = 0;
   let alerts = 0;
   const failures: string[] = [];
-  for (let i = 0; i < events.length; i += EVENT_BATCH) {
-    if (Date.now() - started > STEP_BUDGET_MS) break;
+  let outOfTime = false;
+  batches: for (let i = 0; i < events.length; i += EVENT_BATCH) {
+    if (Date.now() > deadline) {outOfTime = true; break;}
     const batch = events.slice(i, i + EVENT_BATCH);
     const byProject = new Map<string, number[]>();
     for (const event of batch) byProject.set(event.proyectoId, [...(byProject.get(event.proyectoId) || []), event.id]);
@@ -72,7 +72,9 @@ export async function computeAlerts() {
       // Un plan por zona sin zona elegida solo recibe avisos de su cartera, nunca de toda España.
       const searchesAllowed = plan.searchAlerts && (plan.zone.type === 'nacional' || zones.length > 0);
       const zone = plan.zone.type === 'nacional' ? {} : zoneParams(zones);
-      for (const search of searchesAllowed ? account.busquedas.slice(0, plan.maxSearches) : []) {
+      for (const search of searchesAllowed ? [...account.busquedas].sort((x, y) => x.id.localeCompare(y.id)).slice(0, plan.maxSearches) : []) {
+        // Sin tiempo: la tanda no se registra y se repite entera en la próxima pasada.
+        if (Date.now() > deadline) {outOfTime = true; break batches;}
         const filters = readFilters(search.filters);
         if (!filters) continue;
         const usable = plan.advancedFilters ? filters : basicFilters(filters);
@@ -85,11 +87,15 @@ export async function computeAlerts() {
       }
     }
     // Un evento que llega por cartera y por búsqueda genera un solo aviso (el de cartera, primero).
-    alerts += await adminRpc<number>('radar_avisos_registrar', {p: rows, p_hasta: batch[batch.length - 1].id});
+    // Si alguna búsqueda falló, se guardan los avisos encontrados pero el cursor no avanza:
+    // la tanda se repite (el registro no duplica) y no se pierde ningún aviso.
+    const ok = failures.length === 0;
+    alerts += await adminRpc<number>('radar_avisos_registrar', {p: rows, p_hasta: ok ? batch[batch.length - 1].id : pending.desde});
+    if (!ok) break;
     processed += batch.length;
   }
   if (failures.length) console.error('[radar avisos] búsquedas que fallaron', failures.slice(0, 20));
-  return {events: processed, pending: events.length - processed, alerts, failures: failures.length};
+  return {events: processed, pending: events.length - processed, alerts, failures: failures.length, outOfTime};
 }
 
 export function changeText(tipo: string, detalle: Record<string, unknown>) {
@@ -131,15 +137,14 @@ function due(frequency: AlertFrequency, last: string | null) {
 }
 
 /** Paso 2: envía el resumen a las cuentas a las que les toca según su frecuencia. */
-export async function deliverAlerts(appUrl: string, force = false) {
-  const started = Date.now();
+export async function deliverAlerts(appUrl: string, force = false, deadline = Date.now() + 120_000) {
   // Una sola tanda de envíos a la vez (el cron puede llegar repetido o solaparse con uno manual).
   if (!await adminRpc<boolean>('radar_envios_reservar', {p_segundos: 600})) return [];
   const report: {email: string; alerts: number; delivered: boolean; error?: string}[] = [];
   try {
     const deliveries = await adminRpc<Delivery[]>('radar_envios_pendientes', {p_forzar: force});
-    for (const {cuenta, avisos} of deliveries) {
-      if (Date.now() - started > STEP_BUDGET_MS) break;
+    for (const {cuenta, avisos, pendientes} of deliveries) {
+      if (Date.now() > deadline) break;
       const plan = effectivePlan(cuenta);
       const frequency = effectiveFrequency(plan, cuenta.avisoFrecuencia);
       if (!force && !due(frequency, cuenta.ultimoEnvioAt)) continue;
@@ -152,7 +157,8 @@ export async function deliverAlerts(appUrl: string, force = false) {
       const ids = usable.map(alert => alert.id);
       let delivered = false;
       try {
-        ({delivered} = await sendRadarMail(digestMail(cuenta.email, items, `${appUrl}/radar`, `${appUrl}/radar/baja?t=${cuenta.bajaToken}`, ALERT_LABEL[frequency], `${appUrl}/api/radar/avisos/baja?t=${cuenta.bajaToken}`)));
+        const more = Math.max(0, (pendientes || 0) - (avisos || []).length);
+        ({delivered} = await sendRadarMail(digestMail(cuenta.email, items, `${appUrl}/radar`, `${appUrl}/radar/baja?t=${cuenta.bajaToken}`, ALERT_LABEL[frequency], `${appUrl}/api/radar/avisos/baja?t=${cuenta.bajaToken}`, more)));
       } catch (error) {
         const message = error instanceof Error ? error.message : 'Error de envío';
         await adminRpc('radar_envio_registrar', {p_user: cuenta.userId, p_avisos: ids, p_ok: false, p_error: message.slice(0, 500)}).catch(() => undefined);
@@ -162,6 +168,9 @@ export async function deliverAlerts(appUrl: string, force = false) {
       // El correo ya ha salido: si falla el registro no se reintenta el envío (se anota y se sigue).
       try {
         await adminRpc('radar_envio_registrar', {p_user: cuenta.userId, p_avisos: ids, p_ok: true, p_error: delivered ? null : 'Solo bandeja local'});
+        // Los avisos anteriores que no cabían en el correo quedan resumidos («y N más»): no se acumulan.
+        const newest = (avisos || []).map(alert => alert.creadoAt).filter(Boolean).sort().at(-1);
+        if (newest) await adminRpc('radar_avisos_cerrar', {p_user: cuenta.userId, p_hasta: newest});
       } catch (error) {
         console.error('[radar avisos] enviado pero sin registrar', cuenta.userId, error);
       }

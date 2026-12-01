@@ -50,6 +50,12 @@ function publicAccount(viewer: RadarViewer, account: RadarAccount) {
 }
 
 async function snapshot(viewer: RadarViewer, account = viewer.account!) {
+  // Equipo que ya no está activo (el titular canceló o bajó de plan): se sale solo, para que
+  // pueda contratar su propio plan o entrar en otro equipo.
+  if (account.equipo && subscriptionPlan(account.equipo).users <= 1) {
+    await adminRpc('radar_equipo_salir', {p_user: viewer.user!.id}).catch(() => undefined);
+    account = {...account, equipo: null};
+  }
   const owner = teamOwner(viewer, account);
   const [workspace, members] = await Promise.all([
     adminRpc<Workspace>('radar_espacio', {p_user: viewer.user!.id}),

@@ -34,7 +34,9 @@ const INTERVAL_LABEL: Record<BillingInterval, string> = {mensual: 'Mensual', anu
 export function RadarPlans({account, onSignIn}: {account: Account; onSignIn: () => void}) {
   // Plan contratado de verdad (el acceso abierto y el equipo no cuentan como contratados).
   const data = account.account;
-  const current = data ? (data.status === 'cancelada' ? 'gratis' : data.subscribedPlan) : null;
+  const lapsed = Boolean(data) && (data!.status === 'cancelada' || data!.status === 'impago')
+    && (!data!.periodEnd || new Date(data!.periodEnd).getTime() < Date.now());
+  const current = data ? (lapsed ? 'gratis' : data.subscribedPlan) : null;
   const viaTeam = account.team?.memberOf || null;
   const [interval, setBilling] = useState<BillingInterval>('mensual');
   return (

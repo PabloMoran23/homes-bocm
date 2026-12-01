@@ -25,8 +25,11 @@ export async function GET(request: Request) {
     console.error('[radar cron avisos]', error);
     return {error: error instanceof Error ? error.message : 'Error'};
   };
-  const computed = await computeAlerts().catch(failure);
-  const sent = await deliverAlerts(appOrigin(request), force).catch(failure);
-  const failed = 'error' in computed || (!Array.isArray(sent) && 'error' in sent);
+  // Un solo plazo para todo (Vercel corta a los 300 s). Primero se envía lo pendiente
+  // (ya calculado), después se calculan avisos nuevos con el tiempo que quede.
+  const started = Date.now();
+  const sent = await deliverAlerts(appOrigin(request), force, started + 120_000).catch(failure);
+  const computed = await computeAlerts(started + 270_000).catch(failure);
+  const failed = 'error' in computed || (computed.failures ?? 0) > 0 || (!Array.isArray(sent) && 'error' in sent);
   return Response.json({computed, sent}, {status: failed ? 500 : 200});
 }

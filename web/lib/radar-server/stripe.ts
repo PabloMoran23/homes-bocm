@@ -159,8 +159,8 @@ const STATUS: Partial<Record<Stripe.Subscription.Status, RadarAccount['estado']>
   canceled: 'cancelada', incomplete_expired: 'cancelada', paused: 'impago',
 };
 
-/** Días que se mantiene el plan mientras Stripe reintenta un cobro fallido. */
-const PAYMENT_GRACE_DAYS = 10;
+/** Días que se mantiene el plan mientras Stripe reintenta un cobro fallido (como sus reintentos). */
+const PAYMENT_GRACE_DAYS = 14;
 
 /** Copia el estado de una suscripción de Stripe en la cuenta del radar. */
 export async function syncSubscription(userId: string, subscription: Stripe.Subscription) {
@@ -174,7 +174,19 @@ export async function syncSubscription(userId: string, subscription: Stripe.Subs
   //  - unpaid / paused, o cancelada por impago: se acaba ya.
   const unpaidNow = ['unpaid', 'paused'].includes(subscription.status)
     || (subscription.status === 'canceled' && subscription.cancellation_details?.reason === 'payment_failed');
-  const grace = subscription.status === 'past_due' && start ? start + PAYMENT_GRACE_DAYS * 86400 : null;
+  // La gracia cuenta desde la factura que falló (no desde el inicio del periodo, que puede estar pagado).
+  // Si lo que falló no es la renovación (p. ej. una diferencia suelta), el periodo actual está pagado y se respeta.
+  let failedAt = start ?? now;
+  let renewal = true;
+  if (subscription.status === 'past_due' && subscription.latest_invoice) {
+    const invoice = typeof subscription.latest_invoice === 'string'
+      ? await stripe().invoices.retrieve(subscription.latest_invoice).catch(() => null) : subscription.latest_invoice;
+    if (invoice?.created) failedAt = Math.max(failedAt, invoice.created);
+    if (invoice?.billing_reason && invoice.billing_reason !== 'subscription_cycle') renewal = false;
+  }
+  const grace = subscription.status === 'past_due' && renewal
+    ? failedAt + PAYMENT_GRACE_DAYS * 86400
+    : null;
   const periodEnd = unpaidNow ? (subscription.ended_at ?? now)
     : grace ?? item?.current_period_end ?? legacy.current_period_end;
   const estado = STATUS[subscription.status];
@@ -236,12 +248,14 @@ export async function startPlan(account: RadarAccount, plan: RadarPaidPlanId, in
   if (live) {
     const current = live;
     if (!['canceled', 'incomplete_expired'].includes(current.status)) {
+      // IVA y reactivación por separado: un cambio «pendiente» solo admite precio y prorrateo.
+      await api.subscriptions.update(current.id, {cancel_at_period_end: false, default_tax_rates: [vat]});
+      // El cambio de precio solo se aplica si el cobro de la diferencia sale bien: si la tarjeta
+      // falla o pide verificación, el cliente se queda en su plan pagado (no pasa a impago).
       const updated = await api.subscriptions.update(current.id, {
         items: [{id: current.items.data[0].id, price: price.id}],
-        // Se cobra (o abona) la diferencia en el acto.
         proration_behavior: 'always_invoice',
-        cancel_at_period_end: false,
-        default_tax_rates: [vat],
+        payment_behavior: 'pending_if_incomplete',
       });
       await syncSubscription(account.userId, updated);
       return {changed: true};
