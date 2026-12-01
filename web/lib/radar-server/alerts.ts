@@ -90,21 +90,22 @@ export async function computeAlerts(deadline: number) {
     // Si alguna búsqueda falló o faltó tiempo, se guardan los avisos encontrados pero el cursor
     // no avanza: la tanda se repite (el registro no duplica). Tras 3 pasadas seguidas sin poder
     // completarla se avanza igualmente, para que una búsqueda rota no bloquee a todos.
+    // Cuentan como intento fallido las búsquedas que fallan, y quedarse sin tiempo solo si ni
+    // siquiera la primera tanda de la pasada cabe (una tanda demasiado grande). Una cola larga
+    // que avanza tanda a tanda no cuenta: se sigue en la próxima pasada sin rendirse.
     const complete = failures.length === 0 && !outOfTime;
     let advance = complete;
-    if (!complete) {
+    if (!complete && (failures.length > 0 || processed === 0)) {
       const attempts = await adminRpc<number>('radar_avisos_reintento', {p_fallo: true});
       advance = attempts >= 3;
-      if (advance) console.error('[radar avisos] tanda incompleta tras 3 pasadas: se avanza', {desde: batch[0].id, hasta: batch[batch.length - 1].id, failures: failures.slice(0, 10)});
+      if (advance) console.error('[radar avisos] búsquedas que fallan 3 pasadas seguidas: se avanza', {desde: batch[0].id, hasta: batch[batch.length - 1].id, failures: failures.slice(0, 10)});
     }
     alerts += await adminRpc<number>('radar_avisos_registrar', {p: rows, p_hasta: advance ? batch[batch.length - 1].id : pending.desde});
-    if (!complete) {
-      if (advance) await adminRpc('radar_avisos_reintento', {p_fallo: false});
-      break batches;
-    }
+    // Cada tanda completada (o abandonada) reinicia el contador de intentos.
+    if (advance) await adminRpc('radar_avisos_reintento', {p_fallo: false}).catch(() => undefined);
+    if (!complete) break batches;
     processed += batch.length;
   }
-  if (processed > 0 && failures.length === 0 && !outOfTime) await adminRpc('radar_avisos_reintento', {p_fallo: false}).catch(() => undefined);
   if (failures.length) console.error('[radar avisos] búsquedas que fallaron', failures.slice(0, 20));
   return {events: processed, pending: events.length - processed, alerts, failures: failures.length, outOfTime};
 }
