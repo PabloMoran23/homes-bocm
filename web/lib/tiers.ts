@@ -1,18 +1,14 @@
-export type TierId = "free" | "particular" | "empresa";
+import {RADAR_PLANS, type RadarPlanId} from '@/lib/radar-plans';
 
-export const TIER_STORAGE_KEY = "bocm-tier";
-export const TIER_COOKIE_NAME = "bocm-tier";
+/**
+ * Niveles de la plataforma = planes de la cuenta (lib/radar-plans.ts). Aquí
+ * solo se traducen a los límites de las vistas generales (tablas, estadísticas).
+ */
+export type TierId = RadarPlanId;
 
-export function parseTierId(value: string | undefined | null): TierId {
-  if (value === "particular" || value === "empresa" || value === "free") return value;
-  return "free";
-}
-
-export const TIER_LABEL: Record<TierId, string> = {
-  free: "Gratis",
-  particular: "Particular",
-  empresa: "Empresa",
-};
+export const TIER_LABEL: Record<TierId, string> = Object.fromEntries(
+  Object.values(RADAR_PLANS).map(plan => [plan.id, plan.name]),
+) as Record<TierId, string>;
 
 export type TierLimits = {
   maxTableRows: number;
@@ -26,51 +22,10 @@ export type TierLimits = {
 
 export function getTierLimits(tier: TierId): TierLimits {
   switch (tier) {
-    case "free":
-      return {
-        maxTableRows: 60,
-        exportFilteredCsv: false,
-        resumenPreviewChars: 400,
-        statsMunicipioRowsVisible: 10,
-        statsTipoRowsVisible: 8,
-      };
-    case "particular":
-      return {
-        maxTableRows: 400,
-        exportFilteredCsv: false,
-        resumenPreviewChars: null,
-        statsMunicipioRowsVisible: null,
-        statsTipoRowsVisible: null,
-      };
-    case "empresa":
-      return {
-        maxTableRows: 20_000,
-        exportFilteredCsv: true,
-        resumenPreviewChars: null,
-        statsMunicipioRowsVisible: null,
-        statsTipoRowsVisible: null,
-      };
+    case 'gratis':
+      return {maxTableRows: 60, exportFilteredCsv: false, resumenPreviewChars: 400, statsMunicipioRowsVisible: 10, statsTipoRowsVisible: 8};
+    case 'profesional':
+    case 'equipo':
+      return {maxTableRows: 20_000, exportFilteredCsv: true, resumenPreviewChars: null, statsMunicipioRowsVisible: null, statsTipoRowsVisible: null};
   }
 }
-
-export const TIER_FEATURES = {
-  free: [
-    "Mapa y filtros básicos",
-    "Hasta 60 filas en tabla por búsqueda",
-    "Estadísticas con vista parcial de rankings",
-    "Acceso al documento público cuando exista enlace en la ficha",
-  ],
-  particular: [
-    "Todo lo del plan Gratis",
-    "Hasta 400 filas en tabla",
-    "Fichas con resumen completo",
-    "Rankings completos en estadísticas",
-    "Alertas cuando cambie tu zona (en roadmap)",
-  ],
-  empresa: [
-    "Todo lo del plan Particular",
-    "Tabla sin tope práctico en el dataset actual",
-    "Exportación CSV del resultado filtrado",
-    "API y equipos (en roadmap)",
-  ],
-} as const satisfies Record<TierId, readonly string[]>;

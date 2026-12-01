@@ -5,6 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 
 const tabs = [
   { href: "/admin/analitica", label: "Analítica" },
+  { href: "/admin/radar", label: "Radar" },
   { href: "/admin/scrapers", label: "Scrapers" },
   { href: "/admin/municipios", label: "Municipios / bots" },
   { href: "/admin/pipeline", label: "Pipeline SIGMA" },

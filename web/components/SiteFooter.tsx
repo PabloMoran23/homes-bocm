@@ -3,6 +3,7 @@ import { SiteLogo } from "@/components/SiteLogo";
 import { isPublicEdition } from "@/lib/edition";
 import { SITE_CONTACT_EMAIL, siteContactMailto } from "@/lib/site-contact";
 import { DASHBOARD } from "@/lib/ui-labels";
+import { LEGAL_PAGES } from "@/lib/legal";
 
 const FOOTER_LINKS = [
   { href: "/explore", label: "Explorar" },
@@ -60,9 +61,18 @@ export function SiteFooter() {
         </div>
       </div>
       <div className="border-t border-white/10">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-4 text-xs text-white/45 sm:px-6">
-          <span>Madrid ciudad</span>
-          <span>España</span>
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-6 gap-y-2 px-4 py-4 text-xs text-white/45 sm:px-6">
+          <nav aria-label="Textos legales" className="flex flex-wrap gap-x-4 gap-y-1">
+            {LEGAL_PAGES.map((page) => (
+              <Link key={page.href} href={page.href} className="transition hover:text-white">
+                {page.label}
+              </Link>
+            ))}
+            <Link href="/planes" className="transition hover:text-white">
+              Planes
+            </Link>
+          </nav>
+          <span>Madrid ciudad · España</span>
         </div>
       </div>
     </footer>

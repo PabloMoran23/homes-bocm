@@ -13,6 +13,8 @@ import {
 } from "@/lib/admin-auth";
 import { clientIpFrom, decideAccess } from "@/lib/bot-guard";
 import { webDataObjectUrl, webDataUsesStorage } from "@/lib/web-data";
+import { createServerClient } from "@supabase/ssr";
+import { isProtectedPath } from "@/lib/auth/routes";
 
 /**
  * /data/* → live object in Supabase Storage. Same-origin URLs for the
@@ -60,12 +62,43 @@ function isMetadataRoute(pathname: string): boolean {
   );
 }
 
+/**
+ * Mapa, Tu zona, Radar y Cuenta exigen sesión (Supabase Auth en cookies).
+ * Verifica el JWT y, si hace falta, renueva la sesión en la respuesta. El
+ * bloqueo para quien no ha entrado lo hace el modal en el cliente; los datos
+ * privados los protege cada API (`getViewer`).
+ */
+async function authGate(request: NextRequest): Promise<NextResponse | null> {
+  const { pathname } = request.nextUrl;
+  if (!isProtectedPath(pathname)) return null;
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  if (!url || !key) return null;
+
+  let response = NextResponse.next({ request });
+  const supabase = createServerClient(url, key, {
+    cookies: {
+      getAll: () => request.cookies.getAll(),
+      setAll: (list) => {
+        for (const { name, value } of list) request.cookies.set(name, value);
+        response = NextResponse.next({ request });
+        for (const { name, value, options } of list) response.cookies.set(name, value, options);
+      },
+    },
+  });
+  // Sin sesión no se redirige: la página se ve un segundo y el modal de acceso
+  // se abre encima (AuthModalHost). Aquí solo se verifica y renueva la sesión.
+  await supabase.auth.getClaims();
+  return response;
+}
+
 async function adminGate(request: NextRequest): Promise<NextResponse | null> {
   const { pathname } = request.nextUrl;
   if (!isAdminPath(pathname)) return null;
 
   const edition = getEdition();
-  const analyticsAccess = pathname === "/admin/analitica" || isAdminPublicPath(pathname);
+  const radarAdmin = pathname === "/admin/radar" || pathname === "/api/admin/radar";
+  const analyticsAccess = pathname === "/admin/analitica" || radarAdmin || isAdminPublicPath(pathname);
   if (edition === "public" && !analyticsAccess) {
     if (pathname.startsWith("/api/admin")) {
       return NextResponse.json({ error: "No disponible" }, { status: 404 });
@@ -103,6 +136,9 @@ async function adminGate(request: NextRequest): Promise<NextResponse | null> {
 }
 
 async function botGuard(request: NextRequest): Promise<NextResponse | null> {
+  // Baja en un clic de los correos (RFC 8058): la hace el servidor del proveedor
+  // de correo, con un user agent cualquiera o vacío. La ruta solo acepta un token.
+  if (request.method === "POST" && request.nextUrl.pathname === "/api/radar/avisos/baja") return null;
   const decision = await decideAccess({
     pathname: request.nextUrl.pathname,
     userAgent: request.headers.get("user-agent"),
@@ -141,8 +177,10 @@ export async function middleware(request: NextRequest) {
   const admin = await adminGate(request);
   if (admin) return admin;
 
+  const auth = await authGate(request);
+
   const edition = getEdition();
-  if (edition === "full") return NextResponse.next();
+  if (edition === "full") return auth ?? NextResponse.next();
 
   if (pathname.startsWith("/_next") || pathname.startsWith("/favicon")) {
     return NextResponse.next();
@@ -163,7 +201,7 @@ export async function middleware(request: NextRequest) {
   }
 
   // Let the router return the existing 404 page for unknown URLs.
-  return NextResponse.next();
+  return auth ?? NextResponse.next();
 }
 
 export const config = {

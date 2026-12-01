@@ -2,14 +2,19 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useCallback, useEffect, useId, useState } from "react";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { SiteLogo } from "@/components/SiteLogo";
 import { editionLabel, isPublicEdition } from "@/lib/edition";
 import { DASHBOARD } from "@/lib/ui-labels";
+import { useTier } from "@/components/TierProvider";
+import { signOut } from "@/lib/auth/browser";
+import { TIER_LABEL } from "@/lib/tiers";
+import { AuthModalHost, openAuth } from "@/components/auth/AuthModal";
 
 const navLinks = [
   { href: "/explore", label: "Explorar" },
   { href: "/proyectos", label: "Proyectos" },
+  { href: "/radar", label: "Radar" },
   { href: "/madrid/estadisticas", label: DASHBOARD },
   { href: "/boletin", label: "Tu zona" },
 ] as const;
@@ -69,6 +74,83 @@ function MenuIcon({ open }: { open: boolean }) {
   );
 }
 
+/** Entrar/crear cuenta o menú de la cuenta (plan, cuenta, planes, salir). */
+function AccountMenu({ mobile = false, onNavigate }: { mobile?: boolean; onNavigate?: () => void }) {
+  const { user, ready, tier, paid } = useTier();
+  const [open, setOpen] = useState(false);
+  const menuRef = useRef<HTMLDivElement>(null);
+
+  // Se cierra con Escape o al pulsar fuera (una capa fija no cubriría toda la página:
+  // la cabecera usa backdrop-filter y recorta a sus hijos «fixed»).
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    const onPointer = (e: PointerEvent) => {
+      if (menuRef.current && !menuRef.current.contains(e.target as Node)) setOpen(false);
+    };
+    document.addEventListener("keydown", onKey);
+    document.addEventListener("pointerdown", onPointer);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.removeEventListener("pointerdown", onPointer);
+    };
+  }, [open]);
+
+  if (!ready) return <span className={mobile ? "block h-11" : "inline-block h-9 w-24"} aria-hidden />;
+
+  if (!user) {
+    return mobile ? (
+      <div className="pt-2">
+        <button type="button" onClick={() => { onNavigate?.(); openAuth(); }} className="w-full rounded-full bg-[var(--portal-accent)] px-4 py-2.5 text-center text-sm font-semibold text-white">Iniciar sesión o registrarse</button>
+      </div>
+    ) : (
+      <button type="button" onClick={() => openAuth()} className="rounded-full bg-[var(--portal-accent)] px-3.5 py-1.5 text-sm font-semibold text-white transition hover:bg-[var(--portal-accent-hover)]">Iniciar sesión</button>
+    );
+  }
+
+  const email = user.email || "Tu cuenta";
+  const initial = email.charAt(0).toUpperCase();
+  const items = (
+    <>
+      <Link href="/cuenta" onClick={() => { setOpen(false); onNavigate?.(); }} className="block rounded-lg px-3 py-2 text-sm text-[var(--portal-ink)] hover:bg-[var(--portal-paper-deep)]">Mi cuenta</Link>
+      <Link href="/planes" onClick={() => { setOpen(false); onNavigate?.(); }} className="block rounded-lg px-3 py-2 text-sm text-[var(--portal-ink)] hover:bg-[var(--portal-paper-deep)]">{paid ? "Planes" : "Mejorar plan"}</Link>
+      <button type="button" onClick={() => void signOut("/")} className="block w-full rounded-lg px-3 py-2 text-left text-sm text-[var(--portal-ink)]/75 hover:bg-[var(--portal-paper-deep)]">Cerrar sesión</button>
+    </>
+  );
+
+  if (mobile) {
+    return (
+      <div className="border-t border-[var(--portal-paper-deep)] pt-3">
+        <p className="px-3 pb-1 text-xs text-slate-500">{email} · Plan {TIER_LABEL[tier]}</p>
+        {items}
+      </div>
+    );
+  }
+
+  return (
+    <div className="relative" ref={menuRef}>
+      <button
+        type="button"
+        onClick={() => setOpen((v) => !v)}
+        aria-expanded={open}
+        aria-haspopup="menu"
+        className="flex items-center gap-2 rounded-full border border-[var(--portal-paper-deep)] bg-white/70 py-1 pl-1 pr-3 text-sm text-[var(--portal-ink)] transition hover:border-[var(--portal-accent)]/40"
+      >
+        <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[var(--portal-accent)] text-xs font-bold text-white">{initial}</span>
+        <span className={`text-xs font-semibold ${paid ? "text-[var(--portal-accent)]" : "text-slate-500"}`}>{TIER_LABEL[tier]}</span>
+      </button>
+      {open ? (
+        <>
+          <div role="menu" className="absolute right-0 z-50 mt-2 w-60 rounded-2xl border border-[var(--portal-paper-deep)] bg-[var(--portal-paper)] p-2 shadow-xl">
+            <p className="truncate px-3 pb-2 pt-1 text-xs text-slate-500" title={email}>{email}</p>
+            {items}
+          </div>
+        </>
+      ) : null}
+    </div>
+  );
+}
+
 export function NavBar() {
   const pathname = usePathname();
   const isPublic = isPublicEdition();
@@ -76,6 +158,7 @@ export function NavBar() {
   const [open, setOpen] = useState(false);
 
   const close = useCallback(() => setOpen(false), []);
+
 
   useEffect(() => {
     close();
@@ -96,6 +179,8 @@ export function NavBar() {
   }, [open, close]);
 
   return (
+    <>
+    <AuthModalHost />
     <header className="sticky top-0 z-50 border-b border-[var(--portal-paper-deep)] bg-[var(--portal-paper)]/90 backdrop-blur-md">
       <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
         <Link
@@ -137,6 +222,10 @@ export function NavBar() {
               </Link>
             ))}
           </nav>
+
+          <div className="hidden md:block">
+            <AccountMenu />
+          </div>
 
           <button
             type="button"
@@ -181,9 +270,11 @@ export function NavBar() {
                 );
               })}
             </ul>
+            <AccountMenu mobile onNavigate={close} />
           </nav>
         </>
       ) : null}
     </header>
+    </>
   );
 }

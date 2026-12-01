@@ -1,0 +1,47 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import {fileURLToPath} from 'node:url';
+import ts from 'typescript';
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const source = fs.readFileSync(path.join(root,'lib/radar.ts'),'utf8');
+const compiled = ts.transpile(source,{target:ts.ScriptTarget.ES2020,module:ts.ModuleKind.ESNext});
+const {filterRadar, sortRadar, radarCsv, validItem, readFilters, safeUrl, milestone, EMPTY_FILTERS} =
+  await import('data:text/javascript;base64,'+Buffer.from(compiled).toString('base64'));
+const data = JSON.parse(fs.readFileSync(path.join(root,'data/radar-pilot.json'),'utf8'));
+const opportunities = data.opportunities;
+assert.equal(data.schemaVersion, 2);
+assert.equal(opportunities.length, 54);
+assert.equal(new Set(opportunities.map(o => o.id)).size, opportunities.length);
+assert.equal(opportunities.filter(o => o.kind === 'Operación agrupada').length, 5);
+const allRecords = opportunities.flatMap(o => o.records.map(r => r.id));
+assert.equal(allRecords.length, new Set(allRecords).size);
+for (const opportunity of opportunities) {
+  assert(opportunity.actors.length && opportunity.events.length && opportunity.records.length);
+  assert(opportunity.lastEvent <= data.snapshotDate);
+  assert(opportunity.events.every(event => event.date <= data.snapshotDate && safeUrl(event.url)));
+  assert.equal(opportunity.lastEvent, opportunity.events.map(event => event.date).sort().at(-1));
+}
+assert.equal(opportunities.find(o => o.id === 'valdecarros').homes.conflict, true);
+assert.equal(opportunities.find(o => o.id === 'san-miguel').homes.value, null, '130 refers to one municipal parcel');
+assert.equal(opportunities.find(o => o.id === 'proyecto:135/2025/00042').buildable.value, null, 'm² per m² is a coefficient');
+assert.equal(opportunities.find(o => o.id === 'paseo-direccion').district, 'Tetuán');
+const documentHits = filterRadar(opportunities, {...EMPTY_FILTERS, query:'3.340', scope:'documents'}, {});
+assert.deepEqual(documentHits.map(o => o.id), ['san-miguel']);
+const filtered = filterRadar(opportunities, {...EMPTY_FILTERS, use:'Residencial', minHomes:'50'}, {});
+assert(filtered.length > 1 && filtered.every(o => o.homes.value >= 50));
+assert(!filtered.some(o => o.id === 'valdecarros'));
+assert(sortRadar(filtered,'homes')[0].homes.value >= sortRadar(filtered,'homes').at(-1).homes.value);
+const recent = filterRadar(opportunities, {...EMPTY_FILTERS, milestone:'Aprobación definitiva', from:'2026-09-25'}, {});
+assert(recent.length && recent.every(o => o.events.some(e => milestone(e.label) === 'Aprobación definitiva' && e.date >= '2026-09-25')));
+assert.equal(readFilters({query:'residencial', use:'', phase:'', followed:false}).scope, 'all');
+assert.equal(readFilters({from:'2026-02-31'}), null);
+assert.equal(readFilters({minHomes:'-1'}), null);
+const item = {opportunity_id:'valdecarros', stage:'Investigar', note:'=HYPERLINK("bad")', next_step:'Revisar licencia', due_date:'2026-12-01'};
+assert(validItem(item));
+assert(!validItem({...item, due_date:'not a date'}));
+assert(!validItem({...item, note:'x'.repeat(4001)}));
+const csv = radarCsv(opportunities.slice(0,1), {valdecarros:item});
+assert(csv.includes("'=") && csv.includes('""bad""'));
+assert(csv.includes('Revisar licencia') && csv.includes('2026-12-01'));
+console.log('Radar: catálogo, procedencia, coincidencias de fuentes, filtros, cifras y exportación verificados.');

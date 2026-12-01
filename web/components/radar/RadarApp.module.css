@@ -1,0 +1,603 @@
+/* Homes Radar */
+
+.app {
+  --paper: #f7f3eb;
+  --paper-deep: #ebe4d6;
+  --card: #fffdf8;
+  --ink: #2a2622;
+  --muted: #6a6158;
+  --line: rgba(42, 38, 34, .12);
+  --line-strong: rgba(42, 38, 34, .22);
+  --accent: #1f4f53;
+  --accent-hover: #173d40;
+  --accent-soft: #e2ebe8;
+  --ochre: #b8772a;
+  --night: #0f2426;
+  --mono: var(--font-geist-mono), ui-monospace, monospace;
+  --ease: cubic-bezier(.2, .8, .2, 1);
+  width: 100%;
+  max-width: 1600px;
+  margin-inline: auto;
+  padding: 16px clamp(16px, 2.4vw, 32px) 110px;
+  color: var(--ink);
+  font-size: 1rem;
+  line-height: 1.55;
+}
+
+/* ---------- Base de controles ---------- */
+.app :is(button, input, select, textarea) {font: inherit}
+.app :is(button, select, input[type="checkbox"], label:has(input[type="checkbox"])) {cursor: pointer}
+.app :where(button) {
+  min-height: 38px;
+  padding: 7px 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--ink);
+  font-size: .875rem;
+  font-weight: 600;
+  transition: background .2s, border-color .2s, color .2s, transform .2s var(--ease), box-shadow .2s;
+}
+.app :where(button):hover {border-color: var(--accent); color: var(--accent)}
+.app :where(button):active {transform: translateY(1px)}
+.app button:disabled {opacity: .42; cursor: default; transform: none}
+.app :focus-visible {outline: 2px solid var(--accent); outline-offset: 3px}
+.app a {color: var(--accent); text-decoration: underline; text-decoration-color: rgba(31, 79, 83, .35); text-underline-offset: 3px}
+.app a:hover {text-decoration-color: currentColor}
+.app :where(input:not([type="checkbox"]), select, textarea) {
+  min-height: 40px;
+  width: 100%;
+  padding: 8px 11px;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  background: var(--card);
+  color: var(--ink);
+  font-size: .9rem;
+  transition: border-color .2s, box-shadow .2s;
+}
+.app :where(input:not([type="checkbox"]), select, textarea):hover {border-color: rgba(31, 79, 83, .45)}
+.app :where(input:not([type="checkbox"]), select, textarea):focus {outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(31, 79, 83, .14)}
+.app select {appearance: none; padding-right: 30px; background: var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none'%3E%3Cpath d='m1 1 5 5 5-5' stroke='%236a6158' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right 11px center/10px}
+.app select[data-set=true] {border-color: var(--accent); background-color: var(--accent-soft); color: var(--accent); font-weight: 600}
+.app input[type="checkbox"] {accent-color: var(--accent); width: 17px; height: 17px}
+.app label {display: grid; gap: 5px; font-size: .8125rem; font-weight: 600; color: #4a433c}
+.app small, .muted {color: var(--muted); font-size: .8125rem}
+.app button.primary {background: var(--accent); color: var(--paper); border-color: var(--accent); box-shadow: 0 6px 18px -8px rgba(31, 79, 83, .7)}
+.app button.primary:hover {background: var(--accent-hover); color: var(--paper)}
+.app button.ghost {background: transparent}
+.app button.textButton {min-height: 0; padding: 4px 2px; border: 0; border-radius: 4px; background: transparent; color: var(--accent); font-size: .8125rem}
+.app button.textButton:hover {text-decoration: underline; text-underline-offset: 3px}
+.app h2, .app h3 {font-weight: 650; line-height: 1.25; letter-spacing: -.015em}
+.sr {position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; white-space: nowrap}
+.actions {display: flex; align-items: center; gap: 8px; flex-wrap: wrap}
+
+/* ---------- Barra superior ---------- */
+.topBar {display: flex; align-items: center; gap: 16px; margin-bottom: 14px}
+.brand {display: inline-flex; align-items: center; gap: 9px; font: 600 .72rem/1 var(--mono); letter-spacing: .16em; text-transform: uppercase; color: var(--accent); white-space: nowrap}
+.brandDot {position: relative; width: 9px; height: 9px; border-radius: 50%; background: var(--accent)}
+.viewNav {display: flex; gap: 2px; padding: 4px; border: 1px solid var(--line); border-radius: 999px; background: rgba(255, 253, 248, .7)}
+.app .viewNav button {min-height: 34px; padding: 5px 14px; border: 0; background: transparent; color: var(--muted); white-space: nowrap}
+.app .viewNav button:hover {color: var(--ink); background: rgba(42, 38, 34, .05)}
+.app .viewNav button[aria-current] {background: var(--ink); color: var(--paper)}
+.viewNav button span {display: inline-grid; place-items: center; min-width: 20px; height: 20px; margin-left: 7px; padding: 0 6px; border-radius: 999px; background: rgba(42, 38, 34, .08); font: 600 .7rem/1 var(--mono)}
+.viewNav button[aria-current] span {background: rgba(247, 243, 235, .18)}
+.account {display: flex; align-items: center; gap: 12px; margin-left: auto}
+.account button {white-space: nowrap}
+.account small {font-size: .75rem}
+.status {margin: 0 0 14px; padding: 10px 16px; border: 1px solid rgba(31, 79, 83, .2); border-radius: 12px; background: var(--accent-soft); font-size: .875rem; animation: rise .35s var(--ease)}
+.status[role=alert] {background: #f8e9eb; border-color: rgba(133, 49, 64, .25); color: #853140}
+
+/* ---------- Barra de búsqueda ---------- */
+.snapshot {color: var(--muted); font: 500 .72rem var(--mono); letter-spacing: .04em; white-space: nowrap}
+.toolbar {display: flex; align-items: center; gap: 10px}
+.searchBar {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 4px 4px 4px 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: 14px;
+  background: var(--card);
+  transition: border-color .2s, box-shadow .2s;
+}
+.searchBar:focus-within {border-color: var(--accent); box-shadow: 0 0 0 3px rgba(31, 79, 83, .14)}
+.searchIcon {flex: none; width: 18px; height: 18px; fill: none; stroke: var(--accent); stroke-width: 1.8; stroke-linecap: round}
+.app .searchBar input {min-height: 40px; padding: 4px 2px; border: 0; background: transparent; font-size: .95rem; box-shadow: none}
+.app .searchBar input:focus {box-shadow: none}
+.scopeSwitch {display: flex; flex: none; padding: 3px; border-radius: 10px; background: var(--paper)}
+.app .scopeSwitch button {min-height: 32px; padding: 3px 11px; border: 0; border-radius: 8px; background: transparent; color: var(--muted); font-size: .8rem}
+.app .scopeSwitch button[aria-pressed=true] {background: var(--card); color: var(--accent); box-shadow: 0 1px 3px rgba(42, 38, 34, .14)}
+.app .toolbar > button.primary {min-height: 48px; border-radius: 14px; padding-inline: 18px}
+.presets {display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 10px}
+.presets span {margin-right: 4px; color: var(--muted); font: 600 .68rem var(--mono); letter-spacing: .1em; text-transform: uppercase}
+.app .presets button {min-height: 28px; padding: 2px 10px; border-color: var(--line); background: transparent; color: #4a433c; font-size: .78rem; font-weight: 500}
+.app .presets button:hover {border-color: var(--accent); background: var(--accent-soft); color: var(--accent)}
+
+/* ---------- Etapas: del plan a la obra ---------- */
+.phaseBar {margin: 14px 0 16px}
+.phaseHeading {display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 6px}
+.phaseHeading > span {color: var(--muted); font: 600 .72rem var(--mono); letter-spacing: .12em; text-transform: uppercase}
+.phaseTrack {display: flex; gap: 6px}
+.app .phaseTrack button {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: baseline;
+  gap: 0 8px;
+  flex: 1 1 0;
+  min-width: 132px;
+  min-height: 46px;
+  padding: 8px 12px 7px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--card);
+  text-align: left;
+  transition: flex-grow .5s var(--ease), opacity .3s, border-color .2s, transform .2s var(--ease), box-shadow .2s;
+}
+.app .phaseTrack button:hover {border-color: var(--phase); color: var(--ink)}
+.phaseFill {position: absolute; inset: auto 0 0 0; height: 3px; background: var(--phase); transition: height .35s var(--ease)}
+.phaseCount {font-size: 1.1rem; font-weight: 650; letter-spacing: -.03em; font-variant-numeric: tabular-nums; color: var(--phase)}
+.phaseName {overflow: hidden; font-size: .8125rem; font-weight: 600; white-space: nowrap; text-overflow: ellipsis}
+.app .phaseTrack button[aria-pressed=true] {border-color: var(--phase); color: #fffdf8}
+.app .phaseTrack button[aria-pressed=true] .phaseFill {height: 100%}
+.phaseTrack button[aria-pressed=true] :is(.phaseCount, .phaseName) {position: relative; color: #fffdf8}
+.phaseTrack button[data-dim=true] {opacity: .5}
+
+/* ---------- Distribución ---------- */
+.layout {display: grid; grid-template-columns: 236px minmax(0, 1fr); gap: 16px; align-items: start}
+.filters, .results {min-width: 0; border: 1px solid var(--line); border-radius: 20px; background: var(--card)}
+
+/* ---------- Filtros ---------- */
+.filters {position: sticky; top: 76px; border-radius: 16px; max-height: calc(100vh - 92px); overflow: auto; padding: 16px 16px 18px; scrollbar-width: thin}
+.filterHeading {display: flex; align-items: center; justify-content: space-between; gap: 8px}
+.filterHeading h2 {display: flex; align-items: center; gap: 8px; font-size: 1.05rem}
+.badge {display: inline-grid; place-items: center; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 999px; background: var(--accent); color: var(--paper); font: 600 .72rem/1 var(--mono)}
+.badge[data-empty=true] {background: var(--paper-deep); color: var(--muted)}
+.filterFields {display: grid; gap: 4px; margin-top: 8px}
+.filterFields fieldset {display: grid; gap: 11px; min-width: 0; margin: 0; padding: 14px 0; border: 0; border-top: 1px solid var(--line)}
+.filterFields fieldset:first-child {border-top: 0}
+.filterFields legend {float: left; width: 100%; margin-bottom: 2px; color: var(--muted); font: 600 .7rem var(--mono); letter-spacing: .12em; text-transform: uppercase}
+.filterFields small {font-size: .75rem; line-height: 1.45}
+.fieldPair {display: grid; grid-template-columns: 1fr 1fr; gap: 10px}
+.filters .fieldPair:has(input[type="date"]) {grid-template-columns: minmax(0, 1fr)}
+.app .fieldPair input[type="date"] {padding-inline: 10px; font-size: .85rem}
+.toggles {gap: 8px !important}
+.app .toggle {display: flex; align-items: center; justify-content: space-between; gap: 10px; font-weight: 500; color: var(--ink)}
+.app .toggle input {
+  order: 2;
+  appearance: none;
+  position: relative;
+  flex: none;
+  width: 36px;
+  height: 21px;
+  border-radius: 999px;
+  background: var(--paper-deep);
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+  transition: background .25s;
+}
+.app .toggle input::after {content: ""; position: absolute; top: 3px; left: 3px; width: 15px; height: 15px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, .25); transition: transform .25s var(--ease)}
+.app .toggle input:checked {background: var(--accent); box-shadow: none}
+.app .toggle input:checked::after {transform: translateX(15px)}
+.app .mobileFilters {display: none}
+
+/* ---------- Resultados ---------- */
+.results {overflow: clip; container-type: inline-size}
+.resultBar {display: flex; justify-content: space-between; flex-wrap: wrap; align-items: center; gap: 10px 16px; padding: 14px 18px 12px}
+.resultBar h2 {font-size: 1.15rem; letter-spacing: -.03em; font-variant-numeric: tabular-nums}
+.summary {display: flex; flex-wrap: wrap; gap: 2px 14px; margin-top: 2px; color: var(--muted); font-size: .8rem}
+.summary strong {color: var(--ink); font-weight: 650; font-variant-numeric: tabular-nums}
+.switch {display: flex; padding: 3px; border-radius: 999px; background: var(--paper)}
+.app .switch button {min-height: 32px; padding: 4px 14px; border: 0; background: transparent; color: var(--muted)}
+.app .switch button[aria-pressed=true] {background: var(--ink); color: var(--paper)}
+.app .sortLabel {display: flex; align-items: center; gap: 0; font-weight: 500}
+.sortLabel span {position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden}
+.app .sortLabel select {width: auto; min-height: 38px; border-radius: 999px; font-size: .8125rem}
+.filterChips {display: flex; gap: 6px; flex-wrap: wrap; padding: 0 18px 12px}
+.app .filterChips button {min-height: 28px; padding: 2px 10px; border-color: rgba(31, 79, 83, .25); background: var(--accent-soft); color: var(--accent); font-size: .78rem; overflow-wrap: anywhere}
+.app .filterChips button:hover {background: var(--accent); color: var(--paper)}
+.filterChips span {margin-left: 4px}
+.app .filterChips button.clearChips {border-color: transparent; background: transparent}
+
+.cards {display: grid; margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--line)}
+.card {
+  position: relative;
+  display: grid;
+  grid-template-columns: 26px minmax(0, 1fr);
+  gap: 12px;
+  padding: 16px 20px 16px 14px;
+  border-top: 1px solid var(--line);
+  background: var(--card);
+  transition: background .2s;
+}
+.card:first-child {border-top: 0}
+.card::before {content: ""; position: absolute; left: 0; top: 14px; bottom: 14px; width: 3px; border-radius: 0 3px 3px 0; background: var(--phase); opacity: 0; transform: scaleY(.4); transition: opacity .25s, transform .3s var(--ease)}
+.card:hover {background: #fbf7ef}
+.card:hover::before, .card:focus-within::before, .card[data-selected=true]::before {opacity: 1; transform: none}
+.card[data-selected=true] {background: color-mix(in srgb, var(--accent-soft) 60%, var(--card))}
+.cardCheck {position: relative; z-index: 2; padding-top: 3px}
+.cardMain {min-width: 0}
+.cardKicker {display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-bottom: 6px; color: var(--muted); font-size: .78rem}
+.phasePill {display: inline-flex; align-items: center; gap: 6px; padding: 2px 9px 2px 7px; border-radius: 999px; background: color-mix(in srgb, var(--phase) 12%, transparent); color: var(--phase); font-size: .74rem; font-weight: 650}
+.phasePill::before {content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor}
+.located {color: var(--accent); font-size: .85rem}
+.trackingTag {padding: 2px 8px; border-radius: 999px; background: var(--ink); color: var(--paper); font-size: .72rem; font-weight: 600}
+.card h3 {font-size: 1rem; letter-spacing: -.015em}
+.app button.cardTitle {display: inline; min-height: 0; padding: 0; border: 0; border-radius: 0; background: none; color: var(--ink); font-weight: 650; line-height: 1.3; text-align: left}
+.app button.cardTitle::after {content: ""; position: absolute; inset: 0; z-index: 1}
+.app button.cardTitle:hover {color: var(--accent); transform: none}
+.card:hover .cardTitle {color: var(--accent)}
+.cardMeta {margin-top: 4px; color: var(--muted); font-size: .8125rem}
+.tagGroup {display: flex; flex-wrap: wrap; gap: 5px; margin-top: 9px}
+.tagGroup span {padding: 2px 9px; border: 1px solid var(--line); border-radius: 999px; background: var(--paper); color: #4a433c; font-size: .75rem; font-weight: 500}
+.hit {margin-top: 10px; padding: 8px 12px; border-left: 3px solid var(--accent); border-radius: 0 10px 10px 0; background: var(--accent-soft); font-size: .8125rem}
+.hit strong {color: var(--accent); font: 600 .68rem var(--mono); letter-spacing: .1em; text-transform: uppercase}
+.hit p {display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; color: #4a433c}
+.cardFigures {display: grid; gap: 10px; margin: 0; align-content: start}
+.cardFigures div {display: flex; flex-direction: column-reverse}
+.cardFigures dt {color: var(--muted); font-size: .72rem}
+.cardFigures dd {margin: 0; font-size: 1.05rem; font-weight: 650; letter-spacing: -.025em; font-variant-numeric: tabular-nums; line-height: 1.2}
+.cardFigures dd small {font-size: .75rem; font-weight: 500}
+.cardFigures [data-empty=true] dd {color: #c4bbae; font-weight: 500}
+.cardFigures [data-empty=true] dt {color: #a39a8f}
+.cardMilestone {display: grid; align-content: start; gap: 1px; min-width: 0; font-size: .8125rem}
+.label {display: block; color: var(--muted); font: 600 .64rem var(--mono); letter-spacing: .1em; text-transform: uppercase}
+.cardMilestone strong {font-weight: 600; line-height: 1.35}
+.cardMilestone time {color: var(--muted); font-variant-numeric: tabular-nums}
+.matchEvent {color: var(--accent) !important}
+.actor {display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; margin-top: 8px; color: #4a433c; line-height: 1.4}
+.actor .label {margin-bottom: 1px; font: 500 .72rem/1.35 var(--font-geist-sans), sans-serif; letter-spacing: 0; text-transform: none}
+
+.contextLine {padding: 10px 20px; border-top: 1px solid var(--line); color: var(--muted); font-size: .8125rem}
+.mapFrame {border-top: 1px solid var(--line)}
+.mapFrame .contextLine {border: 0}
+.mapCanvas {position: relative; height: min(68vh, 640px); min-height: 380px; z-index: 0}
+.mapCanvas :global(.leaflet-container) {height: 100%}
+.mapLegend {position: absolute; left: 14px; bottom: 14px; z-index: 500; display: flex; flex-wrap: wrap; gap: 6px 14px; max-width: calc(100% - 28px); padding: 8px 12px; border: 1px solid var(--line); border-radius: 12px; background: rgba(247, 243, 235, .94); font-size: .75rem; font-weight: 600; box-shadow: 0 8px 24px -12px rgba(15, 23, 42, .3)}
+.mapLegend span {display: inline-flex; align-items: center; gap: 6px}
+.mapLegend i {width: 9px; height: 9px; border-radius: 50%}
+.mapTip {padding: 8px 11px !important; border: 0 !important; border-radius: 10px !important; background: var(--ink) !important; color: var(--paper) !important; box-shadow: 0 12px 30px -10px rgba(0, 0, 0, .5) !important}
+.mapTip::before {border-top-color: var(--ink) !important}
+.mapTip strong, .mapTip span {display: block; max-width: 260px; white-space: normal}
+.mapTip strong {font-size: .8125rem}
+.mapTip span {color: rgba(236, 230, 219, .7); font-size: .72rem}
+
+.empty {display: grid; justify-items: center; gap: 8px; padding: 48px 20px 54px; border-top: 1px solid var(--line); color: var(--muted); text-align: center}
+.empty h3 {color: var(--ink); font-size: 1.15rem}
+.empty p {max-width: 46ch; font-size: .9rem}
+.empty button {margin-top: 10px}
+
+/* ---------- Bandeja de comparación ---------- */
+.tray {
+  position: fixed;
+  left: 50%;
+  bottom: 22px;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 8px 8px 14px;
+  border: 1px solid rgba(124, 196, 188, .2);
+  border-radius: 999px;
+  background: rgba(15, 36, 38, .94);
+  color: var(--paper);
+  box-shadow: 0 24px 60px -18px rgba(0, 0, 0, .55);
+  backdrop-filter: blur(10px);
+  transform: translate(-50%, 140%);
+  opacity: 0;
+  pointer-events: none;
+  transition: transform .45s var(--ease), opacity .3s;
+}
+.tray[data-open=true] {transform: translate(-50%, 0); opacity: 1; pointer-events: auto}
+.trayStack {display: flex}
+.trayStack span {width: 14px; height: 14px; margin-left: -4px; border: 2px solid var(--night); border-radius: 50%; background: var(--glow)}
+.trayStack span:first-child {margin-left: 0}
+.tray p {display: grid; line-height: 1.2; margin-right: 6px; white-space: nowrap}
+.tray p strong {font-size: .875rem}
+.tray p small {color: rgba(214, 232, 228, .6); font-size: .7rem}
+.app .tray button {min-height: 36px; border-color: rgba(124, 196, 188, .3); background: transparent; color: var(--paper)}
+.app .tray button:hover {border-color: #9ccdc7; color: #fff}
+.app .tray button.trayPrimary {border-color: #9ccdc7; background: #9ccdc7; color: var(--night)}
+.app .tray button.trayPrimary:disabled {background: transparent; color: rgba(247, 243, 235, .7); opacity: .55}
+
+/* ---------- Espacio de trabajo ---------- */
+.workspacePanel {animation: rise .5s var(--ease)}
+.pageHeader {display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 16px; padding: 34px 0 26px; border-bottom: 1px solid var(--line); margin-bottom: 24px}
+.pageHeader h1 {font-size: clamp(2rem, 4vw, 3.1rem); font-weight: 600; letter-spacing: -.045em; line-height: 1.05}
+.pageHeader p:not(.kicker) {max-width: 60ch; margin-top: 8px; color: var(--muted)}
+.kicker {margin-bottom: 6px; color: var(--accent); font: 600 .72rem var(--mono); letter-spacing: .14em; text-transform: uppercase}
+.savedGrid {display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 16px; margin: 0; padding: 0; list-style: none}
+.savedGrid li {display: grid; align-content: start; gap: 10px; padding: 20px; border: 1px solid var(--line); border-radius: 20px; background: var(--card); overflow-wrap: anywhere; transition: transform .25s var(--ease), box-shadow .25s}
+.savedGrid li:hover {transform: translateY(-3px); box-shadow: 0 18px 40px -24px rgba(42, 38, 34, .45)}
+.savedGrid h3 {font-size: 1.1rem}
+.savedGrid .actions {margin-top: 8px}
+.savedCount {display: flex; align-items: baseline; gap: 8px}
+.savedCount strong {color: var(--accent); font-size: 2.2rem; font-weight: 600; letter-spacing: -.05em; line-height: 1}
+.savedCount span {color: var(--muted); font-size: .8125rem}
+
+.board {display: grid; grid-template-columns: repeat(5, minmax(220px, 1fr)); gap: 14px; overflow-x: auto; padding-bottom: 8px}
+.column {min-width: 0; padding: 12px; border-radius: 18px; background: rgba(235, 228, 214, .55)}
+.column h2 {display: flex; align-items: center; gap: 8px; margin: 2px 4px 12px; font-size: .9rem}
+.column h2::before {content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--stage)}
+.column h2 span {margin-left: auto; color: var(--muted); font: 600 .75rem var(--mono)}
+.column ul {display: grid; gap: 10px; margin: 0; padding: 0; list-style: none}
+.app button.boardCard {display: grid; gap: 6px; width: 100%; padding: 13px 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); color: var(--ink); font-weight: 400; text-align: left; box-shadow: 0 1px 0 rgba(42, 38, 34, .04)}
+.app button.boardCard:hover {border-color: var(--phase); color: var(--ink); transform: translateY(-2px); box-shadow: 0 14px 28px -18px rgba(42, 38, 34, .5)}
+.boardCard .phasePill {justify-self: start}
+.boardCard strong {font-size: .9rem; line-height: 1.3}
+.boardNext {color: #4a433c; font-size: .8rem; line-height: 1.4}
+.columnEmpty {padding: 18px 8px; border: 1px dashed var(--line-strong); border-radius: 12px; color: #a39a8f; font-size: .8rem; text-align: center}
+.footnote {margin: 28px 0 0; color: var(--muted); font-size: .8rem}
+
+/* ---------- Diálogos y ficha ---------- */
+.app dialog {max-width: min(1080px, calc(100% - 24px)); width: auto; max-height: calc(100% - 24px); margin: auto; padding: 0; border: 0; border-radius: 22px; background: var(--card); color: var(--ink); box-shadow: 0 40px 100px -30px rgba(15, 36, 38, .6)}
+.app dialog[open] {animation: dialogIn .35s var(--ease)}
+.app dialog::backdrop {background: rgba(15, 36, 38, .5); backdrop-filter: blur(3px)}
+.app dialog.drawer {inset: 0 0 0 auto; width: min(700px, 100%); max-width: 100%; height: 100%; max-height: 100%; margin: 0 0 0 auto; border-radius: 22px 0 0 22px}
+.app dialog.drawer[open] {animation: drawerIn .45s var(--ease)}
+.dialogBody {min-width: min(380px, calc(100vw - 28px)); overflow-wrap: anywhere}
+.dialogHeader {position: sticky; top: 0; z-index: 2; display: flex; justify-content: space-between; gap: 16px; align-items: flex-start; padding: 22px 24px 18px; border-bottom: 1px solid var(--line); background: color-mix(in srgb, var(--card) 92%, transparent); backdrop-filter: blur(10px)}
+.drawer .dialogHeader {border-top: 5px solid var(--phase, var(--accent)); padding-top: 20px}
+.dialogHeader h2 {font-size: clamp(1.25rem, 2.4vw, 1.6rem); letter-spacing: -.035em; line-height: 1.15}
+.dialogKicker {display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-bottom: 8px; color: var(--muted); font-size: .8rem}
+.app .dialogHeader > button {flex: none; display: grid; place-items: center; width: 38px; height: 38px; padding: 0; font-size: 1.3rem; line-height: 1}
+.detailLead, .detailContent, .modalForm {padding: 18px 24px}
+.detailLead {display: grid; gap: 14px}
+.detailLead .tagGroup {margin: 0}
+.figurePair {display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 0}
+.figurePair div {display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: 2px; padding: 12px 14px; border-radius: 14px; background: var(--paper)}
+.figurePair dt {color: var(--muted); font-size: .72rem}
+.figurePair dd {margin: 0; font-size: 1.45rem; font-weight: 650; letter-spacing: -.035em; font-variant-numeric: tabular-nums; line-height: 1.15}
+.figurePair dd small {font-size: .8rem; font-weight: 500; letter-spacing: 0}
+.figurePair [data-empty=true] dd {color: #b1a89c; font-size: 1rem; font-weight: 500}
+.figurePair dd.figureText {display: grid; font-size: .9rem; letter-spacing: -.01em; line-height: 1.3}
+.figurePair dd.figureText small {color: var(--muted); font-size: .75rem}
+.app button.tracked {border-color: var(--accent); background: var(--accent-soft); color: var(--accent)}
+.detailTabs {position: sticky; top: var(--tabs-top, 0); z-index: 1; display: flex; gap: 4px; padding: 0 20px; border-bottom: 1px solid var(--line); background: var(--card); overflow-x: auto}
+.app .detailTabs button {flex: none; min-height: 46px; padding: 8px 12px; border: 0; border-bottom: 2px solid transparent; border-radius: 0; background: transparent; color: var(--muted)}
+.app .detailTabs button:hover {color: var(--ink)}
+.app .detailTabs button[aria-pressed=true] {border-bottom-color: var(--phase, var(--accent)); color: var(--ink)}
+.detailTabs button span {margin-left: 6px; padding: 1px 6px; border-radius: 999px; background: var(--paper-deep); font: 600 .68rem var(--mono)}
+.detailContent {animation: rise .3s var(--ease)}
+.detailContent h3 {margin: 22px 0 8px; color: var(--muted); font: 600 .7rem var(--mono); letter-spacing: .12em; text-transform: uppercase}
+.detailContent h3:first-child {margin-top: 0}
+.detailContent .actions {margin-top: 14px}
+.hypothesis {margin-bottom: 18px; padding: 14px 16px; border: 1px solid rgba(31, 79, 83, .2); border-radius: 14px; background: var(--accent-soft)}
+.hypothesis strong {display: block; margin-bottom: 4px; color: var(--accent); font: 600 .7rem var(--mono); letter-spacing: .1em; text-transform: uppercase}
+.preserve {white-space: pre-line; font-size: .95rem; line-height: 1.65}
+.bullets {padding-left: 20px; list-style: disc}
+.bullets li {margin-bottom: 6px}
+.bullets li::marker {color: var(--accent)}
+.factList, .timeline {margin: 0; padding: 0; list-style: none}
+.factList li {padding: 12px 0; border-bottom: 1px solid var(--line); font-size: .9rem}
+.factList blockquote {margin: 8px 0; padding: 8px 12px; border-left: 3px solid var(--accent); border-radius: 0 10px 10px 0; background: var(--paper); color: #4a433c; font-size: .85rem}
+.timeline {position: relative; padding-left: 26px}
+.timeline::before {content: ""; position: absolute; left: 6px; top: 8px; bottom: 8px; width: 2px; background: linear-gradient(var(--phase, var(--accent)), var(--line))}
+.timeline li {position: relative; padding: 0 0 20px; font-size: .9rem}
+.timeline li::before {content: ""; position: absolute; left: -25px; top: 5px; width: 12px; height: 12px; border: 2px solid var(--card); border-radius: 50%; background: var(--line-strong); box-shadow: 0 0 0 1px var(--line-strong)}
+.timeline li[data-latest=true]::before {background: var(--phase, var(--accent)); box-shadow: 0 0 0 4px color-mix(in srgb, var(--phase, var(--accent)) 20%, transparent)}
+.timeline time {display: block; color: var(--muted); font: 500 .75rem var(--mono)}
+.timeline strong {display: block; margin: 1px 0 2px}
+.stack, .modalForm {display: grid; gap: 14px}
+.tableScroll {overflow: auto}
+.app table {width: 100%; border-collapse: collapse; font-size: .875rem; line-height: 1.5; text-align: left}
+.app table :is(th, td) {padding: 12px 14px; border-top: 1px solid var(--line); vertical-align: top; overflow-wrap: anywhere}
+.app thead th {background: var(--paper); font-weight: 650}
+.app tbody th {color: var(--muted); font: 600 .7rem var(--mono); letter-spacing: .08em; text-transform: uppercase}
+.compareTable {min-width: 640px}
+.compareTable th:first-child {width: 150px}
+.app .compareTable tbody th {overflow-wrap: normal; hyphens: auto}
+.compareTable td {min-width: 180px}
+
+/* ---------- Animaciones ---------- */
+@keyframes rise {from {opacity: 0; transform: translateY(10px)}}
+@keyframes pop {from {opacity: 0; transform: scale(.9)}}
+@keyframes dialogIn {from {opacity: 0; transform: translateY(14px) scale(.98)}}
+@keyframes drawerIn {from {transform: translateX(40px); opacity: 0}}
+
+@media (prefers-reduced-motion: reduce) {
+  .app *, .app *::before, .app *::after {animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important}
+}
+
+/* ---------- Responsive ---------- */
+@container (max-width: 560px) {
+  .card {grid-template-columns: 24px minmax(0, 1fr); gap: 10px}
+  .cardFooter {grid-template-columns: minmax(0, 1fr)}
+  .stage {font-size: .7rem}
+}
+@media (max-width: 1320px) {
+  .account small {display: none}
+}
+@media (max-width: 1180px) {
+  .snapshot {display: none}
+}
+@media (max-width: 960px) {
+  .snapshot {display: none}
+  .layout {grid-template-columns: minmax(0, 1fr)}
+  .filters {position: static; max-height: none}
+  .app .mobileFilters {display: block; width: 100%; margin-top: 12px}
+  .filterFields[data-expanded=false] {display: none}
+  .filterFields {grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); column-gap: 20px}
+  .filterFields fieldset:first-child {border-top: 1px solid var(--line)}
+  .board {grid-template-columns: repeat(5, minmax(230px, 80vw))}
+}
+@media (max-width: 720px) {
+  .topBar {flex-wrap: wrap; gap: 10px}
+  .viewNav {order: 3; width: 100%; overflow-x: auto}
+  .app .viewNav button {flex: 1 0 auto; padding-inline: 8px; font-size: .8125rem}
+  .viewNav button span {margin-left: 4px}
+  .account small {display: none}
+  .toolbar {flex-wrap: wrap}
+  .app .toolbar > button.primary {min-height: 36px; margin-left: auto; padding-inline: 14px; border-radius: 999px; font-size: .8125rem}
+  .searchBar {flex: 1 1 100%; flex-wrap: wrap; padding: 4px 4px 4px 12px}
+  .app .searchBar input {flex: 1 1 0; min-width: 0}
+  .scopeSwitch {width: 100%}
+  .app .scopeSwitch button {flex: 1}
+  .phaseTrack {overflow-x: auto; padding-bottom: 4px; scrollbar-width: none}
+  .app .phaseTrack button {flex: 0 0 auto !important}
+  .resultBar {padding-inline: 14px}
+  .resultBar .actions {width: 100%}
+  .filterChips {padding-inline: 14px}
+  .card {padding: 14px 12px 14px 10px}
+  .figurePair {grid-template-columns: 1fr 1fr}
+  .figurePair div:last-child {grid-column: 1 / -1}
+  .detailLead, .detailContent, .modalForm {padding-inline: 18px}
+  .dialogHeader {padding-inline: 18px}
+  .app dialog.drawer {border-radius: 0}
+  .tray {left: 12px; right: 12px; bottom: 12px; transform: translateY(140%); border-radius: 20px; flex-wrap: wrap}
+  .tray[data-open=true] {transform: none}
+  .tray p {flex: 1}
+}
+
+.pagination {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  border-top: 1px solid var(--line);
+  font-size: .875rem;
+}
+
+.results {scroll-margin-top: 66px}
+
+/* ---------- Zona y alcance ---------- */
+.zone {display: flex; flex: none; align-items: center; gap: 6px; padding: 4px 4px 4px 12px; border: 1px solid var(--line-strong); border-radius: 14px; background: var(--card)}
+.zoneLabel {color: var(--muted); font: 600 .68rem var(--mono); letter-spacing: .1em; text-transform: uppercase}
+.app .zone select {width: auto; max-width: 230px; min-height: 40px; border: 0; border-radius: 10px; background-color: transparent; font-weight: 600}
+.app .zone select[data-set=true] {background-color: var(--accent-soft)}
+.scopeTabs {display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; margin: 16px 0 2px; border-bottom: 1px solid var(--line)}
+.app .scopeTabs button {min-height: 40px; margin-bottom: -1px; padding: 6px 14px; border: 0; border-bottom: 2px solid transparent; border-radius: 0; background: transparent; color: var(--muted); font-size: .9rem}
+.app .scopeTabs button:hover {color: var(--ink)}
+.app .scopeTabs button[aria-selected=true] {border-bottom-color: var(--accent); color: var(--ink)}
+.scopeTabs button span {margin-left: 7px; padding: 1px 7px; border-radius: 999px; background: var(--paper-deep); font: 600 .72rem var(--mono)}
+.scopeTabs button[aria-selected=true] span {background: var(--accent); color: var(--paper)}
+.scopeTabs p {margin-left: auto; color: var(--muted); font-size: .78rem}
+
+/* ---------- Tarjeta de operación ---------- */
+.stage {display: inline-flex; align-items: center; gap: 7px; padding: 2px 9px 2px 7px; border-radius: 999px; background: color-mix(in srgb, var(--phase) 11%, transparent); color: var(--phase); font-size: .74rem; font-weight: 650; white-space: nowrap}
+.stageDots {display: inline-flex; gap: 3px}
+.stageDots i {width: 6px; height: 6px; border-radius: 50%; background: color-mix(in srgb, var(--phase) 22%, transparent)}
+.stageDots i[data-on=true] {background: var(--phase)}
+.stageDots i[data-current=true] {box-shadow: 0 0 0 2px color-mix(in srgb, var(--phase) 25%, transparent)}
+.place {color: var(--ink); font-weight: 600}
+.when {font-variant-numeric: tabular-nums}
+.card h3 {margin-top: 2px; font-size: 1.05rem; line-height: 1.3}
+.cardOperation {margin-top: 3px; color: var(--muted); font-size: .8rem}
+.factRow {display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin-top: 9px}
+.fact {display: inline-flex; align-items: baseline; gap: 4px; padding: 3px 10px; border-radius: 8px; background: var(--paper); color: #4a433c; font-size: .8rem}
+.fact strong {color: var(--ink); font-size: .98rem; font-weight: 700; letter-spacing: -.02em; font-variant-numeric: tabular-nums}
+.workTag {padding: 2px 9px; border-radius: 999px; background: #e7efe9; color: #1f4f53; font-size: .75rem; font-weight: 600}
+.useTag {padding: 2px 9px; border: 1px solid var(--line); border-radius: 999px; color: #4a433c; font-size: .75rem; font-weight: 500}
+.instrument {color: var(--muted); font-size: .76rem}
+.instrument::before {content: "· "}
+.cardSummary {display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; margin-top: 8px; color: #4a433c; font-size: .86rem; line-height: 1.5}
+.cardFooter {display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr) auto; gap: 6px 18px; margin: 10px 0 0; padding-top: 10px; border-top: 1px dashed var(--line)}
+.cardFooter div {min-width: 0}
+.cardFooter dt {color: var(--muted); font: 600 .62rem var(--mono); letter-spacing: .08em; text-transform: uppercase}
+.cardFooter dd {overflow: hidden; margin: 1px 0 0; font-size: .8rem; font-weight: 500; line-height: 1.35; white-space: nowrap; text-overflow: ellipsis}
+.quality {align-self: end}
+.quality dd {display: inline-flex; align-items: center; gap: 6px; color: var(--muted); font-size: .74rem}
+.quality dd span {display: inline-flex; gap: 2px}
+.quality i {width: 5px; height: 12px; border-radius: 2px; background: var(--paper-deep)}
+.quality i[data-on=true] {background: var(--accent)}
+.quality[data-level="0"] dd {color: #a39a8f}
+.resultList[data-pending=true], .mapFrame[data-pending=true] {opacity: .55; transition: opacity .2s}
+.legendApprox {border: 1.5px dashed var(--ink); background: #fffdf8 !important}
+
+/* ---------- Ficha ---------- */
+.journey ol {display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; margin: 0; padding: 0; list-style: none}
+.journey li {position: relative; padding-top: 10px; color: #a39a8f; font-size: .72rem; font-weight: 600}
+.journey li::before {content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px; border-radius: 4px; background: var(--paper-deep)}
+.journey li[data-on=true] {color: var(--ink)}
+.journey li[data-on=true]::before {background: var(--phase, var(--accent))}
+.journey li[data-current=true] {color: var(--phase, var(--accent))}
+.journey p {margin-top: 6px; color: var(--muted); font-size: .8rem}
+.figureNote {margin-top: -4px; color: var(--muted); font-size: .8rem}
+.people {display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 8px; margin: 0}
+.people div {padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px}
+.people dt {color: var(--muted); font-size: .72rem}
+.people dd {margin: 2px 0 0; font-size: .88rem; font-weight: 600; line-height: 1.35}
+.app a.officialLink {display: inline-flex; align-items: center; min-height: 38px; padding: 7px 14px; border: 1px solid var(--line-strong); border-radius: 999px; color: var(--ink); font-size: .875rem; font-weight: 600; text-decoration: none}
+.app a.officialLink:hover {border-color: var(--accent); color: var(--accent)}
+.figurePair {grid-template-columns: repeat(auto-fit, minmax(140px, 1fr))}
+
+@media (max-width: 960px) {
+  .toolbar {flex-wrap: wrap}
+  .zone {flex: 1 1 100%}
+  .app .zone select {flex: 1; max-width: none}
+  .scopeTabs p {flex-basis: 100%; margin: 0 0 8px}
+}
+@media (max-width: 720px) {
+  .zone {flex-wrap: wrap}
+  .zoneLabel {flex-basis: 100%}
+  .app .scopeTabs button {padding-inline: 10px; font-size: .84rem}
+  .journey li {font-size: .62rem}
+}
+
+.changeTag {display: inline-flex; align-items: center; gap: 5px; padding: 2px 9px; border-radius: 999px; background: #fdf0dc; color: #8a5a1c; font-size: .72rem; font-weight: 650}
+.changeTag::before {content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--ochre); box-shadow: 0 0 0 3px rgba(212, 146, 58, .22)}
+
+/* ---------- Cuenta, planes y avisos ---------- */
+.app button.planPill {border-color: var(--line-strong); background: var(--card); font-size: .8125rem}
+.app button.planPill[data-plan=local], .app button.planPill[data-plan=profesional], .app button.planPill[data-plan=empresa] {border-color: var(--accent); background: var(--accent-soft); color: var(--accent)}
+.app button.planPill[aria-current=page] {background: var(--ink); color: var(--paper)}
+.viewNav button span.unread {background: var(--ochre); color: #fff}
+.formError {color: #7a3f2d; font-size: .85rem}
+
+.accessBanner {display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px; margin-top: 12px; padding: 14px 18px; border: 1px solid rgba(212, 146, 58, .4); border-radius: 16px; background: linear-gradient(100deg, #fdf0dc, #fbf7ef)}
+.accessBanner p {max-width: 78ch; font-size: .9rem; line-height: 1.5}
+.accessBanner[data-tone=soft] {border-color: var(--line); background: var(--card)}
+.lock {margin-right: 5px; font-size: .78em}
+.app .scopeTabs button[data-locked=true] {color: #a39a8f}
+.app button.lockHint {display: inline-flex; min-height: 0; margin-top: 8px; padding: 4px 10px; border: 1px dashed rgba(212, 146, 58, .6); border-radius: 8px; background: #fdf6ea; color: #8a5a1c; font-size: .76rem; font-weight: 600; position: relative; z-index: 2}
+.app button.lockHint::before {content: "🔒"; margin-right: 6px}
+.showcaseMore {display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 18px 20px; border-top: 1px solid var(--line); background: #fbf7ef}
+.lockedDetail {display: grid; gap: 12px; padding: 22px; border: 1px dashed rgba(212, 146, 58, .55); border-radius: 16px; background: #fdf6ea}
+.lockedDetail h3 {margin: 0 !important; color: var(--ink) !important; font: 650 1.05rem var(--font-geist-sans), sans-serif !important; letter-spacing: -.01em !important; text-transform: none !important}
+
+.planGrid {display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; align-items: stretch; padding-top: 14px}
+.planCard {position: relative; display: flex; flex-direction: column; gap: 10px; padding: 24px 22px; border: 1px solid var(--line); border-radius: 22px; background: var(--card)}
+.planCard[data-highlight=true] {border: 2px solid var(--accent); box-shadow: 0 24px 50px -30px rgba(31, 79, 83, .6)}
+.planCard[data-current=true] {background: var(--accent-soft)}
+.planCard h2 {font-size: 1.35rem; letter-spacing: -.03em}
+.planCard ul {display: grid; gap: 7px; margin: 4px 0 8px; padding: 0; list-style: none; flex: 1}
+.planCard li {position: relative; padding-left: 20px; font-size: .88rem; line-height: 1.4}
+.planCard li::before {content: "✓"; position: absolute; left: 0; color: var(--accent); font-weight: 700}
+.planCard button {width: 100%; min-height: 44px}
+.planBadge {position: absolute; z-index: 1; top: -13px; white-space: nowrap; left: 22px; padding: 3px 10px; border-radius: 999px; background: var(--ochre); color: #fff; font-size: .72rem; font-weight: 700}
+.planAudience {color: var(--muted); font-size: .84rem; min-height: 2.6em}
+.planPrice {font-size: .9rem; color: var(--muted)}
+.planPrice strong {color: var(--ink); font-size: 2rem; font-weight: 650; letter-spacing: -.04em}
+
+.accountGrid {display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; align-items: start}
+.accountCard {display: grid; gap: 12px; padding: 20px; border: 1px solid var(--line); border-radius: 20px; background: var(--card)}
+.accountCard h2 {font-size: 1.05rem}
+.zoneChip {display: inline-flex; align-items: center; gap: 6px; padding: 3px 4px 3px 11px !important; background: var(--accent-soft) !important; color: var(--accent) !important; font-weight: 600 !important}
+.app .zoneChip button {min-height: 0; width: 20px; height: 20px; padding: 0; border: 0; background: transparent; color: var(--accent); line-height: 1}
+.radioList {display: grid; gap: 6px}
+.app .radioList label {display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; font-weight: 500; color: var(--ink)}
+.app .radioList label:has(input:checked) {border-color: var(--accent); background: var(--accent-soft)}
+.app .radioList label[data-locked=true] {color: #a39a8f; cursor: default}
+.app .radioList input[type=radio] {flex: none; width: 18px; height: 18px; min-height: 0; margin: 0; padding: 0; border-radius: 50%; accent-color: var(--accent); box-shadow: none}
+.radioList small {margin-left: auto; white-space: nowrap; color: #8a8178}
+
+.alertList {display: grid; gap: 0; margin: 0; padding: 0; list-style: none; border: 1px solid var(--line); border-radius: 20px; background: var(--card); overflow: hidden}
+.alertList li {display: grid; gap: 4px; padding: 16px 20px; border-top: 1px solid var(--line)}
+.alertList li:first-child {border-top: 0}
+.alertList li[data-read=false] {background: #fffaf1; box-shadow: inset 3px 0 0 var(--ochre)}
+.alertList li > .changeTag {justify-self: start}
+.app button.alertTitle {min-height: 0; padding: 0; border: 0; background: none; color: var(--ink); font-size: 1rem; font-weight: 650; text-align: left}
+.app button.alertTitle:hover {color: var(--accent)}
+.alertList p {color: #4a433c; font-size: .85rem}
+.memberList {display: grid; gap: 6px; margin: 0; padding: 0; list-style: none}
+.memberList li {display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 12px; font-size: .86rem; overflow-wrap: anywhere}
+.inviteForm {display: flex; flex-wrap: wrap; gap: 8px}
+.inviteForm input {flex: 1 1 200px; min-width: 0}
+
+.billingToggle {display: inline-flex; gap: 4px; justify-self: center; margin: 0 auto 18px; padding: 4px; border: 1px solid var(--line); border-radius: 999px; background: var(--card)}
+.app .billingToggle button {min-height: 36px; padding: 6px 16px; border: 0; border-radius: 999px; background: transparent; color: var(--muted); font-size: .86rem; font-weight: 600}
+.app .billingToggle button[aria-checked=true] {background: var(--accent); color: #fffdf8}
+.planPrice small {display: block; margin-top: 2px; font-size: .78rem}
