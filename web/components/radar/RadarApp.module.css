@@ -67,6 +67,7 @@
 .app button.ghost {background: transparent}
 .app button.textButton {min-height: 0; padding: 4px 2px; border: 0; border-radius: 4px; background: transparent; color: var(--accent); font-size: .8125rem}
 .app button.textButton:hover {text-decoration: underline; text-underline-offset: 3px}
+.app .planHint {margin: 4px 0 0; padding-top: 10px; border-top: 1px solid var(--line, rgba(15, 23, 42, .08)); color: var(--muted, #64748b); font-size: .78rem; line-height: 1.45}
 .app h2, .app h3 {font-weight: 650; line-height: 1.25; letter-spacing: -.015em}
 .sr {position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; white-space: nowrap}
 .actions {display: flex; align-items: center; gap: 8px; flex-wrap: wrap}

@@ -143,10 +143,12 @@ function ZonePicker({filters, onChange, info, zones}: {
   );
 }
 
-function FilterPanel({filters, onChange, info, advanced = true}: {
+function FilterPanel({filters, onChange, info, advanced = true, onPlans}: {
   filters: RadarFilters; onChange: (patch: Partial<RadarFilters>) => void; info: RadarCatalogInfo | null;
   /** Filtros de contenido, tamaño, fechas y promotor: solo se muestran si el plan los incluye. */
   advanced?: boolean;
+  /** Sin filtros avanzados: enlace discreto a los planes. */
+  onPlans?: () => void;
 }) {
   const [expanded, setExpanded] = useState(false);
   const count = activeFilters(filters).filter(key => key !== 'query' && key !== 'phase').length;
@@ -211,6 +213,8 @@ function FilterPanel({filters, onChange, info, advanced = true}: {
           <label className={styles.toggle}><input type="checkbox" role="switch" checked={filters.mapped}
             onChange={event => onChange({mapped: event.target.checked})} /><span>Con ubicación exacta</span></label>
         </fieldset>
+        {!advanced && onPlans && <p className={styles.planHint}>Más filtros, exportación y comparador con Profesional.{' '}
+          <button type="button" className={styles.textButton} onClick={onPlans}>Ver planes</button></p>}
       </div>
     </aside>
   );
@@ -551,7 +555,7 @@ export function RadarApp() {
         <PhaseBar counts={result?.phaseCounts || {}} value={filters.phase} onChange={phase => changeFilters({phase})} />
 
         <div className={styles.layout}>
-          <FilterPanel filters={filters} onChange={changeFilters} info={info} advanced={plan.advancedFilters} />
+          <FilterPanel filters={filters} onChange={changeFilters} info={info} advanced={plan.advancedFilters} onPlans={() => showPlans()} />
           <section id="radar-results" className={styles.results} aria-label="Resultados" aria-busy={catalog.pending}>
             <div className={styles.resultBar}>
               <div>
