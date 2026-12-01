@@ -45,7 +45,7 @@ export function RadarPlans({account, onSignIn}: {account: Account; onSignIn: () 
         <div><p className={styles.kicker}>Planes</p><h1 id="plans-title">Entérate antes de lo que se mueve en tu zona</h1>
           <p>Tu primera suscripción incluye 14 días de prueba. Cancela cuando quieras desde tu cuenta. Precios sin IVA.</p></div>
       </header>
-      {!account.configured.payments && <p className={styles.status}>Los pagos aún no están configurados en este entorno (falta STRIPE_SECRET_KEY).</p>}
+      {account.ready && !account.loadFailed && !account.configured.payments && <p className={styles.status}>Los pagos aún no están configurados en este entorno.</p>}
       <div className={styles.billingToggle} role="radiogroup" aria-label="Periodo de facturación">
         {BILLING_INTERVALS.map(value => <button key={value} type="button" role="radio" aria-checked={interval === value}
           onClick={() => setBilling(value)}>{INTERVAL_LABEL[value]}</button>)}
