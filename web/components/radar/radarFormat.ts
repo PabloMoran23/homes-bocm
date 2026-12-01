@@ -6,6 +6,19 @@ export function formatNumber(value: number) {
   return integer.format(value);
 }
 
+/**
+ * Recuentos del catálogo en aproximado («40+», «600+», «6k+»): orientan sin
+ * revelar el tamaño exacto de la base. Por debajo de 10, la cifra exacta.
+ */
+export function approxCount(value: number) {
+  if (!Number.isFinite(value) || value < 10) return formatNumber(Math.max(0, Math.floor(value || 0)));
+  if (value < 1000) {
+    const step = value < 100 ? 10 : 100;
+    return `${Math.floor(value / step) * step}+`;
+  }
+  return `${formatNumber(Math.floor(value / 1000))}k+`;
+}
+
 /** Superficies grandes en hectáreas, el resto en m². */
 export function formatArea(m2: number) {
   return m2 >= 100_000 ? `${new Intl.NumberFormat('es-ES', {maximumFractionDigits: 1}).format(m2 / 10_000)} ha` : `${integer.format(m2)} m²`;
