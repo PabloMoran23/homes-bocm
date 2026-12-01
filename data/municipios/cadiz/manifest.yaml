@@ -26,3 +26,6 @@ licencias:
 proyectos:
   enabled: true
   source: ayuntamiento
+schedule:
+  # Scrape largo: límite propio por municipio (Refresh municipios).
+  timeout_minutes: 75

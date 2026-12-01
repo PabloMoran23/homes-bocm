@@ -288,3 +288,187 @@ class DuePlanTest(TestCase):
             dead_letters={"oviedo"},
         )
         self.assertEqual([r["slug"] for r in forced["picked"]], ["oviedo"])
+
+
+class RobustezTest(TestCase):
+    """Reintento por red, límite por municipio, presupuesto y semáforo de la corrida."""
+
+    OK = {"steps": {"sync_supabase": {"status": "ok"}}}
+
+    def _plan(self, slugs):
+        return due_plan(slugs=slugs, timestamps={}, dead_letters=set(), now=NOW)
+
+    def test_network_error_of_source_is_retried_once(self) -> None:
+        flaky = {"steps": {"proyectos_update": {"error": "IncompleteRead(0 bytes read)"}}}
+        with patch("municipio.schedule.due_plan", return_value=self._plan(["oviedo"])), patch(
+            "municipio.schedule._run_bounded", side_effect=[flaky, self.OK]
+        ) as runner, patch("municipio.schedule._sleep") as sleep, patch("ingest.release_dead_letter"):
+            result = run_due()
+        self.assertEqual(runner.call_count, 2)
+        sleep.assert_called_once()
+        self.assertEqual((result["ok"], result["failed"]), (1, 0))
+        self.assertTrue(result["results"][0]["retried"])
+
+    def test_timeout_is_not_retried(self) -> None:
+        with patch("municipio.schedule.due_plan", return_value=self._plan(["oviedo"])), patch(
+            "municipio.schedule._run_bounded", side_effect=TimeoutError("municipio_timeout: oviedo exceeded 1800 seconds")
+        ) as runner, patch("municipio.schedule._sleep"), patch("ingest.park_dead_letter"):
+            result = run_due()
+        self.assertEqual(runner.call_count, 1)
+        self.assertEqual(result["failed"], 1)
+        self.assertEqual(result["db_errors"], 0)
+
+    def test_manifest_timeout_extends_but_is_capped(self) -> None:
+        from municipio.schedule import MAX_TIMEOUT_SECONDS, municipio_timeout_seconds
+        with patch("municipio.schedule._schedule_config", return_value={"timeout_minutes": 60}):
+            self.assertEqual(municipio_timeout_seconds("valencia", 1800), 3600)
+        with patch("municipio.schedule._schedule_config", return_value={"timeout_minutes": 500}):
+            self.assertEqual(municipio_timeout_seconds("valencia", 1800), MAX_TIMEOUT_SECONDS)
+        with patch("municipio.schedule._schedule_config", return_value={"timeout_minutes": 5}):
+            self.assertEqual(municipio_timeout_seconds("valencia", 1800), 1800)
+        with patch("municipio.schedule._schedule_config", return_value={}):
+            self.assertEqual(municipio_timeout_seconds("leon", 1800), 1800)
+
+    def test_municipio_that_does_not_fit_the_budget_is_deferred(self) -> None:
+        with patch("municipio.schedule.due_plan", return_value=self._plan(["leon", "valencia"])), patch(
+            "municipio.schedule._schedule_config",
+            side_effect=lambda slug: {"timeout_minutes": 80} if slug == "valencia" else {},
+        ), patch("municipio.schedule._run_bounded", return_value=self.OK) as runner, patch("ingest.release_dead_letter"):
+            result = run_due(timeout_seconds=1800, budget_seconds=60 * 60)
+        self.assertEqual(runner.call_count, 1)
+        self.assertEqual(result["deferred"], ["valencia"])
+        self.assertEqual(result["ok"], 1)
+
+    def test_run_should_fail_only_on_db_errors_or_many_failures(self) -> None:
+        from municipio.schedule import run_should_fail
+        self.assertFalse(run_should_fail({"ok": 9, "failed": 1, "db_errors": 0}, 0.3))
+        self.assertTrue(run_should_fail({"ok": 6, "failed": 4, "db_errors": 0}, 0.3))
+        self.assertTrue(run_should_fail({"ok": 10, "failed": 0, "db_errors": 1}, 0.3))
+        self.assertFalse(run_should_fail({"ok": 0, "failed": 0, "db_errors": 0}, 0.3))
+
+    def test_cli_tolerates_isolated_failure_with_ratio(self) -> None:
+        from municipio.cli import main
+        payload = {"ok": 9, "failed": 1, "db_errors": 0, "results": [], "plan": {}}
+        with patch("municipio.schedule.run_due", return_value=payload), patch.dict(os.environ, {}, clear=False):
+            os.environ.pop("GITHUB_STEP_SUMMARY", None)
+            self.assertEqual(main(["schedule", "run", "--max-fail-ratio", "0.3"]), 0)
+            self.assertEqual(main(["schedule", "run"]), 1)
+
+
+class RevisionTest(TestCase):
+    """Casos de la revisión: pocos municipios, errores de BD y slugs explícitos."""
+
+    def _plan(self, slugs):
+        return due_plan(slugs=slugs, timestamps={}, dead_letters=set(), now=NOW)
+
+    def test_single_failed_municipio_is_not_red(self) -> None:
+        from municipio.schedule import run_should_fail
+        self.assertFalse(run_should_fail({"ok": 0, "failed": 1, "db_errors": 0}, 0.3))
+        self.assertFalse(run_should_fail({"ok": 1, "failed": 1, "db_errors": 0}, 0.3))
+        self.assertTrue(run_should_fail({"ok": 1, "failed": 2, "db_errors": 0}, 0.3))
+
+    def test_supabase_step_failure_is_db_error_and_not_retried(self) -> None:
+        failed_sync = {"steps": {"sync_supabase": {"error": "connection reset by peer", "type": "OperationalError"}}}
+        with patch("municipio.schedule.due_plan", return_value=self._plan(["oviedo"])), patch(
+            "municipio.schedule._run_bounded", return_value=failed_sync
+        ) as runner, patch("municipio.schedule._sleep") as sleep:
+            result = run_due()
+        self.assertEqual(runner.call_count, 1)
+        sleep.assert_not_called()
+        self.assertEqual(result["db_errors"], 1)
+        self.assertTrue(result["results"][0]["db_error"])
+
+    def test_database_exception_from_worker_is_db_error(self) -> None:
+        with patch("municipio.schedule.due_plan", return_value=self._plan(["oviedo"])), patch(
+            "municipio.schedule._run_bounded",
+            side_effect=RuntimeError("OperationalError: SSL SYSCALL error: Connection reset by peer"),
+        ) as runner, patch("municipio.schedule._sleep"), patch("ingest.park_dead_letter"):
+            result = run_due()
+        self.assertEqual(runner.call_count, 1)
+        self.assertEqual(result["db_errors"], 1)
+
+    def test_queue_state_read_failure_counts_as_db_error(self) -> None:
+        with patch("ingest.fetch_last_ingest_at", side_effect=RuntimeError("timeout")), patch(
+            "ingest.fetch_dead_letter_slugs", return_value=set()
+        ), patch("municipio.schedule.list_manifest_slugs", return_value=[]):
+            result = run_due()
+        self.assertEqual(result["db_errors"], 1)
+        self.assertIn("last_ingest_at", result["load_errors"][0])
+
+    def test_data_error_in_supabase_step_is_not_db_error(self) -> None:
+        bad_data = {"steps": {"sync_supabase": {"error": "Expecting value: line 1", "type": "JSONDecodeError"}}}
+        with patch("municipio.schedule.due_plan", return_value=self._plan(["oviedo"])), patch(
+            "municipio.schedule._run_bounded", return_value=bad_data
+        ):
+            result = run_due()
+        self.assertEqual((result["failed"], result["db_errors"]), (1, 0))
+
+    def test_db_error_and_park_failure_count_once(self) -> None:
+        with patch("municipio.schedule.due_plan", return_value=self._plan(["oviedo"])), patch(
+            "municipio.schedule._run_bounded", side_effect=RuntimeError("OperationalError: server closed")
+        ), patch("municipio.schedule._sleep"), patch("ingest.park_dead_letter", side_effect=RuntimeError("DB down")):
+            result = run_due()
+        self.assertEqual(result["db_errors"], 1)
+
+    def test_timeout_during_supabase_write_is_db_error(self) -> None:
+        with patch("municipio.schedule.due_plan", return_value=self._plan(["oviedo"])), patch(
+            "municipio.schedule._run_bounded",
+            side_effect=TimeoutError("municipio_timeout: oviedo exceeded 1800 seconds (sync_supabase)"),
+        ), patch("ingest.park_dead_letter"):
+            result = run_due()
+        self.assertEqual(result["db_errors"], 1)
+
+    def test_budget_reserves_retry_and_all_deferred_is_red(self) -> None:
+        from municipio.schedule import run_should_fail
+        with patch("municipio.schedule.due_plan", return_value=self._plan(["leon"])), patch(
+            "municipio.schedule._run_bounded", return_value=self.OK if hasattr(self, "OK") else {"steps": {}}
+        ) as runner:
+            result = run_due(timeout_seconds=1800, budget_seconds=1800 + 60)
+        runner.assert_not_called()
+        self.assertEqual(result["deferred"], ["leon"])
+        self.assertTrue(run_should_fail(result, 0.3))
+
+    def test_manual_runs_are_strict(self) -> None:
+        from municipio.schedule import run_should_fail
+        self.assertTrue(run_should_fail({"ok": 0, "failed": 1, "db_errors": 0}, 0.3, strict=True))
+        self.assertTrue(run_should_fail({"ok": 1, "failed": 0, "db_errors": 0, "deferred": ["cadiz"]}, 0.3, strict=True))
+        self.assertFalse(run_should_fail({"ok": 1, "failed": 0, "db_errors": 0, "deferred": ["cadiz"]}, 0.3))
+        self.assertTrue(run_should_fail({"ok": 0, "failed": 0, "db_errors": 2}, 1.0))
+
+    def test_cli_applies_budget_and_strict_mode_with_explicit_slugs(self) -> None:
+        from municipio.cli import main
+        payload = {"ok": 0, "failed": 1, "db_errors": 0, "results": [], "plan": {}}
+        with patch("municipio.schedule.run_due", return_value=payload) as runner, patch.dict(os.environ, {}, clear=False):
+            os.environ.pop("GITHUB_STEP_SUMMARY", None)
+            self.assertEqual(main(["schedule", "run", "--municipio", "valencia", "--force",
+                                   "--budget-minutes", "150", "--max-fail-ratio", "0.3"]), 1)
+            self.assertEqual(runner.call_args.kwargs["budget_seconds"], 9000)
+            self.assertEqual(main(["schedule", "run", "--max-fail-ratio", "0.3"]), 0)
+
+    def test_global_timeout_above_cap_is_kept(self) -> None:
+        from municipio.schedule import municipio_timeout_seconds
+        with patch("municipio.schedule._schedule_config", return_value={"timeout_minutes": 75}):
+            self.assertEqual(municipio_timeout_seconds("valencia", 120 * 60), 120 * 60)
+
+
+class ClasificacionBDTest(TestCase):
+    def test_db_error_classes_by_hierarchy(self) -> None:
+        from municipio.schedule import _is_db_type_name
+        for name in ("ConnectionFailure", "OutOfMemory", "TooManyConnections", "CannotConnectNow",
+                     "InternalError_", "IdleInTransactionSessionTimeout", "QueryCanceled",
+                     "ReadOnlySqlTransaction", "OperationalError", "InterfaceError"):
+            self.assertTrue(_is_db_type_name(name), name)
+        for name in ("DataError", "IntegrityError", "JSONDecodeError", "ValueError", "KeyError", ""):
+            self.assertFalse(_is_db_type_name(name), name)
+
+    def test_worker_text_classification(self) -> None:
+        from municipio.schedule import _is_db_exception
+        self.assertTrue(_is_db_exception(RuntimeError("ConnectionFailure: server closed the connection")))
+        self.assertFalse(_is_db_exception(RuntimeError("ValueError: DatabaseError en el texto del portal")))
+
+    def test_dry_run_with_queue_read_failure_exits_red(self) -> None:
+        from municipio.cli import main
+        with patch("municipio.schedule.run_due", return_value={"db_errors": 1, "dry_run": True}):
+            self.assertEqual(main(["schedule", "run", "--dry-run"]), 1)
+        with patch("municipio.schedule.run_due", return_value={"db_errors": 0, "dry_run": True}):
+            self.assertEqual(main(["schedule", "run", "--dry-run"]), 0)

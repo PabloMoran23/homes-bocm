@@ -17,7 +17,7 @@ viven en Supabase Storage (ver «Datos web en Supabase Storage»).
 | DNS Hostinger | Pendiente | Registros A → `76.76.21.21` (ver abajo) |
 | GitHub `SUPABASE_DB_URL` | OK | Workflow refresh |
 | Release baseline datos | OK | Tag `web-data-baseline` → `poc-bocm-web-baseline.tgz` |
-| Workflow refresh | OK | Último éxito 2026-05-25; lunes 03:17 UTC |
+| Workflow refresh | OK | Último éxito 2026-05-25; lunes 01:23 UTC |
 | Build local `build:public` | OK | `npm run verify:production` en `web/` |
 
 ### Rutas públicas (edición `public`)
@@ -51,7 +51,7 @@ asociado al despliegue y el resultado en el dominio público. Véase `AGENTS.md`
    - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
    - Opcional al tener dominio: `NEXT_PUBLIC_SITE_URL=https://tu-dominio.es`
 3. Deploy automático en cada push a `main`, salvo cambios **solo** de pipeline
-   municipio (adapters, `data/municipios/`, cola, workflow de post-merge):
+   municipio (adapters, `data/municipios/`, cola):
    `web/scripts/vercel-should-build.sh` + `ignoreCommand` en `vercel.json` omiten el build.
 
 Las previews comparan toda la rama con su ancestro común con `main`, incluso
@@ -138,8 +138,8 @@ NEXT_PUBLIC_EDITION=public SKIP_BUILD_DATA=1 npm run build
 
 ## Refresco programado de datos
 
-Workflow `.github/workflows/refresh-web-data.yml`: cada **lunes** `03:17 UTC`
-(~05:17 CEST en verano); también manual (`workflow_dispatch`).
+Workflow `.github/workflows/refresh-web-data.yml`: cada **lunes** `01:23 UTC`
+(~02:23 en Madrid en invierno); también manual (`workflow_dispatch`).
 
 Versión operativa actual: no descarga BOCM nuevos con LLM ni recalcula
 `link_licencia_sigma` en cada run.

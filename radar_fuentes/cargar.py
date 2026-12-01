@@ -110,12 +110,22 @@ def main():
     # y avisaría de todas. Se comprueba por fuente (prefijo de id).
     if not a.inicial and not a.seco:
         prefijos = {'cataluna': ['cat-'], 'valencia': ['vlc-', 'cv-']}
+        listas = []
         for fuente in (['cataluna', 'valencia'] if a.fuente == 'todas' else [a.fuente]):
             hay = tx(con, lambda cur, ps=prefijos[fuente]: (cur.execute(
                 "SELECT EXISTS (SELECT 1 FROM homes.radar_licencia WHERE licencia_id IS NULL AND id LIKE ANY (%s))",
                 ([p + '%' for p in ps],)), cur.fetchone()[0])[1])
-            if not hay:
+            if hay:
+                listas.append(fuente)
+            elif a.fuente == 'todas':
+                # Con todas las fuentes, una sin preparar no bloquea a las demás.
+                print(f'AVISO: se omite {fuente}, sin carga inicial (--fuente {fuente} --inicial).', flush=True)
+            else:
                 raise SystemExit(f'No hay carga inicial de {fuente}: ejecuta primero con --fuente {fuente} --inicial.')
+        if not listas:
+            raise SystemExit('Ninguna fuente tiene carga inicial: ejecuta primero con --inicial.')
+        if a.fuente == 'todas' and len(listas) == 1:
+            a.fuente = listas[0]
     munis = tx(con, Municipios)
     filas = []
     if a.fuente in ('valencia', 'todas'):

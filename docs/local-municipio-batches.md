@@ -64,7 +64,7 @@ python3 "$REPO/scripts/local_municipio_batches.py" --repo "$REPO" --ledger "$STA
 
 Se requieren exactamente 50 aceptados. El límite de reserva cuenta `assigned`, `review` y `accepted`; permite sustituir bloqueados sin sobrepasar 50 plazas activas. No completar un lote con municipios bloqueados para llegar al número.
 
-Antes de push/merge, comprobar también la configuración remota con el guard del orquestador: workflows de despliegue sin trigger de push/PR aplicable, filtro Vercel vigente y commit final con `[skip deploy]`. En la configuración inspeccionada, `municipio-post-merge.yml` es manual, Vercel respeta `[skip deploy]`, y `refresh-municipios.yml` sí tiene cron; por eso los nuevos schedules permanecen desactivados. No despachar workflows manualmente. Volver a revisar si cambia la base. Un snapshot local de YAML por sí solo no prueba que no existan integraciones externas de despliegue.
+Antes de push/merge, comprobar también la configuración remota con el guard del orquestador: workflows de despliegue sin trigger de push/PR aplicable, filtro Vercel vigente y commit final con `[skip deploy]`. En la configuración inspeccionada, Vercel respeta `[skip deploy]`, y `refresh-municipios.yml` sí tiene cron; por eso los nuevos schedules permanecen desactivados. No despachar workflows manualmente. Volver a revisar si cambia la base. Un snapshot local de YAML por sí solo no prueba que no existan integraciones externas de despliegue.
 
 ### Control final antes de publicar la rama o fusionar
 

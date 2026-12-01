@@ -2,7 +2,7 @@
 
 Eres un agente de Cursor en el repo `homes-bocm` (`poc-bocm/`). Tu trabajo es **revisar PRs abiertas de onboarding de municipios**, validarlas, **mergear las que pasen** y **cerrar el ciclo en `main`** para que el panel admin (`/admin/municipios`) refleje el estado.
 
-**No implementes municipios nuevos.** Solo revisión + merge + post-merge.
+**No implementes municipios nuevos.** Solo revisión + merge.
 
 ---
 
@@ -22,7 +22,7 @@ Variables útiles en el entorno del agente:
 GITHUB_TOKEN=...   # gh auth en cloud agents suele venir preconfigurado
 ```
 
-**No necesitas `SUPABASE_DB_URL` en Cursor.** Tras merge a `main`, el workflow **Municipio post-merge** (GitHub Actions) ejecuta pipeline + sync con el secret del repo.
+**No necesitas `SUPABASE_DB_URL` en Cursor.** Tras merge a `main`, el cron **Refresh municipios** (GitHub Actions) hace la ingesta con el secret del repo.
 
 ---
 
@@ -61,7 +61,7 @@ gh pr checkout NUMBER
 ### 2b. Check estático (rápido)
 
 ```bash
-chmod +x scripts/check-municipio-pr-static.sh scripts/validate-municipio-onboard.sh scripts/post-merge-municipio.sh
+chmod +x scripts/check-municipio-pr-static.sh scripts/validate-municipio-onboard.sh
 ./scripts/check-municipio-pr-static.sh SLUG
 ```
 
@@ -96,7 +96,7 @@ La PR solo debe tocar:
 
 - `data/municipios/SLUG/**`
 - `municipio/adapters/*.py` (el del municipio)
-- **No debe** incluir `queue.yaml` marcado como `done` (lo hace post-merge en main)
+- **No debe** incluir `queue.yaml` marcado como `done` (se marca al publicar)
 - **No debe** tocar `web/`, `output/`, `.github/` salvo bugfix acordado
 
 Si hay cambios fuera de scope → comentar y **no mergear**.
@@ -132,30 +132,11 @@ Re-ejecuta checks y reintenta merge.
 
 ---
 
-## Paso 4 — Post-merge (GitHub Actions, automático)
+## Paso 4 — Tras el merge
 
-**No ejecutes `post-merge-municipio.sh` en el agente.** Tras `gh pr merge`, GitHub dispara el workflow **Municipio post-merge** en push a `main`:
-
-1. Detecta el slug desde `data/municipios/<slug>/manifest.yaml`
-2. `queue done` + pipeline `--step all` + sync Supabase (`SUPABASE_DB_URL` en secrets del repo)
-3. Commit de `data/municipios/queue.yaml` en `main`
-
-Comprueba el run:
-
-```bash
-gh run list --workflow=municipio-post-merge.yml --limit 3
-gh run watch   # opcional, con RUN_ID
-```
-
-Si el workflow falla (portal caído, scrape timeout), reintenta manualmente:
-
-```bash
-gh workflow run municipio-post-merge.yml -f slug=SLUG
-```
-
-Comenta en la PR mergeada (si aún editable):
-
-> Mergeado por automation babysitter. Post-merge en GitHub Actions workflow `municipio-post-merge`.
+No hay workflow de post-merge. El cron **Refresh municipios** de GitHub Actions hace la
+primera ingesta del municipio en su siguiente pasada. No ejecutes `post-merge-municipio.sh`
+en el agente: la publicación inmediata, si se pide, se hace en local.
 
 ---
 
@@ -173,8 +154,7 @@ Comenta en la PR mergeada (si aún editable):
 
 - [ ] Inventario PRs ejecutado (`merge-review`)
 - [ ] 0 o 1 PR mergeada con validación documentada
-- [ ] Workflow **Municipio post-merge** verde en GitHub Actions (o reintento manual)
-- [ ] Resumen final: PR URL, slug, parity, enlace al run de Actions
+- [ ] Resumen final: PR URL, slug, parity
 
 ---
 

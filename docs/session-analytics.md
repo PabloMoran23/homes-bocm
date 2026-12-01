@@ -19,7 +19,7 @@ La recepción exige mismo origen, lista cerrada de eventos/propiedades, tamaño 
 1. Aplicar `supabase/migrations/20261012120000_session_analytics.sql` usando la conexión PostgreSQL de servidor.
 2. Generar un secreto aleatorio de al menos 32 bytes. Registrar SHA-256 hexadecimal en `homes_analytics_private.config` y poner el valor original en `ANALYTICS_RPC_KEY` del servidor.
 3. Configurar `NEXT_PUBLIC_SESSION_ANALYTICS=1`, `ADMIN_PANEL_PASSWORD` robusta y `CRON_SECRET` en Vercel Production. Nunca usar NEXT_PUBLIC para secretos.
-4. Desplegar. Vercel ejecuta `/api/analytics/retention` diariamente a las 03:15 UTC con CRON_SECRET. Borra solo eventos de más de 90 días y límites caducados. La ingesta y los informes antiguos también aplican esa retención. El panel nuevo (`homes_analytics_dashboard`) no borra filas.
+4. Desplegar. La retención la hace pg_cron (`analytics-retencion`, cada día a las 02:23 UTC, `homes.analytics_retencion()`): borra eventos de más de 12 meses, lo que promete la política de privacidad. La ingesta limpia sola los límites de peticiones caducados. El panel (`homes_analytics_dashboard`) no borra filas.
 
 Desactivar `NEXT_PUBLIC_SESSION_ANALYTICS` y volver a desplegar detiene la recogida ; mantener la tarea de retención mientras existan datos. No hay backfill de visitas previas.
 

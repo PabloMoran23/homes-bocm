@@ -53,8 +53,8 @@ actualiza la cola ni escribe en Supabase. Revisar `output/municipio-batch/`.
 
 ## Refresco posterior
 
-`refresh-municipios.yml` mantiene su cron cada cuatro horas y procesa hasta
-20 municipios por ejecución. `municipio.schedule.due_plan` enumera todos los
+`refresh-municipios.yml` corre cada dos horas (minuto 41 UTC) en 4 shards de
+hasta 10 municipios cada uno. `municipio.schedule.due_plan` enumera todos los
 manifests, excluye Madrid y los que declaran `schedule.enabled: false`, y prioriza
 los que no tienen `last_ingest_at` en Supabase. No hay que ejecutar un scraper al
 fusionar ni insertar manualmente una entrada en la base de datos.
@@ -64,15 +64,13 @@ no determina la selección de la cola de refresco. Un nuevo manifest habilitado
 queda disponible para la próxima ejecución programada. No marcarlo como publicado
 antes de que termine correctamente su extracción y sync.
 
-El workflow `Municipio post-merge` solo admite ejecución manual; no tiene trigger
-por push. Su publicación inmediata se reserva para una petición explícita y se
-puede lanzar con una lista separada por comas:
+No hay workflow de post-merge (se retiró en diciembre de 2026). La primera
+ingesta la hace el cron **Refresh municipios**. Si hace falta publicar un
+municipio de inmediato, se hace en local, de uno en uno:
 
 ```bash
-gh workflow run municipio-post-merge.yml -f 'slug=slug-uno,slug-dos'
+scripts/post-merge-municipio.sh <slug> [pr-url]
 ```
 
-Ese dispatch ejecuta extracción, validación y publicación a Supabase; no forma
-parte de la integración de PRs. La publicación utiliza el secret del repositorio
-en GitHub Actions. Sus informes individuales quedan como artifacts y solo las
-publicaciones confirmadas actualizan la cola de onboarding.
+Ese script marca la cola, ejecuta el pipeline completo y sincroniza con Supabase
+usando `SUPABASE_DB_URL` del entorno local.

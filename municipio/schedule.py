@@ -1,8 +1,8 @@
 """Cadencia de scrapers municipales: due-queue sobre last_ingest_at.
 
-No lanza los ~240 municipios de golpe (timeout de GitHub Actions y un fallo
-bloquearía el resto). Un cron cada 4 horas elige los más viejos / nunca ingestados
-y corre un lote.
+No lanza todos los municipios de golpe (timeout de GitHub Actions y un fallo
+bloquearía el resto). Un cron cada 2 horas elige los más viejos / nunca ingestados
+y corre un lote pequeño por shard.
 
 Fuente del timestamp: homes.municipio.last_ingest_at (Supabase), no queue.yaml.
 Madrid capital se excluye: tiene refresh-web-data.yml.
@@ -14,9 +14,11 @@ import json
 import math
 import multiprocessing
 import os
+import re
 import signal
 import sys
 import tempfile
+import time
 import zlib
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
@@ -38,6 +40,28 @@ SKIP_SLUGS = {"madrid"}
 # Debe coincidir con db/ingest.py:sync_municipio_output cuando no hay filas.
 EMPTY_OUTPUT_REASON = "sin datos en output/municipios"
 EMPTY_OUTPUT_ERROR = "empty_output: el scraper no devolvió proyectos ni licencias"
+# Límite propio por municipio (manifest: schedule.timeout_minutes), acotado.
+MAX_TIMEOUT_SECONDS = 90 * 60
+# Fallos de red de la web fuente que merecen un segundo intento en la misma corrida.
+TRANSIENT_MARKERS = (
+    "timed out", "timeout reading", "incompleteread", "remote end closed",
+    "connection reset", "connection aborted", "connection refused", "temporarily unavailable",
+    "http error 429", "http error 502", "http error 503", "http error 504",
+    "name or service not known", "temporary failure in name resolution",
+)
+RETRY_WAIT_SECONDS = 45
+# Solo se reintenta si el primer intento fue corto: no repetir scrapes largos.
+RETRY_MAX_FIRST_ATTEMPT_SECONDS = 10 * 60
+# Por debajo de este número de fallos el lote nunca se pone en rojo por
+# proporción: con 1 o 2 municipios por shard, una sola web caída daría 50-100 %.
+MIN_FAILED_FOR_RED = 2
+# Paso que escribe en Supabase: sus errores son de base de datos, no de la web.
+DB_STEP = "sync_supabase"
+_sleep = time.sleep
+# Errores al leer el estado de la cola (last_ingest_at, dead letter). Sin esos
+# datos el plan re-scrapea municipios frescos o reintenta aparcados: se cuenta
+# como error de base de datos de la corrida.
+_LOAD_ERRORS: list[str] = []
 
 
 def _run_worker(slug: str, step: str, result_path: str) -> None:
@@ -150,6 +174,7 @@ def _load_timestamps() -> dict[str, datetime]:
         return fetch_last_ingest_at()
     except Exception as exc:
         print(f"aviso schedule: no se pudo leer last_ingest_at ({exc})", flush=True)
+        _LOAD_ERRORS.append(f"last_ingest_at: {exc}")
         return {}
 
 
@@ -159,9 +184,10 @@ def _load_dead_letters() -> set[str]:
     except Exception:
         return set()
     try:
-        return fetch_dead_letter_slugs()
+        return fetch_dead_letter_slugs(strict=True)
     except Exception as exc:
         print(f"aviso schedule: no se pudo leer la dead letter ({exc})", flush=True)
+        _LOAD_ERRORS.append(f"dead_letter: {exc}")
         return set()
 
 
@@ -249,6 +275,106 @@ def due_plan(
     }
 
 
+def municipio_timeout_seconds(slug: str, default: float) -> float:
+    """Límite del municipio: schedule.timeout_minutes del manifest o el general."""
+    raw = _schedule_config(slug).get("timeout_minutes")
+    try:
+        own = float(raw) * 60 if raw not in (None, "") else 0.0
+    except (TypeError, ValueError):
+        own = 0.0
+    if not math.isfinite(own) or own <= 0:
+        return default
+    return min(max(own, default), max(MAX_TIMEOUT_SECONDS, default))
+
+
+def _is_transient(text: str) -> bool:
+    low = text.lower()
+    if "municipio_timeout" in low:
+        return False
+    return any(marker in low for marker in TRANSIENT_MARKERS)
+
+
+def _scrape_error_text(result: dict[str, Any]) -> str:
+    """Errores de los pasos de scrape; los de escritura en Supabase no cuentan."""
+    return " | ".join(
+        str(payload.get("error"))
+        for name, payload in (result.get("steps") or {}).items()
+        if name != DB_STEP and isinstance(payload, dict) and payload.get("error")
+    )
+
+
+# Errores de base de datos: las clases de psycopg2 de conexión, operación e
+# internas (SQLSTATE 08, 25, 40, 53, 55, 57, XX…) y sus subclases. No entran
+# DataError ni IntegrityError, que son datos mal formados.
+def _is_db_type_name(name: str) -> bool:
+    name = (name or "").strip().rsplit(".", 1)[-1]
+    if not name:
+        return False
+    try:
+        import psycopg2
+        import psycopg2.errors
+    except ImportError:
+        return False
+    cls = getattr(psycopg2.errors, name, None) or getattr(psycopg2, name, None)
+    return isinstance(cls, type) and issubclass(
+        cls, (psycopg2.OperationalError, psycopg2.InterfaceError, psycopg2.InternalError)
+    )
+
+
+def _is_db_exception(exc: BaseException) -> bool:
+    if _is_db_type_name(type(exc).__name__) and type(exc).__module__.split(".")[0] == "psycopg2":
+        return True
+    text = str(exc)
+    # Un timeout del municipio en plena escritura: la base iba lenta o bloqueada.
+    if isinstance(exc, TimeoutError) and f"({DB_STEP})" in text:
+        return True
+    # El worker devuelve sus errores como texto "Tipo: mensaje".
+    match = re.match(r"\s*([A-Za-z_][\w.]*)\s*:", text)
+    return bool(match and _is_db_type_name(match.group(1)))
+
+
+def _sync_db_failure(result: dict[str, Any]) -> bool:
+    """El paso de Supabase falló por la base (no por datos mal formados)."""
+    payload = (result.get("steps") or {}).get(DB_STEP)
+    if not isinstance(payload, dict) or not payload.get("error"):
+        return False
+    if payload.get("type"):
+        return _is_db_type_name(str(payload["type"]))
+    match = re.match(r"\s*([A-Za-z_][\w.]*)\s*:", str(payload["error"]))
+    return bool(match and _is_db_type_name(match.group(1)))
+
+
+def retry_overhead_seconds() -> float:
+    """Lo que puede añadir el segundo intento por encima del límite del municipio."""
+    return RETRY_MAX_FIRST_ATTEMPT_SECONDS + RETRY_WAIT_SECONDS
+
+
+def _attempt(slug: str, step: str, timeout_seconds: float) -> dict[str, Any]:
+    """Un intento acotado y, si falla por red de la fuente, un segundo intento."""
+    started = time.monotonic()
+    try:
+        result = _run_bounded(slug, step, timeout_seconds)
+        failed = _step_errors(result)
+        # Solo se reintenta un fallo de la web fuente: si también falló la
+        # escritura en Supabase, o no se pudo aparcar, no se repite el scrape.
+        db_failed = _sync_db_failure(result) or result.get("dead_letter_error")
+        error_text = _scrape_error_text(result) if failed and not db_failed else ""
+        first_exc: Exception | None = None
+    except Exception as exc:
+        result, first_exc = {}, exc
+        error_text = "" if _is_db_exception(exc) else str(exc)
+    elapsed = time.monotonic() - started
+    if not error_text or not _is_transient(error_text) or elapsed > RETRY_MAX_FIRST_ATTEMPT_SECONDS:
+        if first_exc is not None:
+            raise first_exc
+        return result
+    print(f"  RETRY {slug}: fallo de red de la fuente ({error_text[:160]})", flush=True)
+    _sleep(RETRY_WAIT_SECONDS)
+    result = _run_bounded(slug, step, timeout_seconds)
+    result["retried"] = True
+    return result
+
+
 def shard_of(slug: str, shards: int) -> int:
     return zlib.crc32(slug.encode("utf-8")) % shards
 
@@ -282,9 +408,12 @@ def run_due(
     timeout_seconds: float = DEFAULT_TIMEOUT_SECONDS,
     shard: int = 0,
     shards: int = 1,
+    budget_seconds: float | None = None,
 ) -> dict[str, Any]:
     if not math.isfinite(timeout_seconds) or timeout_seconds <= 0:
         raise ValueError("timeout_seconds must be finite and greater than zero")
+    started = time.monotonic()
+    _LOAD_ERRORS.clear()
     plan = due_plan(
         interval_days=interval_days,
         limit=limit,
@@ -316,16 +445,30 @@ def run_due(
         "results": [],
         "ok": 0,
         "failed": 0,
+        # Municipios con error de base de datos (como mucho uno por municipio)
+        # más errores al leer el estado de la cola: son los graves.
+        "db_errors": 0,
+        # Municipios que no cabían en el presupuesto: van en la siguiente corrida.
+        "deferred": [],
+        "load_errors": list(_LOAD_ERRORS),
     }
     if dry_run:
+        out["db_errors"] = len(out["load_errors"])
         out["status"] = "dry_run"
         return out
 
     for item in plan["picked"]:
         slug = item["slug"]
+        own_timeout = municipio_timeout_seconds(slug, timeout_seconds)
+        # Se reserva también el posible segundo intento.
+        needed = own_timeout + retry_overhead_seconds()
+        if budget_seconds is not None and time.monotonic() - started + needed > budget_seconds:
+            out["deferred"].append(slug)
+            print(f"  DEFER {slug}: no cabe en el tiempo que queda de la corrida", flush=True)
+            continue
         print(f"==> schedule {slug}", flush=True)
         try:
-            result = _run_bounded(slug, step, timeout_seconds)
+            result = _attempt(slug, step, own_timeout)
         except Exception as exc:
             row = {
                 "slug": slug,
@@ -345,7 +488,10 @@ def run_due(
                 row["retry"] = "dead_letter"
             except Exception as park_exc:
                 row["dead_letter_error"] = str(park_exc)
+                row["db_error"] = True
                 print(f"  DLQ FAIL {slug}: {park_exc}", flush=True)
+            if _is_db_exception(exc):
+                row["db_error"] = True
             out["results"].append(row)
             out["failed"] += 1
             print(f"  FAIL {slug}: {exc}", flush=True)
@@ -387,6 +533,8 @@ def run_due(
         }
         if result.get("retry"):
             row["retry"] = result["retry"]
+        if result.get("retried"):
+            row["retried"] = True
         out["results"].append(row)
         if ok:
             try:
@@ -396,7 +544,7 @@ def run_due(
                     slug=slug, operation="salida de la cola de fallos",
                 )
             except Exception as exc:
-                row.update(ok=False, dead_letter_error=str(exc))
+                row.update(ok=False, dead_letter_error=str(exc), db_error=True)
                 out["failed"] += 1
                 print(f"  DLQ FAIL {slug}: {exc}", flush=True)
                 continue
@@ -404,10 +552,62 @@ def run_due(
             print(f"  OK {slug}", flush=True)
         else:
             out["failed"] += 1
+            if not empty_output and _sync_db_failure(result):
+                # La ingesta llegó a Supabase y falló allí (timeout, bloqueo,
+                # solo lectura…): es un problema de la base, no de la web.
+                row["db_error"] = True
             if (park_error := result.get("dead_letter_error")):
                 row["dead_letter_error"] = park_error
+                row["db_error"] = True
                 print(f"  DLQ FAIL {slug}: {park_error}", flush=True)
             print(f"  FAIL {slug}: {errors}", flush=True)
 
+    out["db_errors"] = len(out["load_errors"]) + sum(bool(r.get("db_error")) for r in out["results"])
     out["status"] = "ok" if out["failed"] == 0 else "partial"
     return out
+
+
+def run_should_fail(payload: dict[str, Any], max_fail_ratio: float, *, strict: bool = False) -> bool:
+    """Decide si la corrida sale en rojo.
+
+    Siempre: errores de base de datos, o que todos los elegidos se aplacen sin
+    intentar ninguno. Con ``strict`` (municipios pedidos a mano o --force):
+    cualquier fallo o aplazamiento. En la corrida programada, una web municipal
+    caída es normal: rojo solo si fallan al menos MIN_FAILED_FOR_RED y más de
+    la proporción tolerada del lote.
+    """
+    if payload.get("db_errors"):
+        return True
+    failed = int(payload.get("failed", 0))
+    attempted = int(payload.get("ok", 0)) + failed
+    deferred = len(payload.get("deferred") or [])
+    if deferred and not attempted:
+        return True
+    if strict or max_fail_ratio >= 1.0:
+        return bool(failed or (strict and deferred))
+    if failed < MIN_FAILED_FOR_RED:
+        return False
+    return failed / attempted > max_fail_ratio
+
+
+def step_summary_markdown(payload: dict[str, Any]) -> str:
+    lines = [
+        f"**Refresh municipios** · shard {payload.get('plan', {}).get('shard', 0)}: "
+        f"{payload.get('ok', 0)} bien, {payload.get('failed', 0)} con fallo, "
+        f"{len(payload.get('deferred') or [])} aplazados, {payload.get('db_errors', 0)} errores de base de datos",
+        "",
+    ]
+    for row in payload.get("results") or []:
+        if row.get("ok"):
+            continue
+        reason = row.get("error") or ", ".join(row.get("failed_steps") or [])
+        tag = " (base de datos)" if row.get("db_error") else ""
+        lines.append(f"- `{row.get('slug')}`{tag}: {str(reason)[:200]}")
+    if payload.get("deferred"):
+        lines.append(f"- Aplazados a la siguiente corrida: {', '.join(payload['deferred'])}")
+    for err in payload.get("load_errors") or []:
+        lines.append(f"- Error al leer el estado de la cola: {str(err)[:200]}")
+    skipped = [s for s in payload.get("plan", {}).get("skipped") or [] if s.get("reason") == "dead_letter"]
+    if skipped:
+        lines.append(f"- En la cola de fallos (no se intentan): {', '.join(s['slug'] for s in skipped)}")
+    return "\n".join(lines) + "\n"

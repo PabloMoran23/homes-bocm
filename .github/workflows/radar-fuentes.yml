@@ -8,8 +8,9 @@ name: Radar · fuentes externas
 on:
   workflow_dispatch:
   schedule:
-    # Todos los días a las 04:40 UTC, después del refresco de licencias (03:17).
-    - cron: "40 4 * * *"
+    # Todos los días a las 05:53 UTC: después del refresco de licencias (03:17)
+    # y lejos de los snapshots de pg_cron (:07, :15, :37) y de la cortesía (04:09).
+    - cron: "53 5 * * *"
 
 permissions:
   contents: read

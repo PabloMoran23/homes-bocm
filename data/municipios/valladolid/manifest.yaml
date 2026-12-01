@@ -43,3 +43,6 @@ geometry:
   validation:
     # El filtro por nombre del IGN no devuelve el término municipal.
     ign_national_code: "34074747186"
+schedule:
+  # Scrape largo: límite propio por municipio (Refresh municipios).
+  timeout_minutes: 75
