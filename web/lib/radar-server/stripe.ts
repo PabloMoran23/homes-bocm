@@ -102,7 +102,7 @@ function portalConfiguration(origin: string) {
     config = (async () => {
       const api = stripe();
       const all = await planPrices();
-      const version = 'v2';
+      const version = 'v3';
       for await (const existing of api.billingPortal.configurations.list({active: true, limit: 100})) {
         if (existing.metadata?.radar_origin === origin && existing.metadata?.radar_version === version) return existing.id;
       }
@@ -122,7 +122,9 @@ function portalConfiguration(origin: string) {
             cancellation_reason: {enabled: true, options: ['too_expensive', 'missing_features', 'unused', 'switched_service', 'other']},
           },
           subscription_update: {
-            enabled: true, default_allowed_updates: ['price'], proration_behavior: 'create_prorations',
+            // Subir de plan se cobra en el acto (con «create_prorations» la diferencia quedaba
+            // pendiente hasta la renovación y no se cobraba si cancelaba antes).
+            enabled: true, default_allowed_updates: ['price'], proration_behavior: 'always_invoice',
             products: RADAR_PAID_PLANS.map(plan => {
               const {product} = all[plan].mensual;
               return {product: typeof product === 'string' ? product : product.id, prices: BILLING_INTERVALS.map(interval => all[plan][interval].id)};
@@ -157,15 +159,24 @@ const STATUS: Partial<Record<Stripe.Subscription.Status, RadarAccount['estado']>
   canceled: 'cancelada', incomplete_expired: 'cancelada', paused: 'impago',
 };
 
+/** Días que se mantiene el plan mientras Stripe reintenta un cobro fallido. */
+const PAYMENT_GRACE_DAYS = 10;
+
 /** Copia el estado de una suscripción de Stripe en la cuenta del radar. */
 export async function syncSubscription(userId: string, subscription: Stripe.Subscription) {
-  const item = subscription.items.data[0];
+  const item = subscription.items.data[0] as (Stripe.SubscriptionItem & {current_period_end?: number; current_period_start?: number}) | undefined;
   const plan = await planFromPrice(item?.price);
-  // Si Stripe la da de baja por impago, el acceso acaba ya y no al final del periodo sin pagar.
-  const unpaidEnd = subscription.status === 'canceled' && subscription.cancellation_details?.reason === 'payment_failed'
-    ? subscription.ended_at ?? Math.floor(Date.now() / 1000) : null;
-  const periodEnd = unpaidEnd ?? (item as Stripe.SubscriptionItem & {current_period_end?: number})?.current_period_end
-    ?? (subscription as Stripe.Subscription & {current_period_end?: number}).current_period_end;
+  const legacy = subscription as Stripe.Subscription & {current_period_end?: number; current_period_start?: number};
+  const start = item?.current_period_start ?? legacy.current_period_start;
+  const now = Math.floor(Date.now() / 1000);
+  // El periodo de una renovación fallida no está pagado: el acceso no puede durar hasta su final.
+  //  - past_due (Stripe reintenta): unos días de gracia desde el inicio del periodo impagado;
+  //  - unpaid / paused, o cancelada por impago: se acaba ya.
+  const unpaidNow = ['unpaid', 'paused'].includes(subscription.status)
+    || (subscription.status === 'canceled' && subscription.cancellation_details?.reason === 'payment_failed');
+  const grace = subscription.status === 'past_due' && start ? start + PAYMENT_GRACE_DAYS * 86400 : null;
+  const periodEnd = unpaidNow ? (subscription.ended_at ?? now)
+    : grace ?? item?.current_period_end ?? legacy.current_period_end;
   const estado = STATUS[subscription.status];
   if (subscription.status === 'incomplete') return;
   const updated = await adminRpc<RadarAccount>('radar_cuenta_suscripcion', {p_user: userId, p: {
@@ -174,6 +185,9 @@ export async function syncSubscription(userId: string, subscription: Stripe.Subs
     periodoFin: periodEnd ? new Date(periodEnd * 1000).toISOString() : null,
     stripeCustomerId: typeof subscription.customer === 'string' ? subscription.customer : subscription.customer.id,
     stripeSubscriptionId: subscription.status === 'canceled' ? null : subscription.id,
+    // La base ignora una suscripción que no es la guardada (p. ej. un webhook tardío
+    // o un enlace de pago antiguo de una suscripción ya cancelada).
+    suscripcion: subscription.id,
   }});
   return updated ? adaptZones(userId, updated) : updated;
 }
@@ -212,12 +226,20 @@ async function customerFor(account: RadarAccount) {
 export async function startPlan(account: RadarAccount, plan: RadarPaidPlanId, interval: BillingInterval, origin: string): Promise<{url: string} | {changed: true}> {
   const api = stripe();
   const [price, vat] = await Promise.all([planPrices().then(all => all[plan][interval]), vatTaxRate()]);
-  if (account.stripeSubscriptionId) {
-    const current = await api.subscriptions.retrieve(account.stripeSubscriptionId);
+  // Una sola suscripción por cliente: si ya hay una en curso (aunque la cuenta no la
+  // tenga guardada, p. ej. otra pestaña), se cambia esa en vez de abrir otro pago.
+  const customerId = account.stripeCustomerId;
+  const live = account.stripeSubscriptionId ? await api.subscriptions.retrieve(account.stripeSubscriptionId)
+    : customerId ? (await api.subscriptions.list({customer: customerId, status: 'all', limit: 20})).data
+      .find(item => ['active', 'trialing', 'past_due'].includes(item.status)) ?? null
+    : null;
+  if (live) {
+    const current = live;
     if (!['canceled', 'incomplete_expired'].includes(current.status)) {
       const updated = await api.subscriptions.update(current.id, {
         items: [{id: current.items.data[0].id, price: price.id}],
-        proration_behavior: 'create_prorations',
+        // Se cobra (o abona) la diferencia en el acto.
+        proration_behavior: 'always_invoice',
         cancel_at_period_end: false,
         default_tax_rates: [vat],
       });
@@ -226,8 +248,15 @@ export async function startPlan(account: RadarAccount, plan: RadarPaidPlanId, in
     }
   }
   const customer = await customerFor(account);
-  // La prueba de 14 días es solo para quien no ha tenido nunca una suscripción.
-  const previous = await api.subscriptions.list({customer, status: 'all', limit: 1});
+  // Un pago a medias en otra pestaña se anula: así no quedan dos suscripciones con dos pruebas.
+  for await (const open of api.checkout.sessions.list({customer, status: 'open', limit: 20})) {
+    await api.checkout.sessions.expire(open.id).catch(() => undefined);
+  }
+  // La prueba de 14 días es una por cliente: también cuenta una cuenta anterior con el mismo
+  // correo (borrada y vuelta a crear), que en Stripe es otro cliente.
+  const sameEmail = (await api.customers.list({email: account.email, limit: 10})).data.map(item => item.id);
+  const hadSubscription = async (id: string) => (await api.subscriptions.list({customer: id, status: 'all', limit: 1})).data.length > 0;
+  const previous = {data: (await Promise.all([...new Set([customer, ...sameEmail])].map(hadSubscription))).filter(Boolean)};
   const session = await api.checkout.sessions.create({
     mode: 'subscription',
     customer,

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useCallback, useEffect, useId, useState } from "react";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { SiteLogo } from "@/components/SiteLogo";
 import { editionLabel, isPublicEdition } from "@/lib/edition";
 import { DASHBOARD } from "@/lib/ui-labels";
@@ -78,12 +78,22 @@ function MenuIcon({ open }: { open: boolean }) {
 function AccountMenu({ mobile = false, onNavigate }: { mobile?: boolean; onNavigate?: () => void }) {
   const { user, ready, tier, paid } = useTier();
   const [open, setOpen] = useState(false);
+  const menuRef = useRef<HTMLDivElement>(null);
 
+  // Se cierra con Escape o al pulsar fuera (una capa fija no cubriría toda la página:
+  // la cabecera usa backdrop-filter y recorta a sus hijos «fixed»).
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    const onPointer = (e: PointerEvent) => {
+      if (menuRef.current && !menuRef.current.contains(e.target as Node)) setOpen(false);
+    };
     document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
+    document.addEventListener("pointerdown", onPointer);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.removeEventListener("pointerdown", onPointer);
+    };
   }, [open]);
 
   if (!ready) return <span className={mobile ? "block h-11" : "inline-block h-9 w-24"} aria-hidden />;
@@ -118,7 +128,7 @@ function AccountMenu({ mobile = false, onNavigate }: { mobile?: boolean; onNavig
   }
 
   return (
-    <div className="relative">
+    <div className="relative" ref={menuRef}>
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
@@ -131,7 +141,6 @@ function AccountMenu({ mobile = false, onNavigate }: { mobile?: boolean; onNavig
       </button>
       {open ? (
         <>
-          <button type="button" aria-label="Cerrar menú de cuenta" className="fixed inset-0 z-40 cursor-default" onClick={() => setOpen(false)} />
           <div role="menu" className="absolute right-0 z-50 mt-2 w-60 rounded-2xl border border-[var(--portal-paper-deep)] bg-[var(--portal-paper)] p-2 shadow-xl">
             <p className="truncate px-3 pb-2 pt-1 text-xs text-slate-500" title={email}>{email}</p>
             {items}
@@ -251,7 +260,8 @@ export function NavBar() {
                   <li key={href}>
                     <Link
                       href={href}
-                            className={linkClass(active, true)}
+                      onClick={close}
+                      className={linkClass(active, true)}
                       aria-current={active ? "page" : undefined}
                     >
                       {label}

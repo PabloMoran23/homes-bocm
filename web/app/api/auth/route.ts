@@ -32,19 +32,18 @@ function confirmLink(request: Request, token: string, type: Kind, next: string) 
 
 type Account = {id: string; confirmed: boolean; methods: string[]};
 
-/** Cuenta asociada al correo (id, si está confirmada y sus métodos: 'email', 'google'…) o null. */
+/**
+ * Cuenta asociada al correo (id, si está confirmada y sus métodos: 'email', 'google'…) o null.
+ * Por correo exacto (la API de administración busca por subcadena y pagina). Quien
+ * entró con Google y luego puso contraseña también puede entrar con ella.
+ */
 async function lookup(email: string): Promise<Account | null> {
-  const base = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const key = process.env.SUPABASE_SERVICE_ROLE_KEY!;
-  const url = `${base}/auth/v1/admin/users?per_page=50&filter=${encodeURIComponent(email)}`;
-  const response = await fetch(url, {headers: {apikey: key, authorization: `Bearer ${key}`}, signal: AbortSignal.timeout(15_000), cache: 'no-store'});
-  if (!response.ok) throw new Error(`admin/users ${response.status}`);
-  type AdminUser = {id: string; email?: string; email_confirmed_at?: string | null; app_metadata?: {providers?: string[]}; identities?: {provider: string}[]};
-  const {users = []} = await response.json() as {users?: AdminUser[]};
-  const user = users.find(candidate => candidate.email?.toLowerCase() === email);
+  const {data, error} = await radarAdmin().rpc('radar_usuario_por_correo', {p_email: email});
+  if (error) throw error;
+  const user = data as {id: string; confirmed: boolean; providers: string[]; password: boolean} | null;
   if (!user) return null;
-  const methods = user.app_metadata?.providers || user.identities?.map(identity => identity.provider) || [];
-  return {id: user.id, confirmed: Boolean(user.email_confirmed_at), methods: methods.length ? methods : ['email']};
+  const methods = [...new Set([...(user.providers || []), ...(user.password ? ['email'] : [])])];
+  return {id: user.id, confirmed: user.confirmed, methods: methods.length ? methods : ['email']};
 }
 
 /**
@@ -54,8 +53,8 @@ async function lookup(email: string): Promise<Account | null> {
  * - `consultar`: primer paso del acceso («correo primero», como Google o Airbnb).
  *   Dice si el correo tiene cuenta, si está confirmada y cómo se entra.
  * - `registro`: alta con contraseña. Si la cuenta existe sin confirmar (alta a
- *   medias), se fija la contraseña nueva y se reenvía la confirmación: nadie se
- *   queda bloqueado por haber olvidado la clave que puso. Solo vale el último enlace.
+ *   medias), se manda un enlace para activarla y elegir contraseña: nadie se queda
+ *   bloqueado y nadie puede fijar la contraseña de otro. Solo vale el último enlace.
  * - `recuperar`: enlace para elegir contraseña. También confirma el correo si
  *   estaba pendiente.
  */
@@ -99,9 +98,13 @@ export async function POST(request: Request) {
         return Response.json({ok: true, delivered});
       }
       if (account) {
-        // Alta a medias: Supabase no cambia la contraseña al repetir el alta, así que se fija aquí.
-        const updated = await admin.updateUserById(account.id, {password});
-        if (updated.error) throw updated.error;
+        // Alta a medias: nunca se cambia la contraseña desde una petición sin sesión (cualquiera
+        // podría fijarla antes de que el dueño confirme). Se le manda un enlace que confirma el
+        // correo y le deja elegir la contraseña a quien de verdad lo recibe.
+        const recovery = await admin.generateLink({type: 'recovery', email});
+        if (recovery.error || !recovery.data.properties?.hashed_token) throw recovery.error || new Error('Sin token');
+        const {delivered} = await sendRadarMail(accountMail('activate', email, confirmLink(request, recovery.data.properties.hashed_token, 'recovery', next)));
+        return Response.json({ok: true, delivered, activate: true});
       }
       const signup = await admin.generateLink({type: 'signup', email, password});
       if (signup.error || !signup.data.properties?.hashed_token) throw signup.error || new Error('Sin token');

@@ -70,6 +70,8 @@ def publicar(con, ids, nuevas, inicial):
     for i in range(0, len(ids), 2000):
         tx(con, lambda cur, lote=ids[i:i + 2000]: cur.execute("SELECT homes.radar_etiquetar(%s)", (lote,)), '2min')
     if inicial and nuevas:
+        # Referencia de avisos para todas las filas de la carga inicial (aunque una carga
+        # anterior a medias ya las hubiera escrito): así nunca avisan como nuevas.
         for i in range(0, len(nuevas), 2000):
             tx(con, lambda cur, lote=nuevas[i:i + 2000]: cur.execute("""
                 INSERT INTO homes.radar_estado (proyecto_id, reglas, etapa, hito, hito_fecha, viviendas, superficie_m2, tiene_promotor)
@@ -92,6 +94,11 @@ def main():
     a = ap.parse_args()
 
     con = psycopg2.connect(db_url())
+    # Sin carga inicial previa, el modo diario daría por nuevas todas las fichas y avisaría de todas.
+    if not a.inicial and not a.seco:
+        hay = tx(con, lambda cur: (cur.execute("SELECT EXISTS (SELECT 1 FROM homes.radar_licencia WHERE licencia_id IS NULL)"), cur.fetchone()[0])[1])
+        if not hay:
+            raise SystemExit('No hay carga inicial de fuentes externas: ejecuta primero con --inicial.')
     munis = tx(con, Municipios)
     filas = []
     if a.fuente in ('valencia', 'todas'):
@@ -112,8 +119,12 @@ def main():
     if a.volcar:
         json.dump(filas, open(a.volcar, 'w'), ensure_ascii=False, default=str, indent=0)
     ids, nuevas = subir(con, filas, a.inicial, a.seco)
-    if ids and not a.seco:
-        publicar(con, ids, nuevas, a.inicial)
+    if a.inicial and not a.seco:
+        # En la carga inicial, la referencia y las etiquetas cubren todas las filas de la carga.
+        todas = [f['id'] for f in filas]
+        publicar(con, todas, todas, True)
+    elif ids and not a.seco:
+        publicar(con, ids, nuevas, False)
     con.close()
 
 

@@ -21,6 +21,13 @@ export const AUTH_PAGES = ['/entrar', '/registro'] as const;
 /** Solo rutas internas: evita redirecciones abiertas a otros dominios. */
 export function safeNext(value: string | null | undefined, fallback = '/radar') {
   if (!value || !value.startsWith('/') || value.startsWith('//') || value.startsWith('/\\')) return fallback;
+  // El navegador ignora tabuladores y saltos de línea al leer una URL: «/\t/otro.com» acabaría en otro dominio.
+  if (/[\u0000-\u001F\u007F\s\\]/.test(value)) return fallback;
+  try {
+    if (new URL(value, 'https://homes.local').origin !== 'https://homes.local') return fallback;
+  } catch {
+    return fallback;
+  }
   if (AUTH_PAGES.some(page => matches(value.split('?')[0], page))) return fallback;
   return value.slice(0, 500);
 }

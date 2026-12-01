@@ -72,7 +72,8 @@ let client: SupabaseClient | null | undefined;
 function radarClient() {
   if (client !== undefined) return client;
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const key = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  // Solo con la clave de servicio: las funciones del radar ya no aceptan la clave pública.
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
   client = url && key ? createClient(url, key, {
     auth: {persistSession: false, autoRefreshToken: false},
     global: {fetch: (input, init) => fetch(input, {...init, signal: init?.signal ? AbortSignal.any([init.signal, AbortSignal.timeout(RADAR_TIMEOUT_MS)]) : AbortSignal.timeout(RADAR_TIMEOUT_MS)})},
@@ -290,6 +291,12 @@ async function loadOptions(): Promise<RadarCatalogInfo> {
 /** Restricciones del plan que se suman a la consulta (zona contratada). */
 export type RadarAccessQuery = Record<string, unknown>;
 
+/** Ids que encajan con unos filtros (avisos): sin tarjetas ni recuentos. */
+export async function radarMatchingIds(filters: RadarFilters, access: RadarAccessQuery): Promise<string[]> {
+  const data = await rpc<{ids: string[]}>('radar_buscar', {p: toQuery(filters, {...access, soloIds: true})});
+  return data.ids || [];
+}
+
 export async function radarSearch(filters: RadarFilters, sort: RadarSort, page: number, map: boolean, followed: string[], access: RadarAccessQuery = {}): Promise<RadarSearchPage> {
   const data = await rpc<SearchResponse>('radar_buscar', {
     p: toQuery(filters, {orden: SORT[sort], pagina: page, porPagina: 25, mapa: map, ...(filters.followed ? {ids: followed} : {}), ...access}),
@@ -346,6 +353,8 @@ export function redactOpportunity(o: RadarOpportunity): RadarOpportunity {
     homesText: null, surface: null, promoter: null, builder: null, link: null,
     events: o.events.slice(0, 1).map(event => ({...event, url: '', text: ''})),
     records: o.records.map(record => ({...record, url: null})),
+    // El tipo de cambio se ve; el dato nuevo (viviendas, superficie…) no.
+    change: o.change ? {...o.change, detail: {}} : o.change,
     locked: true,
   };
 }

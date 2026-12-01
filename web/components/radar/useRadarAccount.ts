@@ -46,6 +46,7 @@ export function useRadarAccount() {
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
   const [limitHit, setLimitHit] = useState(false);
+  const [loadFailed, setLoadFailed] = useState(false);
   const token = sessionUser?.id || null;
   const sequence = useRef(0);
 
@@ -55,9 +56,9 @@ export function useRadarAccount() {
       const response = await radarFetch('/api/radar/cuenta');
       if (!response.ok) throw new Error();
       const next = await response.json() as Snapshot;
-      if (version === sequence.current) setSnapshot(next);
+      if (version === sequence.current) {setSnapshot(next); setLoadFailed(false); setError('');}
     } catch {
-      if (version === sequence.current) setError('No se pudo cargar tu cuenta.');
+      if (version === sequence.current) {setLoadFailed(true); setError('No se pudo cargar tu cuenta.');}
     }
   }, []);
 
@@ -102,7 +103,9 @@ export function useRadarAccount() {
   };
 
   return {
-    ready: sessionReady && snapshot !== null,
+    // Listo también si falló la carga: la página enseña el error y «Reintentar».
+    ready: sessionReady && (snapshot !== null || loadFailed),
+    loadFailed,
     configured: snapshot?.configured || {accounts: false, mail: false, payments: false},
     user: account ? {email: account.email} : null,
     account,
@@ -149,6 +152,8 @@ export function useRadarAccount() {
         const result = await response.json() as {url?: string; changed?: boolean};
         if (result.url) window.location.assign(result.url);
         else {await load(); setMessage('Plan cambiado.');}
+      } catch {
+        setError('No se pudo conectar con el pago. Revisa tu conexión e inténtalo de nuevo.');
       } finally {setBusy(false);}
     },
     async portal() {
@@ -157,13 +162,19 @@ export function useRadarAccount() {
         const response = await radarFetch('/api/radar/pago', {method: 'POST', body: JSON.stringify({action: 'portal'})});
         if (!response.ok) {setError((await readError(response)).message); return;}
         window.location.assign((await response.json() as {url: string}).url);
+      } catch {
+        setError('No se pudo conectar con el pago. Revisa tu conexión e inténtalo de nuevo.');
       } finally {setBusy(false);}
     },
     async confirmPayment(sessionId: string | null) {
-      const response = await radarFetch('/api/radar/pago', {method: 'POST', body: JSON.stringify(sessionId ? {action: 'confirm', sessionId} : {action: 'refresh'})});
-      await load();
-      if (response.ok) setMessage(sessionId ? 'Pago confirmado: tu plan ya está activo.' : 'Facturación actualizada.');
-      else setError((await readError(response)).message);
+      try {
+        const response = await radarFetch('/api/radar/pago', {method: 'POST', body: JSON.stringify(sessionId ? {action: 'confirm', sessionId} : {action: 'refresh'})});
+        await load();
+        if (response.ok) setMessage(sessionId ? 'Pago confirmado: tu plan ya está activo.' : 'Facturación actualizada.');
+        else setError((await readError(response)).message);
+      } catch {
+        setError('No se pudo comprobar el pago. Recarga la página en un momento.');
+      }
     },
   };
 }

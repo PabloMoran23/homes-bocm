@@ -15,9 +15,11 @@ def db_url():
     url = os.environ.get('SUPABASE_DB_URL')
     if url:
         return url
-    for linea in open(os.path.join(RAIZ, '.env')):
-        if linea.startswith('SUPABASE_DB_URL='):
-            return linea.split('=', 1)[1].strip().strip('"')
+    ruta = os.path.join(RAIZ, '.env')
+    if os.path.exists(ruta):
+        for linea in open(ruta):
+            if linea.startswith('SUPABASE_DB_URL='):
+                return linea.split('=', 1)[1].strip().strip('"')
     raise SystemExit('Falta SUPABASE_DB_URL')
 
 

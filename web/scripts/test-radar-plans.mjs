@@ -183,6 +183,21 @@ search = await call({action: 'search', filters: {...EMPTY_FILTERS, minHomes: '50
 assert.equal(globalThis.__radarTest.searchCalls.at(-1)[0].minHomes, '50', 'profesional conserva filtros avanzados');
 assert.deepEqual(globalThis.__radarTest.searchCalls.at(-1)[5], {zonaMunicipios: ['getafe'], zonaDistritos: ['chamberi']}, 'la búsqueda se limita a su zona');
 
+// Profesional sin zona elegida: nada completo y sin exportar (no ve toda España).
+current = stored('profesional', [], {zonas: []});
+assert.ok(locked((await call({action: 'detail', id: 'p1'})).body), 'profesional sin zona: ficha resumida');
+assert.equal((await call({action: 'export', filters: EMPTY_FILTERS})).status, 403, 'profesional sin zona: sin exportación');
+search = await call({action: 'search', filters: EMPTY_FILTERS, map: true});
+assert.ok(search.body.rows.every(o => o.locked), 'profesional sin zona: resultados resumidos');
+
+// Redirecciones tras entrar: solo rutas propias.
+const {safeNext} = await import('../lib/auth/routes.ts');
+for (const bad of ['//evil.com', '/\\evil.com', '/\t/evil.com', '/\n/evil.com', 'https://evil.com', '/%09/evil.com'.replace('%09', '\t')]) {
+  assert.equal(safeNext(bad), '/radar', `safeNext rechaza ${JSON.stringify(bad)}`);
+}
+assert.equal(safeNext('/radar?o=abc'), '/radar?o=abc');
+assert.equal(safeNext('/cuenta'), '/cuenta');
+
 // Miembro de un equipo: hereda Equipo, todo completo en toda España.
 current = stored('gratis', [], {equipo: owner('equipo')});
 assert.ok(full((await call({action: 'detail', id: 'p5'})).body), 'miembro de Equipo: ficha completa en toda España');

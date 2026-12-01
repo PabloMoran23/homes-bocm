@@ -452,7 +452,9 @@ export function RadarApp() {
 
   function runSearch(next: Partial<RadarFilters>, keepZone = false) {
     setPage(1);
-    setFilters(current => ({...EMPTY_FILTERS, ...(keepZone ? {province: current.province, municipality: current.municipality} : {}), ...next}));
+    // Una búsqueda guardada con filtros que el plan ya no incluye se lanza sin ellos (como hace el servidor).
+    const usable = plan.advancedFilters ? next : Object.fromEntries(Object.entries(next).filter(([key]) => !(ADVANCED_FILTERS as readonly string[]).includes(key)));
+    setFilters(current => ({...EMPTY_FILTERS, ...(keepZone ? {province: current.province, municipality: current.municipality} : {}), ...usable}));
     setView('Explorador');
     setMap(false);
     setSelected([]);
@@ -688,7 +690,8 @@ export function RadarApp() {
 
       <p className={styles.footnote}>Fichas elaboradas a partir de boletines oficiales, sedes municipales e investigación documental de Homes. Cada cifra enlaza a su fuente en la ficha. Varios registros pueden corresponder a una misma operación.</p>
 
-      {openId && opportunity && <RadarDetails key={opportunity.id} opportunity={opportunity}
+      {/* Sin sesión no se abre la ficha (taparía el acceso); el enlace ?o= se conserva para después de entrar. */}
+      {openId && opportunity && (ws.account || !ws.accountsEnabled) && <RadarDetails key={opportunity.id} opportunity={opportunity}
         loading={!detail} query={view === 'Explorador' ? filters.query : ''}
         item={items[opportunity.id]} disabled={disabled} feedback={ws.error || ws.message}
         onUnlock={() => {openDetails(null); showPlans();}} signedIn={Boolean(ws.account)} onSignIn={() => ws.signIn()}

@@ -20,12 +20,13 @@ function authorized(request: Request) {
 export async function GET(request: Request) {
   if (!authorized(request)) return Response.json({error: 'No autorizado'}, {status: 401});
   const force = new URL(request.url).searchParams.get('forzar') === '1';
-  try {
-    const computed = await computeAlerts();
-    const sent = await deliverAlerts(appOrigin(request), force);
-    return Response.json({computed, sent});
-  } catch (error) {
+  // Cada paso por separado: si el cálculo falla, los resúmenes pendientes salen igual.
+  const failure = (error: unknown) => {
     console.error('[radar cron avisos]', error);
-    return Response.json({error: error instanceof Error ? error.message : 'Error'}, {status: 500});
-  }
+    return {error: error instanceof Error ? error.message : 'Error'};
+  };
+  const computed = await computeAlerts().catch(failure);
+  const sent = await deliverAlerts(appOrigin(request), force).catch(failure);
+  const failed = 'error' in computed || (!Array.isArray(sent) && 'error' in sent);
+  return Response.json({computed, sent}, {status: failed ? 500 : 200});
 }

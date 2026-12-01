@@ -23,7 +23,7 @@ function layout(title: string, body: string, footer: string, brand = 'Homes Rada
 </td></tr></table></body></html>`;
 }
 
-type AccountMailKind = 'signup' | 'recovery' | 'existing';
+type AccountMailKind = 'signup' | 'recovery' | 'existing' | 'activate';
 
 const ACCOUNT_COPY: Record<AccountMailKind, {subject: string; title: string; text: string; button: string; note: string}> = {
   signup: {
@@ -35,6 +35,11 @@ const ACCOUNT_COPY: Record<AccountMailKind, {subject: string; title: string; tex
     subject: 'Elige tu contraseña de Homes Urbanismo', title: 'Elige una contraseña nueva',
     text: 'Pulsa el botón para poner una contraseña nueva. El enlace solo sirve una vez.',
     button: 'Elegir contraseña', note: 'Si no lo has pedido tú, ignora este correo: tu contraseña no cambia.',
+  },
+  activate: {
+    subject: 'Termina de crear tu cuenta de Homes Urbanismo', title: 'Termina de crear tu cuenta',
+    text: 'Ya habías empezado a crear una cuenta con este correo. Pulsa el botón para activarla y elegir tu contraseña. El enlace solo sirve una vez.',
+    button: 'Activar y elegir contraseña', note: 'Si no has sido tú, ignora este correo: no se activa nada.',
   },
   existing: {
     subject: 'Ya tienes cuenta en Homes Urbanismo', title: 'Ya tienes una cuenta con este correo',

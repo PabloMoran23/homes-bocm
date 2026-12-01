@@ -1,7 +1,7 @@
 import {radarDetail, radarExport, radarOptions, radarRecords, radarSearch, redactOpportunity} from '@/lib/radar-live';
 import {basicFilters, readFilters, radarCsv, type RadarAccess, type RadarOpportunity, type RadarSort} from '@/lib/radar';
 import {adminRpc} from '@/lib/radar-server/admin';
-import {allowedScope, getViewer, isShowcase, zoneQuery, zonesForPlan, type RadarViewer} from '@/lib/radar-server/account';
+import {allowedScope, getViewer, isShowcase, missingZone, zoneQuery, zonesForPlan, type RadarViewer} from '@/lib/radar-server/account';
 
 export const runtime = 'nodejs';
 
@@ -14,8 +14,10 @@ function validIds(value: unknown): string[] {
 
 /** Una ficha está dentro de la zona contratada (o el plan no restringe zona). */
 function inZone(viewer: RadarViewer, o: RadarOpportunity) {
+  if (viewer.plan.zone.type === 'nacional') return true;
+  // Un plan por zona sin zona elegida no ve nada completo hasta que la elija.
   const zones = viewer.account ? zonesForPlan(viewer.plan, viewer.account.zonas) : [];
-  if (viewer.plan.zone.type === 'nacional' || !zones.length) return true;
+  if (!zones.length) return false;
   return zones.some(zone => zone.type === 'provincia' ? zone.value === o.province
     : zone.type === 'distrito' ? zone.value === o.districtKey : zone.value === o.municipalityKey);
 }
@@ -74,13 +76,16 @@ export async function POST(request: Request) {
     const filters = viewer.plan.advancedFilters ? requestedFilters : basicFilters(requestedFilters);
     if (!filters) return Response.json({error: 'Filtros inválidos.'}, {status: 400});
     const followed = validIds(input.followed);
-    const sort: RadarSort = SORTS.includes(input.sort) ? input.sort : 'date';
+    // Sin fichas completas no se ordena por cifras que no se ven.
+    const allowedSorts: RadarSort[] = viewer.plan.fullCards ? SORTS : ['date', 'title'];
+    const sort: RadarSort = allowedSorts.includes(input.sort) ? input.sort : 'date';
     const scope = allowedScope(viewer, filters.alcance);
     const zone = zoneQuery(viewer);
     const query = {...filters, alcance: scope};
 
     if (input.action === 'export') {
       if (!viewer.plan.exportRows) return Response.json({error: 'La exportación está incluida desde el plan Profesional.', code: 'plan_limit'}, {status: 403});
+      if (missingZone(viewer)) return Response.json({error: 'Elige tu zona en Mi cuenta para exportar.', code: 'zone_required'}, {status: 403});
       const rows = await radarExport(query, sort, followed, zone || {}, viewer.plan.exportRows);
       return new Response(radarCsv(rows, {}), {
         headers: {'Content-Type': 'text/csv; charset=utf-8', 'Content-Disposition': 'attachment; filename="homes-radar.csv"'},
@@ -103,9 +108,12 @@ export async function POST(request: Request) {
       scope,
       scopeLimited: scope !== filters.alcance,
     };
+    const fullView = viewer.plan.fullCards && !missingZone(viewer);
     return Response.json({
       ...result,
       rows: result.rows.map(row => present(viewer, row, mine)),
+      // Los puntos del mapa no llevan cifras si el plan no las incluye.
+      points: fullView ? result.points : (result.points || []).map(point => ({...point, homes: null})),
       // El escaparate no recorre páginas: muestra cuántas hay, no su contenido.
       page: showcase ? 1 : result.page,
       access,

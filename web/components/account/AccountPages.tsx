@@ -108,7 +108,8 @@ export function AccountPage() {
           <PrivacyPanel email={account.account.email} hasSubscription={account.account.subscribedPlan !== 'gratis' && account.account.hasBilling && account.account.status !== 'cancelada'}
             teamMembers={account.team?.canManage ? account.team.members.length : 0} />
         </>
-        : <div className={styles.empty}><h3>No hemos podido cargar tu cuenta</h3><p>{account.error || 'Vuelve a entrar.'}</p><a href="/entrar?next=/cuenta">Entrar</a></div>}
+        : <div className={styles.empty}><h3>No hemos podido cargar tu cuenta</h3><p>{account.error || 'Vuelve a entrar.'}</p>{account.loadFailed ? <button type="button" className={styles.primary} onClick={() => void account.reload()}>Reintentar</button>
+          : <a href="/entrar?next=/cuenta">Entrar</a>}</div>}
     </div>
   );
 }

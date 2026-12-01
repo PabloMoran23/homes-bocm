@@ -31,7 +31,8 @@ export function TierProvider({children}: {children: React.ReactNode}) {
     fetch('/api/radar/cuenta', {signal: controller.signal})
       .then(response => response.ok ? response.json() : null)
       .then((body: {account?: {plan?: TierId}} | null) => setPlan({user: userId, tier: body?.account?.plan || 'gratis'}))
-      .catch(() => {});
+      // Sin respuesta (red): se trata como gratis para que la barra no se quede vacía.
+      .catch(error => {if (error?.name !== 'AbortError') setPlan({user: userId, tier: 'gratis'});});
     return () => controller.abort();
   }, [userId]);
 

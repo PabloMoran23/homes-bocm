@@ -4,7 +4,7 @@ import {GOOGLE_ENABLED} from '@/lib/auth/routes';
 import {useEffect, useState} from 'react';
 import {EMPTY_FILTERS, type RadarCatalogInfo, type RadarFilters} from '@/lib/radar';
 import {
-  ALERT_FREQUENCIES, ALERT_LABEL, BILLING_INTERVALS, MUNICIPIO_POR_DISTRITOS, planPrice, RADAR_PLAN_IDS, RADAR_PLANS, isPaidPlan, zoneFits,
+  ALERT_FREQUENCIES, ALERT_LABEL, BILLING_INTERVALS, MUNICIPIO_POR_DISTRITOS, OPEN_ACCESS, planPrice, RADAR_PLAN_IDS, RADAR_PLANS, isPaidPlan, zoneFits,
   type AlertFrequency, type BillingInterval, type RadarPlan, type RadarPlanId, type RadarZone,
 } from '@/lib/radar-plans';
 import {RadarDialog, formatDate} from './RadarDetails';
@@ -32,13 +32,16 @@ const euroCents = (value: number) => new Intl.NumberFormat('es-ES', {style: 'cur
 const INTERVAL_LABEL: Record<BillingInterval, string> = {mensual: 'Mensual', anual: 'Anual · 2 meses gratis'};
 
 export function RadarPlans({account, onSignIn}: {account: Account; onSignIn: () => void}) {
-  const current = account.account?.plan || null;
+  // Plan contratado de verdad (el acceso abierto y el equipo no cuentan como contratados).
+  const data = account.account;
+  const current = data ? (data.status === 'cancelada' ? 'gratis' : data.subscribedPlan) : null;
+  const viaTeam = account.team?.memberOf || null;
   const [interval, setBilling] = useState<BillingInterval>('mensual');
   return (
     <section className={styles.workspacePanel} aria-labelledby="plans-title">
       <header className={styles.pageHeader}>
         <div><p className={styles.kicker}>Planes</p><h1 id="plans-title">Entérate antes de lo que se mueve en tu zona</h1>
-          <p>Todos los planes de pago incluyen 14 días de prueba. Cancela cuando quieras desde tu cuenta. Precios sin IVA.</p></div>
+          <p>Tu primera suscripción incluye 14 días de prueba. Cancela cuando quieras desde tu cuenta. Precios sin IVA.</p></div>
       </header>
       {!account.configured.payments && <p className={styles.status}>Los pagos aún no están configurados en este entorno (falta STRIPE_SECRET_KEY).</p>}
       <div className={styles.billingToggle} role="radiogroup" aria-label="Periodo de facturación">
@@ -60,11 +63,13 @@ export function RadarPlans({account, onSignIn}: {account: Account; onSignIn: () 
                 : <p className={styles.planPrice}><strong>{euro(plan.price)}</strong> / mes</p>}
               <ul>{plan.features.map(feature => <li key={feature}>{feature}</li>)}</ul>
               {isCurrent ? <button type="button" className={styles.ghost} disabled>Tu plan actual</button>
+                : viaTeam && id === 'equipo' ? <button type="button" className={styles.ghost} disabled>Lo tienes con el equipo de {viaTeam}</button>
                 : !account.account ? <button type="button" className={id === 'profesional' ? styles.primary : styles.ghost} onClick={onSignIn}>
                   {plan.price ? 'Empezar prueba gratis' : 'Crear cuenta gratis'}</button>
+                : isPaidPlan(id) && OPEN_ACCESS ? <button type="button" className={styles.ghost} disabled>Disponible muy pronto</button>
                 : isPaidPlan(id) ? <button type="button" className={id === 'profesional' ? styles.primary : styles.ghost}
                   disabled={account.busy || !account.configured.payments} onClick={() => void account.checkout(id, interval)}>
-                  {account.account.subscribedPlan !== 'gratis' && account.account.hasBilling ? `Cambiar a ${plan.name}` : 'Empezar prueba gratis'}</button>
+                  {current && current !== 'gratis' ? `Cambiar a ${plan.name}` : account.account.hasBilling ? `Contratar ${plan.name}` : 'Empezar prueba gratis'}</button>
                 : <button type="button" className={styles.ghost} disabled={account.busy || !account.account.hasBilling} onClick={() => void account.portal()}>Cancelar desde facturación</button>}
             </article>
           );
@@ -95,7 +100,9 @@ function ZoneEditor({account, info, onSaved}: {account: Account; info: RadarCata
   const others = all.filter(zone => !zoneFits(plan, zone));
   const [zones, setZones] = useState<RadarZone[]>(saved);
   const [pick, setPick] = useState('');
-  useEffect(() => {queueMicrotask(() => setZones((account.account?.zones || []).filter(zone => zoneFits(plan, zone))));}, [account.account?.zones, plan]);
+  // Solo se reinicia cuando cambian las zonas guardadas (no con cualquier recarga de la cuenta).
+  const savedKey = JSON.stringify(saved);
+  useEffect(() => {queueMicrotask(() => setZones(JSON.parse(savedKey) as RadarZone[]));}, [savedKey]);
   if (plan.zone.type === 'nacional') return <p className={styles.muted}>Tu plan cubre toda España: no necesitas elegir zona.</p>;
   const isMunicipality = plan.zone.type === 'municipio';
   const full = zones.length >= plan.zone.max;
@@ -205,6 +212,16 @@ function TeamCard({account, onPlans}: {account: Account; onPlans: () => void}) {
     <section className={styles.accountCard}>
       <h2>Equipo</h2>
       <p className={styles.muted}>Con el plan Equipo hasta 5 personas usan el radar con la misma suscripción, cada una con su cartera y sus avisos.</p>
+      {team.members.length > 0 && <>
+        <p className={styles.muted}>Tu plan ya no incluye equipo. Estas personas siguen apuntadas; puedes quitarlas.</p>
+        <ul className={styles.memberList}>
+          {team.members.map(member => <li key={member.email}>
+            <span>{member.email}</span>
+            <button type="button" className={styles.textButton} disabled={account.busy}
+              onClick={() => {if (window.confirm(`¿Quitar a ${member.email} del equipo?`)) void account.removeMember(member.email);}}>Quitar</button>
+          </li>)}
+        </ul>
+      </>}
       <button type="button" className={styles.ghost} onClick={onPlans}>Ver plan Equipo</button>
     </section>
   );
@@ -298,7 +315,7 @@ const FIRST_SEARCHES: {id: string; name: string; hint: string; filters: Partial<
 ];
 
 type FirstStep = 'zona' | 'busqueda' | 'equipo';
-const STEP_TITLE: Record<FirstStep, string> = {zona: 'Elige tu provincia', busqueda: 'Crea tu primera búsqueda con avisos', equipo: 'Invita a tu equipo'};
+const STEP_TITLE: Record<FirstStep, string> = {zona: 'Elige tus municipios', busqueda: 'Crea tu primera búsqueda con avisos', equipo: 'Invita a tu equipo'};
 
 /**
  * Primeros pasos tras un alta de pago: provincia (Profesional), primera

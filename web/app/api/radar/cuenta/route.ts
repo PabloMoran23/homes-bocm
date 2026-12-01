@@ -1,5 +1,5 @@
 import {accountsConfigured, adminRpc} from '@/lib/radar-server/admin';
-import {getViewer, validFrequency, validZones, type RadarAccount, type RadarViewer} from '@/lib/radar-server/account';
+import {getViewer, subscriptionPlan, validFrequency, validZones, type RadarAccount, type RadarViewer} from '@/lib/radar-server/account';
 import {mailConfigured, sendRadarMail} from '@/lib/radar-server/mail';
 import {teamInviteMail} from '@/lib/radar-server/emails';
 import {mailOrigin} from '@/lib/radar-server/origin';
@@ -19,11 +19,17 @@ const INVITE_ERROR: Record<string, string> = {
   eres_tu: 'Ese es tu propio correo.',
   otro_equipo: 'Ese correo ya pertenece a otro equipo.',
   eres_miembro: 'Formas parte de otro equipo: solo su titular puede invitar.',
+  limite: 'Has enviado demasiadas invitaciones hoy. Inténtalo mañana.',
 };
 
 /** Puede gestionar un equipo: su plan admite varios usuarios y no lo hereda de otro. */
+/**
+ * Puede invitar: paga un plan con varios usuarios (no vale el acceso abierto) y no
+ * pertenece a otro equipo que siga activo.
+ */
 function teamOwner(viewer: RadarViewer, account = viewer.account!) {
-  return viewer.plan.users > 1 && !account.equipo;
+  const inActiveTeam = Boolean(account.equipo) && subscriptionPlan(account.equipo!).users > 1;
+  return subscriptionPlan(account).users > 1 && !inActiveTeam;
 }
 
 function publicAccount(viewer: RadarViewer, account: RadarAccount) {
@@ -47,16 +53,16 @@ async function snapshot(viewer: RadarViewer, account = viewer.account!) {
   const owner = teamOwner(viewer, account);
   const [workspace, members] = await Promise.all([
     adminRpc<Workspace>('radar_espacio', {p_user: viewer.user!.id}),
-    owner ? adminRpc<TeamMember[]>('radar_equipo', {p_user: viewer.user!.id}) : Promise.resolve(null),
+    account.equipo ? Promise.resolve(null) : adminRpc<TeamMember[]>('radar_equipo', {p_user: viewer.user!.id}),
   ]);
   return {
     configured: {accounts: true, mail: mailConfigured(), payments: stripeConfigured()},
     account: publicAccount(viewer, account),
     team: {
       /** Titular del equipo del que forma parte, si lo hay. */
-      memberOf: account.equipo?.titularEmail || null,
+      memberOf: account.equipo && subscriptionPlan(account.equipo).users > 1 ? account.equipo.titularEmail : null,
       canManage: owner,
-      seats: viewer.plan.users,
+      seats: subscriptionPlan(account).users,
       members: members || [],
     },
     workspace: {
@@ -145,7 +151,8 @@ export async function POST(request: Request) {
         return Response.json({...await snapshot(viewer), invited: {email, mailed: sent.delivered}});
       }
       case 'removeMember': {
-        if (!teamOwner(viewer) || typeof body.email !== 'string') return Response.json({error: 'Petición inválida.'}, {status: 400});
+        // Quitar a alguien se puede siempre (aunque ya no tenga el plan Equipo): solo borra sus propias invitaciones.
+        if (typeof body.email !== 'string') return Response.json({error: 'Petición inválida.'}, {status: 400});
         await adminRpc('radar_equipo_quitar', {p_user: user, p_email: body.email});
         return Response.json(await snapshot(viewer));
       }

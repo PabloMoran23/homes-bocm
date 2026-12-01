@@ -38,7 +38,7 @@ function Notice({tone, children}: {tone: 'error' | 'ok'; children: ReactNode}) {
 async function postAuth(payload: Record<string, unknown>) {
   const response = await fetch('/api/auth', {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify(payload)})
     .catch(() => {throw new Error('No hay conexión. Comprueba tu red e inténtalo de nuevo.');});
-  const body = await response.json().catch(() => ({})) as {error?: string; delivered?: boolean; exists?: boolean; confirmed?: boolean; methods?: string[]};
+  const body = await response.json().catch(() => ({})) as {error?: string; delivered?: boolean; activate?: boolean; exists?: boolean; confirmed?: boolean; methods?: string[]};
   if (!response.ok) throw new Error(body.error || 'No se pudo completar. Inténtalo de nuevo.');
   return body;
 }
@@ -106,7 +106,7 @@ function emailSuggestion(value: string) {
 }
 
 type Step = 'email' | 'password' | 'google' | 'signup' | 'sent';
-type SentKind = 'signup' | 'recovery';
+type SentKind = 'signup' | 'recovery' | 'activate';
 const TITLES: Record<Step, string> = {
   email: 'Inicia sesión o regístrate',
   password: 'Introduce tu contraseña',
@@ -141,10 +141,11 @@ export function AuthFlow({next: rawNext, initialError, reason, onClose, closeLab
 
   const go = (target: Step, keepPassword = false) => {setStep(target); setError(''); setInfo(''); if (!keepPassword) setPassword('');};
 
-  async function run(work: () => Promise<void>) {
+  /** Ejecuta una acción con estado de carga; devuelve si ha ido bien. */
+  async function run(work: () => Promise<void>): Promise<boolean> {
     setBusy(true); setError(''); setInfo('');
-    try {await work();}
-    catch (failure) {setError(failure instanceof Error ? failure.message : 'No se pudo completar. Inténtalo de nuevo.');}
+    try {await work(); return true;}
+    catch (failure) {setError(failure instanceof Error ? failure.message : 'No se pudo completar. Inténtalo de nuevo.'); return false;}
     finally {setBusy(false);}
   }
 
@@ -164,7 +165,7 @@ export function AuthFlow({next: rawNext, initialError, reason, onClose, closeLab
 
   const sendSignup = () => run(async () => {
     const result = await postAuth({action: 'registro', email, password, next});
-    setSent({kind: 'signup', at: Date.now(), delivered: result.delivered});
+    setSent({kind: result.activate ? 'activate' : 'signup', at: Date.now(), delivered: result.delivered});
     setNow(Date.now());
     go('sent', true);
   });
@@ -216,7 +217,7 @@ export function AuthFlow({next: rawNext, initialError, reason, onClose, closeLab
   });
 
   const wait = sent ? Math.max(0, RESEND_SECONDS - Math.floor((now - sent.at) / 1000)) : 0;
-  const resend = () => (sent?.kind === 'signup' ? sendSignup() : sendRecovery()).then(() => setInfo('Correo reenviado. Usa el más reciente: los anteriores dejan de valer.'));
+  const resend = () => (sent?.kind === 'recovery' ? sendRecovery() : sendSignup()).then(ok => {if (ok) setInfo('Correo reenviado. Usa el más reciente: los anteriores dejan de valer.');});
 
   const emailChip = (
     <div className="mb-4 flex items-center justify-between gap-3 rounded-xl border border-[var(--portal-paper-deep)] bg-white px-3.5 py-2.5 text-[15px]">
@@ -307,7 +308,9 @@ export function AuthFlow({next: rawNext, initialError, reason, onClose, closeLab
           <p className="mt-1.5 text-center text-sm leading-relaxed text-slate-600">
             {sent.kind === 'signup'
               ? <>Pulsa «Activar mi cuenta» en el correo. Puedes abrirlo aquí o en el móvil.</>
-              : <>Pulsa «Elegir contraseña» en el correo para poner una nueva.</>}
+              : sent.kind === 'activate'
+                ? <>Ya habías empezado a crear la cuenta. Pulsa «Activar y elegir contraseña» en el correo para terminar.</>
+                : <>Pulsa «Elegir contraseña» en el correo para poner una nueva.</>}
           </p>
           {sent.delivered === false && <p className="mt-3 rounded-xl bg-[#fbf3e6] px-3.5 py-2.5 text-xs leading-relaxed text-[#7a4f12]">Entorno de desarrollo: el correo no ha salido. Búscalo en /radar/dev/correo.</p>}
 

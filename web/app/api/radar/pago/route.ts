@@ -1,7 +1,7 @@
 import {getViewer} from '@/lib/radar-server/account';
 import {appOrigin} from '@/lib/radar-server/origin';
 import {billingPortal, confirmCheckout, refreshSubscription, startPlan, stripeConfigured} from '@/lib/radar-server/stripe';
-import {BILLING_INTERVALS, isPaidPlan, type BillingInterval} from '@/lib/radar-plans';
+import {BILLING_INTERVALS, OPEN_ACCESS, isPaidPlan, type BillingInterval} from '@/lib/radar-plans';
 
 export const runtime = 'nodejs';
 
@@ -14,6 +14,8 @@ export async function POST(request: Request) {
   try {
     if (body?.action === 'checkout') {
       if (typeof body.plan !== 'string' || !isPaidPlan(body.plan)) return Response.json({error: 'Plan no válido.'}, {status: 400});
+      // Mientras el acceso abierto esté activo nadie paga: todos tienen ya el plan Equipo.
+      if (OPEN_ACCESS) return Response.json({error: 'Los planes de pago se activarán muy pronto.'}, {status: 403});
       const interval: BillingInterval = BILLING_INTERVALS.includes(body.interval as BillingInterval) ? body.interval as BillingInterval : 'mensual';
       return Response.json(await startPlan(viewer.account, body.plan, interval, origin));
     }

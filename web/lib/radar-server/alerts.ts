@@ -5,8 +5,8 @@ import {effectivePlan, zonesForPlan, type RadarAccount, type RadarTeamOwner} fro
 import {zoneParams} from '@/lib/radar-plans';
 import {digestMail, type DigestItem} from '@/lib/radar-server/emails';
 import {sendRadarMail} from '@/lib/radar-server/mail';
-import {radarRecords, radarSearch} from '@/lib/radar-live';
-import {readFilters} from '@/lib/radar';
+import {radarMatchingIds, radarRecords} from '@/lib/radar-live';
+import {basicFilters, readFilters} from '@/lib/radar';
 import {ALERT_LABEL, effectiveFrequency, type AlertFrequency, type RadarZone} from '@/lib/radar-plans';
 
 type Pending = {
@@ -28,11 +28,19 @@ type Delivery = {
 
 const number = new Intl.NumberFormat('es-ES', {maximumFractionDigits: 0});
 
+/** Eventos por tanda: el cursor avanza al terminar cada una (nada se pierde si se corta). */
+const EVENT_BATCH = 1000;
+/** Tiempo máximo de cada paso del cron (la función de Vercel corta a los 300 s). */
+const STEP_BUDGET_MS = 120_000;
+
 /**
  * Paso 1: cruza los eventos nuevos con la cartera y las búsquedas guardadas de
- * cada cuenta con avisos activos, dentro de su zona contratada.
+ * cada cuenta con avisos activos, dentro de su zona contratada. Va por tandas
+ * de eventos y registra cada una con su cursor; una búsqueda que falla no para
+ * las demás.
  */
 export async function computeAlerts() {
+  const started = Date.now();
   const pending = await adminRpc<Pending>('radar_avisos_pendientes');
   if (!pending.eventos.length) return {events: 0, alerts: 0};
   if (!pending.desde) {
@@ -40,33 +48,48 @@ export async function computeAlerts() {
     await adminRpc<number>('radar_avisos_registrar', {p: [], p_hasta: Math.max(...pending.eventos.map(event => event.id))});
     return {events: 0, alerts: 0, start: true};
   }
-  const byProject = new Map<string, number[]>();
-  for (const event of pending.eventos) byProject.set(event.proyectoId, [...(byProject.get(event.proyectoId) || []), event.id]);
-  const projectIds = [...byProject.keys()];
-  const rows: {userId: string; eventoId: number; proyectoId: string; motivo: string; busquedaId: string | null}[] = [];
+  const events = [...pending.eventos].sort((x, y) => x.id - y.id);
+  let processed = 0;
+  let alerts = 0;
+  const failures: string[] = [];
+  for (let i = 0; i < events.length; i += EVENT_BATCH) {
+    if (Date.now() - started > STEP_BUDGET_MS) break;
+    const batch = events.slice(i, i + EVENT_BATCH);
+    const byProject = new Map<string, number[]>();
+    for (const event of batch) byProject.set(event.proyectoId, [...(byProject.get(event.proyectoId) || []), event.id]);
+    const projectIds = [...byProject.keys()];
+    const rows: {userId: string; eventoId: number; proyectoId: string; motivo: string; busquedaId: string | null}[] = [];
 
-  for (const account of pending.cuentas) {
-    const plan = effectivePlan(account);
-    if (!plan.alerts.some(frequency => frequency !== 'nunca')) continue;
-    const add = (projectId: string, motivo: string, busquedaId: string | null) => {
-      for (const eventoId of byProject.get(projectId) || []) rows.push({userId: account.userId, eventoId, proyectoId: projectId, motivo, busquedaId});
-    };
-    for (const projectId of account.cartera) if (byProject.has(projectId)) add(projectId, 'cartera', null);
+    for (const account of pending.cuentas) {
+      const plan = effectivePlan(account);
+      if (!plan.alerts.some(frequency => frequency !== 'nunca')) continue;
+      const add = (projectId: string, motivo: string, busquedaId: string | null) => {
+        for (const eventoId of byProject.get(projectId) || []) rows.push({userId: account.userId, eventoId, proyectoId: projectId, motivo, busquedaId});
+      };
+      for (const projectId of account.cartera) if (byProject.has(projectId)) add(projectId, 'cartera', null);
 
-    const zones = zonesForPlan(plan, account.zonas);
-    const zone = plan.zone.type === 'nacional' || !zones.length ? {} : zoneParams(zones);
-    for (const search of plan.searchAlerts ? account.busquedas : []) {
-      const filters = readFilters(search.filters);
-      if (!filters) continue;
-      const scoped = {...filters, alcance: plan.scopes.includes(filters.alcance) ? filters.alcance : plan.scopes[0], followed: false};
-      const result = await radarSearch(scoped, 'date', 1, false, [], {...zone, ids: projectIds, porPagina: projectIds.length});
-      for (const row of result.rows) add(row.id, 'busqueda', search.id);
+      const zones = zonesForPlan(plan, account.zonas);
+      // Un plan por zona sin zona elegida solo recibe avisos de su cartera, nunca de toda España.
+      const searchesAllowed = plan.searchAlerts && (plan.zone.type === 'nacional' || zones.length > 0);
+      const zone = plan.zone.type === 'nacional' ? {} : zoneParams(zones);
+      for (const search of searchesAllowed ? account.busquedas.slice(0, plan.maxSearches) : []) {
+        const filters = readFilters(search.filters);
+        if (!filters) continue;
+        const usable = plan.advancedFilters ? filters : basicFilters(filters);
+        const scoped = {...usable, alcance: plan.scopes.includes(usable.alcance) ? usable.alcance : plan.scopes[0], followed: false};
+        try {
+          for (const id of await radarMatchingIds(scoped, {...zone, ids: projectIds})) add(id, 'busqueda', search.id);
+        } catch (error) {
+          failures.push(`${account.userId}/${search.id}: ${error instanceof Error ? error.message : 'error'}`);
+        }
+      }
     }
+    // Un evento que llega por cartera y por búsqueda genera un solo aviso (el de cartera, primero).
+    alerts += await adminRpc<number>('radar_avisos_registrar', {p: rows, p_hasta: batch[batch.length - 1].id});
+    processed += batch.length;
   }
-  const last = Math.max(...pending.eventos.map(event => event.id));
-  // Un evento que llega por cartera y por búsqueda genera un solo aviso (el de cartera, primero).
-  const alerts = await adminRpc<number>('radar_avisos_registrar', {p: rows, p_hasta: last});
-  return {events: pending.eventos.length, alerts};
+  if (failures.length) console.error('[radar avisos] búsquedas que fallaron', failures.slice(0, 20));
+  return {events: processed, pending: events.length - processed, alerts, failures: failures.length};
 }
 
 export function changeText(tipo: string, detalle: Record<string, unknown>) {
@@ -88,7 +111,7 @@ function digestItem(alert: Delivery['avisos'][number], appUrl: string, fullCards
     card.promotor ? `Promotor: ${card.promotor.slice(0, 80)}` : null,
   ].filter((fact): fact is string => Boolean(fact)) : [];
   return {
-    title: card.titulo,
+    title: card.titulo || 'Operación sin título',
     place: [card.municipio, card.provincia !== card.municipio ? card.provincia : null].filter(Boolean).join(', '),
     change: changeText(alert.evento.tipo, alert.evento.detalle),
     milestone: card.hito ? `${card.hito}${card.hitoFecha ? ` · ${new Date(`${card.hitoFecha}T00:00:00Z`).toLocaleDateString('es-ES', {day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC'})}` : ''}` : null,
@@ -109,28 +132,46 @@ function due(frequency: AlertFrequency, last: string | null) {
 
 /** Paso 2: envía el resumen a las cuentas a las que les toca según su frecuencia. */
 export async function deliverAlerts(appUrl: string, force = false) {
-  const deliveries = await adminRpc<Delivery[]>('radar_envios_pendientes', {p_forzar: force});
+  const started = Date.now();
+  // Una sola tanda de envíos a la vez (el cron puede llegar repetido o solaparse con uno manual).
+  if (!await adminRpc<boolean>('radar_envios_reservar', {p_segundos: 600})) return [];
   const report: {email: string; alerts: number; delivered: boolean; error?: string}[] = [];
-  for (const {cuenta, avisos} of deliveries) {
-    const plan = effectivePlan(cuenta);
-    const frequency = effectiveFrequency(plan, cuenta.avisoFrecuencia);
-    if (!force && !due(frequency, cuenta.ultimoEnvioAt)) continue;
-    const items = avisos.map(alert => digestItem(alert, appUrl, plan.fullCards)).filter((item): item is DigestItem => item !== null);
-    const ids = avisos.map(alert => alert.id);
-    try {
-      if (!items.length) throw new Error('Sin fichas que mostrar');
-      const {delivered} = await sendRadarMail(digestMail(cuenta.email, items.slice(0, 40), `${appUrl}/radar`, `${appUrl}/radar/baja?t=${cuenta.bajaToken}`, ALERT_LABEL[frequency], `${appUrl}/api/radar/avisos/baja?t=${cuenta.bajaToken}`));
-      await adminRpc('radar_envio_registrar', {p_user: cuenta.userId, p_avisos: ids, p_ok: true, p_error: delivered ? null : 'Solo bandeja local'});
+  try {
+    const deliveries = await adminRpc<Delivery[]>('radar_envios_pendientes', {p_forzar: force});
+    for (const {cuenta, avisos} of deliveries) {
+      if (Date.now() - started > STEP_BUDGET_MS) break;
+      const plan = effectivePlan(cuenta);
+      const frequency = effectiveFrequency(plan, cuenta.avisoFrecuencia);
+      if (!force && !due(frequency, cuenta.ultimoEnvioAt)) continue;
+      const usable = (avisos || []).filter(alert => alert.tarjeta);
+      // Avisos de fichas que ya no existen: se descartan para no reintentarlos cada hora.
+      const orphans = (avisos || []).filter(alert => !alert.tarjeta).map(alert => alert.id);
+      if (orphans.length) await adminRpc('radar_avisos_descartar', {p_user: cuenta.userId, p_avisos: orphans}).catch(() => undefined);
+      const items = usable.map(alert => digestItem(alert, appUrl, plan.fullCards)).filter((item): item is DigestItem => item !== null);
+      if (!items.length) continue;
+      const ids = usable.map(alert => alert.id);
+      let delivered = false;
+      try {
+        ({delivered} = await sendRadarMail(digestMail(cuenta.email, items, `${appUrl}/radar`, `${appUrl}/radar/baja?t=${cuenta.bajaToken}`, ALERT_LABEL[frequency], `${appUrl}/api/radar/avisos/baja?t=${cuenta.bajaToken}`)));
+      } catch (error) {
+        const message = error instanceof Error ? error.message : 'Error de envío';
+        await adminRpc('radar_envio_registrar', {p_user: cuenta.userId, p_avisos: ids, p_ok: false, p_error: message.slice(0, 500)}).catch(() => undefined);
+        report.push({email: cuenta.email, alerts: items.length, delivered: false, error: message});
+        continue;
+      }
+      // El correo ya ha salido: si falla el registro no se reintenta el envío (se anota y se sigue).
+      try {
+        await adminRpc('radar_envio_registrar', {p_user: cuenta.userId, p_avisos: ids, p_ok: true, p_error: delivered ? null : 'Solo bandeja local'});
+      } catch (error) {
+        console.error('[radar avisos] enviado pero sin registrar', cuenta.userId, error);
+      }
       report.push({email: cuenta.email, alerts: items.length, delivered});
-    } catch (error) {
-      const message = error instanceof Error ? error.message : 'Error de envío';
-      await adminRpc('radar_envio_registrar', {p_user: cuenta.userId, p_avisos: ids, p_ok: false, p_error: message.slice(0, 500)});
-      report.push({email: cuenta.email, alerts: items.length, delivered: false, error: message});
     }
+  } finally {
+    await adminRpc('radar_envios_liberar').catch(() => undefined);
   }
   return report;
 }
-
 
 /**
  * Solo desarrollo: manda a la propia cuenta un resumen con las operaciones

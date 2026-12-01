@@ -27,7 +27,7 @@ export type RadarTeamOwner = {titularEmail: string; plan: RadarPlanId; estado: R
 type PlanSource = {plan: string; estado: RadarAccount['estado']; periodoFin: string | null};
 
 /** Plan de una suscripción: un plan impagado o cancelado se mantiene hasta fin de periodo. */
-function subscriptionPlan(source: PlanSource): RadarPlan {
+export function subscriptionPlan(source: PlanSource): RadarPlan {
   const expired = source.periodoFin ? new Date(source.periodoFin).getTime() < Date.now() : true;
   if ((source.estado === 'cancelada' || source.estado === 'impago') && expired) return radarPlan('gratis');
   return radarPlan(source.plan);
@@ -103,6 +103,11 @@ export function zoneQuery(viewer: RadarViewer): Record<string, string[]> | null 
 
 export function allowedScope(viewer: RadarViewer, scope: RadarScope): RadarScope {
   return viewer.plan.scopes.includes(scope) ? scope : viewer.plan.scopes[0];
+}
+
+/** Plan por zona sin ninguna zona válida elegida: no ve nada completo ni recibe avisos de búsquedas. */
+export function missingZone(viewer: RadarViewer) {
+  return Boolean(viewer.account) && viewer.plan.zone.type !== 'nacional' && !zonesForPlan(viewer.plan, viewer.account!.zonas).length;
 }
 
 /** El escaparate (sin cuenta o sin zona) solo ve la primera página. */
