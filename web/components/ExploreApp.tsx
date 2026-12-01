@@ -224,7 +224,7 @@ export function ExploreApp() {
         <p>
           Plan activo:{" "}
           <span className="font-semibold text-slate-900">{TIER_LABEL[tier]}</span>
-          {tier === "free" ? (
+          {tier === "gratis" ? (
             <>
               {" "}
               ·{" "}
@@ -389,7 +389,7 @@ export function ExploreApp() {
           <Link href="/planes" className="font-semibold text-[var(--portal-accent)] underline underline-offset-2">
             Subir de plan
           </Link>{" "}
-          o exportar CSV en <strong className="font-semibold">Empresa</strong>.
+          o exportar CSV desde <strong className="font-semibold">Profesional</strong>.
         </div>
       ) : null}
 

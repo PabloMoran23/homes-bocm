@@ -1,81 +1,48 @@
-"use client";
+'use client';
 
-import {
-  createContext,
-  useCallback,
-  useContext,
-  useEffect,
-  useMemo,
-  useState,
-} from "react";
-import {
-  getTierLimits,
-  parseTierId,
-  TIER_COOKIE_NAME,
-  TIER_STORAGE_KEY,
-  type TierId,
-} from "@/lib/tiers";
+import {createContext, useContext, useEffect, useMemo, useState} from 'react';
+import type {User} from '@supabase/supabase-js';
+import {useAuthUser} from '@/lib/auth/browser';
+import {getTierLimits, type TierId} from '@/lib/tiers';
+import {isPaidPlan} from '@/lib/radar-plans';
 
 type Ctx = {
+  /** Usuario con sesión (null si no ha entrado). */
+  user: User | null;
+  /** Ya se sabe si hay sesión y qué plan tiene. */
+  ready: boolean;
+  /** Plan efectivo de la cuenta (gratis sin sesión). */
   tier: TierId;
-  setTier: (t: TierId) => void;
+  paid: boolean;
   limits: ReturnType<typeof getTierLimits>;
 };
 
 const TierContext = createContext<Ctx | null>(null);
 
-function writeTierCookie(tier: TierId) {
-  if (typeof document === "undefined") return;
-  document.cookie = `${TIER_COOKIE_NAME}=${tier};path=/;max-age=31536000;SameSite=Lax`;
-}
-
-function readStoredTier(): TierId {
-  try {
-    const fromLs = localStorage.getItem(TIER_STORAGE_KEY);
-    if (fromLs) return parseTierId(fromLs);
-    const m = document.cookie.match(
-      new RegExp(`(?:^|; )${TIER_COOKIE_NAME}=([^;]*)`),
-    );
-    if (m?.[1]) return parseTierId(decodeURIComponent(m[1]));
-  } catch {
-    /* ignore */
-  }
-  return "free";
-}
-
-export function TierProvider({ children }: { children: React.ReactNode }) {
-  const [tier, setTierState] = useState<TierId>("free");
+/** Cuenta y nivel del usuario en toda la plataforma. */
+export function TierProvider({children}: {children: React.ReactNode}) {
+  const {user, ready: authReady} = useAuthUser();
+  const [plan, setPlan] = useState<{user: string; tier: TierId} | null>(null);
+  const userId = user?.id ?? null;
 
   useEffect(() => {
-    queueMicrotask(() => {
-      const initial = readStoredTier();
-      setTierState(initial);
-      writeTierCookie(initial);
-    });
-  }, []);
+    if (!userId) return;
+    const controller = new AbortController();
+    fetch('/api/radar/cuenta', {signal: controller.signal})
+      .then(response => response.ok ? response.json() : null)
+      .then((body: {account?: {plan?: TierId}} | null) => setPlan({user: userId, tier: body?.account?.plan || 'gratis'}))
+      .catch(() => {});
+    return () => controller.abort();
+  }, [userId]);
 
-  const setTier = useCallback((t: TierId) => {
-    const v = parseTierId(t);
-    setTierState(v);
-    try {
-      localStorage.setItem(TIER_STORAGE_KEY, v);
-    } catch {
-      /* ignore */
-    }
-    writeTierCookie(v);
-  }, []);
-
-  const limits = useMemo(() => getTierLimits(tier), [tier]);
-  const value = useMemo(
-    () => ({ tier, setTier, limits }),
-    [tier, setTier, limits],
-  );
-
+  const tier: TierId = userId && plan?.user === userId ? plan.tier : 'gratis';
+  const ready = authReady && (!userId || plan?.user === userId);
+  const value = useMemo(() => ({user, ready, tier, paid: isPaidPlan(tier), limits: getTierLimits(tier)}), [user, ready, tier]);
   return <TierContext.Provider value={value}>{children}</TierContext.Provider>;
 }
 
 export function useTier() {
-  const c = useContext(TierContext);
-  if (!c) throw new Error("useTier debe usarse dentro de TierProvider");
-  return c;
+  const context = useContext(TierContext);
+  if (!context) throw new Error('useTier debe usarse dentro de TierProvider');
+  return context;
 }

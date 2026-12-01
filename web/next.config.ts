@@ -1,6 +1,14 @@
 import type { NextConfig } from "next";
+import { networkInterfaces } from "node:os";
+
+// En desarrollo, permite abrir la web desde el móvil por la IP local (enlaces de los correos de acceso).
+const lanHosts = Object.values(networkInterfaces())
+  .flat()
+  .filter((item) => item && item.family === "IPv4" && !item.internal)
+  .map((item) => item!.address);
 
 const nextConfig: NextConfig = {
+  allowedDevOrigins: lanHosts,
   outputFileTracingIncludes: {
     "/api/boletin-area/national": ["./data/project-directory.json"],
     "/api/boletin-area/context": ["./data/project-directory.json"],

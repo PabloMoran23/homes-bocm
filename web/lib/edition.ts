@@ -29,14 +29,20 @@ export const PUBLIC_ROUTE_PREFIXES = [
   "/ubicacion",
   "/proyecto",
   "/proyectos",
+  "/radar",
   "/madrid/estadisticas",
   "/estadisticas",
   "/en-desarrollo",
+  "/planes",
+  "/entrar",
+  "/registro",
+  "/recuperar",
+  "/cuenta",
+  "/auth",
 ] as const;
 
 /** Prefijos bloqueados en público → página «en desarrollo». */
 export const DEV_ONLY_ROUTE_PREFIXES = [
-  "/planes",
   "/admin",
   "/fuentes",
   "/madrid/bocm",
@@ -72,6 +78,7 @@ export function isRouteAllowedInEdition(pathname: string, edition: ProductEditio
 export function isPublicApiRoute(pathname: string): boolean {
   return (
     pathname === "/api/nti-asset" ||
+    pathname === "/api/radar" ||
     pathname.startsWith("/api/nti-asset/") ||
     pathname === "/api/boletin-area" ||
     pathname.startsWith("/api/boletin-area/") ||

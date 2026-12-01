@@ -5,7 +5,6 @@ import { getSiteUrl } from "@/lib/site-url";
 
 const DEV_ONLY_DISALLOW = [
   "/admin",
-  "/planes",
   "/fuentes",
   "/madrid/bocm",
   "/madrid/sigma",
@@ -22,7 +21,8 @@ export default function robots(): MetadataRoute.Robots {
     };
   }
 
-  const disallow = ["/en-desarrollo", ...DEV_ONLY_DISALLOW];
+  // Las páginas de cuenta y las que exigen sesión no aportan nada indexadas.
+  const disallow = ["/en-desarrollo", ...DEV_ONLY_DISALLOW, "/entrar", "/registro", "/recuperar", "/cuenta", "/auth"];
   // Google and Bing ignore crawl-delay. Yandex and several smaller crawlers honor it.
   const crawlDelay = 10;
 
