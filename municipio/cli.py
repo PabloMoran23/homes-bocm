@@ -199,7 +199,8 @@ def main(argv: list[str] | None = None) -> int:
                 with open(summary_path, "a", encoding="utf-8") as fh:
                     fh.write(smod.step_summary_markdown(payload))
             if args.dry_run:
-                return 0
+                # Sin estado de la cola el plan no es fiable.
+                return 1 if payload.get("db_errors") else 0
             # Con municipios pedidos a mano o --force, cualquier fallo o
             # aplazamiento es rojo: alguien espera ver ese municipio hecho.
             strict = bool(slugs) or args.force

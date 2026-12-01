@@ -14,6 +14,7 @@ import json
 import math
 import multiprocessing
 import os
+import re
 import signal
 import sys
 import tempfile
@@ -302,21 +303,34 @@ def _scrape_error_text(result: dict[str, Any]) -> str:
     )
 
 
-# El worker devuelve los errores como texto "Tipo: mensaje"; estos tipos son
-# de psycopg2 (base de datos), no de la web fuente.
-_DB_ERROR_NAMES = ("psycopg2", "OperationalError", "InterfaceError", "DatabaseError",
-                   "QueryCanceled", "ReadOnlySqlTransaction", "LockNotAvailable",
-                   "SerializationFailure", "DeadlockDetected", "AdminShutdown")
+# Errores de base de datos: las clases de psycopg2 de conexión, operación e
+# internas (SQLSTATE 08, 25, 40, 53, 55, 57, XX…) y sus subclases. No entran
+# DataError ni IntegrityError, que son datos mal formados.
+def _is_db_type_name(name: str) -> bool:
+    name = (name or "").strip().rsplit(".", 1)[-1]
+    if not name:
+        return False
+    try:
+        import psycopg2
+        import psycopg2.errors
+    except ImportError:
+        return False
+    cls = getattr(psycopg2.errors, name, None) or getattr(psycopg2, name, None)
+    return isinstance(cls, type) and issubclass(
+        cls, (psycopg2.OperationalError, psycopg2.InterfaceError, psycopg2.InternalError)
+    )
 
 
 def _is_db_exception(exc: BaseException) -> bool:
-    if type(exc).__module__.split(".")[0] == "psycopg2":
+    if _is_db_type_name(type(exc).__name__) and type(exc).__module__.split(".")[0] == "psycopg2":
         return True
     text = str(exc)
     # Un timeout del municipio en plena escritura: la base iba lenta o bloqueada.
     if isinstance(exc, TimeoutError) and f"({DB_STEP})" in text:
         return True
-    return any(text.startswith(name) or f"{name}:" in text for name in _DB_ERROR_NAMES)
+    # El worker devuelve sus errores como texto "Tipo: mensaje".
+    match = re.match(r"\s*([A-Za-z_][\w.]*)\s*:", text)
+    return bool(match and _is_db_type_name(match.group(1)))
 
 
 def _sync_db_failure(result: dict[str, Any]) -> bool:
@@ -324,10 +338,10 @@ def _sync_db_failure(result: dict[str, Any]) -> bool:
     payload = (result.get("steps") or {}).get(DB_STEP)
     if not isinstance(payload, dict) or not payload.get("error"):
         return False
-    kind = str(payload.get("type") or "")
-    if kind:
-        return any(name in kind for name in _DB_ERROR_NAMES)
-    return any(name in str(payload["error"]) for name in _DB_ERROR_NAMES)
+    if payload.get("type"):
+        return _is_db_type_name(str(payload["type"]))
+    match = re.match(r"\s*([A-Za-z_][\w.]*)\s*:", str(payload["error"]))
+    return bool(match and _is_db_type_name(match.group(1)))
 
 
 def retry_overhead_seconds() -> float:

@@ -449,3 +449,26 @@ class RevisionTest(TestCase):
         from municipio.schedule import municipio_timeout_seconds
         with patch("municipio.schedule._schedule_config", return_value={"timeout_minutes": 75}):
             self.assertEqual(municipio_timeout_seconds("valencia", 120 * 60), 120 * 60)
+
+
+class ClasificacionBDTest(TestCase):
+    def test_db_error_classes_by_hierarchy(self) -> None:
+        from municipio.schedule import _is_db_type_name
+        for name in ("ConnectionFailure", "OutOfMemory", "TooManyConnections", "CannotConnectNow",
+                     "InternalError_", "IdleInTransactionSessionTimeout", "QueryCanceled",
+                     "ReadOnlySqlTransaction", "OperationalError", "InterfaceError"):
+            self.assertTrue(_is_db_type_name(name), name)
+        for name in ("DataError", "IntegrityError", "JSONDecodeError", "ValueError", "KeyError", ""):
+            self.assertFalse(_is_db_type_name(name), name)
+
+    def test_worker_text_classification(self) -> None:
+        from municipio.schedule import _is_db_exception
+        self.assertTrue(_is_db_exception(RuntimeError("ConnectionFailure: server closed the connection")))
+        self.assertFalse(_is_db_exception(RuntimeError("ValueError: DatabaseError en el texto del portal")))
+
+    def test_dry_run_with_queue_read_failure_exits_red(self) -> None:
+        from municipio.cli import main
+        with patch("municipio.schedule.run_due", return_value={"db_errors": 1, "dry_run": True}):
+            self.assertEqual(main(["schedule", "run", "--dry-run"]), 1)
+        with patch("municipio.schedule.run_due", return_value={"db_errors": 0, "dry_run": True}):
+            self.assertEqual(main(["schedule", "run", "--dry-run"]), 0)
