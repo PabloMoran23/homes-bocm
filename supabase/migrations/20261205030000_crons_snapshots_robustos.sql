@@ -10,6 +10,8 @@
 -- 3. refresh-bocm-madrid-snapshot se desprograma: su único lector es
 --    /api/dominio/projects-madrid, que solo usa MadridBocmExplorer, un
 --    componente que ninguna página monta. La fila se conserva.
+--    Sin cláusula SET statement_timeout: no rearma el temporizador de la
+--    sentencia que llama a la función; manda el límite del rol (2 min).
 -- 4. Los dos snapshots comparten un candado: si uno sigue en marcha cuando
 --    toca el otro, el segundo se salta esa pasada en vez de competir por
 --    CPU y disco.
@@ -19,7 +21,6 @@ RETURNS void
 LANGUAGE plpgsql
 SECURITY DEFINER
 SET search_path = homes, pg_catalog
-SET statement_timeout = '60s'
 AS $$
 BEGIN
   INSERT INTO homes.portal_snapshot (name, payload, refreshed_at)

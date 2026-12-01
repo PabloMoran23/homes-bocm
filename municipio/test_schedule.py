@@ -353,3 +353,52 @@ class RobustezTest(TestCase):
             os.environ.pop("GITHUB_STEP_SUMMARY", None)
             self.assertEqual(main(["schedule", "run", "--max-fail-ratio", "0.3"]), 0)
             self.assertEqual(main(["schedule", "run"]), 1)
+
+
+class RevisionTest(TestCase):
+    """Casos de la revisión: pocos municipios, errores de BD y slugs explícitos."""
+
+    def _plan(self, slugs):
+        return due_plan(slugs=slugs, timestamps={}, dead_letters=set(), now=NOW)
+
+    def test_single_failed_municipio_is_not_red(self) -> None:
+        from municipio.schedule import run_should_fail
+        self.assertFalse(run_should_fail({"ok": 0, "failed": 1, "db_errors": 0}, 0.3))
+        self.assertFalse(run_should_fail({"ok": 1, "failed": 1, "db_errors": 0}, 0.3))
+        self.assertTrue(run_should_fail({"ok": 1, "failed": 2, "db_errors": 0}, 0.3))
+
+    def test_supabase_step_failure_is_db_error_and_not_retried(self) -> None:
+        failed_sync = {"steps": {"sync_supabase": {"error": "connection reset by peer"}}}
+        with patch("municipio.schedule.due_plan", return_value=self._plan(["oviedo"])), patch(
+            "municipio.schedule._run_bounded", return_value=failed_sync
+        ) as runner, patch("municipio.schedule._sleep") as sleep:
+            result = run_due()
+        self.assertEqual(runner.call_count, 1)
+        sleep.assert_not_called()
+        self.assertEqual(result["db_errors"], 1)
+        self.assertTrue(result["results"][0]["db_error"])
+
+    def test_database_exception_from_worker_is_db_error(self) -> None:
+        with patch("municipio.schedule.due_plan", return_value=self._plan(["oviedo"])), patch(
+            "municipio.schedule._run_bounded",
+            side_effect=RuntimeError("OperationalError: SSL SYSCALL error: Connection reset by peer"),
+        ) as runner, patch("municipio.schedule._sleep"), patch("ingest.park_dead_letter"):
+            result = run_due()
+        self.assertEqual(runner.call_count, 1)
+        self.assertEqual(result["db_errors"], 1)
+
+    def test_queue_state_read_failure_counts_as_db_error(self) -> None:
+        with patch("ingest.fetch_last_ingest_at", side_effect=RuntimeError("timeout")), patch(
+            "ingest.fetch_dead_letter_slugs", return_value=set()
+        ), patch("municipio.schedule.list_manifest_slugs", return_value=[]):
+            result = run_due()
+        self.assertEqual(result["db_errors"], 1)
+        self.assertIn("last_ingest_at", result["load_errors"][0])
+
+    def test_explicit_slugs_ignore_budget(self) -> None:
+        from municipio.cli import main
+        with patch("municipio.schedule.run_due", return_value={"failed": 0}) as runner:
+            main(["schedule", "run", "--municipio", "valencia", "--force", "--budget-minutes", "150"])
+            self.assertIsNone(runner.call_args.kwargs["budget_seconds"])
+            main(["schedule", "run", "--budget-minutes", "150"])
+            self.assertEqual(runner.call_args.kwargs["budget_seconds"], 9000)

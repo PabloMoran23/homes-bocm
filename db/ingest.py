@@ -278,7 +278,8 @@ def park_dead_letter(slug: str, *, step: str, error: str, conn=None) -> None:
         )
 
 
-def fetch_dead_letter_slugs(*, conn=None) -> set[str]:
+def fetch_dead_letter_slugs(*, conn=None, strict: bool = False) -> set[str]:
+    """Slugs aparcados. Con ``strict`` el error se propaga en vez de devolver vacío."""
     if not available():
         return set()
     try:
@@ -287,6 +288,8 @@ def fetch_dead_letter_slugs(*, conn=None) -> set[str]:
             cur.execute(f"SELECT slug FROM {SCHEMA}.municipio_dead_letter")
             return {row[0] for row in cur.fetchall()}
     except Exception as exc:
+        if strict:
+            raise
         print(f"aviso schedule: no se pudo leer la dead letter ({exc})", flush=True)
         return set()
 

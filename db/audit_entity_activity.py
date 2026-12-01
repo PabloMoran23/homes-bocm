@@ -38,18 +38,29 @@ def main():
             cur.execute("SET TRANSACTION READ ONLY")
             cur.execute("SET LOCAL statement_timeout = '60s'")
             require_policy_active(cur)
-            # Muestra por páginas (TABLESAMPLE) y luego filtro de elegibilidad por
-            # clave primaria: no recorre las tablas enteras. El ORDER BY md5 de
-            # toda la vista agotaba el statement_timeout en producción.
+            # Muestra por páginas (TABLESAMPLE) y luego, para cada id muestreado,
+            # una búsqueda por clave primaria en la vista de actividad (LATERAL
+            # con OFFSET 0 para que el planificador no la convierta en un join
+            # que evalúe el filtro jsonb sobre toda la tabla). Así solo se leen
+            # los JSON de las filas muestreadas. El ORDER BY md5 de toda la
+            # vista agotaba el statement_timeout en producción.
             seed = zlib.crc32(args.seed.encode("utf-8")) % 2_000_000_000
-            cur.execute("""SELECT kind,id,title,url FROM (
-                SELECT 'proyecto' AS kind,a.id::text AS id,a.denominacion AS title,a.enlace AS url
-                FROM homes.proyecto_actividad a
-                WHERE a.id IN (SELECT id FROM homes.proyecto TABLESAMPLE SYSTEM (3) REPEATABLE (%s))
-                UNION ALL
-                SELECT 'licencia',a.id::text,a.objeto,COALESCE(a.raw_json->>'url',a.raw_json->>'source_dataset')
-                FROM homes.licencia_actividad a
-                WHERE a.id IN (SELECT id FROM homes.licencia TABLESAMPLE SYSTEM (3) REPEATABLE (%s))
+            cur.execute("""
+                WITH sp AS MATERIALIZED (
+                    SELECT id FROM homes.proyecto TABLESAMPLE SYSTEM (5) REPEATABLE (%s)
+                ), sl AS MATERIALIZED (
+                    SELECT id FROM homes.licencia TABLESAMPLE SYSTEM (5) REPEATABLE (%s)
+                )
+                SELECT kind, id, title, url FROM (
+                    SELECT 'proyecto' AS kind, x.id::text AS id, x.denominacion AS title, x.enlace AS url
+                    FROM sp CROSS JOIN LATERAL (
+                        SELECT a.id, a.denominacion, a.enlace FROM homes.proyecto_actividad a
+                        WHERE a.id = sp.id OFFSET 0) x
+                    UNION ALL
+                    SELECT 'licencia', x.id::text, x.objeto, x.url
+                    FROM sl CROSS JOIN LATERAL (
+                        SELECT a.id, a.objeto, COALESCE(a.raw_json->>'url', a.raw_json->>'source_dataset') AS url
+                        FROM homes.licencia_actividad a WHERE a.id = sl.id OFFSET 0) x
                 ) sample ORDER BY md5(kind || id || %s) LIMIT 200""", (seed, seed, args.seed))
             rows = [{"kind": k, "id": i, "title": t, "url": u, "identifiable_activity": None, "generic_form": None} for k, i, t, u in cur.fetchall()]
     args.output.parent.mkdir(parents=True, exist_ok=True)

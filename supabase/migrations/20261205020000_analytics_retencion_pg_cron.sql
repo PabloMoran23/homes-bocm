@@ -17,8 +17,10 @@ AS $$
 DECLARE
   borradas integer := 0;
   n integer;
+  -- Tope de tiempo propio: un SET statement_timeout dentro de la función no
+  -- rearma el temporizador de la sentencia que la llama (pg_cron o la RPC).
+  limite timestamptz := clock_timestamp() + interval '45 seconds';
 BEGIN
-  SET LOCAL statement_timeout = '50s';
   LOOP
     DELETE FROM public.homes_analytics_events
     WHERE ctid IN (
@@ -28,7 +30,7 @@ BEGIN
     );
     GET DIAGNOSTICS n = ROW_COUNT;
     borradas := borradas + n;
-    EXIT WHEN n < 5000 OR borradas >= 200000;
+    EXIT WHEN n < 5000 OR borradas >= 200000 OR clock_timestamp() > limite;
   END LOOP;
   RETURN borradas;
 END $$;

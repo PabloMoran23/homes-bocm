@@ -190,7 +190,11 @@ def main(argv: list[str] | None = None) -> int:
                 timeout_seconds=args.timeout_minutes * 60,
                 shard=args.shard,
                 shards=args.shards,
-                budget_seconds=args.budget_minutes * 60 if args.budget_minutes else None,
+                # Con slugs explícitos o --force se ha pedido un municipio
+                # concreto: no se aplaza nunca (el cron no lo recogería si
+                # está aparcado).
+                budget_seconds=(args.budget_minutes * 60
+                                if args.budget_minutes and not slugs and not args.force else None),
             )
             print(json.dumps(payload, indent=2, ensure_ascii=False, default=str))
             summary_path = os.environ.get("GITHUB_STEP_SUMMARY")
