@@ -138,8 +138,33 @@ NEXT_PUBLIC_EDITION=public SKIP_BUILD_DATA=1 npm run build
 
 ## Refresco programado de datos
 
-Workflow `.github/workflows/refresh-web-data.yml`: cada **lunes** `01:23 UTC`
+Workflow `.github/workflows/refresh-web-data.yml`, lanzado por pg_cron (jobs `gh-refresh-web-data*`): cada **lunes** `01:23 UTC`
 (~02:23 en Madrid en invierno); también manual (`workflow_dispatch`).
+
+### Quién lanza los workflows programados
+
+Ningún workflow lleva `schedule`: el de GitHub es «best effort» y en noviembre
+de 2026 lanzaba menos de la mitad de las corridas, hasta dejar de lanzar
+ninguna. Los lanza pg_cron pidiendo un `workflow_dispatch` a la API de GitHub
+con pg_net (`homes.github_disparar`, migración
+`20261206010000_disparador_workflows_github.sql`):
+
+| Job de pg_cron | Workflow | Hora (UTC) |
+| --- | --- | --- |
+| `gh-refresh-municipios` | `refresh-municipios.yml` | cada 2 h, minuto 41 |
+| `gh-radar-fuentes` | `radar-fuentes.yml` | 05:53 |
+| `gh-refresh-web-data` / `-17` | `refresh-web-data.yml` | lunes y día 17, 01:23 |
+
+- **Token:** fine-grained PAT con acceso solo a este repo y permiso
+  *Actions: Read and write*, en Vault con el nombre `github_dispatch_token`.
+  Para crearlo o renovarlo (caduca), en el SQL editor de Supabase:
+  `SELECT vault.create_secret('<token>', 'github_dispatch_token', 'Lanzar workflows de homes-bocm');`
+  o, si ya existe, `SELECT vault.update_secret(id, '<token>') FROM vault.secrets WHERE name = 'github_dispatch_token';`
+- **Control:** cada lanzamiento queda en `homes.github_disparo` con el código
+  de respuesta de GitHub (204 = aceptado). `gh-disparo-comprobar` (:50) lo
+  anota y `gh-disparo-alerta` (:52) sale como `failed` en
+  `cron.job_run_details` si GitHub rechazó alguno en la última hora (token
+  caducado, sin permiso…). Sin token, el propio job del workflow falla.
 
 Versión operativa actual: no descarga BOCM nuevos con LLM ni recalcula
 `link_licencia_sigma` en cada run.
