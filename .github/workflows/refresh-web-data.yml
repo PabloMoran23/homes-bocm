@@ -215,28 +215,6 @@ jobs:
           fi
           python3 -m db.refresh_madrid "${args[@]}"
 
-      - name: Activate classification policy when needed
-        timeout-minutes: 40
-        env:
-          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
-        run: python3 -m db.entity_reprocess --ensure-active
-
-      # Muestra para revisión humana: no bloquea la publicación si falla.
-      - name: Prepare blind entity review sample
-        id: entity-sample
-        continue-on-error: true
-        timeout-minutes: 5
-        env:
-          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
-        run: python3 db/audit_entity_activity.py --output output/entity-review.json
-
-      - uses: actions/upload-artifact@v4
-        if: steps.entity-sample.outcome == 'success'
-        with:
-          name: entity-review-sample
-          path: output/entity-review.json
-          retention-days: 30
-
       - name: Build public data files
         timeout-minutes: 30
         working-directory: web

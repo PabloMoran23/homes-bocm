@@ -1,5 +1,12 @@
 # Política de entidades urbanísticas (H01)
 
+> **Retirada el 2026-12-02.** El filtro de publicación se ha quitado: las vistas
+> `homes.proyecto_actividad` y `homes.licencia_actividad` devuelven todas las filas
+> (migración `20261206000000_remove_entity_activity_filter.sql`), los exportadores ya
+> no exigen la política activa y `refresh-web-data` deja de ejecutar el replay y la
+> muestra de revisión. La clasificación `_entity_policy` se conserva en raw solo como
+> metadato. El resto de este documento describe el diseño original.
+
 La política `municipio/entity_policy.py` clasifica mediante estructura y evidencia.
 `/catalog/` solo activa revisión: un expediente identificable con procedencia sigue
 siendo elegible. Formularios, normativa, documentos, anuncios sin identidad,
