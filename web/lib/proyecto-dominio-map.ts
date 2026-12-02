@@ -9,6 +9,7 @@ export function projectFromDominioRow(row: ProyectoRow): Project {
     : "";
   return ensureProject({
     id: String(row.bocm_primary_id ?? row.id ?? ""),
+    ...(row.id ? { dbId: String(row.id) } : {}),
     sourceId: String(row.bocm_source_id ?? "bocm"),
     sourceLabel: "Homes",
     territorioId: "comunidad-madrid",

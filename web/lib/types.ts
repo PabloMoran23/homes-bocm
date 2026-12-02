@@ -60,6 +60,8 @@ export type SigmaVisorFicha = {
 
 export type Project = {
   id: string;
+  /** Id en homes.proyecto (y en el radar) cuando no coincide con el de la URL. */
+  dbId?: string;
   sourceId: string;
   sourceLabel: string;
   territorioId: string;

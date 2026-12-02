@@ -138,6 +138,23 @@ export async function POST(request: Request) {
         if (!ok) return limit(`Tu plan permite ${viewer.plan.maxPortfolio} operaciones en cartera.`);
         return Response.json(await snapshot(viewer));
       }
+      case 'followItem': {
+        // «Seguir» desde la ficha: si ya está en la cartera no se toca (conserva etapa y notas).
+        const id = typeof body.id === 'string' ? body.id.trim() : '';
+        if (!id || id.length > 100) return Response.json({error: 'Petición inválida.'}, {status: 400});
+        const workspace = await adminRpc<Workspace>('radar_espacio', {p_user: user});
+        const already = workspace.items.some(item => item.opportunity_id === id);
+        if (!already) {
+          const ok = await adminRpc<boolean>('radar_seguimiento_guardar', {p_user: user, p: {opportunity_id: id, stage: 'Por revisar', note: ''}, p_max: viewer.plan.maxPortfolio});
+          if (!ok) return limit(`Tu plan permite seguir ${viewer.plan.maxPortfolio} proyectos.`);
+        }
+        // Quien sigue un proyecto quiere enterarse: si tenía los avisos apagados, resumen semanal.
+        if (viewer.account.avisoFrecuencia === 'nunca') {
+          const frequency = validFrequency(viewer.plan, 'semanal');
+          if (frequency) await adminRpc('radar_cuenta_preferencias', {p_user: user, p: {avisoFrecuencia: frequency}}).catch(error => console.error('[radar seguir] avisos', error));
+        }
+        return Response.json({ok: true, already});
+      }
       case 'removeItem': {
         if (typeof body.id !== 'string') return Response.json({error: 'Petición inválida.'}, {status: 400});
         await adminRpc('radar_seguimiento_borrar', {p_user: user, p_id: body.id});

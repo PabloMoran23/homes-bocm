@@ -33,7 +33,7 @@ import "./seguir-proyecto.css";
  * se termina de guardar solo. Los avisos salen en el resumen de la cuenta.
  */
 
-type Fallo = { mensaje: string; limite: boolean } | null;
+type Fallo = { mensaje: string; limite: boolean; posicion: SeguirPosicion } | null;
 
 type SeguirContextValue = {
   copy: SeguirCopy;
@@ -53,11 +53,6 @@ function useSeguir() {
   return value;
 }
 
-type Snapshot = {
-  account: { alertFrequency: string } | null;
-  workspace: { items: { opportunity_id: string }[] } | null;
-};
-
 /** URL de la ficha con `?seguir=<posición>`, para volver tras entrar o registrarse. */
 function returnUrl(posicion: SeguirPosicion) {
   const url = new URL(window.location.href);
@@ -76,6 +71,10 @@ function takePendingPosition(): SeguirPosicion | null {
   return (SEGUIR_POSICIONES as readonly string[]).includes(value) ? (value as SeguirPosicion) : "cabecera";
 }
 
+/**
+ * La ficha no consulta la cuenta al cargar (la base tiene poca CPU): el botón
+ * siempre se ofrece y `followItem` no toca un proyecto que ya estaba en la cartera.
+ */
 export function SeguirProyectoProvider({
   projectId,
   radarId,
@@ -83,7 +82,7 @@ export function SeguirProyectoProvider({
   children,
 }: {
   projectId: string;
-  /** Id del proyecto en el radar (en Madrid, el expediente con barras). */
+  /** Id del proyecto en el radar (homes.proyecto.id; en Madrid, el expediente con barras). */
   radarId: string;
   lugar: string | null;
   children: ReactNode;
@@ -91,96 +90,75 @@ export function SeguirProyectoProvider({
   // Siempre se sigue el proyecto (la cartera del radar), aunque esté cerrado.
   const copy = useMemo(() => seguirCopy("proyecto", lugar), [lugar]);
   const { user, ready } = useAuthUser();
+  const userId = user?.id ?? null;
   const [siguiendo, setSiguiendo] = useState(false);
-  const [listo, setListo] = useState(false);
   const [busy, setBusy] = useState(false);
   const [fallo, setFallo] = useState<Fallo>(null);
   const [confirmedPosition, setConfirmedPosition] = useState<SeguirPosicion | null>(null);
   const [barHidden, setBarHidden] = useState(false);
-  const pendingRef = useRef<SeguirPosicion | null>(null);
+  const pendingRef = useRef<SeguirPosicion | null | undefined>(undefined);
+  const busyRef = useRef(false);
 
   useEffect(() => {
     if (barDismissed(projectId)) queueMicrotask(() => setBarHidden(true));
   }, [projectId]);
 
   const guardar = useCallback(async (posicion: SeguirPosicion) => {
+    if (busyRef.current) return;
+    busyRef.current = true;
     setBusy(true);
     setFallo(null);
     try {
       const response = await radarFetch("/api/radar/cuenta", {
         method: "POST",
-        body: JSON.stringify({ action: "saveItem", item: { opportunity_id: radarId, stage: "Por revisar", note: "" } }),
+        body: JSON.stringify({ action: "followItem", id: radarId }),
+        signal: AbortSignal.timeout(15_000),
       });
       if (response.status === 401) {
         openAuth(returnUrl(posicion));
         return;
       }
-      const body = await response.json().catch(() => null) as (Snapshot & { error?: string; code?: string }) | null;
+      const body = await response.json().catch(() => null) as { error?: string; code?: string } | null;
       if (!response.ok) {
-        setFallo({ mensaje: body?.error || "No hemos podido seguir el proyecto. Inténtalo de nuevo.", limite: body?.code === "plan_limit" });
+        setFallo({ mensaje: body?.error || "No hemos podido seguir el proyecto. Inténtalo de nuevo.", limite: body?.code === "plan_limit", posicion });
         return;
-      }
-      // Quien sigue un proyecto quiere enterarse: si tenía los avisos apagados, resumen semanal.
-      if (body?.account?.alertFrequency === "nunca") {
-        await radarFetch("/api/radar/cuenta", {
-          method: "POST",
-          body: JSON.stringify({ action: "preferences", alertFrequency: "semanal" }),
-        }).catch(() => undefined);
       }
       setSiguiendo(true);
       setConfirmedPosition(posicion);
-      setBarHidden(true);
+      // Desde la barra, la confirmación sale en la propia barra.
+      if (posicion !== "barra") setBarHidden(true);
       recordSeguirAlta(posicion, projectId);
     } catch {
-      setFallo({ mensaje: "No hemos podido seguir el proyecto. Revisa tu conexión.", limite: false });
+      setFallo({ mensaje: "No hemos podido seguir el proyecto. Revisa tu conexión e inténtalo de nuevo.", limite: false, posicion });
     } finally {
+      busyRef.current = false;
       setBusy(false);
     }
   }, [projectId, radarId]);
 
-  // Con sesión: ¿ya lo sigue? Y si vuelve del acceso con `?seguir=`, se termina el alta.
+  // Vuelta del acceso con `?seguir=`: se termina el alta una sola vez.
   useEffect(() => {
     if (!ready) return;
-    if (pendingRef.current === null) pendingRef.current = takePendingPosition();
-    if (!user) {
-      queueMicrotask(() => { setSiguiendo(false); setListo(true); });
-      return;
-    }
-    let cancelled = false;
-    void (async () => {
-      try {
-        const response = await radarFetch("/api/radar/cuenta");
-        const snapshot = response.ok ? await response.json() as Snapshot : null;
-        if (cancelled) return;
-        const ya = Boolean(snapshot?.workspace?.items.some((item) => item.opportunity_id === radarId));
-        setSiguiendo(ya);
-        if (ya) setBarHidden(true);
-        const pending = pendingRef.current;
-        pendingRef.current = null;
-        if (pending && !ya) await guardar(pending);
-        else if (pending) setConfirmedPosition(pending);
-      } catch {
-        /* Sin cuenta cargada se enseña el botón; al pulsarlo se reintenta. */
-      } finally {
-        if (!cancelled) setListo(true);
-      }
-    })();
-    return () => { cancelled = true; };
-  }, [ready, user, radarId, guardar]);
+    if (pendingRef.current === undefined) pendingRef.current = takePendingPosition();
+    const pending = pendingRef.current;
+    if (!pending || !userId) return;
+    pendingRef.current = null;
+    void guardar(pending);
+  }, [ready, userId, guardar]);
 
   const seguir = useCallback((posicion: SeguirPosicion) => {
-    if (busy) return;
+    if (busyRef.current || !ready) return;
     recordSeguirClic(posicion);
-    if (!user) {
+    if (!userId) {
       openAuth(returnUrl(posicion));
       return;
     }
     void guardar(posicion);
-  }, [busy, guardar, user]);
+  }, [guardar, ready, userId]);
 
   const value = useMemo<SeguirContextValue>(
-    () => ({ copy, siguiendo, listo, busy, fallo, confirmedPosition, seguir }),
-    [busy, confirmedPosition, copy, fallo, listo, seguir, siguiendo],
+    () => ({ copy, siguiendo, listo: ready, busy, fallo, confirmedPosition, seguir }),
+    [busy, confirmedPosition, copy, fallo, ready, seguir, siguiendo],
   );
 
   function hideBar() {
@@ -203,14 +181,25 @@ function SeguirBarra({ onHide }: { onHide: () => void }) {
   const ref = useOnScreen<HTMLDivElement>("barra");
   return (
     <div ref={ref} className="seguir-bar" role="region" aria-label={seguir.copy.barra}>
-      <button
-        type="button"
-        disabled={seguir.busy}
-        className="inline-flex min-h-11 min-w-0 flex-1 items-center justify-center rounded-lg bg-[var(--portal-accent)] px-3 py-2 text-center text-sm font-semibold leading-tight text-white hover:bg-[var(--portal-accent-hover)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--portal-ink)] disabled:cursor-wait disabled:opacity-65"
-        onClick={() => seguir.seguir("barra")}
-      >
-        {seguir.busy ? "Guardando…" : seguir.copy.barra}
-      </button>
+      {seguir.siguiendo && seguir.confirmedPosition === "barra" ? (
+        <p role="status" className="min-w-0 flex-1 text-sm leading-snug text-[#344a40]">
+          {seguir.copy.ya} <Link href="/radar" className={radarLink}>Ver en tu radar</Link>
+        </p>
+      ) : seguir.fallo?.posicion === "barra" ? (
+        <p role="alert" className="min-w-0 flex-1 text-sm leading-snug text-[#98432a]">
+          {seguir.fallo.mensaje}
+          {seguir.fallo.limite ? <> <Link href="/planes" className={radarLink}>Ver planes</Link></> : null}
+        </p>
+      ) : (
+        <button
+          type="button"
+          disabled={seguir.busy || !seguir.listo}
+          className="inline-flex min-h-11 min-w-0 flex-1 items-center justify-center rounded-lg bg-[var(--portal-accent)] px-3 py-2 text-center text-sm font-semibold leading-tight text-white hover:bg-[var(--portal-accent-hover)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--portal-ink)] disabled:cursor-wait disabled:opacity-65"
+          onClick={() => seguir.seguir("barra")}
+        >
+          {seguir.busy ? "Guardando…" : seguir.copy.barra}
+        </button>
+      )}
       <button
         type="button"
         className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-lg text-[var(--portal-ink)] hover:bg-[var(--portal-paper-deep)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--portal-ink)]"
@@ -312,7 +301,7 @@ function FollowButton({ position, headingId }: { position: SeguirPosicion; headi
           </Link>
           .
         </p>
-        {seguir.fallo ? (
+        {seguir.fallo?.posicion === position ? (
           <p role="alert" className="mt-2 text-sm leading-snug text-[#98432a]">
             {seguir.fallo.mensaje}
             {seguir.fallo.limite ? <> <Link href="/planes" className={radarLink}>Ver planes</Link></> : null}
