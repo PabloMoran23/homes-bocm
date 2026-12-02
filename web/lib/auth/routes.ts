@@ -39,6 +39,9 @@ export function loginUrl(next: string) {
 /** Activado por defecto; `NEXT_PUBLIC_AUTH_GOOGLE=0` lo oculta. */
 export const GOOGLE_ENABLED = process.env.NEXT_PUBLIC_AUTH_GOOGLE !== '0';
 
+/** Parámetro con el que una ficha vuelve del acceso para terminar de seguir el proyecto. */
+export const SEGUIR_PARAM = 'seguir';
+
 const REASONS: Record<string, string> = {
   '/explore': 'Entra para usar el mapa de urbanismo.',
   '/boletin': 'Entra para seguir lo que se mueve en tu zona.',
@@ -48,6 +51,7 @@ const REASONS: Record<string, string> = {
 
 /** Texto del modal según la sección a la que se quería entrar. */
 export function reasonFor(target: string) {
-  const path = target.split('?')[0];
+  const [path, query = ''] = target.split('?');
+  if (new URLSearchParams(query).has(SEGUIR_PARAM)) return 'Crea tu cuenta gratuita para seguir este proyecto. Te avisaremos por correo de sus cambios.';
   return Object.entries(REASONS).find(([prefix]) => matches(path, prefix))?.[1];
 }

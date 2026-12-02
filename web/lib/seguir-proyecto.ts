@@ -230,8 +230,8 @@ export function seguirCopy(aviso: SeguirAviso, lugar: string | null): SeguirCopy
     boton: "Seguir proyecto",
     botonDocumentos: "Avísame cuando se publique un documento nuevo",
     barra: "Seguir este proyecto",
-    legal: "Solo usaremos tu correo para avisarte de los cambios de fase y de la documentación nueva de este proyecto.",
-    confirmacion: "Te avisaremos por correo cuando cambie de fase o se publique documentación nueva.",
+    legal: "Con tu cuenta gratuita de Homes Urbanismo. Puedes dejar de seguirlo cuando quieras desde tu radar.",
+    confirmacion: "Lo tienes en tu radar y te enviaremos por correo un resumen semanal de sus cambios.",
     pregunta: "¿Por qué sigues este proyecto?",
     ya: "Ya sigues este proyecto.",
   };
