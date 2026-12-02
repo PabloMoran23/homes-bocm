@@ -145,7 +145,7 @@ export default async function ProyectoPage({ params }: PageProps) {
       municipio,
     });
     return (
-      <SeguirProyectoProvider projectId={id} municipio={municipio} aviso={oferta.aviso} lugar={oferta.lugar}>
+      <SeguirProyectoProvider projectId={id} radarId={project.dbId ?? id} lugar={oferta.lugar}>
         {directoryProject ? (
           <ProjectTerritoryNavigation project={{ ...directoryProject, title: pageTitle || directoryProject.title }} />
         ) : breadcrumbLd ? (
@@ -198,7 +198,7 @@ export default async function ProyectoPage({ params }: PageProps) {
     municipio,
   });
   return (
-    <SeguirProyectoProvider projectId={id} municipio={municipio} aviso={oferta.aviso} lugar={oferta.lugar}>
+    <SeguirProyectoProvider projectId={id} radarId={ficha.expedienteGrupo} lugar={oferta.lugar}>
       {directoryProject ? (
         <ProjectTerritoryNavigation project={{ ...directoryProject, title: pageTitle || directoryProject.title }} />
       ) : breadcrumbLd ? (

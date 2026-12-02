@@ -4,6 +4,7 @@ import type { Project } from "./types";
 export function ensureProject(p: Partial<Project> & Pick<Project, "id">): Project {
   return {
     id: p.id,
+    ...(p.dbId ? { dbId: p.dbId } : {}),
     sourceId: p.sourceId ?? "bocm",
     sourceLabel: p.sourceLabel ?? "Homes",
     territorioId: p.territorioId ?? "comunidad-madrid",

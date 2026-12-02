@@ -30,21 +30,6 @@
   }
 }
 
-.seguir-dialog {
-  width: min(100%, 28rem);
-  max-height: min(92dvh, 40rem);
-  margin: auto auto 0;
-  padding: 0;
-  border: 0;
-  border-radius: 16px 16px 0 0;
-  background: #f7f3eb;
-  color: #2a2622;
-}
-
-.seguir-dialog::backdrop {
-  background: rgba(42, 38, 34, 0.45);
-}
-
 .research-follow {
   margin-top: 16px;
   max-width: 24rem;
