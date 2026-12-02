@@ -1,12 +1,11 @@
 name: Refresh municipios
 
+# Lo lanza pg_cron cada 2 horas, minuto 41 UTC (job gh-refresh-municipios,
+# supabase/migrations/20261206010000_disparador_workflows_github.sql), con los
+# valores por defecto de abajo. Sin `schedule`: el de GitHub se saltaba la
+# mayoría de corridas. Cada corrida reparte la cola en 4 trabajos paralelos
+# (shards) de hasta 10 municipios vencidos cada uno.
 on:
-  schedule:
-    # Cada 2 horas, minuto 41 UTC (lejos de :00, cuando GitHub retrasa o se
-    # salta crons). Cada corrida reparte la cola en 4 trabajos paralelos
-    # (shards) de hasta 10 municipios vencidos cada uno. Lotes pequeños y más
-    # frecuentes: si GitHub se salta una corrida, se pierde menos.
-    - cron: "41 */2 * * *"
   workflow_dispatch:
     inputs:
       interval_days:

@@ -53,7 +53,7 @@ actualiza la cola ni escribe en Supabase. Revisar `output/municipio-batch/`.
 
 ## Refresco posterior
 
-`refresh-municipios.yml` corre cada dos horas (minuto 41 UTC) en 4 shards de
+`refresh-municipios.yml` corre cada dos horas (minuto 41 UTC, lanzado por pg_cron con el job `gh-refresh-municipios`) en 4 shards de
 hasta 10 municipios cada uno. `municipio.schedule.due_plan` enumera todos los
 manifests, excluye Madrid y los que declaran `schedule.enabled: false`, y prioriza
 los que no tienen `last_ingest_at` en Supabase. No hay que ejecutar un scraper al

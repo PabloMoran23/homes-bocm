@@ -5,12 +5,11 @@ name: Radar · fuentes externas
 # certificados energéticos) en homes.radar_licencia. Todo el cálculo se hace en
 # el runner; la base solo recibe las filas que cambian (radar_fuentes/cargar.py).
 
+# Lo lanza pg_cron todos los días a las 05:53 UTC (job gh-radar-fuentes,
+# supabase/migrations/20261206010000_disparador_workflows_github.sql): después
+# del refresco de licencias (03:17) y de la cortesía (04:09).
 on:
   workflow_dispatch:
-  schedule:
-    # Todos los días a las 05:53 UTC: después del refresco de licencias (03:17)
-    # y lejos de los snapshots de pg_cron (:07, :15, :37) y de la cortesía (04:09).
-    - cron: "53 5 * * *"
 
 permissions:
   contents: read

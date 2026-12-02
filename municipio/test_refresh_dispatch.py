@@ -53,8 +53,12 @@ class ReviewTest(TestCase):
     def test_refresh_workflow_keeps_legacy_schedule(self):
         root=Path(__file__).resolve().parents[1]
         legacy=(root/'.github/workflows/refresh-municipios.yml').read_text()
-        self.assertIn('schedule:',legacy)
-        self.assertRegex(legacy,r'cron: "\d+ \*/\d \* \* \*"')
+        # Lo programa pg_cron, no el `schedule` de GitHub.
+        self.assertNotIn('schedule:',legacy)
+        self.assertIn('workflow_dispatch:',legacy)
+        disparador=sorted((root/'supabase/migrations').glob('*_disparador_workflows_github.sql'))
+        self.assertTrue(disparador)
+        self.assertRegex(disparador[-1].read_text(),r"'gh-refresh-municipios', '\d+ \*/\d \* \* \*'")
         self.assertIn('python3 -m municipio schedule run',legacy)
         self.assertNotIn('refresh_dispatch',legacy)
 

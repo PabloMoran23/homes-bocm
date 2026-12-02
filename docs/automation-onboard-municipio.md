@@ -43,7 +43,7 @@ Cuando actualices geometría u otras reglas en el `.md`, **repega en la automati
 
 ### Variables de entorno (opcional)
 
-El sync a Supabase **no corre en Cursor** — lo hace el cron Refresh municipios de GitHub Actions tras el merge, con el secret `SUPABASE_DB_URL` del repo.
+El sync a Supabase **no corre en Cursor** — lo hace Refresh municipios de GitHub Actions, que lanza pg_cron cada 2 horas, tras el merge, con el secret `SUPABASE_DB_URL` del repo.
 
 ## Cola de municipios
 

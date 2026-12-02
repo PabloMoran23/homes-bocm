@@ -11,12 +11,9 @@ on:
         description: "Solo siembra: publica en Supabase Storage los web/public/data de este commit, sin refrescar nada."
         type: string
         default: ""
-  schedule:
-    # Lunes 01:23 UTC — SIGMA + visor. Lejos de las tareas de pg_cron de las
-    # 03:00–04:30 (licencias, snapshots, cortesía) y de horas en punto.
-    - cron: "23 1 * * 1"
-    # Día 17 de cada mes 01:23 UTC — refresco adicional
-    - cron: "23 1 17 * *"
+  # Sin `schedule`: lo lanza pg_cron los lunes y el día 17 a las 01:23 UTC
+  # (jobs gh-refresh-web-data y gh-refresh-web-data-17,
+  # supabase/migrations/20261206010000_disparador_workflows_github.sql).
 
 # Web data is published to Supabase Storage (bucket web-data), not to git.
 permissions:
