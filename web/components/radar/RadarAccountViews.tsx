@@ -94,7 +94,7 @@ export function zoneAllowance(plan: RadarPlan) {
   return `${plan.zone.max} ${plan.zone.max === 1 ? 'provincia' : 'provincias'}`;
 }
 
-function ZoneEditor({account, info, onSaved}: {account: Account; info: RadarCatalogInfo | null; onSaved?: () => void}) {
+function ZoneEditor({account, info, onSaved, onPlans}: {account: Account; info: RadarCatalogInfo | null; onSaved?: () => void; onPlans?: () => void}) {
   const plan = account.plan;
   // Solo se editan las zonas que cuentan para el plan; las otras se conservan por si vuelve a otro plan.
   const all = account.account?.zones || [];
@@ -138,7 +138,8 @@ function ZoneEditor({account, info, onSaved}: {account: Account; info: RadarCata
           setPick('');
         }}>Añadir</button>
       </div>}
-      {full && <p className={styles.muted}>¿Necesitas más zonas? El plan {nextPlan(plan.id).name} amplía la cobertura.</p>}
+      {full && <p className={styles.muted}>¿Necesitas más zonas? El plan {nextPlan(plan.id).name} amplía la cobertura.
+        {onPlans && <>{' '}<button type="button" className={styles.textButton} onClick={onPlans}>Ver planes</button></>}</p>}
       <button type="button" className={styles.primary} disabled={!changed || account.busy}
         onClick={() => void account.savePreferences({zones: [...zones, ...others]}).then(ok => {if (ok) onSaved?.();})}>Guardar zona</button>
     </div>
@@ -165,7 +166,7 @@ export function RadarAccountPanel({account, info, onPlans}: {account: Account; i
       <div className={styles.accountGrid}>
         <section className={styles.accountCard}>
           <h2>Tu zona</h2>
-          <ZoneEditor account={account} info={info} />
+          <ZoneEditor account={account} info={info} onPlans={onPlans} />
         </section>
         <section className={styles.accountCard}>
           <h2>Avisos por correo</h2>
