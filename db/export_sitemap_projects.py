@@ -7,7 +7,8 @@ Con SUPABASE_DB_URL o DATABASE_URL en el entorno:
 Después, publicar el JSON generado con los datos web.
 
 Entran los proyectos visibles en homes.proyecto_actividad cuya última investigación
-está completa o parcial y tiene resumen. Quedan fuera las pendientes de identificar.
+está completa o parcial, tiene resumen y calidad >= 2 (ver abajo). Quedan fuera
+las pendientes de identificar y las fichas casi vacías (calidad 0-1).
 El tope (45000) deja sitio en el sitemap (máx. 50.000 URLs) a las páginas fijas y
 al directorio /proyectos; si se alcanza, entran primero las fichas de más calidad:
   calidad = min(datos, 10) + 2 * min(hallazgos, 5) + min(resumen_chars / 500, 6)
@@ -28,6 +29,8 @@ from pathlib import Path
 import psycopg2
 
 DEFAULT_LIMIT = 45000
+# Calidad 0-1: investigación casi vacía; perjudica la reputación del sitio en buscadores.
+MIN_QUALITY = 2
 
 QUERY = """
 WITH latest AS (
@@ -65,7 +68,8 @@ puntuadas AS (
 SELECT s.proyecto_id, s.investigado_at, s.calidad
 FROM puntuadas s
 -- proyecto_actividad aplica la política de publicación (entidades activas).
-WHERE EXISTS (SELECT 1 FROM homes.proyecto_actividad p WHERE p.id = s.proyecto_id)
+WHERE s.calidad >= %(min_quality)s
+  AND EXISTS (SELECT 1 FROM homes.proyecto_actividad p WHERE p.id = s.proyecto_id)
 ORDER BY s.calidad DESC, s.investigado_at DESC, s.proyecto_id
 LIMIT %(limit)s
 """
@@ -97,7 +101,7 @@ def main() -> None:
             cur.execute("SET TRANSACTION READ ONLY")
             # Solo para esta transacción de lectura; no cambia la configuración de la BD.
             cur.execute("SET LOCAL statement_timeout = '300s'")
-            cur.execute(QUERY, {"limit": limit})
+            cur.execute(QUERY, {"limit": limit, "min_quality": MIN_QUALITY})
             projects = [
                 {
                     "proyectoId": project_id,
