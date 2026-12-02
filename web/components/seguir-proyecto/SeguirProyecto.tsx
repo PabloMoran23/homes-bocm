@@ -115,7 +115,8 @@ export function SeguirProyectoProvider({
         signal: AbortSignal.timeout(15_000),
       });
       if (response.status === 401) {
-        openAuth(returnUrl(posicion));
+        // El navegador creía tener sesión, pero el servidor no la acepta (caducada).
+        setFallo({ mensaje: "Tu sesión ha caducado. Vuelve a entrar para seguir el proyecto.", limite: false, posicion });
         return;
       }
       const body = await response.json().catch(() => null) as { error?: string; code?: string } | null;
