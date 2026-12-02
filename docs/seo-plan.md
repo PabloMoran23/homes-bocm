@@ -21,7 +21,7 @@ Homes concentra licencias urbanísticas, proyectos SIGMA y anuncios BOCM de Madr
 | `lang="es"` | ✅ | `app/layout.tsx` |
 | Metadata global (title, description, OG) | ✅ | `app/opengraph-image.tsx` 1200×630 |
 | `robots.ts` | ✅ | Bloquea rutas dev-only en edición pública |
-| `sitemap.xml` | ✅ | 5.005 URLs (5 estáticas + 5.000 fichas investigadas, ordenadas por calidad) |
+| `sitemap.xml` | ✅ | ~27.600 URLs (4 principales + directorio `/proyectos`: 28 provincias y 1.285 páginas de municipio + 26.322 fichas con investigación completa o parcial y calidad ≥ 2) |
 | `NEXT_PUBLIC_SITE_URL` | ✅ | `https://homes-urbanismo.es` en Vercel |
 | Metadata dinámica en fichas | ✅ | `/proyecto/[id]`, `/ubicacion/[ndp]` |
 | Canonical explícito | ✅ | `lib/seo.ts` → layout, estáticas y fichas |
@@ -205,7 +205,7 @@ Distribución: LinkedIn, prensa urbanística, grupos de vecinos.
 1. GSC → queries, páginas, CTR bajo → mejorar title/description
 2. Páginas con impresiones sin clics → reescribir snippet
 3. Fichas con tráfico → enriquecer contenido
-4. Regenerar `web/public/data/sitemap-projects.json` con `python3 db/export_sitemap_projects.py` (tope predeterminado: 5.000 fichas); incluir el JSON en el despliegue. El exportador mantiene los filtros de contenido y no exige activar el control global de publicación.
+4. Regenerar `web/public/data/sitemap-projects.json` con `python3 db/export_sitemap_projects.py` (fichas con investigación completa o parcial, resumen y calidad ≥ 2; las de calidad 0–1 quedan fuera por contenido pobre; tope de seguridad 45.000) y publicarlo con `npm run publish-data`. No exige activar el control global de publicación. El directorio `/proyectos` entra en el sitemap desde `web/data/project-directory.json`.
 
 ---
 

@@ -4,6 +4,13 @@ import { projectPath } from "@/lib/project-display";
 import { sigmaFichaPath } from "@/lib/sigma-ficha-path";
 import { getSiteUrl } from "@/lib/site-url";
 import { fetchStaticJson } from "@/lib/fetch-static-json";
+import {
+  DIRECTORY_PAGE_SIZE,
+  directoryPagePath,
+  getProjectDirectory,
+  municipalityProjects,
+  provincePath,
+} from "@/lib/project-directory";
 
 type SitemapProject = { proyectoId: string; investigadoAt?: string };
 
@@ -22,9 +29,10 @@ const PUBLIC_PAGES: {
   { path: "/madrid/estadisticas", changeFrequency: "weekly", priority: 0.8 },
 ];
 
-const DEFAULT_PROJECT_LIMIT = 5000;
+// Google admite 50.000 URLs por sitemap; el resto queda para páginas fijas y el directorio.
+const DEFAULT_PROJECT_LIMIT = 45000;
 
-/** Tope de fichas en el sitemap (SITEMAP_PROJECT_LIMIT, por defecto 5000). */
+/** Tope de fichas en el sitemap (SITEMAP_PROJECT_LIMIT, por defecto 45000). */
 function projectLimit(): number {
   const raw = process.env.SITEMAP_PROJECT_LIMIT?.trim();
   if (!raw) return DEFAULT_PROJECT_LIMIT;
@@ -45,6 +53,27 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     }),
   );
 
+  // Directorio geográfico: provincias y municipios con proyectos, con todas sus páginas.
+  const directory = getProjectDirectory();
+  const directoryModified = directory.generatedAt;
+  const directoryEntries: MetadataRoute.Sitemap = [
+    ...directory.provinces.map((province) => ({
+      url: `${base}${provincePath(province.slug)}`,
+      lastModified: directoryModified,
+      changeFrequency: "weekly" as const,
+      priority: 0.7,
+    })),
+    ...directory.municipalities.flatMap((municipality) => {
+      const pages = Math.ceil(municipalityProjects(municipality).length / DIRECTORY_PAGE_SIZE);
+      return Array.from({ length: pages }, (_, index) => ({
+        url: `${base}${directoryPagePath(municipality, index + 1)}`,
+        lastModified: directoryModified,
+        changeFrequency: "weekly" as const,
+        priority: index === 0 ? 0.7 : 0.4,
+      }));
+    }),
+  ];
+
   // Snapshot ordenado por calidad (y fecha) con db/export_sitemap_projects.py;
   // aquí solo se aplica el tope, así que la BD no se consulta al servir el sitemap.
   const projects = (await fetchStaticJson<SitemapProject[]>("/data/sitemap-projects.json")) ?? [];
@@ -59,5 +88,5 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.6,
     }));
 
-  return [...staticEntries, ...projectEntries];
+  return [...staticEntries, ...directoryEntries, ...projectEntries];
 }
