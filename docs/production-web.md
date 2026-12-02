@@ -161,10 +161,11 @@ con pg_net (`homes.github_disparar`, migración
   `SELECT vault.create_secret('<token>', 'github_dispatch_token', 'Lanzar workflows de homes-bocm');`
   o, si ya existe, `SELECT vault.update_secret(id, '<token>') FROM vault.secrets WHERE name = 'github_dispatch_token';`
 - **Control:** cada lanzamiento queda en `homes.github_disparo` con el código
-  de respuesta de GitHub (204 = aceptado). `gh-disparo-comprobar` (:50) lo
+  de respuesta de GitHub (2xx = aceptado). `gh-disparo-comprobar` (:50) lo
   anota y `gh-disparo-alerta` (:52) sale como `failed` en
-  `cron.job_run_details` si GitHub rechazó alguno en la última hora (token
-  caducado, sin permiso…). Sin token, el propio job del workflow falla.
+  `cron.job_run_details` cada hora mientras haya algún fallo en las últimas
+  24 h (token caducado o ausente, sin permiso…). Nadie recibe un aviso: hay
+  que mirarlo.
 
 Versión operativa actual: no descarga BOCM nuevos con LLM ni recalcula
 `link_licencia_sigma` en cada run.

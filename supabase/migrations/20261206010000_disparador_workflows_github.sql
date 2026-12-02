@@ -11,7 +11,7 @@
 -- permiso «Actions: Read and write», guardado en Vault (no en esta migración):
 --   SELECT vault.create_secret('<token>', 'github_dispatch_token',
 --                              'Lanzar workflows de homes-bocm desde pg_cron');
--- Sin token, cada lanzamiento falla en cron.job_run_details con un mensaje claro.
+-- Sin token no se lanza nada y queda anotado en homes.github_disparo.
 
 CREATE EXTENSION IF NOT EXISTS pg_net;
 
@@ -46,7 +46,11 @@ BEGIN
   SELECT decrypted_secret INTO token FROM vault.decrypted_secrets
   WHERE name = 'github_dispatch_token' LIMIT 1;
   IF token IS NULL OR token = '' THEN
-    RAISE EXCEPTION 'Falta el secreto github_dispatch_token en Vault: % no se ha lanzado', p_workflow;
+    -- Se anota (sin excepción, que desharía la fila) para que la alerta lo vea.
+    INSERT INTO homes.github_disparo (workflow, error, comprobado_at)
+    VALUES (p_workflow, 'falta el secreto github_dispatch_token en Vault', now());
+    RAISE WARNING 'Falta el secreto github_dispatch_token en Vault: % no se ha lanzado', p_workflow;
+    RETURN NULL;
   END IF;
   IF p_inputs <> '{}'::jsonb THEN
     cuerpo := cuerpo || jsonb_build_object('inputs', p_inputs);
@@ -67,7 +71,7 @@ BEGIN
 END $$;
 REVOKE ALL ON FUNCTION homes.github_disparar(text, jsonb) FROM PUBLIC, anon, authenticated;
 
--- Anota la respuesta de GitHub (204 = lanzado). pg_net guarda las respuestas
+-- Anota la respuesta de GitHub (2xx = lanzado; hoy responde 204). pg_net guarda las respuestas
 -- unas 6 horas: esta anotación corre cada hora.
 CREATE OR REPLACE FUNCTION homes.github_disparo_comprobar()
 RETURNS integer
@@ -84,7 +88,7 @@ BEGIN
         WHEN r.id IS NULL THEN 'sin respuesta de pg_net'
         WHEN r.timed_out THEN 'timeout'
         WHEN r.error_msg IS NOT NULL THEN r.error_msg
-        WHEN r.status_code IS DISTINCT FROM 204 THEN coalesce(left(r.content, 300), 'sin cuerpo')
+        WHEN r.status_code IS NULL OR r.status_code NOT BETWEEN 200 AND 299 THEN coalesce(left(r.content, 300), 'sin cuerpo')
       END,
       comprobado_at = now()
   FROM homes.github_disparo d2
@@ -100,8 +104,8 @@ BEGIN
 END $$;
 REVOKE ALL ON FUNCTION homes.github_disparo_comprobar() FROM PUBLIC, anon, authenticated;
 
--- Falla (y queda en cron.job_run_details como «failed») si en la última hora se
--- anotó algún lanzamiento que GitHub no aceptó. Solo lee: la anotación de
+-- Falla (y queda en cron.job_run_details como «failed») cada hora mientras haya
+-- algún lanzamiento fallido en las últimas 24 horas: un solo aviso se perdería. Solo lee: la anotación de
 -- arriba ya está confirmada aunque esta falle.
 CREATE OR REPLACE FUNCTION homes.github_disparo_alerta()
 RETURNS integer
@@ -116,7 +120,7 @@ BEGIN
                     coalesce(status_code::text, '-') || ': ' || error || ')', '; ')
   INTO malos
   FROM homes.github_disparo
-  WHERE comprobado_at > now() - interval '1 hour' AND error IS NOT NULL;
+  WHERE comprobado_at > now() - interval '24 hours' AND error IS NOT NULL;
   IF malos IS NOT NULL THEN
     RAISE EXCEPTION 'GitHub no aceptó: %', malos;
   END IF;
