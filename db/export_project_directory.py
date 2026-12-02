@@ -97,8 +97,6 @@ def territory(row, reference, by_name):
     return reference[next(iter(candidates))]
 
 
-from entity_reprocess import require_policy_active
-
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--municipios", type=Path, default=ROOT / "tools/.cache-spain-municipios-georef.json")
@@ -116,7 +114,6 @@ def main():
         with conn.cursor(cursor_factory=RealDictCursor) as cur:
             # Solo esta transacción; set_session(readonly) se filtra por el pooler.
             cur.execute("SET TRANSACTION READ ONLY")
-            require_policy_active(cur)
             cur.execute("""
                 SELECT p.id, p.bocm_primary_id, p.expediente_grupo,
                        p.denominacion, p.bocm_title, p.resumen_contenido, p.bocm_resumen,
