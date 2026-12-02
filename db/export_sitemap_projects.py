@@ -1,18 +1,18 @@
 #!/usr/bin/env python3
-"""Exporta al sitemap las fichas investigadas con más contenido, sin modificar Supabase.
+"""Exporta al sitemap todas las fichas con investigación, sin modificar Supabase.
 
 Con SUPABASE_DB_URL o DATABASE_URL en el entorno:
-  python3 db/export_sitemap_projects.py              # tope por defecto: 5000
+  python3 db/export_sitemap_projects.py              # tope por defecto: 45000
   python3 db/export_sitemap_projects.py --limit 500  # o SITEMAP_PROJECT_LIMIT=500
-Después, incluir el JSON generado en el despliegue de la web.
+Después, publicar el JSON generado con los datos web.
 
-Criterio de calidad (sobre la última investigación de cada proyecto):
-  - Se descartan las fichas casi plantilla: estado distinto de completa/parcial,
-    resumen de menos de 800 caracteres o menos de 3 datos extra publicables.
-  - calidad = min(datos, 10) + 2 * min(hallazgos, 5) + min(resumen_chars / 500, 6)
-              + 5 si la investigación está completa  (máximo 31)
-  - Orden: calidad DESC, investigado_at DESC, proyecto_id.
-Solo entran proyectos visibles en homes.proyecto_actividad.
+Entran los proyectos visibles en homes.proyecto_actividad cuya última investigación
+está completa o parcial y tiene resumen. Quedan fuera las pendientes de identificar.
+El tope (45000) deja sitio en el sitemap (máx. 50.000 URLs) a las páginas fijas y
+al directorio /proyectos; si se alcanza, entran primero las fichas de más calidad:
+  calidad = min(datos, 10) + 2 * min(hallazgos, 5) + min(resumen_chars / 500, 6)
+            + 5 si la investigación está completa  (máximo 31)
+  Orden: calidad DESC, investigado_at DESC, proyecto_id.
 El sitemap no exige activar ni reprocesar la política global de publicación.
 
 La consulta lee proyecto_investigacion completa (payload grande): tarda ~1 min en el
@@ -27,7 +27,7 @@ from pathlib import Path
 
 import psycopg2
 
-DEFAULT_LIMIT = 5000
+DEFAULT_LIMIT = 45000
 
 QUERY = """
 WITH latest AS (
@@ -60,8 +60,7 @@ puntuadas AS (
     LEFT JOIN datos d ON d.investigacion_id = l.id
     LEFT JOIN hallazgos h ON h.investigacion_id = l.id
     WHERE l.estado IN ('completa', 'parcial')
-      AND l.resumen_chars >= 800
-      AND coalesce(d.n, 0) >= 3
+      AND l.resumen_chars > 0
 )
 SELECT s.proyecto_id, s.investigado_at, s.calidad
 FROM puntuadas s
@@ -111,6 +110,7 @@ def main() -> None:
             ]
 
     target = Path(__file__).resolve().parents[1] / "web/public/data/sitemap-projects.json"
+    target.parent.mkdir(parents=True, exist_ok=True)
     temporary = target.with_suffix(".json.tmp")
     temporary.write_text(json.dumps(projects, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     temporary.replace(target)

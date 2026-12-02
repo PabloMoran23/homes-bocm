@@ -43,8 +43,10 @@ proyectos diferentes por similitud del título. Los proyectos relacionados se
 eligen dentro del municipio por programa/ámbito, tipo e investigación; no se usa
 la distancia a coordenadas municipales aproximadas.
 
-El sitemap incluye las cinco páginas principales (incluido `/proyectos`) y los proyectos investigados de su selección editorial. Regenerar el directorio no
-modifica `sitemap-projects.json` ni amplía el sitemap automáticamente.
+El sitemap incluye las páginas principales, todas las provincias y municipios del
+directorio (con sus páginas `?pagina=N`) y los proyectos con investigación de
+`sitemap-projects.json`. Las URLs del directorio salen de este archivo en cada
+build; las fichas investigadas se regeneran aparte con `db/export_sitemap_projects.py`.
 
 ## Verificación
 
