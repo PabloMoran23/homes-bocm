@@ -32,6 +32,10 @@ assert.equal(tidyTitle('LICENCIA OBRAS CALLE SAN JUAN SOBRE SU PARCELA', 'Madrid
 assert.equal(tidyTitle('PROXECTO DE URBANIZACIÓN DA RÚA DO MAR', 'Vigo'), 'Proxecto de urbanización da rúa do mar');
 assert.equal(tidyTitle('PLAN PARCIAL SECTOR III FASE II', 'Getafe'), 'Plan parcial sector III fase II');
 assert.equal(tidyTitle('PLAN ESPECIAL FASE I SECTOR V', 'Getafe'), 'Plan especial fase I sector V');
+assert.equal(tidyTitle('URBANIZACIÓN DE LA FASE I DEL SECTOR V', 'Getafe'), 'Urbanización de la fase I del sector V');
+assert.equal(tidyTitle('OBRAS DE LA FASE I, SECTOR NORTE', 'Getafe'), 'Obras de la fase I, sector norte');
+assert.equal(tidyTitle('PROYECTO DE URBANIZACIÓN FASE I', 'Getafe'), 'Proyecto de urbanización fase I');
+assert.equal(tidyTitle('MODIFICACIÓ DEL SECTOR I URBANITZACIÓ', 'Girona'), 'Modificació del sector i urbanització');
 assert.equal(tidyTitle("LLICÈNCIA D'OBRES I REFORMA DEL PLA", 'Vic'), "Llicència d'obres i reforma del pla");
 assert.equal(tidyTitle('«PROYECTO DE URBANIZACIÓN»', 'Getafe'), '«Proyecto de urbanización»');
 // Ambiguo (sigla y municipio se escriben igual): mejor una sigla de más que perder la sigla.

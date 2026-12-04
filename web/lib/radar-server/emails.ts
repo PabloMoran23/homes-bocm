@@ -110,7 +110,13 @@ export function tidyTitle(raw: string, place = '', max = 120) {
       const bare = word.replace(/[^\p{L}]/gu, '');
       if (/\d/.test(word) || ACRONYMS.has(bare) || ROMAN.test(bare)) return word;
       const previous = (words[i - 1] || '').replace(/[^\p{L}]/gu, '').toLocaleLowerCase('es');
-      if (/^[IVX]$/.test(bare) && BEFORE_ROMAN.has(previous)) return word;
+      if (/^[VX]$/.test(bare) && BEFORE_ROMAN.has(previous)) return word;
+      // La I suelta también es la «i» catalana («sector i urbanització»): solo es romano
+      // si cierra el título, lleva puntuación pegada o la sigue un enlace castellano o una cifra.
+      if (bare === 'I' && BEFORE_ROMAN.has(previous)) {
+        const next = (words[i + 1] || '').replace(/[^\p{L}\p{N}]/gu, '').toLocaleLowerCase('es');
+        if (!next || word !== 'I' || /^\d/.test(next) || BEFORE_ROMAN.has(next) || ['de', 'del', 'y', 'e', 'o', 'u'].includes(next)) return word;
+      }
       return word.toLocaleLowerCase('es');
     }).join(' ');
     // Mayúscula en la primera letra, aunque el título empiece por comillas o paréntesis.
