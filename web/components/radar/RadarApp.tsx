@@ -14,6 +14,7 @@ import {useRadarAccount} from './useRadarAccount';
 import {RadarAccountPanel, RadarAlerts, RadarFirstSteps, RadarPlans, zoneAllowance, zoneLabel} from './RadarAccountViews';
 import {MUNICIPIO_POR_DISTRITOS, isPaidPlan, zoneFits, type RadarZone} from '@/lib/radar-plans';
 import styles from './RadarApp.module.css';
+import {OPEN_VIEW_EVENT} from '@/lib/radar-links';
 
 const RadarMap = dynamic(() => import('./RadarMap'), {
   ssr: false,
@@ -354,6 +355,30 @@ export function RadarApp() {
     read();
     window.addEventListener('popstate', read);
     return () => window.removeEventListener('popstate', read);
+  }, []);
+
+  // Enlace directo a una vista (`/radar?vista=avisos`, desde el contador de la cabecera).
+  useEffect(() => {
+    const show = (wanted: string) => {
+      const match = views.find(name => name.toLowerCase() === wanted.toLowerCase());
+      if (match) {setView(match); setNotice('');}
+    };
+    const read = (event?: Event) => {
+      if (event instanceof CustomEvent && typeof event.detail === 'string') return show(event.detail);
+      const url = new URL(window.location.href);
+      const wanted = url.searchParams.get('vista');
+      if (!wanted) return;
+      show(wanted);
+      url.searchParams.delete('vista');
+      window.history.replaceState(null, '', url);
+    };
+    read();
+    window.addEventListener('popstate', read);
+    window.addEventListener(OPEN_VIEW_EVENT, read);
+    return () => {
+      window.removeEventListener('popstate', read);
+      window.removeEventListener(OPEN_VIEW_EVENT, read);
+    };
   }, []);
 
   // Vuelta de Stripe o del enlace de acceso.

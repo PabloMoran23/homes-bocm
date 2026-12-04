@@ -10,6 +10,7 @@ import { useTier } from "@/components/TierProvider";
 import { signOut } from "@/lib/auth/browser";
 import { TIER_LABEL } from "@/lib/tiers";
 import { AuthModalHost, openAuth } from "@/components/auth/AuthModal";
+import { RADAR_ALERTS_HREF, openRadarView } from "@/lib/radar-links";
 
 const navLinks = [
   { href: "/explore", label: "Explorar" },
@@ -75,9 +76,49 @@ function MenuIcon({ open }: { open: boolean }) {
   );
 }
 
-/** Entrar/crear cuenta o menú de la cuenta (plan, cuenta, planes, salir). */
+function unreadLabel(count: number) {
+  return count === 1 ? "1 aviso sin leer" : `${count} avisos sin leer`;
+}
+
+/** Bola con el número de avisos sin leer (más de 99 se resume). */
+function UnreadBadge({ count, className = "" }: { count: number; className?: string }) {
+  return (
+    <span className={`inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-[#c2410c] px-1 text-[10px] font-bold leading-none text-white tabular-nums ${className}`}>
+      {count > 99 ? "99+" : count}
+    </span>
+  );
+}
+
+/**
+ * Enlace a la vista Avisos del radar. Ya en /radar no navega: pide la vista al
+ * radar (Next no remonta la página por cambiar `?vista=`).
+ */
+function AlertsLink({ className, onNavigate, children, label }: { className: string; onNavigate?: () => void; children: React.ReactNode; label?: string }) {
+  const pathname = usePathname();
+  return (
+    <Link
+      href={RADAR_ALERTS_HREF}
+      aria-label={label}
+      title={label}
+      className={className}
+      onClick={(event) => {
+        // Abrir en otra pestaña (cmd/ctrl/mayús o rueda) sigue siendo un enlace normal.
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
+        onNavigate?.();
+        if (pathname === "/radar") {
+          event.preventDefault();
+          openRadarView("avisos");
+        }
+      }}
+    >
+      {children}
+    </Link>
+  );
+}
+
+/** Entrar/crear cuenta o menú de la cuenta (plan, cuenta, avisos, planes, salir). */
 function AccountMenu({ mobile = false, onNavigate }: { mobile?: boolean; onNavigate?: () => void }) {
-  const { user, ready, tier, paid } = useTier();
+  const { user, ready, tier, paid, unreadAlerts } = useTier();
   const [open, setOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
 
@@ -113,6 +154,10 @@ function AccountMenu({ mobile = false, onNavigate }: { mobile?: boolean; onNavig
   const initial = email.charAt(0).toUpperCase();
   const items = (
     <>
+      <AlertsLink onNavigate={() => { setOpen(false); onNavigate?.(); }} className="flex items-center justify-between gap-2 rounded-lg px-3 py-2 text-sm text-[var(--portal-ink)] hover:bg-[var(--portal-paper-deep)]">
+        <span>Avisos</span>
+        {unreadAlerts > 0 ? <UnreadBadge count={unreadAlerts} /> : null}
+      </AlertsLink>
       <Link href="/cuenta" onClick={() => { setOpen(false); onNavigate?.(); }} className="block rounded-lg px-3 py-2 text-sm text-[var(--portal-ink)] hover:bg-[var(--portal-paper-deep)]">Mi cuenta</Link>
       <Link href="/planes" onClick={() => { setOpen(false); onNavigate?.(); }} className="block rounded-lg px-3 py-2 text-sm text-[var(--portal-ink)] hover:bg-[var(--portal-paper-deep)]">{paid ? "Planes" : "Mejorar plan"}</Link>
       <button type="button" onClick={() => void signOut("/")} className="block w-full rounded-lg px-3 py-2 text-left text-sm text-[var(--portal-ink)]/75 hover:bg-[var(--portal-paper-deep)]">Cerrar sesión</button>
@@ -135,11 +180,18 @@ function AccountMenu({ mobile = false, onNavigate }: { mobile?: boolean; onNavig
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
         aria-haspopup="menu"
+        aria-label={`Tu cuenta, plan ${TIER_LABEL[tier]}${unreadAlerts > 0 ? `, ${unreadLabel(unreadAlerts)}` : ""}`}
         className="flex items-center gap-2 rounded-full border border-[var(--portal-paper-deep)] bg-white/70 py-1 pl-1 pr-3 text-sm text-[var(--portal-ink)] transition hover:border-[var(--portal-accent)]/40"
       >
         <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[var(--portal-accent)] text-xs font-bold text-white">{initial}</span>
         <span className={`text-xs font-semibold ${paid ? "text-[var(--portal-accent)]" : "text-slate-500"}`}>{TIER_LABEL[tier]}</span>
       </button>
+      {unreadAlerts > 0 ? (
+        // Fuera del botón (un enlace no puede ir dentro): la bola lleva directa a los avisos.
+        <AlertsLink label={unreadLabel(unreadAlerts)} onNavigate={() => setOpen(false)} className="absolute -left-1.5 -top-1.5 rounded-full ring-2 ring-[var(--portal-paper)] transition hover:scale-110">
+          <UnreadBadge count={unreadAlerts} />
+        </AlertsLink>
+      ) : null}
       {open ? (
         <>
           <div role="menu" className="absolute right-0 z-50 mt-2 w-60 rounded-2xl border border-[var(--portal-paper-deep)] bg-[var(--portal-paper)] p-2 shadow-xl">
@@ -154,6 +206,7 @@ function AccountMenu({ mobile = false, onNavigate }: { mobile?: boolean; onNavig
 
 export function NavBar() {
   const pathname = usePathname();
+  const { unreadAlerts } = useTier();
   const isPublic = isPublicEdition();
   const menuId = useId();
   const [open, setOpen] = useState(false);
@@ -228,16 +281,23 @@ export function NavBar() {
             <AccountMenu />
           </div>
 
+          <div className="relative md:hidden">
           <button
             type="button"
-            className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-[var(--portal-paper-deep)] bg-[var(--portal-paper)] text-[var(--portal-ink)] shadow-sm transition hover:bg-[var(--portal-paper-deep)] md:hidden"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-[var(--portal-paper-deep)] bg-[var(--portal-paper)] text-[var(--portal-ink)] shadow-sm transition hover:bg-[var(--portal-paper-deep)]"
             aria-expanded={open}
             aria-controls={menuId}
-            aria-label={open ? "Cerrar menú" : "Abrir menú"}
+            aria-label={open ? "Cerrar menú" : unreadAlerts > 0 ? `Abrir menú, ${unreadLabel(unreadAlerts)}` : "Abrir menú"}
             onClick={() => setOpen((v) => !v)}
           >
             <MenuIcon open={open} />
           </button>
+          {unreadAlerts > 0 && !open ? (
+            <AlertsLink label={unreadLabel(unreadAlerts)} className="absolute -right-1.5 -top-1.5 rounded-full ring-2 ring-[var(--portal-paper)]">
+              <UnreadBadge count={unreadAlerts} />
+            </AlertsLink>
+          ) : null}
+          </div>
         </div>
       </div>
 
