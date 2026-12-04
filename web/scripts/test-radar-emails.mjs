@@ -118,6 +118,7 @@ assert.equal(linked.searchParams.get('a'), '42');
 assert.ok(verifyAviso(42, linked.searchParams.get('t')));
 assert.ok(!verifyAviso(43, linked.searchParams.get('t')), 'la firma es de ese aviso');
 assert.ok(!verifyAviso(42, 'x'.repeat(22)));
+assert.equal(verifyAviso(42, 'ñ'.repeat(22)), false, 'caracteres no ASCII: rechazo, sin excepción');
 assert.ok(!linked.search.includes('baja'), 'sin el token de baja en los enlaces');
 assert.equal(emailLink('https://homes-urbanismo.es', 'x'), 'https://homes-urbanismo.es/radar?o=x&via=aviso');
 delete process.env.CRON_SECRET;

@@ -19,6 +19,6 @@ export function signAviso(aviso: number): string | null {
 
 export function verifyAviso(aviso: number, token: string): boolean {
   const expected = signAviso(aviso);
-  if (!expected || typeof token !== 'string' || token.length !== expected.length) return false;
+  if (!expected || typeof token !== 'string' || !/^[A-Za-z0-9_-]{22}$/.test(token)) return false;
   return timingSafeEqual(Buffer.from(token), Buffer.from(expected));
 }

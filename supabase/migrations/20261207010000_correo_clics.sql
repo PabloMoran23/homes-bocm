@@ -13,7 +13,8 @@
 ALTER TABLE public.homes_analytics_events DROP CONSTRAINT IF EXISTS homes_analytics_events_source_check;
 ALTER TABLE public.homes_analytics_events ADD CONSTRAINT homes_analytics_events_source_check
   CHECK (source IN ('google','bing','direct','internal','other','correo')) NOT VALID;
-ALTER TABLE public.homes_analytics_events VALIDATE CONSTRAINT homes_analytics_events_source_check;
+-- Sin VALIDATE: la lista nueva contiene la antigua, así que las filas existentes ya
+-- cumplen, y validar recorrería la tabla con el bloqueo exclusivo puesto.
 
 -- Mismo cuerpo que en producción; solo cambia la lista de orígenes admitidos.
 CREATE OR REPLACE FUNCTION public.homes_analytics_dashboard(p_key text, p_from timestamp with time zone, p_to timestamp with time zone, p_source text DEFAULT 'all'::text, p_traffic text DEFAULT 'all'::text, p_section text DEFAULT 'all'::text)

@@ -18,13 +18,12 @@ export function EmailLinkTracker() {
     if (url.searchParams.get('via') !== 'aviso') return;
     const aviso = url.searchParams.get('a');
     const token = url.searchParams.get('t');
-    const clean = new URL(url);
-    EMAIL_LINK_PARAMS.forEach(key => clean.searchParams.delete(key));
     // Se limpia en la siguiente vuelta: la analítica ya ha leído la URL.
     const cleanTimer = window.setTimeout(() => {
       const current = new URL(window.location.href);
       EMAIL_LINK_PARAMS.forEach(key => current.searchParams.delete(key));
-      window.history.replaceState(window.history.state, '', current);
+      // Estado null, como RadarApp: así el router de Next sincroniza también su URL.
+      window.history.replaceState(null, '', current);
     }, 0);
     if (!aviso || !token || navigator.webdriver) return () => window.clearTimeout(cleanTimer);
 
@@ -39,13 +38,21 @@ export function EmailLinkTracker() {
         body: JSON.stringify({a: aviso, t: token}),
       }).catch(() => undefined);
     };
-    // Una interacción, o unos segundos con la pestaña a la vista.
-    const visibleTimer = window.setTimeout(send, 4000);
+    // Una interacción, o unos segundos con la pestaña a la vista (también si se abrió en segundo plano).
+    let visibleTimer = 0;
+    const arm = () => {
+      window.clearTimeout(visibleTimer);
+      if (document.visibilityState === 'visible') visibleTimer = window.setTimeout(send, 4000);
+    };
     const stop = () => {
       window.clearTimeout(visibleTimer);
-      events.forEach(name => window.removeEventListener(name, send));
+      events.forEach(name => window.removeEventListener(name, send, true));
+      document.removeEventListener('visibilitychange', arm);
     };
-    events.forEach(name => window.addEventListener(name, send, {passive: true, once: true}));
+    // En captura: el scroll dentro de un panel con overflow no llega a window por burbuja.
+    events.forEach(name => window.addEventListener(name, send, {passive: true, capture: true}));
+    document.addEventListener('visibilitychange', arm);
+    arm();
     return () => { window.clearTimeout(cleanTimer); stop(); };
   }, []);
   return null;
