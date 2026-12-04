@@ -58,6 +58,8 @@ const ACRONYMS = new Set([
 ]);
 const ROMAN = /^[IVX]{2,5}$/;
 /** Tras estas palabras, una I, V o X suelta es un número romano (no la «i» catalana). */
+/** Rasgos de un título en catalán (en mayúsculas, antes de pasarlo a minúsculas). */
+const CATALAN = /·|CIÓ(?!\p{L})|(?<!\p{L})(?:PROJECTE|LLICÈNCIA|AJUNTAMENT|AMB|ELS|DELS|OBRES)(?!\p{L})|(?<!\p{L})[DL]['’]\p{L}/u;
 const BEFORE_ROMAN = new Set(['fase', 'sector', 'polígono', 'poligono', 'etapa', 'ámbito', 'ambito', 'unidad', 'zona', 'parcela', 'manzana', 'tramo', 'lote', 'bloque']);
 
 /** Para comparar nombres: sin tildes, con un solo tipo de apóstrofo y en minúsculas. */
@@ -106,17 +108,14 @@ export function tidyTitle(raw: string, place = '', max = 120) {
   const upper = letters.replace(/[^\p{Lu}]/gu, '').length;
   if (letters.length >= 8 && upper / letters.length > 0.6) {
     const words = title.split(' ');
+    const catalan = CATALAN.test(title);
     title = words.map((word, i) => {
       const bare = word.replace(/[^\p{L}]/gu, '');
       if (/\d/.test(word) || ACRONYMS.has(bare) || ROMAN.test(bare)) return word;
       const previous = (words[i - 1] || '').replace(/[^\p{L}]/gu, '').toLocaleLowerCase('es');
       if (/^[VX]$/.test(bare) && BEFORE_ROMAN.has(previous)) return word;
-      // La I suelta también es la «i» catalana («sector i urbanització»): solo es romano
-      // si cierra el título, lleva puntuación pegada o la sigue un enlace castellano o una cifra.
-      if (bare === 'I' && BEFORE_ROMAN.has(previous)) {
-        const next = (words[i + 1] || '').replace(/[^\p{L}\p{N}]/gu, '').toLocaleLowerCase('es');
-        if (!next || word !== 'I' || /^\d/.test(next) || BEFORE_ROMAN.has(next) || ['de', 'del', 'y', 'e', 'o', 'u'].includes(next)) return word;
-      }
+      // La I suelta es romano salvo en títulos en catalán, donde es la conjunción («sector i urbanització»).
+      if (bare === 'I' && BEFORE_ROMAN.has(previous) && !catalan) return word;
       return word.toLocaleLowerCase('es');
     }).join(' ');
     // Mayúscula en la primera letra, aunque el título empiece por comillas o paréntesis.

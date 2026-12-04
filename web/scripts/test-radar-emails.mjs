@@ -36,6 +36,10 @@ assert.equal(tidyTitle('URBANIZACIÓN DE LA FASE I DEL SECTOR V', 'Getafe'), 'Ur
 assert.equal(tidyTitle('OBRAS DE LA FASE I, SECTOR NORTE', 'Getafe'), 'Obras de la fase I, sector norte');
 assert.equal(tidyTitle('PROYECTO DE URBANIZACIÓN FASE I', 'Getafe'), 'Proyecto de urbanización fase I');
 assert.equal(tidyTitle('MODIFICACIÓ DEL SECTOR I URBANITZACIÓ', 'Girona'), 'Modificació del sector i urbanització');
+assert.equal(tidyTitle('APROVACIÓ DEL PROJECTE DE LA ZONA I PARCEL·LA', 'Girona'), 'Aprovació del projecte de la zona i parcel·la');
+assert.equal(tidyTitle('PROYECTO DE URBANIZACIÓN DEL SECTOR I EN EL TÉRMINO MUNICIPAL', 'Getafe'), 'Proyecto de urbanización del sector I en el término municipal');
+assert.equal(tidyTitle('URBANIZACIÓN FASE I POR EL SISTEMA DE COMPENSACIÓN', 'Getafe'), 'Urbanización fase I por el sistema de compensación');
+assert.equal(tidyTitle('SECTOR I (NORTE) URBANIZACIÓN', 'Getafe'), 'Sector I (norte) urbanización');
 assert.equal(tidyTitle("LLICÈNCIA D'OBRES I REFORMA DEL PLA", 'Vic'), "Llicència d'obres i reforma del pla");
 assert.equal(tidyTitle('«PROYECTO DE URBANIZACIÓN»', 'Getafe'), '«Proyecto de urbanización»');
 // Ambiguo (sigla y municipio se escriben igual): mejor una sigla de más que perder la sigla.
