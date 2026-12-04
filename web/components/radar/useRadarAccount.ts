@@ -4,6 +4,7 @@ import {useCallback, useEffect, useMemo, useRef, useState} from 'react';
 import {validSearch, type RadarItem, type RadarSearch} from '@/lib/radar';
 import {radarPlan, type AlertFrequency, type BillingInterval, type RadarPaidPlanId, type RadarPlan, type RadarZone} from '@/lib/radar-plans';
 import {radarFetch, radarSignOut, useRadarSession} from './radarSession';
+import {announceUnreadAlerts} from '@/components/TierProvider';
 
 export type RadarAccountView = {
   email: string;
@@ -89,6 +90,9 @@ export function useRadarAccount() {
   }, []);
 
   const account = snapshot?.account || null;
+  const unreadAlerts = account?.unreadAlerts;
+  // La cabecera muestra el mismo contador que la pestaña Avisos.
+  useEffect(() => {if (unreadAlerts !== undefined) announceUnreadAlerts(unreadAlerts);}, [unreadAlerts]);
   // Memorizado: un objeto nuevo en cada render hace que el radar repita la búsqueda sin parar.
   const rawWorkspace = snapshot?.workspace;
   const workspace: Workspace = useMemo(() => rawWorkspace ? {
