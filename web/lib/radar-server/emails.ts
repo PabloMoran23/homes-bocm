@@ -50,13 +50,49 @@ function cut(value: string, max: number) {
   return `${(space > max * 0.6 ? head.slice(0, space) : head).replace(/[\s,.;:·_-]+$/, '')}…`;
 }
 
-const LOWER = new Set(['a', 'al', 'con', 'de', 'del', 'e', 'el', 'en', 'la', 'las', 'lo', 'los', 'o', 'para', 'por', 'u', 'un', 'una', 'y']);
+/** Siglas habituales en boletines y urbanismo: se quedan en mayúsculas. */
+const ACRONYMS = new Set([
+  'AAC', 'AAP', 'ADIF', 'AIU', 'APE', 'API', 'APR', 'BOA', 'BOC', 'BOCM', 'BOCYL', 'BOE', 'BOIB', 'BOJA', 'BON', 'BOP', 'BOPV', 'BORM',
+  'CV', 'DOCM', 'DOE', 'DOG', 'DOGC', 'DOGV', 'EDAR', 'IBI', 'ICIO', 'IVACE', 'NNSS', 'OM', 'PA', 'PAI', 'PAU', 'PE', 'PECUAU', 'PERI',
+  'PGOU', 'PGM', 'PN', 'POUM', 'PP', 'PPO', 'PSU', 'RBD', 'SAU', 'SUNC', 'SUS', 'SUZ', 'UA', 'UE', 'VPO', 'VPP',
+]);
+const ROMAN = /^[IVX]{2,5}$/;
+
+/** Para comparar nombres: sin tildes, con un solo tipo de apóstrofo y en minúsculas. */
+function fold(value: string) {
+  return value.normalize('NFD').replace(/\p{M}/gu, '').replace(/[’‘`´]/g, "'").toLocaleLowerCase('es');
+}
+
+/** Devuelve el título con el nombre del municipio bien escrito donde aparezca como palabra entera. */
+function restoreTown(title: string, town: string) {
+  const target = fold(town);
+  if (target.length < 3) return title;
+  // Texto plegado carácter a carácter, con la posición de origen de cada uno.
+  let folded = '';
+  const origin: number[] = [];
+  for (let i = 0; i < title.length; i++) {
+    for (const ch of fold(title[i])) { folded += ch; origin.push(i); }
+  }
+  const edges: [number, number][] = [];
+  let from = 0;
+  for (let at = folded.indexOf(target, from); at >= 0; at = folded.indexOf(target, from)) {
+    const before = folded[at - 1] || ' ';
+    const after = folded[at + target.length] || ' ';
+    if (!/[\p{L}\p{N}]/u.test(before) && !/[\p{L}\p{N}]/u.test(after)) {
+      edges.push([origin[at], origin[at + target.length - 1] + 1]);
+    }
+    from = at + target.length;
+  }
+  for (const [a, b] of edges.reverse()) title = title.slice(0, a) + town + title.slice(b);
+  return title;
+}
 
 /**
  * Títulos de los anuncios oficiales, legibles en un correo: sin mayúsculas
  * sostenidas (los filtros de correo las penalizan y cuestan de leer), sin los
- * guiones bajos de los tablones y cortados por palabras. Las siglas cortas y
- * los códigos con cifras se quedan como están; el municipio, con su nombre.
+ * guiones bajos de los tablones y cortados por palabras. Las siglas conocidas,
+ * los números romanos y los códigos con cifras se quedan como están; el
+ * municipio, con su nombre.
  */
 export function tidyTitle(raw: string, place = '', max = 120) {
   let title = raw.replace(/\s*_+\s*/g, ' · ').replace(/\s+/g, ' ').replace(/^[\s·]+|[\s·]+$/g, '');
@@ -66,16 +102,12 @@ export function tidyTitle(raw: string, place = '', max = 120) {
   if (letters.length >= 8 && upper / letters.length > 0.6) {
     title = title.split(' ').map(word => {
       const bare = word.replace(/[^\p{L}]/gu, '');
-      if (/\d/.test(word)) return word;
-      if (bare.length >= 2 && bare.length <= 3 && !LOWER.has(bare.toLowerCase())) return word;
+      if (/\d/.test(word) || ACRONYMS.has(bare) || ROMAN.test(bare)) return word;
       return word.toLocaleLowerCase('es');
     }).join(' ');
     title = title.charAt(0).toLocaleUpperCase('es') + title.slice(1);
     const town = place.split(',')[0].trim();
-    if (town.length > 2) {
-      const pattern = new RegExp(town.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'giu');
-      title = title.replace(pattern, town);
-    }
+    if (town) title = restoreTown(title, town);
   }
   return cut(title, max);
 }
@@ -158,19 +190,20 @@ function plural(n: number, one: string, many: string) {
  * `more`: avisos que no caben en el correo y se resumen al final.
  */
 export function digestMail(to: string, items: DigestItem[], appUrl: string, unsubscribeUrl: string, frequency: string, oneClickUrl?: string, more = 0): RadarMail {
-  const shown = items.map(item => ({...item, title: tidyTitle(item.title, item.place)}));
+  // La cartera primero (es lo que la persona sigue de cerca); asunto y vista previa salen del mismo orden.
+  const shown = items.map(item => ({...item, title: tidyTitle(item.title, item.place)}))
+    .sort((x, y) => Number(y.group === 'Tu cartera') - Number(x.group === 'Tu cartera'));
   const total = shown.length + more;
   const towns = [...new Set(shown.map(item => item.place.split(',')[0].trim()).filter(Boolean))];
+  const otherTowns = towns.length - 3;
   const first = shown[0];
   const subject = total === 1 && first
     ? cut(`${first.change}${towns[0] ? ` en ${towns[0]}` : ''}: ${first.title}`, 90)
-    : cut(`${plural(total, 'novedad', 'novedades')} en tu radar${towns.length ? `: ${towns.slice(0, 3).join(', ')}${total > Math.min(3, towns.length) ? ` y ${total - Math.min(3, towns.length)} más` : ''}` : ''}`, 90);
+    : cut(`${plural(total, 'novedad', 'novedades')} en tu radar${towns.length ? `: ${towns.slice(0, 3).join(', ')}${otherTowns > 0 ? ` y ${plural(otherTowns, 'municipio más', 'municipios más')}` : ''}` : ''}`, 90);
   const preheader = first ? cut(`${first.change} · ${first.title}${first.milestone ? ` · ${first.milestone}` : ''}`, 140) : 'Novedades en tu radar';
 
   const groups = new Map<string, typeof shown>();
-  // La cartera primero: es lo que la persona sigue de cerca.
-  const ordered = [...shown].sort((x, y) => Number(y.group === 'Tu cartera') - Number(x.group === 'Tu cartera'));
-  for (const item of ordered) {
+  for (const item of shown) {
     const key = item.group || item.reason;
     groups.set(key, [...(groups.get(key) || []), item]);
   }
@@ -196,7 +229,7 @@ ${item.facts.length ? `<div style="margin-top:2px;font-size:13px;color:${INK}">$
   const text = [
     total === 1 ? 'Tienes una novedad en Homes Radar' : `Tienes ${total} novedades en Homes Radar`, '',
     ...[...groups].flatMap(([group, list]) => [
-      `${group.toUpperCase()} (${list.length})`,
+      `${group} (${list.length}):`,
       ...list.map(item => [
         `- ${item.change}${item.place ? ` · ${item.place}` : ''}`,
         `  ${item.title}`,

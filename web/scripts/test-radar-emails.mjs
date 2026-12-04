@@ -21,6 +21,16 @@ assert.ok(long.startsWith('ANUNCIO · Instalación de una nueva reactancia'), lo
 assert.ok(long.length <= 120 && long.endsWith('…'), long);
 assert.ok(!long.includes('_'));
 assert.equal(tidyTitle('   ', ''), 'Operación sin título');
+// Municipio solo como palabra entera, sin depender de tildes ni apóstrofos.
+assert.equal(tidyTitle('APROBACIÓN DEFINITIVA SESIÓN PLENA DEL AYUNTAMIENTO', 'Lena, Asturias'), 'Aprobación definitiva sesión plena del ayuntamiento');
+assert.equal(tidyTitle('OBRAS EN L’HOSPITALET DE LLOBREGAT', "L'Hospitalet de Llobregat, Barcelona"), "Obras en L'Hospitalet de Llobregat");
+assert.equal(tidyTitle('REHABILITACION MURALLA DE AVILA', 'Ávila'), 'Rehabilitacion muralla de Ávila');
+assert.equal(tidyTitle('CALLE DEL PRECIO $1 EN TORO', 'Toro'), 'Calle del precio $1 en Toro');
+// Siglas conocidas se quedan; palabras cortas corrientes, en minúsculas.
+assert.equal(tidyTitle('MODIFICACIÓN PUNTUAL DEL PGOU DE ALCOBENDAS', 'Alcobendas'), 'Modificación puntual del PGOU de Alcobendas');
+assert.equal(tidyTitle('LICENCIA OBRAS CALLE SAN JUAN SOBRE SU PARCELA', 'Madrid'), 'Licencia obras calle san juan sobre su parcela');
+assert.equal(tidyTitle('PROXECTO DE URBANIZACIÓN DA RÚA DO MAR', 'Vigo'), 'Proxecto de urbanización da rúa do mar');
+assert.equal(tidyTitle('PLAN PARCIAL SECTOR III FASE II', 'Getafe'), 'Plan parcial sector III fase II');
 
 // ---- Resumen de varios avisos.
 const item = (title, place, group = 'Tu búsqueda «Todas las novedades»') => ({
@@ -34,7 +44,7 @@ const items = [
   item('LICITACIÓN OBRAS DE RENOVACIÓN DE ACERAS Y REDES URBANAS, 3ª FASE, EN VILLASUR DE HERREROS', 'Villasur de Herreros, Burgos', 'Tu cartera'),
 ];
 const digest = digestMail('a@example.com', items, 'https://homes-urbanismo.es/radar', 'https://homes-urbanismo.es/radar/baja?t=1', 'Resumen diario', 'https://homes-urbanismo.es/api/radar/avisos/baja?t=1', 3);
-assert.equal(digest.subject, '7 novedades en tu radar: Trespaderne, Tordera, Soria y 4 más');
+assert.equal(digest.subject, '7 novedades en tu radar: Villasur de Herreros, Trespaderne, Tordera y 1 municipio más');
 assert.ok(digest.subject.length <= 90);
 assert.ok(!/[A-ZÁÉÍÓÚÑ]{6,}/.test(digest.subject), 'sin palabras en mayúsculas en el asunto');
 assert.deepEqual(digest.headers, {'List-Unsubscribe': '<https://homes-urbanismo.es/api/radar/avisos/baja?t=1>', 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click'});
@@ -51,6 +61,13 @@ assert.ok(digest.text.includes('TAPSIA 2005 SL'));
 assert.ok(!/<(a|td|p|div)[ >]/.test(digest.text), 'el texto plano no lleva HTML');
 
 // ---- Un solo aviso: asunto con el cambio, el sitio y el título.
+// «y N más» cuenta municipios: tres avisos en el mismo sitio no suman sitios.
+const same = digestMail('a@example.com', [items[1], items[1], items[1]], 'https://homes-urbanismo.es/radar', 'https://u', 'Resumen diario');
+assert.equal(same.subject, '3 novedades en tu radar: Tordera');
+// Asunto y vista previa salen de lo primero del cuerpo (la cartera).
+assert.ok(digest.html.indexOf('Tu cartera') < digest.html.indexOf('Tu búsqueda'));
+assert.ok(digest.html.includes('display:none;max-height:0;overflow:hidden;opacity:0;color:transparent">Nueva operación · Licitación'));
+assert.ok(digest.text.includes('Tu cartera (1):') && !digest.text.includes('TU CARTERA'));
 const one = digestMail('a@example.com', [items[1]], 'https://homes-urbanismo.es/radar', 'https://u', 'Resumen semanal');
 assert.equal(one.subject, 'Nueva operación en Tordera: Primera ocupación · Carrer Camí Ral 196');
 assert.ok(one.html.includes('Tienes una novedad'));
