@@ -29,7 +29,8 @@
     "build:province-boundaries": "node scripts/build-province-boundaries.mjs",
     "test:license-dates": "node scripts/test-license-dates.mjs && node scripts/test-license-temporal-build.mjs && node scripts/test-license-temporal-kpi.mjs",
     "test:radar-plans": "node --disable-warning=ExperimentalWarning scripts/test-radar-plans.mjs",
-    "test:radar-db": "python3 scripts/test-radar-equipo-db.py"
+    "test:radar-db": "python3 scripts/test-radar-equipo-db.py",
+    "test:radar-emails": "node --disable-warning=ExperimentalWarning scripts/test-radar-emails.mjs"
   },
   "dependencies": {
     "@maplibre/maplibre-gl-leaflet": "^0.1.4",

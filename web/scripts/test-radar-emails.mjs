@@ -1,0 +1,74 @@
+// Plantillas de correo del radar: títulos legibles, asuntos cortos y concretos,
+// versión de texto coherente, baja en un clic y remitente identificable.
+// `--html salida.html` guarda además el resumen de ejemplo para verlo.
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import {register} from 'node:module';
+
+register(new URL('./radar-test-loader.mjs', import.meta.url).href, import.meta.url);
+const {tidyTitle, digestMail, accountMail, teamInviteMail} = await import('../lib/radar-server/emails.ts');
+
+// ---- Títulos: mayúsculas sostenidas, guiones bajos y cortes.
+assert.equal(
+  tidyTitle('LICITACIÓN OBRAS DE RENOVACIÓN DE ACERAS Y REDES URBANAS, 3ª FASE, EN VILLASUR DE HERREROS', 'Villasur de Herreros, Burgos'),
+  'Licitación obras de renovación de aceras y redes urbanas, 3ª fase, en Villasur de Herreros',
+);
+assert.equal(tidyTitle('ANUNCIO PRESA REVERSIBLE', 'Trespaderne, Burgos'), 'Anuncio presa reversible');
+assert.equal(tidyTitle('EDICTO OM 64-26 PROYECTO DE INSTALACION', 'Conil'), 'Edicto OM 64-26 proyecto de instalacion');
+assert.equal(tidyTitle('Primera ocupación · Carrer Camí Ral 196', 'Tordera'), 'Primera ocupación · Carrer Camí Ral 196');
+const long = tidyTitle('ANUNCIO _ Instalación de una nueva reactancia (REA-1) de 150 MVAr y el equipamiento de su correspondiente posición de 400 kV, 50 kA, ubicada en la calle 4, posición 24 _ RED ELECTR', 'Morella');
+assert.ok(long.startsWith('ANUNCIO · Instalación de una nueva reactancia'), long);
+assert.ok(long.length <= 120 && long.endsWith('…'), long);
+assert.ok(!long.includes('_'));
+assert.equal(tidyTitle('   ', ''), 'Operación sin título');
+
+// ---- Resumen de varios avisos.
+const item = (title, place, group = 'Tu búsqueda «Todas las novedades»') => ({
+  title, place, change: 'Nueva operación', milestone: 'Anuncio en el tablón municipal · 27 nov 2026',
+  reason: 'Coincide con tu búsqueda «Todas las novedades»', group, url: 'https://homes-urbanismo.es/radar?o=x&y=<1>', facts: [],
+});
+const items = [
+  item('ANUNCIO PRESA REVERSIBLE', 'Trespaderne, Burgos'),
+  item('Primera ocupación · Carrer Camí Ral 196', 'Tordera, Barcelona'),
+  item('BOCYL-D-26112026-229-30 Correccion Errores PN Palacio Alcantara', 'Soria'),
+  item('LICITACIÓN OBRAS DE RENOVACIÓN DE ACERAS Y REDES URBANAS, 3ª FASE, EN VILLASUR DE HERREROS', 'Villasur de Herreros, Burgos', 'Tu cartera'),
+];
+const digest = digestMail('a@example.com', items, 'https://homes-urbanismo.es/radar', 'https://homes-urbanismo.es/radar/baja?t=1', 'Resumen diario', 'https://homes-urbanismo.es/api/radar/avisos/baja?t=1', 3);
+assert.equal(digest.subject, '7 novedades en tu radar: Trespaderne, Tordera, Soria y 4 más');
+assert.ok(digest.subject.length <= 90);
+assert.ok(!/[A-ZÁÉÍÓÚÑ]{6,}/.test(digest.subject), 'sin palabras en mayúsculas en el asunto');
+assert.deepEqual(digest.headers, {'List-Unsubscribe': '<https://homes-urbanismo.es/api/radar/avisos/baja?t=1>', 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click'});
+assert.ok(digest.html.includes('Tienes 7 novedades'));
+assert.ok(digest.html.includes('Tu cartera · 1') && digest.html.includes('Tu búsqueda «Todas las novedades» · 3'));
+assert.ok(digest.html.includes('Y 3 novedades más'));
+assert.ok(digest.html.includes('x&amp;y=&lt;1&gt;'), 'URL escapada');
+assert.ok(digest.html.includes('TAPSIA 2005 SL') && digest.html.includes('Paseo de la Habana'));
+assert.ok(digest.html.includes('dejar de recibir avisos'));
+assert.ok(digest.html.includes('display:none'), 'texto de vista previa');
+assert.ok(digest.text.startsWith('Tienes 7 novedades en Homes Radar'));
+assert.ok(digest.text.includes('Dejar de recibir avisos: https://homes-urbanismo.es/radar/baja?t=1'));
+assert.ok(digest.text.includes('TAPSIA 2005 SL'));
+assert.ok(!/<(a|td|p|div)[ >]/.test(digest.text), 'el texto plano no lleva HTML');
+
+// ---- Un solo aviso: asunto con el cambio, el sitio y el título.
+const one = digestMail('a@example.com', [items[1]], 'https://homes-urbanismo.es/radar', 'https://u', 'Resumen semanal');
+assert.equal(one.subject, 'Nueva operación en Tordera: Primera ocupación · Carrer Camí Ral 196');
+assert.ok(one.html.includes('Tienes una novedad'));
+assert.ok(one.text.startsWith('Tienes una novedad en Homes Radar'));
+assert.equal(one.headers, undefined);
+
+// ---- Cuenta e invitación.
+for (const kind of ['signup', 'recovery', 'existing', 'activate']) {
+  const mail = accountMail(kind, 'a@example.com', 'https://homes-urbanismo.es/auth?t=1&x=2');
+  assert.ok(mail.subject.endsWith('· Homes Urbanismo'), mail.subject);
+  assert.ok(mail.text.includes('https://homes-urbanismo.es/auth?t=1&x=2'));
+  assert.ok(mail.html.includes('t=1&amp;x=2'));
+  assert.ok(mail.html.includes('TAPSIA 2005 SL') && mail.text.includes('TAPSIA 2005 SL'));
+}
+const invite = teamInviteMail('b@example.com', 'jefa@example.com', 'https://homes-urbanismo.es/radar');
+assert.ok(!invite.subject.includes('@'), 'sin direcciones en el asunto');
+assert.ok(invite.text.includes('jefa@example.com') && invite.text.includes('b@example.com'));
+
+const out = process.argv.indexOf('--html');
+if (out > 0) fs.writeFileSync(process.argv[out + 1], digest.html);
+console.log('Correos del radar: títulos, asuntos, texto plano, baja en un clic y remitente OK.');
