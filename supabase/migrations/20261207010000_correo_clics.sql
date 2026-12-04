@@ -5,9 +5,8 @@
 --    (sin eso, un clic desde Gmail o el móvil cuenta como «directo»).
 -- 2. homes.radar_aviso.clic_at: cuándo se abrió por primera vez cada aviso
 --    desde el correo. Lo anota la página del radar al llegar (con JavaScript:
---    los escáneres de enlaces de los buzones no lo disparan), comprobando el
---    token de baja de la cuenta, que ya viaja en el mismo correo. También deja
---    el aviso como leído.
+--    y solo con señal de persona), con una firma propia de cada aviso que
+--    comprueba el servidor web. También deja el aviso como leído.
 -- Sin píxel de apertura: no es fiable (Apple Mail precarga las imágenes) y la
 -- AEPD lo trata como una cookie que requiere consentimiento.
 
@@ -484,7 +483,10 @@ end $function$
 
 ALTER TABLE homes.radar_aviso ADD COLUMN IF NOT EXISTS clic_at timestamptz;
 
-CREATE OR REPLACE FUNCTION public.radar_aviso_clic(p_aviso bigint, p_token uuid)
+-- La firma del enlace (un token por aviso) la comprueba el servidor web; aquí
+-- solo llega con service_role. Solo escribe si falta algún dato.
+DROP FUNCTION IF EXISTS public.radar_aviso_clic(bigint, uuid);
+CREATE OR REPLACE FUNCTION public.radar_aviso_clic(p_aviso bigint)
 RETURNS boolean
 LANGUAGE plpgsql
 SECURITY DEFINER
@@ -494,11 +496,10 @@ BEGIN
   UPDATE homes.radar_aviso a
   SET clic_at = coalesce(a.clic_at, now()),
       leido_at = coalesce(a.leido_at, now())
-  FROM homes.radar_cuenta c
-  WHERE a.id = p_aviso AND c.user_id = a.user_id AND c.baja_token = p_token;
+  WHERE a.id = p_aviso AND (a.clic_at IS NULL OR a.leido_at IS NULL);
   RETURN FOUND;
 END $$;
-REVOKE ALL ON FUNCTION public.radar_aviso_clic(bigint, uuid) FROM PUBLIC, anon, authenticated;
-GRANT EXECUTE ON FUNCTION public.radar_aviso_clic(bigint, uuid) TO service_role;
+REVOKE ALL ON FUNCTION public.radar_aviso_clic(bigint) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.radar_aviso_clic(bigint) TO service_role;
 
 NOTIFY pgrst, 'reload schema';

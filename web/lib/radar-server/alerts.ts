@@ -5,6 +5,7 @@ import {effectivePlan, zonesForPlan, type RadarAccount, type RadarTeamOwner} fro
 import {zoneParams} from '@/lib/radar-plans';
 import {digestMail, type DigestItem} from '@/lib/radar-server/emails';
 import {sendRadarMail} from '@/lib/radar-server/mail';
+import {signAviso} from '@/lib/radar-server/email-link';
 import {radarMatchingIds, radarRecords} from '@/lib/radar-live';
 import {basicFilters, readFilters} from '@/lib/radar';
 import {ALERT_LABEL, effectiveFrequency, type AlertFrequency, type RadarZone} from '@/lib/radar-plans';
@@ -120,16 +121,17 @@ export function changeText(tipo: string, detalle: Record<string, unknown>) {
   return 'Dato nuevo';
 }
 
-/** Enlace a una ficha desde el correo: ?via=aviso para la analítica y, con aviso y token, para anotar el clic. */
-export function emailLink(appUrl: string, opportunityId?: string, aviso?: number, token?: string) {
+/** Enlace a una ficha desde el correo: ?via=aviso para la analítica y, con el aviso firmado, para anotar el clic. */
+export function emailLink(appUrl: string, opportunityId?: string, aviso?: number) {
   const params = new URLSearchParams();
   if (opportunityId) params.set('o', opportunityId);
   params.set('via', 'aviso');
+  const token = aviso ? signAviso(aviso) : null;
   if (aviso && token) { params.set('a', String(aviso)); params.set('t', token); }
   return `${appUrl}/radar?${params}`;
 }
 
-function digestItem(alert: Delivery['avisos'][number], appUrl: string, fullCards: boolean, token: string): DigestItem | null {
+function digestItem(alert: Delivery['avisos'][number], appUrl: string, fullCards: boolean): DigestItem | null {
   const card = alert.tarjeta;
   if (!card) return null;
   const facts = fullCards ? [
@@ -144,7 +146,7 @@ function digestItem(alert: Delivery['avisos'][number], appUrl: string, fullCards
     milestone: card.hito ? `${card.hito}${card.hitoFecha ? ` · ${new Date(`${card.hitoFecha}T00:00:00Z`).toLocaleDateString('es-ES', {day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC'})}` : ''}` : null,
     reason: alert.motivo === 'cartera' ? 'Está en tu cartera' : `Coincide con tu búsqueda «${alert.busqueda || 'guardada'}»`,
     group: alert.motivo === 'cartera' ? 'Tu cartera' : `Tu búsqueda «${alert.busqueda || 'guardada'}»`,
-    url: emailLink(appUrl, card.id, alert.id, token),
+    url: emailLink(appUrl, card.id, alert.id),
     facts,
   };
 }
@@ -174,7 +176,7 @@ export async function deliverAlerts(appUrl: string, force = false, deadline = Da
       // Avisos de fichas que ya no existen: se descartan para no reintentarlos cada hora.
       const orphans = (avisos || []).filter(alert => !alert.tarjeta).map(alert => alert.id);
       if (orphans.length) await adminRpc('radar_avisos_descartar', {p_user: cuenta.userId, p_avisos: orphans}).catch(() => undefined);
-      const items = usable.map(alert => digestItem(alert, appUrl, plan.fullCards, cuenta.bajaToken)).filter((item): item is DigestItem => item !== null);
+      const items = usable.map(alert => digestItem(alert, appUrl, plan.fullCards)).filter((item): item is DigestItem => item !== null);
       if (!items.length) continue;
       const ids = usable.map(alert => alert.id);
       let delivered = false;
