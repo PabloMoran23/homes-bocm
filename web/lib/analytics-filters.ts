@@ -1,6 +1,6 @@
 export const ANALYTICS_RANGES = ["24h", "7d", "30d", "90d", "custom"] as const;
 export const ANALYTICS_TRAFFIC = ["all", "human", "bot", "admin"] as const;
-export const ANALYTICS_SOURCES = ["all", "google", "bing", "direct", "internal", "other"] as const;
+export const ANALYTICS_SOURCES = ["all", "google", "bing", "direct", "internal", "other", "correo"] as const;
 export const ANALYTICS_SECTIONS = [
   "all",
   "inicio",
@@ -75,6 +75,7 @@ export const SOURCE_LABELS: Record<AnalyticsSource, string> = {
   direct: "Directo",
   internal: "Interno",
   other: "Otras webs",
+  correo: "Correos de avisos",
 };
 
 export const SECTION_LABELS: Record<AnalyticsSection, string> = {

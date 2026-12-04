@@ -105,3 +105,15 @@ assert.ok(invite.text.includes('jefa@example.com') && invite.text.includes('b@ex
 const out = process.argv.indexOf('--html');
 if (out > 0) fs.writeFileSync(process.argv[out + 1], digest.html);
 console.log('Correos del radar: títulos, asuntos, texto plano, baja en un clic y remitente OK.');
+
+// ---- Enlaces de los correos: marca para la analítica y, por aviso, para anotar el clic.
+const {emailLink} = await import('../lib/radar-server/alerts.ts');
+assert.equal(emailLink('https://homes-urbanismo.es'), 'https://homes-urbanismo.es/radar?via=aviso');
+assert.equal(emailLink('https://homes-urbanismo.es', 'cat-1 2', 42, '0f0e0d0c-0000-4000-8000-000000000000'),
+  'https://homes-urbanismo.es/radar?o=cat-1+2&via=aviso&a=42&t=0f0e0d0c-0000-4000-8000-000000000000');
+assert.equal(emailLink('https://homes-urbanismo.es', 'x'), 'https://homes-urbanismo.es/radar?o=x&via=aviso');
+const {sanitizeAnalyticsBatch} = await import('../lib/analytics-validation.ts');
+const uuid = '0f0e0d0c-0000-4000-8000-000000000000';
+assert.ok(sanitizeAnalyticsBatch({events: [{id: uuid, session: uuid, page: uuid, name: 'page_view', path: '/radar', source: 'correo', at: Date.now(), props: {}}]}));
+assert.equal(sanitizeAnalyticsBatch({events: [{id: uuid, session: uuid, page: uuid, name: 'page_view', path: '/radar', source: 'boletin', at: Date.now(), props: {}}]}), null);
+console.log('Enlaces de correo y origen «correo» en la analítica OK.');

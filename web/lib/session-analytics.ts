@@ -14,7 +14,16 @@ export function analyticsEnabled() {
   return process.env.NEXT_PUBLIC_SESSION_ANALYTICS === "1";
 }
 
+/** Marca que deja la página al llegar desde un enlace de los correos de avisos (?via=aviso). */
+export const EMAIL_ENTRY_KEY = "homes_analytics_via_correo";
+
 function entrySource() {
+  try {
+    if (new URLSearchParams(location.search).get("via") === "aviso" || sessionStorage.getItem(EMAIL_ENTRY_KEY) === "1") {
+      sessionStorage.removeItem(EMAIL_ENTRY_KEY);
+      return "correo";
+    }
+  } catch { /* Sin sessionStorage: se mira solo la URL. */ }
   try {
     const host = new URL(document.referrer).hostname.replace(/^www\./, "");
     if (host === location.hostname.replace(/^www\./, "")) return "internal";
