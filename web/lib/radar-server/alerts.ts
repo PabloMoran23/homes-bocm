@@ -134,6 +134,7 @@ function digestItem(alert: Delivery['avisos'][number], appUrl: string, fullCards
     change: changeText(alert.evento.tipo, alert.evento.detalle),
     milestone: card.hito ? `${card.hito}${card.hitoFecha ? ` · ${new Date(`${card.hitoFecha}T00:00:00Z`).toLocaleDateString('es-ES', {day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC'})}` : ''}` : null,
     reason: alert.motivo === 'cartera' ? 'Está en tu cartera' : `Coincide con tu búsqueda «${alert.busqueda || 'guardada'}»`,
+    group: alert.motivo === 'cartera' ? 'Tu cartera' : `Tu búsqueda «${alert.busqueda || 'guardada'}»`,
     url: `${appUrl}/radar?o=${encodeURIComponent(card.id)}`,
     facts,
   };
@@ -210,6 +211,7 @@ export async function simulateDigest(account: RadarAccount, appUrl: string) {
     change: '[Simulación] Nuevo hito',
     milestone: record.events[0]?.label || null,
     reason: 'Está en tu cartera',
+    group: 'Tu cartera',
     url: `${appUrl}/radar?o=${encodeURIComponent(record.id)}`,
     facts: plan.fullCards ? [
       record.homes.value ? `${number.format(record.homes.value)} viviendas` : null,
