@@ -57,9 +57,13 @@ const ACRONYMS = new Set([
   'PGOU', 'PGM', 'PN', 'POUM', 'PP', 'PPO', 'PSU', 'RBD', 'SAU', 'SUNC', 'SUS', 'SUZ', 'UA', 'UE', 'VPO', 'VPP',
 ]);
 const ROMAN = /^[IVX]{2,5}$/;
+/**
+ * Rasgos de un título en catalán (en mayúsculas, antes de pasarlo a minúsculas): punto
+ * volado entre letras, «-ció» o palabras que no existen en castellano. D'/L' no cuentan:
+ * aparecen en nombres de municipio dentro de anuncios en castellano (L'Eliana).
+ */
+const CATALAN = /\p{L}·\p{L}|CIÓ(?!\p{L})|(?<!\p{L})(?:PROJECTE|LLICÈNCIA|AJUNTAMENT|AMB|ELS|DELS|OBRES)(?!\p{L})/u;
 /** Tras estas palabras, una I, V o X suelta es un número romano (no la «i» catalana). */
-/** Rasgos de un título en catalán (en mayúsculas, antes de pasarlo a minúsculas). */
-const CATALAN = /·|CIÓ(?!\p{L})|(?<!\p{L})(?:PROJECTE|LLICÈNCIA|AJUNTAMENT|AMB|ELS|DELS|OBRES)(?!\p{L})|(?<!\p{L})[DL]['’]\p{L}/u;
 const BEFORE_ROMAN = new Set(['fase', 'sector', 'polígono', 'poligono', 'etapa', 'ámbito', 'ambito', 'unidad', 'zona', 'parcela', 'manzana', 'tramo', 'lote', 'bloque']);
 
 /** Para comparar nombres: sin tildes, con un solo tipo de apóstrofo y en minúsculas. */
@@ -108,7 +112,7 @@ export function tidyTitle(raw: string, place = '', max = 120) {
   const upper = letters.replace(/[^\p{Lu}]/gu, '').length;
   if (letters.length >= 8 && upper / letters.length > 0.6) {
     const words = title.split(' ');
-    const catalan = CATALAN.test(title);
+    const catalan = CATALAN.test(raw);
     title = words.map((word, i) => {
       const bare = word.replace(/[^\p{L}]/gu, '');
       if (/\d/.test(word) || ACRONYMS.has(bare) || ROMAN.test(bare)) return word;

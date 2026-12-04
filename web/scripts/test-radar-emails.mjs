@@ -40,6 +40,8 @@ assert.equal(tidyTitle('APROVACIÓ DEL PROJECTE DE LA ZONA I PARCEL·LA', 'Giron
 assert.equal(tidyTitle('PROYECTO DE URBANIZACIÓN DEL SECTOR I EN EL TÉRMINO MUNICIPAL', 'Getafe'), 'Proyecto de urbanización del sector I en el término municipal');
 assert.equal(tidyTitle('URBANIZACIÓN FASE I POR EL SISTEMA DE COMPENSACIÓN', 'Getafe'), 'Urbanización fase I por el sistema de compensación');
 assert.equal(tidyTitle('SECTOR I (NORTE) URBANIZACIÓN', 'Getafe'), 'Sector I (norte) urbanización');
+assert.equal(tidyTitle('ANUNCIO _ MODIFICACIÓN PUNTUAL PLAN PARCIAL SECTOR I _ APROBACIÓN INICIAL', 'Getafe'), 'Anuncio · modificación puntual plan parcial sector I · aprobación inicial');
+assert.equal(tidyTitle("MODIFICACIÓN PUNTUAL DEL PLAN PARCIAL SECTOR I DE L'ELIANA", "L'Eliana, Valencia"), "Modificación puntual del plan parcial sector I de L'Eliana");
 assert.equal(tidyTitle("LLICÈNCIA D'OBRES I REFORMA DEL PLA", 'Vic'), "Llicència d'obres i reforma del pla");
 assert.equal(tidyTitle('«PROYECTO DE URBANIZACIÓN»', 'Getafe'), '«Proyecto de urbanización»');
 // Ambiguo (sigla y municipio se escriben igual): mejor una sigla de más que perder la sigla.
