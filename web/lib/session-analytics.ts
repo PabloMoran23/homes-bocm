@@ -15,6 +15,8 @@ export function analyticsEnabled() {
 }
 
 function entrySource() {
+  // Enlaces de los correos de avisos (?via=aviso): EmailLinkTracker limpia la URL después.
+  if (/[?&]via=aviso(?:&|$)/.test(String(location.search || ""))) return "correo";
   try {
     const host = new URL(document.referrer).hostname.replace(/^www\./, "");
     if (host === location.hostname.replace(/^www\./, "")) return "internal";

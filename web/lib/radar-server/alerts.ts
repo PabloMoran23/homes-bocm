@@ -5,6 +5,7 @@ import {effectivePlan, zonesForPlan, type RadarAccount, type RadarTeamOwner} fro
 import {zoneParams} from '@/lib/radar-plans';
 import {digestMail, type DigestItem} from '@/lib/radar-server/emails';
 import {sendRadarMail} from '@/lib/radar-server/mail';
+import {signAviso} from '@/lib/radar-server/email-link';
 import {radarMatchingIds, radarRecords} from '@/lib/radar-live';
 import {basicFilters, readFilters} from '@/lib/radar';
 import {ALERT_LABEL, effectiveFrequency, type AlertFrequency, type RadarZone} from '@/lib/radar-plans';
@@ -120,6 +121,16 @@ export function changeText(tipo: string, detalle: Record<string, unknown>) {
   return 'Dato nuevo';
 }
 
+/** Enlace a una ficha desde el correo: ?via=aviso para la analítica y, con el aviso firmado, para anotar el clic. */
+export function emailLink(appUrl: string, opportunityId?: string, aviso?: number) {
+  const params = new URLSearchParams();
+  if (opportunityId) params.set('o', opportunityId);
+  params.set('via', 'aviso');
+  const token = aviso ? signAviso(aviso) : null;
+  if (aviso && token) { params.set('a', String(aviso)); params.set('t', token); }
+  return `${appUrl}/radar?${params}`;
+}
+
 function digestItem(alert: Delivery['avisos'][number], appUrl: string, fullCards: boolean): DigestItem | null {
   const card = alert.tarjeta;
   if (!card) return null;
@@ -135,7 +146,7 @@ function digestItem(alert: Delivery['avisos'][number], appUrl: string, fullCards
     milestone: card.hito ? `${card.hito}${card.hitoFecha ? ` · ${new Date(`${card.hitoFecha}T00:00:00Z`).toLocaleDateString('es-ES', {day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC'})}` : ''}` : null,
     reason: alert.motivo === 'cartera' ? 'Está en tu cartera' : `Coincide con tu búsqueda «${alert.busqueda || 'guardada'}»`,
     group: alert.motivo === 'cartera' ? 'Tu cartera' : `Tu búsqueda «${alert.busqueda || 'guardada'}»`,
-    url: `${appUrl}/radar?o=${encodeURIComponent(card.id)}`,
+    url: emailLink(appUrl, card.id, alert.id),
     facts,
   };
 }
@@ -171,7 +182,7 @@ export async function deliverAlerts(appUrl: string, force = false, deadline = Da
       let delivered = false;
       try {
         const more = Math.max(0, (pendientes || 0) - (avisos || []).length);
-        ({delivered} = await sendRadarMail(digestMail(cuenta.email, items, `${appUrl}/radar`, `${appUrl}/radar/baja?t=${cuenta.bajaToken}`, ALERT_LABEL[frequency], `${appUrl}/api/radar/avisos/baja?t=${cuenta.bajaToken}`, more)));
+        ({delivered} = await sendRadarMail(digestMail(cuenta.email, items, emailLink(appUrl), `${appUrl}/radar/baja?t=${cuenta.bajaToken}`, ALERT_LABEL[frequency], `${appUrl}/api/radar/avisos/baja?t=${cuenta.bajaToken}`, more)));
       } catch (error) {
         const message = error instanceof Error ? error.message : 'Error de envío';
         await adminRpc('radar_envio_registrar', {p_user: cuenta.userId, p_avisos: ids, p_ok: false, p_error: message.slice(0, 500)}).catch(() => undefined);
@@ -212,7 +223,7 @@ export async function simulateDigest(account: RadarAccount, appUrl: string) {
     milestone: record.events[0]?.label || null,
     reason: 'Está en tu cartera',
     group: 'Tu cartera',
-    url: `${appUrl}/radar?o=${encodeURIComponent(record.id)}`,
+    url: emailLink(appUrl, record.id),
     facts: plan.fullCards ? [
       record.homes.value ? `${number.format(record.homes.value)} viviendas` : null,
       record.buildable.value ? `${number.format(record.buildable.value)} m² edificables` : record.surface ? `${number.format(record.surface)} m² de ámbito` : null,
@@ -220,5 +231,5 @@ export async function simulateDigest(account: RadarAccount, appUrl: string) {
     ].filter((fact): fact is string => Boolean(fact)) : [],
   }));
   const frequency = ALERT_LABEL[effectiveFrequency(plan, account.avisoFrecuencia)];
-  return sendRadarMail(digestMail(account.email, items, `${appUrl}/radar`, `${appUrl}/radar/baja?t=${account.bajaToken}`, frequency, `${appUrl}/api/radar/avisos/baja?t=${account.bajaToken}`));
+  return sendRadarMail(digestMail(account.email, items, emailLink(appUrl), `${appUrl}/radar/baja?t=${account.bajaToken}`, frequency, `${appUrl}/api/radar/avisos/baja?t=${account.bajaToken}`));
 }

@@ -36,6 +36,14 @@ const sessionStorage = storage();
 const location = { pathname: "/proyecto/demo", hostname: "homes-urbanismo.es" };
 const navigator = { webdriver: false, sendBeacon: () => false };
 const a = load("../lib/session-analytics.ts", { process: { env: { NEXT_PUBLIC_SESSION_ANALYTICS: "1" } }, window: new EventTarget(), Event, URL, document: { referrer: "https://www.google.com/search?q=private" }, location, navigator, localStorage, sessionStorage, crypto: webcrypto, Date: class extends Date { static now() { return clock; } }, fetch: async (_url,opts) => { batches.push(JSON.parse(opts.body)); return { status: 204 }; } });
+// Llegada desde un correo de avisos (?via=aviso): origen «correo» aunque haya página de origen.
+{
+  const sent = [];
+  const mail = load("../lib/session-analytics.ts", { process: { env: { NEXT_PUBLIC_SESSION_ANALYTICS: "1" } }, window: new EventTarget(), Event, URL, document: { referrer: "https://mail.google.com/" }, location: { pathname: "/radar", search: "?o=x&via=aviso&a=1&t=abc", hostname: "homes-urbanismo.es" }, navigator: { webdriver: false, sendBeacon: () => false }, localStorage: storage(), sessionStorage: storage(), crypto: webcrypto, Date, fetch: async (_url, opts) => { sent.push(JSON.parse(opts.body)); return { status: 204 }; } });
+  mail.startAnalyticsPage(); await mail.flushAnalytics();
+  assert.ok(sent[0].events.every(e => e.source === "correo"), "Las visitas desde el correo cuentan como «correo»");
+  assert.ok(sent[0].events.every(e => e.path === "/radar"), "Sin parámetros en la ruta");
+}
 localStorage.setItem("homes_analytics_consent_v1", JSON.stringify({ value: "rejected", at: now }));
 assert.equal(a.measurementAllowed(), true, "Measurement starts by default even with a legacy preference");
 // Child effects can send a fiche event before the global page effect.
