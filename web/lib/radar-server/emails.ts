@@ -59,10 +59,10 @@ const ACRONYMS = new Set([
 const ROMAN = /^[IVX]{2,5}$/;
 /**
  * Rasgos de un título en catalán (en mayúsculas, antes de pasarlo a minúsculas): punto
- * volado entre letras, «-ció» o palabras que no existen en castellano. D'/L' no cuentan:
- * aparecen en nombres de municipio dentro de anuncios en castellano (L'Eliana).
+ * volado entre letras, «-ció» o palabras que no existen en castellano. D'/L', ELS o AMB no cuentan:
+ * aparecen en nombres de municipio o siglas dentro de anuncios en castellano (L'Eliana, Els Poblets, AMB).
  */
-const CATALAN = /\p{L}·\p{L}|CIÓ(?!\p{L})|(?<!\p{L})(?:PROJECTE|LLICÈNCIA|AJUNTAMENT|AMB|ELS|DELS|OBRES)(?!\p{L})/u;
+const CATALAN = /\p{L}·\p{L}|CIÓ(?!\p{L})|(?<!\p{L})(?:PROJECTE|LLICÈNCIA|AJUNTAMENT|OBRES)(?!\p{L})/u;
 /** Tras estas palabras, una I, V o X suelta es un número romano (no la «i» catalana). */
 const BEFORE_ROMAN = new Set(['fase', 'sector', 'polígono', 'poligono', 'etapa', 'ámbito', 'ambito', 'unidad', 'zona', 'parcela', 'manzana', 'tramo', 'lote', 'bloque']);
 

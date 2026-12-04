@@ -42,6 +42,7 @@ assert.equal(tidyTitle('URBANIZACIÓN FASE I POR EL SISTEMA DE COMPENSACIÓN', '
 assert.equal(tidyTitle('SECTOR I (NORTE) URBANIZACIÓN', 'Getafe'), 'Sector I (norte) urbanización');
 assert.equal(tidyTitle('ANUNCIO _ MODIFICACIÓN PUNTUAL PLAN PARCIAL SECTOR I _ APROBACIÓN INICIAL', 'Getafe'), 'Anuncio · modificación puntual plan parcial sector I · aprobación inicial');
 assert.equal(tidyTitle("MODIFICACIÓN PUNTUAL DEL PLAN PARCIAL SECTOR I DE L'ELIANA", "L'Eliana, Valencia"), "Modificación puntual del plan parcial sector I de L'Eliana");
+assert.equal(tidyTitle('PROYECTO DE REPARCELACIÓN DEL SECTOR I DE ELS POBLETS', 'Els Poblets, Alicante'), 'Proyecto de reparcelación del sector I de Els Poblets');
 assert.equal(tidyTitle("LLICÈNCIA D'OBRES I REFORMA DEL PLA", 'Vic'), "Llicència d'obres i reforma del pla");
 assert.equal(tidyTitle('«PROYECTO DE URBANIZACIÓN»', 'Getafe'), '«Proyecto de urbanización»');
 // Ambiguo (sigla y municipio se escriben igual): mejor una sigla de más que perder la sigla.
