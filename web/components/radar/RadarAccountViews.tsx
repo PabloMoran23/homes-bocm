@@ -285,7 +285,8 @@ export function RadarAlerts({account, onOpen, onPlans}: {account: Account; onOpe
           <p>Cambios detectados en tu cartera y en tus búsquedas guardadas. El radar se actualiza cada hora.</p></div>
         {unread > 0 && <button type="button" className={styles.ghost} onClick={() => void markRead(null)}>Marcar todo como leído</button>}
       </header>
-      {!signedIn ? <div className={styles.empty}><h3>Entra para recibir avisos</h3><p>Guarda búsquedas o añade operaciones a tu cartera y te avisaremos de cada cambio.</p></div>
+      {!account.ready ? <p className={styles.contextLine}>Cargando avisos…</p>
+        : !signedIn ? <div className={styles.empty}><h3>Entra para recibir avisos</h3><p>Guarda búsquedas o añade operaciones a tu cartera y te avisaremos de cada cambio.</p></div>
         : !plan.alerts.some(frequency => frequency !== 'nunca') ? <div className={styles.empty}>
           <h3>Activa los avisos por correo en tu cuenta</h3>
           <p>Con un plan de pago te avisamos de nuevas aprobaciones, avances de etapa y promotores identificados en tu zona.</p>

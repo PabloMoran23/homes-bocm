@@ -90,9 +90,9 @@ export function useRadarAccount() {
   }, []);
 
   const account = snapshot?.account || null;
-  const unreadAlerts = account?.unreadAlerts;
-  // La cabecera muestra el mismo contador que la pestaña Avisos.
-  useEffect(() => {if (unreadAlerts !== undefined) announceUnreadAlerts(unreadAlerts);}, [unreadAlerts]);
+  // La cabecera muestra el mismo contador que la pestaña Avisos: se publica con cada carga
+  // de la cuenta (aunque el número no cambie, la cabecera puede tener otro más viejo).
+  useEffect(() => {if (account) announceUnreadAlerts(account.unreadAlerts);}, [account]);
   // Memorizado: un objeto nuevo en cada render hace que el radar repita la búsqueda sin parar.
   const rawWorkspace = snapshot?.workspace;
   const workspace: Workspace = useMemo(() => rawWorkspace ? {

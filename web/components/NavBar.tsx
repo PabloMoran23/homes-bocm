@@ -102,6 +102,8 @@ function AlertsLink({ className, onNavigate, children, label }: { className: str
       title={label}
       className={className}
       onClick={(event) => {
+        // Abrir en otra pestaña (cmd/ctrl/mayús o rueda) sigue siendo un enlace normal.
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
         onNavigate?.();
         if (pathname === "/radar") {
           event.preventDefault();
@@ -178,7 +180,7 @@ function AccountMenu({ mobile = false, onNavigate }: { mobile?: boolean; onNavig
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
         aria-haspopup="menu"
-        aria-label={unreadAlerts > 0 ? `Tu cuenta, ${unreadLabel(unreadAlerts)}` : "Tu cuenta"}
+        aria-label={`Tu cuenta, plan ${TIER_LABEL[tier]}${unreadAlerts > 0 ? `, ${unreadLabel(unreadAlerts)}` : ""}`}
         className="flex items-center gap-2 rounded-full border border-[var(--portal-paper-deep)] bg-white/70 py-1 pl-1 pr-3 text-sm text-[var(--portal-ink)] transition hover:border-[var(--portal-accent)]/40"
       >
         <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[var(--portal-accent)] text-xs font-bold text-white">{initial}</span>
@@ -186,7 +188,7 @@ function AccountMenu({ mobile = false, onNavigate }: { mobile?: boolean; onNavig
       </button>
       {unreadAlerts > 0 ? (
         // Fuera del botón (un enlace no puede ir dentro): la bola lleva directa a los avisos.
-        <AlertsLink label={unreadLabel(unreadAlerts)} className="absolute -left-1.5 -top-1.5 rounded-full ring-2 ring-[var(--portal-paper)] transition hover:scale-110">
+        <AlertsLink label={unreadLabel(unreadAlerts)} onNavigate={() => setOpen(false)} className="absolute -left-1.5 -top-1.5 rounded-full ring-2 ring-[var(--portal-paper)] transition hover:scale-110">
           <UnreadBadge count={unreadAlerts} />
         </AlertsLink>
       ) : null}

@@ -370,7 +370,7 @@ export function RadarApp() {
       if (!wanted) return;
       show(wanted);
       url.searchParams.delete('vista');
-      window.history.replaceState(window.history.state, '', url);
+      window.history.replaceState(null, '', url);
     };
     read();
     window.addEventListener('popstate', read);
