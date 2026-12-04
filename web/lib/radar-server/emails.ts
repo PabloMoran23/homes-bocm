@@ -57,6 +57,8 @@ const ACRONYMS = new Set([
   'PGOU', 'PGM', 'PN', 'POUM', 'PP', 'PPO', 'PSU', 'RBD', 'SAU', 'SUNC', 'SUS', 'SUZ', 'UA', 'UE', 'VPO', 'VPP',
 ]);
 const ROMAN = /^[IVX]{2,5}$/;
+/** Tras estas palabras, una I, V o X suelta es un número romano (no la «i» catalana). */
+const BEFORE_ROMAN = new Set(['fase', 'sector', 'polígono', 'poligono', 'etapa', 'ámbito', 'ambito', 'unidad', 'zona', 'parcela', 'manzana', 'tramo', 'lote', 'bloque']);
 
 /** Para comparar nombres: sin tildes, con un solo tipo de apóstrofo y en minúsculas. */
 function fold(value: string) {
@@ -78,7 +80,10 @@ function restoreTown(title: string, town: string) {
   for (let at = folded.indexOf(target, from); at >= 0; at = folded.indexOf(target, from)) {
     const before = folded[at - 1] || ' ';
     const after = folded[at + target.length] || ' ';
-    if (!/[\p{L}\p{N}]/u.test(before) && !/[\p{L}\p{N}]/u.test(after)) {
+    // Una sigla de la lista ya en mayúsculas (el PAU frente al municipio de Pau) no se toca.
+    const original = title.slice(origin[at], origin[at + target.length - 1] + 1);
+    const isAcronym = ACRONYMS.has(original) && original === original.toLocaleUpperCase('es');
+    if (!isAcronym && !/[\p{L}\p{N}]/u.test(before) && !/[\p{L}\p{N}]/u.test(after)) {
       edges.push([origin[at], origin[at + target.length - 1] + 1]);
     }
     from = at + target.length;
@@ -100,12 +105,16 @@ export function tidyTitle(raw: string, place = '', max = 120) {
   const letters = title.replace(/[^\p{L}]/gu, '');
   const upper = letters.replace(/[^\p{Lu}]/gu, '').length;
   if (letters.length >= 8 && upper / letters.length > 0.6) {
-    title = title.split(' ').map(word => {
+    const words = title.split(' ');
+    title = words.map((word, i) => {
       const bare = word.replace(/[^\p{L}]/gu, '');
       if (/\d/.test(word) || ACRONYMS.has(bare) || ROMAN.test(bare)) return word;
+      const previous = (words[i - 1] || '').replace(/[^\p{L}]/gu, '').toLocaleLowerCase('es');
+      if (/^[IVX]$/.test(bare) && BEFORE_ROMAN.has(previous)) return word;
       return word.toLocaleLowerCase('es');
     }).join(' ');
-    title = title.charAt(0).toLocaleUpperCase('es') + title.slice(1);
+    // Mayúscula en la primera letra, aunque el título empiece por comillas o paréntesis.
+    title = title.replace(/\p{L}/u, char => char.toLocaleUpperCase('es'));
     const town = place.split(',')[0].trim();
     if (town) title = restoreTown(title, town);
   }

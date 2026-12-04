@@ -31,6 +31,11 @@ assert.equal(tidyTitle('MODIFICACIÓN PUNTUAL DEL PGOU DE ALCOBENDAS', 'Alcobend
 assert.equal(tidyTitle('LICENCIA OBRAS CALLE SAN JUAN SOBRE SU PARCELA', 'Madrid'), 'Licencia obras calle san juan sobre su parcela');
 assert.equal(tidyTitle('PROXECTO DE URBANIZACIÓN DA RÚA DO MAR', 'Vigo'), 'Proxecto de urbanización da rúa do mar');
 assert.equal(tidyTitle('PLAN PARCIAL SECTOR III FASE II', 'Getafe'), 'Plan parcial sector III fase II');
+assert.equal(tidyTitle('PLAN ESPECIAL FASE I SECTOR V', 'Getafe'), 'Plan especial fase I sector V');
+assert.equal(tidyTitle("LLICÈNCIA D'OBRES I REFORMA DEL PLA", 'Vic'), "Llicència d'obres i reforma del pla");
+assert.equal(tidyTitle('«PROYECTO DE URBANIZACIÓN»', 'Getafe'), '«Proyecto de urbanización»');
+// Ambiguo (sigla y municipio se escriben igual): mejor una sigla de más que perder la sigla.
+assert.equal(tidyTitle('MODIFICACIÓN DEL PAU DE PAU', 'Pau, Girona'), 'Modificación del PAU de PAU');
 
 // ---- Resumen de varios avisos.
 const item = (title, place, group = 'Tu búsqueda «Todas las novedades»') => ({
