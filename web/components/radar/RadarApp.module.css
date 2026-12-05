@@ -497,6 +497,10 @@ legend.sr {float: left; max-width: 1px; padding: 0}
 .workTag {padding: 2px 9px; border-radius: 999px; background: #e7efe9; color: #1f4f53; font-size: .75rem; font-weight: 600}
 .useTag {padding: 2px 9px; border: 1px solid var(--line); border-radius: 999px; color: #4a433c; font-size: .75rem; font-weight: 500}
 .instrument {color: var(--muted); font-size: .76rem}
+.recordTypeTag {padding: 2px 9px; border-radius: 999px; background: #efe9df; color: #5c5247; font-size: .75rem; font-weight: 600}
+.recordTypes {display: grid; gap: 4px; font-size: .82rem}
+.recordTypes > span {font-weight: 600}
+.recordTypes label {display: flex; gap: 6px; align-items: center; font-weight: 400}
 .instrument::before {content: "· "}
 .cardSummary {display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; margin-top: 8px; color: #4a433c; font-size: .86rem; line-height: 1.5}
 .cardFooter {display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr) auto; gap: 6px 18px; margin: 10px 0 0; padding-top: 10px; border-top: 1px dashed var(--line)}

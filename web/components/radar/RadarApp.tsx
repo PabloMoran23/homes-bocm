@@ -3,8 +3,9 @@
 import dynamic from 'next/dynamic';
 import {useEffect, useMemo, useState, useSyncExternalStore, type CSSProperties} from 'react';
 import {
-  ADVANCED_FILTERS, EMPTY_FILTERS, NEAR_RADII, RADAR_STAGES, RADAR_TAGS, radarCsv, sortRadar, tagLabel, workLabels,
-  type RadarCatalogInfo, type RadarTagGroup, type RadarFilters, type RadarItem, type RadarNear, type RadarOpportunity, type RadarScope, type RadarSearch, type RadarSort,
+  ADVANCED_FILTERS, EMPTY_FILTERS, NEAR_RADII, RADAR_RECORD_TYPES, RADAR_STAGES, RADAR_TAGS, radarCsv, recordTypeLabel, recordTypesValue,
+  selectedRecordTypes, sortRadar, tagLabel, workLabels,
+  type RadarCatalogInfo, type RadarRecordType, type RadarTagGroup, type RadarFilters, type RadarItem, type RadarNear, type RadarOpportunity, type RadarScope, type RadarSearch, type RadarSort,
 } from '@/lib/radar';
 import {RadarComparison, RadarDetails, RadarDialog, formatDate} from './RadarDetails';
 import {approxCount, changeLabel, completenessLabel, formatNumber, headlineFacts, municipiosElegibles, novedadesLabel, provinciasElegibles, relativeDate} from './radarFormat';
@@ -36,7 +37,7 @@ const labels: Partial<Record<keyof RadarFilters, string>> = {
   query: 'Texto', use: 'Uso', phase: 'Etapa', province: 'Provincia', municipality: 'Municipio',
   intervention: 'Instrumento', from: 'Hito desde', to: 'Hito hasta', minHomes: 'Viviendas mín.',
   minBuildable: 'Superficie mín.', withActor: 'Con promotor', mapped: 'Ubicación exacta', followed: 'Solo mi cartera',
-  work: 'Qué se hace', housing: 'Vivienda', promoterKind: 'Promotor', signal: 'Señal',
+  recordTypes: 'Tipo', work: 'Qué se hace', housing: 'Vivienda', promoterKind: 'Promotor', signal: 'Señal',
 };
 const TAG_FIELDS: {group: RadarTagGroup; label: string}[] = [
   {group: 'housing', label: 'Vivienda'}, {group: 'promoterKind', label: 'Promotor'}, {group: 'signal', label: 'Señales'},
@@ -60,6 +61,7 @@ function filterLabel(key: keyof RadarFilters, value: string | boolean, info: Rad
     return place ? `Municipio · ${place.name}` : 'Municipio';
   }
   if (key === 'alcance') return scopes.find(scope => scope.value === value)?.label || '';
+  if (key === 'recordTypes' && typeof value === 'string') return `Tipo · ${selectedRecordTypes({recordTypes: value, alcance: 'novedades'}).map(t => RADAR_RECORD_TYPES[t]).join(', ')}`;
   if (key in RADAR_TAGS && typeof value === 'string') return `${labels[key]} · ${tagLabel(key as RadarTagGroup, value)}`;
   return typeof value === 'boolean' ? labels[key] : `${labels[key]} · ${value}`;
 }
@@ -75,7 +77,9 @@ function tone(phase: string) {
 }
 
 /** Recorrido del plan a la obra con la etapa actual marcada. */
-function StageTrack({phase}: {phase: string}) {
+function StageTrack({phase, recordType}: {phase: string; recordType?: string | null}) {
+  // Lo que no es operación urbanística ni licencia no tiene etapa: se dice qué tipo de registro es.
+  if (!phase) return <span className={styles.stage} style={tone(phase)}>{recordTypeLabel(recordType) || 'Sin etapa'}</span>;
   const index = PHASE_STEPS.indexOf(phase);
   return (
     <span className={styles.stage} style={tone(phase)} title={PHASE_HINT[phase]}>
@@ -174,6 +178,7 @@ function FilterPanel({filters, onChange, info, advanced = true, onPlans}: {
       <div className={styles.filterFields} data-expanded={expanded}>
         <fieldset>
           <legend>Qué</legend>
+          <RecordTypeChecks filters={filters} onChange={onChange} />
           {advanced && <TagSelect group="work" label="Qué se hace" filters={filters} onChange={onChange} info={info} />}
           <label>Uso
             <select value={filters.use} data-set={Boolean(filters.use)} onChange={event => onChange({use: event.target.value})}>
@@ -228,6 +233,26 @@ function FilterPanel({filters, onChange, info, advanced = true, onPlans}: {
 }
 
 /** Desplegable de una etiqueta de contenido, con el recuento de operaciones de cada valor. */
+/**
+ * Tipo de registro. Sin tocar: operaciones urbanísticas y licencias u obras (lo que avisa por
+ * defecto). Marcar más tipos los añade a la búsqueda y a los avisos de esa búsqueda guardada.
+ */
+function RecordTypeChecks({filters, onChange}: {filters: RadarFilters; onChange: (next: Partial<RadarFilters>) => void}) {
+  const selected = selectedRecordTypes(filters);
+  const toggle = (type: RadarRecordType) => onChange({recordTypes: recordTypesValue(
+    selected.includes(type) ? selected.filter(t => t !== type) : [...selected, type], filters.alcance)});
+  return (
+    <div role="group" aria-label="Tipo de registro" className={styles.recordTypes}>
+      <span>Tipo de registro</span>
+      {(Object.entries(RADAR_RECORD_TYPES) as [RadarRecordType, string][]).map(([type, text]) => (
+        <label key={type}>
+          <input type="checkbox" checked={selected.includes(type)} onChange={() => toggle(type)} /> {text}
+        </label>
+      ))}
+    </div>
+  );
+}
+
 function TagSelect({group, label, filters, onChange, info, disabled = false}: {
   group: RadarTagGroup; label: string; filters: RadarFilters; onChange: (next: Partial<RadarFilters>) => void; info: RadarCatalogInfo | null;
   disabled?: boolean;
@@ -285,7 +310,7 @@ function Results({opportunities, items, selected, onSelect, onOpen, onUnlock, se
             </label>}
             <div className={styles.cardMain}>
               <div className={styles.cardKicker}>
-                <StageTrack phase={o.phase} />
+                <StageTrack phase={o.phase} recordType={o.recordType} />
                 <span className={styles.place}>{[o.municipality, o.province !== o.municipality ? o.province : null].filter(Boolean).join(', ')}</span>
                 {when && <time dateTime={o.lastEvent || undefined} className={styles.when}>{when}</time>}
                 {items[o.id] && <span className={styles.trackingTag}>En cartera · {items[o.id].stage}</span>}
@@ -293,7 +318,8 @@ function Results({opportunities, items, selected, onSelect, onOpen, onUnlock, se
               </div>
               <h3><button type="button" className={styles.cardTitle} onClick={() => onOpen(o.id)}>{o.title}</button></h3>
               {o.operation && o.operation !== o.title && <p className={styles.cardOperation}>Parte de: {o.operation}</p>}
-              {(facts.length > 0 || o.uses.length > 0 || o.intervention || work.length > 0) && <div className={styles.factRow}>
+              {(facts.length > 0 || o.uses.length > 0 || o.intervention || work.length > 0 || (o.phase && o.recordType && o.recordType !== 'urbanistica')) && <div className={styles.factRow}>
+                {o.phase && o.recordType && o.recordType !== 'urbanistica' && <span className={styles.recordTypeTag}>{recordTypeLabel(o.recordType)}</span>}
                 {facts.map(fact => <span key={fact.label} className={styles.fact} title={fact.title}><strong>{fact.value}</strong> {fact.label}</span>)}
                 {work.map(label => <span key={label} className={styles.workTag}>{label}</span>)}
                 {o.uses.slice(0, 3).map(use => <span key={use} className={styles.useTag}>{use}</span>)}
