@@ -76,6 +76,16 @@ SEG_TRAMITADOS_LAYERS = [
     (2, "urbanizacion", "tramitados_urbanizacion"),
 ]
 
+
+def _visor_publico(url):
+    """www-s.madrid.es redirige a «servicio no disponible»; la misma ficha carga en
+    servpub.madrid.es. En el visor, `%26` (un & codificado) da «Error en la aplicación»."""
+    if not url or not re.match(r"https?://(www-s|servpub)\.madrid\.es/VSURB_WBVISOR/", str(url).strip(), re.I):
+        return url
+    url = re.sub(r"^https?://(www-s|servpub)\.madrid\.es/", "https://servpub.madrid.es/", str(url).strip(), flags=re.I)
+    return url.replace("%26", "&")
+
+
 def _http_get_json(url: str, timeout: float = 120.0) -> Any:
     req = urllib.request.Request(
         url,
@@ -134,7 +144,7 @@ def _props_summary(p: dict[str, Any], *, source: str, geometry: bool = False) ->
         "FIG_TX_ETIQ": p.get("FIG_TX_ETIQ"),
         "TFIG_TX_ABREV": p.get("TFIG_TX_ABREV"),
         "ORG_TX_DESC": p.get("ORG_TX_DESC"),
-        "Enlace": p.get("Enlace") or p.get("ENLACE") or p.get("enlace"),
+        "Enlace": _visor_publico(p.get("Enlace") or p.get("ENLACE") or p.get("enlace")),
         "sigma_layer_kind": p.get("sigma_layer_kind"),
         "has_geometry": geometry,
     }
@@ -143,12 +153,12 @@ def _props_summary(p: dict[str, Any], *, source: str, geometry: bool = False) ->
         fig = out.get("FIG_TX_ETIQ")
         if source == "tramitados_gestion" and fig:
             out["Enlace"] = (
-                "https://www-s.madrid.es/VSURB_WBVISOR/seguimiento/expGestion.iam"
+                "https://servpub.madrid.es/VSURB_WBVISOR/seguimiento/expGestion.iam"
                 f"?figura={urllib.parse.quote(str(fig))}"
             )
         elif source == "tramitados_urbanizacion" and fig:
             out["Enlace"] = (
-                "https://www-s.madrid.es/VSURB_WBVISOR/seguimiento/expUrbanizacion.iam"
+                "https://servpub.madrid.es/VSURB_WBVISOR/seguimiento/expUrbanizacion.iam"
                 f"?figura={urllib.parse.quote(str(fig))}"
             )
         else:

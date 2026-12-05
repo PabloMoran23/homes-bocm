@@ -8,6 +8,7 @@ La web consulta Supabase directamente mediante RPC (`public.radar_buscar`, `publ
 
 - `homes.radar_ficha` es una vista materializada con una fila por expediente de `homes.proyecto` y solo los campos para filtrar, ordenar y detectar cambios: título legible (`homes.asunto`), provincia normalizada (`homes.radar_municipio_provincia`), ubicación (ámbito o centro del municipio), etapa (del último hito), instrumento, usos, viviendas, superficie, edificabilidad, si tiene promotor, último hito, completitud y marcas de filtrado. Las cifras salen de los datos publicables de la investigación vigente (`homes.proyecto_dato_extra`).
 - Los textos de la tarjeta (resumen, promotor, constructor, detalle de viviendas, enlace oficial) se leen de las tablas de origen al construir cada página (`homes.radar_tarjeta`). La ficha completa reutiliza `homes.get_proyecto_info_extra` y `homes.proyecto_tramite`.
+- Los enlaces a la fuente pasan por `sourceUrl` (`web/lib/radar-live.ts`): no se enseñan las vistas previas `preview-document` de los tablones Gestiona (responden 200 con «Página deshabilitada» en cuanto el documento sale del tablón) y el visor de Madrid se reescribe de `www-s` a `servpub` (y `%26` a `&`).
 - `pg_cron` ejecuta `homes.radar_refrescar()` cada hora (refresco incremental: solo los proyectos encolados por los disparadores en `homes.radar_cola`, unos segundos). El recálculo completo es `homes.radar_refrescar_todo()`, solo a mano y con cuidado (consume mucha CPU).
 
 ## Cambios para avisar a clientes

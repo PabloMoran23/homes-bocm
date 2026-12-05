@@ -2,7 +2,7 @@
 
 import {LockGlyph} from './LockGlyph';
 import {useEffect, useId, useRef, useState, type CSSProperties, type ReactNode} from 'react';
-import {RADAR_STAGES, documentMatches, safeUrl, type RadarFact, type RadarItem, type RadarOpportunity, type RadarStage} from '@/lib/radar';
+import {RADAR_STAGES, documentMatches, safeUrl, sourceUrl, type RadarFact, type RadarItem, type RadarOpportunity, type RadarStage} from '@/lib/radar';
 import {headlineFacts, relativeDate} from './radarFormat';
 import {PHASE_HINT, PHASE_STEPS, phaseTone} from './radarTheme';
 import styles from './RadarApp.module.css';
@@ -59,7 +59,7 @@ function RichText({text}: {text: string}) {
   for (const match of text.matchAll(pattern)) {
     const index = match.index ?? 0;
     parts.push(text.slice(last, index));
-    const href = safeUrl(match[2]);
+    const href = safeUrl(sourceUrl(match[2]));
     parts.push(href ? <a key={index} href={href} target="_blank" rel="noopener noreferrer">{match[1]}</a> : match[1]);
     last = index + match[0].length;
   }

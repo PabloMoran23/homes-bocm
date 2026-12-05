@@ -4,6 +4,7 @@ import {createClient, type SupabaseClient} from '@supabase/supabase-js';
 import type {
   RadarCatalogInfo, RadarChange, RadarFact, RadarFilters, RadarLicensePage, RadarNear, RadarOpportunity, RadarPoint, RadarSearchPage, RadarSort,
 } from '@/lib/radar';
+import {sourceUrl} from '@/lib/radar';
 
 /** Forma de homes.radar_tarjeta(): una ficha resumida de homes.radar_ficha. */
 type Card = {
@@ -93,12 +94,13 @@ function clean(value: string | null | undefined) {
   return typeof value === 'string' && value.trim() ? value.trim() : null;
 }
 
+
 /** Datos de la licencia como hechos de la ficha (tipo, expediente, fechas, obra). */
 function licenseFacts(card: Card): RadarFact[] {
   const lic = card.licencia;
   if (!lic) return [];
   const fact = (label: string, value: string | null | undefined): RadarFact[] => clean(value) ? [{
-    label, value: clean(value)!, url: clean(card.enlace) || '', sourceDate: lic.fechaConcesion || lic.fechaSolicitud,
+    label, value: clean(value)!, url: sourceUrl(card.enlace) || '', sourceDate: lic.fechaConcesion || lic.fechaSolicitud,
     sourceName: lic.fuente, excerpt: null, amount: null, unit: null,
   }] : [];
   return [
@@ -115,7 +117,7 @@ function noticeFacts(card: Card): RadarFact[] {
   const notice = card.anuncio;
   if (!notice) return [];
   const fact = (label: string, value: string | null | undefined): RadarFact[] => clean(value) ? [{
-    label, value: clean(value)!, url: clean(card.enlace) || '', sourceDate: notice.fechaPublicacion,
+    label, value: clean(value)!, url: sourceUrl(card.enlace) || '', sourceDate: notice.fechaPublicacion,
     sourceName: notice.sede ? `Sede electrónica ${notice.sede}` : 'Tablón municipal', excerpt: null, amount: null, unit: null,
   }] : [];
   return [
@@ -129,7 +131,7 @@ function noticeFacts(card: Card): RadarFact[] {
 }
 
 function cardToOpportunity(card: Card): RadarOpportunity {
-  const link = clean(card.enlace);
+  const link = sourceUrl(card.enlace);
   const promoter = clean(card.promotor);
   const license = card.fuente === 'licencia';
   const notice = card.fuente === 'anuncio';
@@ -181,7 +183,7 @@ function datoToFact(dato: Dato): RadarFact {
   return {
     label: clean(dato.etiqueta) || clean(dato.clave) || 'Dato documentado',
     value: clean(dato.valor) || '',
-    url: clean(dato.fuenteUrl) || '',
+    url: sourceUrl(dato.fuenteUrl) || '',
     sourceDate: dato.fuenteFecha,
     sourceName: clean(dato.fuenteNombre),
     excerpt: clean(dato.extracto),
@@ -193,7 +195,7 @@ function datoToFact(dato: Dato): RadarFact {
 function stepsToEvents(detail: DetailResponse) {
   return (detail.tramites || []).filter(step => step.fecha).map(step => ({
     date: step.fecha!, label: clean(step.tramite) || 'Trámite', text: clean(step.organo) || '',
-    url: clean(step.url) || '', basis: 'tramite_estructurado', source_date: null,
+    url: sourceUrl(step.url) || '', basis: 'tramite_estructurado', source_date: null,
   }));
 }
 
@@ -208,13 +210,13 @@ function detailToOpportunity(detail: DetailResponse): RadarOpportunity {
   const datos = research.datos || [];
   const block = (name: string) => datos.filter(dato => dato.bloque === name).map(datoToFact);
   const findings: RadarFact[] = (research.hallazgos || []).map(finding => ({
-    label: clean(finding.titulo) || 'Hallazgo', value: clean(finding.cuerpo) || '', url: clean(finding.fuenteUrl) || '',
+    label: clean(finding.titulo) || 'Hallazgo', value: clean(finding.cuerpo) || '', url: sourceUrl(finding.fuenteUrl) || '',
     sourceDate: finding.fuenteFecha, sourceName: clean(finding.fuenteNombre), excerpt: null, amount: null, unit: null,
   }));
   const events = [
     ...datos.filter(dato => dato.bloque === 'cronologia' && dato.fuenteFecha).map(dato => ({
       date: dato.fuenteFecha!, label: clean(dato.etiqueta) || 'Hito', text: clean(dato.valor) || '',
-      url: clean(dato.fuenteUrl) || '', basis: 'investigacion', source_date: dato.fuenteFecha,
+      url: sourceUrl(dato.fuenteUrl) || '', basis: 'investigacion', source_date: dato.fuenteFecha,
     })),
     ...stepsToEvents(detail),
   ].sort((a, b) => b.date.localeCompare(a.date));
