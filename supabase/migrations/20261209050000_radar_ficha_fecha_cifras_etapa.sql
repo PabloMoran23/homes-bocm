@@ -7,7 +7,8 @@
 -- BASE: definiciones VIGENTES EN PROD el 2026-12-05 (pg_get_functiondef):
 --   homes.radar_plan_calcular  md5 104602c833bf93655716747e7b5fc1f1 (incluye radar_ubicacion_precisa)
 --   homes.radar_detalle        md5 bf9b76a6deeafbd1152321ad1d3d03b8
--- Requiere que esté aplicada 20261209010000_radar_ubicacion_exacta.sql (PR #1219).
+-- Requiere aplicadas antes: 20261209010000_radar_ubicacion_exacta.sql (PR #1219) y la migración de la
+-- sesión de ubicación que crea homes.radar_punto_generico (lat, lng).
 --
 -- Cambios sobre esa base, y solo estos:
 --   1. Fecha del hito = fecha del HECHO, no la del documento que lo cita (fuente_fecha):
@@ -17,6 +18,8 @@
 --      Informe: auditoria-radar-2026-12-05/sesiones/fecha-hito.md
 --   2. Cifras válidas: homes.radar_cifra_motivo / radar_cifra_m2 / radar_plan_cifras; la CTE
 --      «cifras» llama a radar_plan_cifras. Informe: sesiones/cifras.md
+--   4. Ubicación: no es exacta si el punto está en homes.radar_punto_generico (centroide de portal
+--      compartido por 15 o más ámbitos). El resto de la ubicación es la de prod.
 --   3. radar_detalle: cada dato de la investigación lleva fechaHecho (la web ordena la cronología por ella).
 --   (Etapa: pendiente de la regla SQL de la sesión de etapa.)
 --
@@ -420,7 +423,10 @@ SELECT
       OR homes.haversine_m(t.lng_ambito, t.lat_ambito, t.lng_municipio, t.lat_municipio) <= 20000)
     THEN t.lng_ambito ELSE t.lng_municipio END AS lng,
   -- Exacta solo con evidencia de precisión (geometría del ámbito o coordenada de la fuente).
-  (t.lat_ambito IS NOT NULL AND t.ubicacion_precisa) AS ubicacion_exacta,
+  -- Tampoco es exacto el centroide de portal compartido por 15 o más ámbitos del municipio
+  -- (homes.radar_punto_generico, migración de la sesión de ubicación, aplicada antes que esta).
+  (t.lat_ambito IS NOT NULL AND t.ubicacion_precisa
+    AND NOT EXISTS (SELECT 1 FROM homes.radar_punto_generico g WHERE g.lat = t.lat_ambito AND g.lng = t.lng_ambito)) AS ubicacion_exacta,
   COALESCE(
     CASE
       WHEN t.t_hito ~ 'licencia|obras? de edificacion|construccion|primera ocupacion|inicio de (las )?obras|ejecucion de (las )?obras' THEN 'Edificación'
