@@ -6,7 +6,7 @@ import ts from 'typescript';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const source = fs.readFileSync(path.join(root,'lib/radar.ts'),'utf8');
 const compiled = ts.transpile(source,{target:ts.ScriptTarget.ES2020,module:ts.ModuleKind.ESNext});
-const {filterRadar, sortRadar, radarCsv, validItem, readFilters, safeUrl, milestone, EMPTY_FILTERS} =
+const {filterRadar, sortRadar, radarCsv, validItem, readFilters, safeUrl, milestone, EMPTY_FILTERS, selectedRecordTypes, recordTypesValue} =
   await import('data:text/javascript;base64,'+Buffer.from(compiled).toString('base64'));
 const data = JSON.parse(fs.readFileSync(path.join(root,'data/radar-pilot.json'),'utf8'));
 const opportunities = data.opportunities;
@@ -37,6 +37,13 @@ assert(recent.length && recent.every(o => o.events.some(e => milestone(e.label) 
 assert.equal(readFilters({query:'residencial', use:'', phase:'', followed:false}).scope, 'all');
 assert.equal(readFilters({from:'2026-02-31'}), null);
 assert.equal(readFilters({minHomes:'-1'}), null);
+// Tipo de registro: vacío = urbanística + licencias/obras; valores fuera de la lista no valen.
+assert.equal(readFilters({recordTypes: 'urbanistica,patrimonio'}).recordTypes, 'urbanistica,patrimonio');
+assert.equal(readFilters({recordTypes: 'urbanistica,inventado'}), null);
+assert.deepEqual(selectedRecordTypes(EMPTY_FILTERS), ['urbanistica', 'obra']);
+assert.equal(recordTypesValue(['obra', 'urbanistica']), '');
+assert.equal(recordTypesValue(['otro', 'urbanistica']), 'urbanistica,otro');
+assert.equal(recordTypesValue([]), '');
 const item = {opportunity_id:'valdecarros', stage:'Investigar', note:'=HYPERLINK("bad")', next_step:'Revisar licencia', due_date:'2026-12-01'};
 assert(validItem(item));
 assert(!validItem({...item, due_date:'not a date'}));
