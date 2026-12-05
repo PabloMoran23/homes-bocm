@@ -250,8 +250,9 @@ def save(data,*,request_id,owner=None,token=None,unleased_test=False,source_hash
             from research_explorer import lock_pending, mark_reviewed, validate_facts
             previous = lock_pending(cur, project, owner, source_hash)
             validate_facts(data)
+            kind = 'alta' if previous is None else 'actualizacion'
             data = {**data, 'cursor_explorer': {'version': 1, 'source_hash': source_hash,
-                'tipo': 'alta' if previous is None else 'actualizacion', 'anterior_id': previous}}
+                'tipo': kind, 'anterior_id': previous}}
         elif source_hash is not None and fingerprint != source_hash:
             raise ValueError('La fuente cambió durante la investigación; conservar resultado y revisar')
         cur.execute('SELECT pg_advisory_xact_lock(17140000)')
@@ -296,6 +297,8 @@ def save(data,*,request_id,owner=None,token=None,unleased_test=False,source_hash
         cur.execute('''INSERT INTO homes.proyecto_investigacion_actual(proyecto_id,investigacion_id)
           VALUES (%s,%s) ON CONFLICT(proyecto_id) DO UPDATE SET investigacion_id=EXCLUDED.investigacion_id,revision_solicitada=false''',(data['proyecto_id'],inv))
         if explorer:
+            cur.execute('INSERT INTO homes.proyecto_explorer_guardado(investigacion_id,tipo) VALUES (%s,%s)',
+                        (inv, kind))
             mark_reviewed(cur, project, source_hash)
         if not unleased_test:
             finish_lease(cur, project, owner, token, inv, digest)

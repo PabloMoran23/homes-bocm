@@ -149,18 +149,24 @@ WHERE p.inserted_at >= now() - interval '7 days'
   AND NOT EXISTS (SELECT 1 FROM homes.proyecto_investigacion_actual i WHERE i.proyecto_id = p.id)
 ORDER BY p.id;
 
--- Only committed research snapshots carry this marker. Retries reuse their request_id and row.
-CREATE INDEX proyecto_investigacion_cursor_explorer_fecha_idx
-  ON homes.proyecto_investigacion (investigado_at DESC)
-  WHERE payload->'cursor_explorer'->>'version' = '1';
+-- Record each successful save in the same transaction. The historical table
+-- remains untouched by the migration; the view only joins Explorer's new saves.
+CREATE TABLE homes.proyecto_explorer_guardado (
+  investigacion_id bigint PRIMARY KEY REFERENCES homes.proyecto_investigacion(id) ON DELETE CASCADE,
+  tipo text NOT NULL CHECK (tipo IN ('alta', 'actualizacion'))
+);
+ALTER TABLE homes.proyecto_explorer_guardado ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON homes.proyecto_explorer_guardado FROM PUBLIC, anon, authenticated;
+GRANT SELECT, INSERT ON homes.proyecto_explorer_guardado TO service_role;
+
 CREATE VIEW homes.cursor_explorer_guardados_diarios WITH (security_invoker = true) AS
-SELECT (investigado_at AT TIME ZONE 'Europe/Madrid')::date AS dia,
+SELECT (i.investigado_at AT TIME ZONE 'Europe/Madrid')::date AS dia,
   count(*) AS guardados,
-  count(*) FILTER (WHERE payload->'cursor_explorer'->>'tipo' = 'alta') AS altas,
-  count(*) FILTER (WHERE payload->'cursor_explorer'->>'tipo' = 'actualizacion') AS actualizaciones,
-  count(DISTINCT proyecto_id) AS proyectos
-FROM homes.proyecto_investigacion
-WHERE payload->'cursor_explorer'->>'version' = '1'
+  count(*) FILTER (WHERE g.tipo = 'alta') AS altas,
+  count(*) FILTER (WHERE g.tipo = 'actualizacion') AS actualizaciones,
+  count(DISTINCT i.proyecto_id) AS proyectos
+FROM homes.proyecto_explorer_guardado g
+JOIN homes.proyecto_investigacion i ON i.id = g.investigacion_id
 GROUP BY 1;
 REVOKE ALL ON homes.cursor_explorer_guardados_diarios FROM PUBLIC, anon, authenticated;
 GRANT SELECT ON homes.cursor_explorer_guardados_diarios TO service_role;
