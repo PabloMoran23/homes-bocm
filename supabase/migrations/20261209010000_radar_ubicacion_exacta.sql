@@ -22,8 +22,9 @@
 --
 -- Esta migración solo cambia la derivación. Las fichas existentes se corrigen
 -- por lotes con db/radar_ubicacion_backfill.py (encola y llama a
--- homes.radar_refrescar()), que también actualiza homes.radar_indice, de la
--- que dependen los filtros conUbicacion y cerca de homes.radar_buscar.
+-- homes.radar_plan_actualizar() y homes.radar_indice_sincronizar() solo para
+-- planeamiento), que también actualiza homes.radar_indice, de la que dependen
+-- los filtros conUbicacion y cerca de homes.radar_buscar.
 
 CREATE OR REPLACE FUNCTION homes.radar_ubicacion_precisa(p_coord_source text, p_has_geometry boolean)
 RETURNS boolean
