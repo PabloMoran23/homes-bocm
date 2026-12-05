@@ -10,7 +10,7 @@ from urllib.parse import urlparse
 from datetime import date
 
 from psycopg2.extras import Json, RealDictCursor
-from research_lease import connection, context as legacy_context
+from research_lease import connection, related_rows
 
 TIPOS={'actuacion','planeamiento','norma','subasta','expediente','documento','otro'}
 ENTRADAS={'actuacion','planeamiento','modificacion_normativa','documento','subasta','tramite','anuncio','pendiente'}
@@ -107,17 +107,35 @@ def _asuntos(cur,municipio,limit=200):
         return [dict(x) for x in cur.fetchall()]
 
 
-def context(project):
-    with connection() as conn,conn.cursor(cursor_factory=RealDictCursor) as cur:
-        cur.execute('SELECT p.*,homes.research_entrada_source_hash(to_jsonb(p)) AS _research_source_hash FROM homes.proyecto p WHERE id=%s',(project,))
-        row=cur.fetchone()
-        if row is None:raise ValueError('Entrada no existe')
-        fingerprint=row.pop('_research_source_hash')
-        topics=_asuntos(cur,row.get('municipio'))
-        cur.execute('SELECT * FROM homes.proyecto_investigacion_resumen WHERE proyecto_id=%s',(project,))
-        previous=cur.fetchone()
-    return {'source_hash':fingerprint,'project':dict(row),'related':legacy_context(project),'asuntos_existentes':topics,
-            'investigacion_anterior':dict(previous) if previous else None}
+def context(project, *, explorer=False):
+    with connection() as conn, conn.cursor(cursor_factory=RealDictCursor) as cur:
+        cur.execute('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY')
+        hash_sql = 'homes.explorer_huella(p.id)' if explorer else 'homes.research_entrada_source_hash(to_jsonb(p))'
+        cur.execute(f'SELECT p.*, {hash_sql} AS _research_source_hash FROM homes.proyecto p WHERE id=%s', (project,))
+        row = cur.fetchone()
+        if row is None:
+            raise ValueError('Entrada no existe')
+        result = {
+            'source_hash': row.pop('_research_source_hash'),
+            'project': dict(row),
+            'related': related_rows(cur, project),
+            'asuntos_existentes': _asuntos(cur, row.get('municipio')),
+        }
+        if explorer:
+            cur.execute('''SELECT i.id, i.estado, i.tipo_entrada, i.resumen, i.huecos, i.payload
+                FROM homes.proyecto_investigacion_actual a
+                JOIN homes.proyecto_investigacion i ON i.id=a.investigacion_id WHERE a.proyecto_id=%s''', (project,))
+            previous = cur.fetchone()
+            if previous and not previous['payload']:
+                for table in ('dato_extra', 'hallazgo'):
+                    cur.execute(f'''SELECT to_jsonb(d) - ARRAY['id','investigacion_id','proyecto_id'] AS dato
+                        FROM homes.proyecto_{table} d WHERE investigacion_id=%s ORDER BY orden,id''', (previous['id'],))
+                    previous['datos' if table == 'dato_extra' else 'hallazgos'] = [r['dato'] for r in cur.fetchall()]
+        else:
+            cur.execute('SELECT * FROM homes.proyecto_investigacion_resumen WHERE proyecto_id=%s', (project,))
+            previous = cur.fetchone()
+        result['investigacion_anterior'] = dict(previous) if previous else None
+        return result
 
 
 def lookup(municipio,query,limit=40):
@@ -174,9 +192,13 @@ def claim(owner,ttl=600):
         token=str(uuid.uuid4())
         cur.execute('SELECT homes.research_entrada_source_hash(to_jsonb(p)) AS h FROM homes.proyecto p WHERE id=%s',(p['id'],))
         fingerprint=cur.fetchone()['h']
-        cur.execute('''INSERT INTO homes.proyecto_investigacion_lease(proyecto_id,owner,token,expires_at) VALUES (%s,%s,%s,clock_timestamp()+%s*interval '1 second')
-          ON CONFLICT(proyecto_id) DO UPDATE SET owner=EXCLUDED.owner,token=EXCLUDED.token,expires_at=EXCLUDED.expires_at,investigacion_id=NULL,payload_sha256=NULL,retry_after=NULL,skip_reason=NULL''',(p['id'],owner,token,ttl))
+        reserve(cur, p['id'], owner, token, ttl)
         return {'proyecto_id':p['id'],'owner':owner,'token':token,'source_hash':fingerprint,'project':dict(p)}
+
+
+def reserve(cur, project, owner, token, ttl):
+    cur.execute('''INSERT INTO homes.proyecto_investigacion_lease(proyecto_id,owner,token,expires_at) VALUES (%s,%s,%s,clock_timestamp()+%s*interval '1 second')
+          ON CONFLICT(proyecto_id) DO UPDATE SET owner=EXCLUDED.owner,token=EXCLUDED.token,expires_at=EXCLUDED.expires_at,investigacion_id=NULL,payload_sha256=NULL,retry_after=NULL,skip_reason=NULL''',(project, owner, token, ttl))
 
 
 def maintain(project,owner,token,ttl=600,release=False):
@@ -189,24 +211,48 @@ def maintain(project,owner,token,ttl=600,release=False):
         if not cur.fetchone():raise ValueError('Reserva perdida o caducada')
 
 
-def save(data,*,request_id,owner=None,token=None,unleased_test=False,source_hash=None):
+def require_lease(cur, project, owner, token):
+    cur.execute('''SELECT 1 FROM homes.proyecto_investigacion_lease WHERE proyecto_id=%s AND owner=%s
+      AND token=%s AND expires_at>clock_timestamp() FOR UPDATE''', (project, owner, token))
+    if not cur.fetchone():
+        raise ValueError('Reserva viva obligatoria')
+
+
+def finish_lease(cur, project, owner, token, investigation=None, digest=None):
+    cur.execute('''UPDATE homes.proyecto_investigacion_lease SET expires_at=clock_timestamp(),investigacion_id=%s,payload_sha256=%s
+      WHERE proyecto_id=%s AND owner=%s AND token=%s AND expires_at>clock_timestamp() RETURNING proyecto_id''',
+      (investigation, digest, project, owner, token))
+    if not cur.fetchone():
+        raise ValueError('Reserva caducada durante guardado')
+
+
+def save(data,*,request_id,owner=None,token=None,unleased_test=False,source_hash=None,explorer=False):
+    if 'cursor_explorer' in data or (explorer and unleased_test):
+        raise ValueError('Metadatos reservados de Explorer o modo de guardado inválido')
+    project = data['proyecto_id']
     request_id=str(uuid.UUID(request_id))
     digest=hashlib.sha256(json.dumps(data,sort_keys=True,ensure_ascii=False,separators=(',',':')).encode()).hexdigest()
     with connection() as conn,conn.cursor() as cur:
-        cur.execute('SELECT id FROM homes.proyecto WHERE id=%s FOR UPDATE',(data['proyecto_id'],))
-        fingerprint=source(cur,data['proyecto_id'])
-        cur.execute('SELECT id,payload_sha256 FROM homes.proyecto_investigacion WHERE request_id=%s',(request_id,))
+        lock = 'FOR NO KEY UPDATE' if explorer else 'FOR UPDATE'
+        cur.execute(f'SELECT id FROM homes.proyecto WHERE id=%s {lock}', (project,))
+        fingerprint=source(cur,project)
+        cur.execute("SELECT id,payload_sha256,payload ? 'cursor_explorer' FROM homes.proyecto_investigacion WHERE request_id=%s",(request_id,))
         prior=cur.fetchone()
         if prior:
-            if prior[1]!=digest:raise ValueError('Reintento con contenido distinto')
+            if prior[1]!=digest or bool(prior[2]) != explorer:raise ValueError('Reintento con contenido distinto')
             return prior[0]
         validate(data)
         if not unleased_test:
-            cur.execute('''SELECT 1 FROM homes.proyecto_investigacion_lease WHERE proyecto_id=%s AND owner=%s
-              AND token=%s AND expires_at>clock_timestamp() FOR UPDATE''',(data['proyecto_id'],owner,token))
-            if not cur.fetchone():raise ValueError('Reserva viva obligatoria')
-            if source_hash is None:raise ValueError('source_hash del contexto obligatorio')
-        if source_hash is not None and fingerprint!=source_hash:
+            require_lease(cur, project, owner, token)
+            if source_hash is None:
+                raise ValueError('source_hash del contexto obligatorio')
+        if explorer:
+            from research_explorer import lock_pending, mark_reviewed, validate_facts
+            previous = lock_pending(cur, project, owner, source_hash)
+            validate_facts(data)
+            data = {**data, 'cursor_explorer': {'version': 1, 'source_hash': source_hash,
+                'tipo': 'alta' if previous is None else 'actualizacion', 'anterior_id': previous}}
+        elif source_hash is not None and fingerprint != source_hash:
             raise ValueError('La fuente cambió durante la investigación; conservar resultado y revisar')
         cur.execute('SELECT pg_advisory_xact_lock(17140000)')
         ids={}
@@ -249,11 +295,10 @@ def save(data,*,request_id,owner=None,token=None,unleased_test=False,source_hash
               ON CONFLICT DO NOTHING''',(ids[r['origen_ref']],ids[r['destino_ref']],r['tipo'],r['certeza'],r['fuente_url'],r['extracto'],inv))
         cur.execute('''INSERT INTO homes.proyecto_investigacion_actual(proyecto_id,investigacion_id)
           VALUES (%s,%s) ON CONFLICT(proyecto_id) DO UPDATE SET investigacion_id=EXCLUDED.investigacion_id,revision_solicitada=false''',(data['proyecto_id'],inv))
+        if explorer:
+            mark_reviewed(cur, project, source_hash)
         if not unleased_test:
-            cur.execute('''UPDATE homes.proyecto_investigacion_lease SET expires_at=clock_timestamp(),investigacion_id=%s,payload_sha256=%s
-              WHERE proyecto_id=%s AND owner=%s AND token=%s AND expires_at>clock_timestamp() RETURNING proyecto_id''',
-              (inv,digest,data['proyecto_id'],owner,token))
-            if not cur.fetchone():raise ValueError('Reserva caducada durante guardado')
+            finish_lease(cur, project, owner, token, inv, digest)
         return inv
 
 

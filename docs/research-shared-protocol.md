@@ -47,7 +47,7 @@ Los selectores antiguos que excluyen cualquier fila de proyecto_investigacion ta
 los resultados consolidados, incluidos los pendientes, y no los vuelven a seleccionar.
 La clasificación territorial completa requiere el contrato y helpers actualizados.
 
-## Reserva y uso en Cursor
+## Reserva del protocolo común
 
 ```bash
 python3 db/research_asunto.py claim --owner "cursor:UUID" --ttl 600
@@ -62,10 +62,38 @@ viviendas, superficie, actualización e id. Sin nueva ventana ni umbral de visit
 TTL 600s por defecto, renovar cada 120s. Ante abandono, `release` con id/owner/token. Una reserva
 vencida/reemplazada no puede guardar. Se verifica otra vez al finalizar la transacción.
 
-El usuario copia TODO `.cursor/prompts/investigar-proyecto.md` a Instructions de la UI activa,
-con el checkout y secretos de conexión actualizados. Pegar el MD no instala helpers ni cambia
-la rama main del checkout. No se modifica la UI desde esta implementación. El ejecutor Luna,
-capacidad/cuota del 70% y scripts de prueba siguen exclusivamente en local, fuera de Git/PR.
+Los comandos anteriores siguen disponibles para clientes del protocolo común. El ejecutor Luna
+y sus scripts de prueba siguen en local, fuera de Git/PR.
+
+## Explorer de Cursor para proyectos vivos
+
+La migración `20261209110000_cursor_explorer_live` abre una cola para altas y cambios de
+ficha, documentos, trámites y publicaciones BOCM. Agrupa cambios por proyecto y evita
+repetir el trabajo si la evidencia tiene la misma huella. Arranca con las altas de los últimos
+siete días que siguen sin investigar. El resto del histórico entra al producirse un cambio de fuente.
+El requisito de comparar la fuente y el guardado con reserva sigue aplicándose. Si el proyecto ya
+tiene investigación y la revisión no acredita ninguna novedad, la ficha actual sigue vigente.
+
+Para activar el flujo, integra el cambio en `main`, aplica la migración y sustituye las **Instructions**
+de la automatización Explorer existente por `.cursor/prompts/investigar-proyecto.md`. Conserva
+el horario, el repositorio y la conexión existentes. El prompt de Cursor usa `research_explorer.py`
+para la cola y `save_proyecto_info_extra.py --explorer` para el guardado. Un fallo recuperable puede
+aplazarse con `defer` y quedará pendiente para reintento tras 24 horas.
+
+Los hitos aceptan `hecho_fecha` y `tramite` en `proyecto_dato_extra.raw_json`, junto a la fecha
+independiente del documento en `fuente_fecha`. Se conserva el formato original de la ficha.
+Los `guardados` se cuentan por filas confirmadas en `homes.proyecto_investigacion`, incluidas
+las parciales, y un reintento idempotente no suma otra fila. El recuento cubre las ejecuciones
+posteriores a la actualización de Explorer. El estado final de cada ejecución incluye `guardadas`
+y el ID devuelto al guardar. Para un recuento en Supabase:
+
+```bash
+python3 db/research_explorer.py stats
+```
+
+```sql
+SELECT * FROM homes.cursor_explorer_guardados_diarios ORDER BY dia DESC;
+```
 
 ## Migraciones y preservación
 
