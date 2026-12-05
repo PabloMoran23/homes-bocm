@@ -30,7 +30,7 @@
 --   3. radar_detalle: cada dato de la investigación lleva fechaHecho (la web ordena la cronología por ella).
 --   5. Etapa = la del último trámite por fecha del hecho (radar_tramite_de, radar_tramite_etapa,
 --      radar_etapa_tramite, radar_tramite_prioridad, radar_plan_etapa; sesión de etapa, rama etapa-sql
---      41ba5bb4; mismas filas candidatas y exclusiones que el hito). Sustituye al CASE sobre el rótulo del hito; respaldo: fase_normalizada. Informe: sesiones/etapa.md
+--      2f41f489; mismas filas candidatas y exclusiones que el hito). Sustituye al CASE sobre el rótulo del hito; respaldo: fase_normalizada. Informe: sesiones/etapa.md
 --
 -- Después: un único recálculo por lotes con db/radar_ficha_backfill.py (no regenera avisos).
 --
@@ -364,7 +364,7 @@ PARALLEL SAFE
 SET search_path = pg_catalog
 AS $$
 DECLARE
-  -- Orden = prioridad: si un texto encaja en varios, gana el primero.
+  -- Orden = prioridad: si un texto encaja en varios, gana el primero que no esté negado.
   codigos constant text[] := ARRAY['anulacion', 'licencia_obra', 'obras_urb', 'proy_urb', 'gestion',
     'ap_definitiva', 'ap_provisional', 'ap_inicial', 'ambiental', 'inicio'];
   patrones constant text[] := ARRAY[
@@ -372,17 +372,27 @@ DECLARE
     'licencia (de|municipal de) obras?|licencia urbanistica|obra mayor|primera ocupacion|inicio de (las )?obras de edificacion|edificacion ejecutada|construccion de (las )?viviendas|viviendas entregadas|llave',
     'obras de urbanizacion|recepcion de (las )?obras|recepcion de la urbanizacion|urbanizacion ejecutada|ejecucion de las obras|reurbanizacion|obras de (mejora urbana|regeneracion|reurbanizacion)|fase de (las )?obras',
     'proyecto de urbanizacion|projecte d.urbanitzacio',
-    'reparcel|compensacion|equidistribucion|estatutos y bases|junta de compensacion|programa de actuacion|\ypai\y|agente urbanizador|normalizacion de fincas|sustitucion del sistema|incumplimiento de (los )?deberes|expropiacion|operacion juridica complementaria|delimitacion de (la )?unidad',
-    'aprobacion definitiva|aprobado definitivamente|aprobada definitivamente|aprobo definitivamente|aprovacio definitiva|entrada en vigor|publicacion (de la|de las) normas?|publicacion de la normativa|texto refundido',
-    'aprobacion provisional|aprobada provisionalmente|aprobo provisionalmente',
-    'aprobacion inicial|aprobada inicialmente|aprobo inicialmente|aprovacio inicial|informacion publica|informacio publica|exposicion publica|alegacion|avance|consulta publica|admision a tramite|participacion publica',
+    -- «compensación» solo como sistema de gestión, no «convenio de cesiones y compensaciones».
+    'reparcel|(junta|proyecto|sistema) de compensacion|equidistribucion|estatutos y bases|programa de actuacion|\ypai\y|agente urbanizador|normalizacion de fincas|sustitucion del sistema|incumplimiento de (los )?deberes|expropiaci|expropiatori|justiprecio|tasacion conjunta|operacion juridica complementaria|delimitacion de (la )?unidad',
+    'aprobacion definitiva|aprobad[oa]s? definitivamente|aprobo definitivamente|aprovacio definitiva|aprovat definitivament|entrada en vigor|publicacion (de la|de las) normas?|publicacion de la normativa|texto refundido',
+    'aprobacion provisional|aprobad[oa]s? provisionalmente|aprobo provisionalmente|aprovacio provisional|aprovat provisionalment',
+    'aprobacion inicial|aprobad[oa]s? inicialmente|aprobo inicialmente|aprovacio inicial|aprovat inicialment|informacion publica|informacio publica|exposicion publica|alegacion|\yavance\y|consulta publica|admision a tramite|participacion publica',
     'evaluacion ambiental|informe ambiental|declaracion ambiental|documento de alcance|impacto ambiental|\yiate\y',
     'inicio del procedimiento|incoacion|formulacion|encargo de redaccion|redaccion del'];
-  neg constant text := '(continuacion|continuar|hacia la|pendiente|propuesta|para (su |la )?|a efectos de|previ[ao] a|en fase de|solicitud de|remision|sin efecto|anulad|suspendid|caducad|desistimiento|archivo|no acredita|no consta|sin que conste|no se ha|no ha sido|todavia no|aun no|ni la)';
+  -- Negación DELANTE del trámite (hasta 40 caracteres antes), para todos los trámites.
+  neg_antes constant text := '(no acredita|no consta|sin que conste|no se ha|no ha sido|no han sido|todavia no|aun no|pendiente|propuesta|propone|solicit|rescind|rescision|desestim)';
+  -- Además, solo para la aprobación definitiva (lo que no la alcanza sigue en tramitación).
+  neg_antes_ad constant text := '(continuacion|continuar|hacia la|para (su |la )?|a efectos de|previ[ao] a|en fase de|remision|sin efecto|anulad|suspendid|caducad|desistimiento|archivo|ni la)';
+  -- Negación DETRÁS (hasta 25 caracteres después): «aprobación definitiva no acreditada / pendiente».
+  neg_despues constant text := '(no (esta |estan |ha sido |han sido |fue |queda )?acreditad|no consta|pendiente|sin (aprobar|ejecutar|acreditar|resolver)|en tramite|solicitad)';
+  -- Un recurso (aunque pida la anulación) no es una anulación.
+  neg_anulacion constant text := '(recurso|desestim|solicit|pretension)';
   -- Fiscal, presupuestario y dominio público (concesiones, pliegos): no son trámites urbanísticos (Granada, Ronda).
   fiscal constant text := 'concesion (administrativa|demanial)|uso privativo|\ypliegos?\y|ordenanza fiscal|\ytasas?\y|precio publico|(suplementos?|modificacion(es)?|creditos? extraordinarios?) de credito|presupuest';
   t text;
   i int;
+  negado boolean;
+  m text[];
 BEGIN
   IF homes.radar_plano(concat_ws(' ', p_rotulo, p_valor)) ~ fiscal THEN RETURN NULL; END IF;
   -- Revocar un acuerdo concreto (p. ej. la aprobación inicial de un proyecto) es un paso atrás,
@@ -391,12 +401,18 @@ BEGIN
   FOREACH t IN ARRAY ARRAY[homes.radar_plano(p_rotulo), left(homes.radar_plano(p_valor), 400)] LOOP
     CONTINUE WHEN t = '';
     FOR i IN 1 .. array_length(codigos, 1) LOOP
-      IF t ~ patrones[i] THEN
-        IF codigos[i] = 'ap_definitiva' AND t ~ (neg || '.{0,40}(?:' || patrones[i] || ')') THEN
-          RETURN 'ap_en_curso';
-        END IF;
-        RETURN codigos[i];
+      CONTINUE WHEN t !~ patrones[i];
+      -- Texto que sigue al trámite (último grupo: los patrones tienen grupos propios).
+      m := regexp_match(t, '(?:' || patrones[i] || ')(.{0,25})');
+      negado := t ~ (neg_antes || '.{0,40}(?:' || patrones[i] || ')')
+        OR COALESCE(m[array_length(m, 1)], '') ~ ('^\W*' || neg_despues)
+        OR (codigos[i] = 'anulacion' AND t ~ (neg_anulacion || '.{0,40}(?:' || patrones[i] || ')'));
+      IF codigos[i] = 'ap_definitiva' AND (negado OR t ~ (neg_antes_ad || '.{0,40}(?:' || patrones[i] || ')')) THEN
+        RETURN 'ap_en_curso';
       END IF;
+      -- Negado: este trámite no está acreditado; se prueba el siguiente.
+      CONTINUE WHEN negado;
+      RETURN codigos[i];
     END LOOP;
   END LOOP;
   RETURN NULL;
@@ -420,10 +436,14 @@ AS $$
     -- Una ficha que ES un proyecto de urbanización no queda por debajo de Urbanización (El Ejido).
     WHEN e IN ('Aprobado', 'En tramitación', 'Gestión') AND i ~ '^\s*(proyecto de urbanizacion|projecte d.urbanitzacio)'
       THEN 'Urbanización'
-    WHEN e IN ('Aprobado', 'En tramitación') AND i ~ 'reparcel|compensacion|equidistribucion|estatutos y bases|junta de compensacion|programa de actuacion|\ypai\y|agente urbanizador|normalizacion de fincas|sustitucion del sistema|expropiacion|operacion juridica complementaria|delimitacion de (la )?unidad'
+    -- Solo si la ficha ES el instrumento de gestión (el título empieza por él): aprobar o tramitar
+    -- un proyecto de reparcelación o de normalización es Gestión (Boecillo). Un título que solo
+    -- menciona el PAI o una compensación no fuerza la etapa.
+    WHEN e IN ('Aprobado', 'En tramitación') AND i ~ ('^\W*((aprobacion (inicial|provisional|definitiva)|modificacion|modificado( n\W*\d+| \d+)?|texto refundido|adenda) (puntual )?(del?|al) (la |los )?)?'
+      || '(proyectos? de (reparcelacion|normalizacion|compensacion|expropiacion|equidistribucion|actuacion .{0,40}reparcel)|projecte de reparcel|reparcel|normalizacion de fincas'
+      || '|(disolucion de la )?junta de compensacion|estatutos (y bases )?(de la junta de compensacion)?|programa de actuacion integrada|\ypai\y|expropiaci'
+      || '|operacion juridica complementaria|sustitucion del sistema|(re)?delimitacion de (la )?unidad)')
       THEN 'Gestión'
-    WHEN e IN ('Aprobado', 'En tramitación') AND i ~ 'proyecto de urbanizacion|projecte d.urbanitzacio'
-      THEN 'Urbanización'
     ELSE e
   END
   FROM (SELECT
@@ -479,7 +499,8 @@ cand AS (
   SELECT i.proyecto_id,
     CASE WHEN homes.radar_tramite_prioridad(d.raw_json->>'tramite') < 99 THEN d.raw_json->>'tramite'
          ELSE homes.radar_tramite_de(d.etiqueta, d.valor) END AS tramite,
-    COALESCE(homes.radar_fecha(d.raw_json->>'hecho_fecha'), homes.radar_fecha_hecho(d.valor, d.fuente_fecha, d.etiqueta, concat_ws(' ', d.fuente_nombre, d.fuente_url))) AS fecha,
+    -- Misma fecha que el hito (hito_valido). Si el prompt llega a dar hecho_fecha, se añade en los dos sitios.
+    homes.radar_fecha_hecho(d.valor, d.fuente_fecha, d.etiqueta, concat_ws(' ', d.fuente_nombre, d.fuente_url)) AS fecha,
     2 AS origen,
     ((d.confianza = 'alta')::int * 2 + (d.fuente_tipo = 'oficial')::int) AS peso,
     d.orden
@@ -495,7 +516,7 @@ cand AS (
       OR (d.bloque = 'situacion' AND d.etiqueta ~* 'aprob|aprov|public|informaci|licenc|adjudic|inicio|recepci|reparcel|urbaniz|exposici|desist|anula|archiv|caduc')
       OR (d.bloque = 'situacion'
           AND d.valor ~* 'aprob|aprov|public|informaci|licenc|adjudic|inicio de (las )?obras|recepci|reparcel|exposici|entrada en vigor|alegaci|sometid'
-          AND d.valor ~* '\m\d{1,2} d[e''] ?(enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|setiembre|octubre|noviembre|diciembre|gener|febrer|març|maig|juny|juliol|agost|setembre|novembre|desembre|xaneiro|febreiro|maio|xuño|xullo|setembro|outubro|novembro|decembro)'))
+          AND translate(d.valor, '’‘', '''''''') ~* '\m\d{1,2} d[e''] ?(enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|setiembre|octubre|noviembre|diciembre|gener|febrer|març|maig|juny|juliol|agost|setembre|novembre|desembre|xaneiro|febreiro|maio|xuño|xullo|setembro|outubro|novembro|decembro)'))
     -- Mismos filtros de exclusión que hito_valido (20261209050000), para que etapa e hito salgan
     -- de las mismas filas: sin rótulos de contexto ni previsiones…
     AND d.etiqueta !~* 'estado actual|situaci[oó]n actual|revisi[oó]n de la p[aá]gina|consulta (de|en|a)|fuente|documento|previsi|previst|prev[eé]'
@@ -564,8 +585,8 @@ hito_valido AS (
   -- (que se mantiene para uso suelto); la prueba de integración comprueba que dan lo mismo.
   SELECT d.investigacion_id, i.proyecto_id, d.etiqueta, d.peso, d.orden,
     ((d.confianza = 'alta')::int * 2 + (d.fuente_tipo = 'oficial')::int) AS peso_etapa,
-    COALESCE(homes.radar_fecha(d.raw_json->>'hecho_fecha'),
-             homes.radar_fecha_hecho(d.valor, d.fuente_fecha, d.etiqueta, concat_ws(' ', d.fuente_nombre, d.fuente_url))) AS fecha,
+    -- (si el prompt llega a traer raw_json->>'hecho_fecha', añadirlo aquí y en radar_plan_etapa)
+    homes.radar_fecha_hecho(d.valor, d.fuente_fecha, d.etiqueta, concat_ws(' ', d.fuente_nombre, d.fuente_url)) AS fecha,
     CASE WHEN homes.radar_tramite_prioridad(d.raw_json->>'tramite') < 99 THEN d.raw_json->>'tramite'
          ELSE homes.radar_tramite_de(d.etiqueta, d.valor) END AS tramite_cod,
     (d.etiqueta ~* 'aprob|aprov|public|informaci|licenc|adjudic|inicio de (las )?obras|recepci|reparcel|exposici|entrada en vigor|alegaci|sometid')::int AS es_tramite
