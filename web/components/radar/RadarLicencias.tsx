@@ -1,7 +1,7 @@
 'use client';
 
 import type {RadarLicense} from '@/lib/radar';
-import {relativeDate} from './radarFormat';
+import {approxCount, relativeDate} from './radarFormat';
 import styles from './RadarApp.module.css';
 
 function fecha(value: string | null) {
@@ -53,7 +53,7 @@ export function RadarLicenciasResumen({licenses, total, more, near, onVerTodas}:
   onVerTodas: () => void;
 }) {
   if (!licenses.length) return null;
-  const cuantas = more ? 'Más de 1.000' : total.toLocaleString('es-ES');
+  const cuantas = more ? 'Más de 1.000' : approxCount(total);
   return (
     <section className={styles.licenseBlock} aria-label="Licencias de esta búsqueda">
       <header>

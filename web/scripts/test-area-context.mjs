@@ -120,32 +120,5 @@ assert.equal(context.projects.find(project => project.group === '135/2026/00002'
 offline = true;
 assert.equal((await loadAreaContext(point[1], point[0], 500, 12)).snapshot, true, 'A live service outage must preserve available historic context');
 
-// Independently loaded context must survive missing data and expose separate license and project views.
-global.IS_REACT_ACT_ENVIRONMENT = true;
-global.window = { setTimeout, clearTimeout };
-global.fetch = (url, options = {}) => new Promise(resolve => requests.push({ url, signal: options.signal, resolve }));
-const { AreaExperience } = load(path.join(root, 'components/area/AreaExperience.tsx'));
-const data = { center: { lat: point[1], lng: point[0], direccion: 'Dirección de prueba' }, params: { radiusM: 500, months: 12 }, stats: { licencias: 0, expedientesSigma: 0, eventos: 0 }, licencias: [], expedientesSigma: [], timeline: [] };
-let renderer;
-await act(async () => { renderer = create(React.createElement(AreaExperience, { data })); });
-assert.ok(requests[0].url.startsWith('/api/boletin-area/context?'));
-await act(async () => requests[0].resolve({ ok: true, json: async () => context }));
-assert.ok(JSON.stringify(renderer.toJSON()).includes('Nombre público de la ficha'), 'Historical projects are visible when there are no recent licenses');
-const monthlyRequest = requests.find(request => request.url.startsWith('/api/boletin-area/monthly?'));
-await act(async () => monthlyRequest.resolve({ ok: true, json: async () => delayed }));
-const summaryText = JSON.stringify(renderer.toJSON());
-assert.ok(!summaryText.includes('Sin más novedades'), 'Omit cards without real news');
-assert.equal(renderer.root.findAll(node => node.props.className === 'area-news-card area-news-license').length, 1, 'Each license category has its own compact card');
-assert.ok(summaryText.includes('Obras en locales'));
-assert.ok(summaryText.includes('Periodo ampliado automáticamente'));
-assert.ok(summaryText.includes('Último año'));
-assert.equal(new URL(monthlyRequest.url,'http://test').searchParams.get('months'),'12','Send the search filter to the adaptive summary');
-assert.ok(!summaryText.includes('proyectos y expedientes del entorno'), 'Do not lead with opaque catalogue counters');
-const tabs = renderer.root.findAll(node => node.props.role === 'tab');
-await act(async () => tabs.find(node => node.props.id.endsWith('-licencias-tab')).props.onClick());
-assert.ok(JSON.stringify(renderer.toJSON()).includes('No hay licencias recuperadas'));
-await act(async () => tabs.find(node => node.props.id.endsWith('-cambios-tab')).props.onClick());
-assert.ok(JSON.stringify(renderer.toJSON()).includes('No hay movimientos fechados'));
-await act(async () => renderer.unmount());
-assert.equal(requests[0].signal.aborted, true);
-console.log('Area context: polygon proximity, holes, historical plans, genuine event dates, canonical fichas, lightweight map geometry, fallback and UX views passed.');
+// La vista de «Tu zona» (AreaExperience) se retiró: el radar busca por dirección.
+console.log('Area context: polygon proximity, holes, historical plans, genuine event dates, canonical fichas, lightweight map geometry and fallback passed.');

@@ -39,7 +39,7 @@ assert.equal(OPEN_ACCESS, false);
 // ---- Catálogo de planes: precios y límites que se venden.
 const {gratis, profesional, equipo} = RADAR_PLANS;
 assert.deepEqual([gratis.price, profesional.price, equipo.price], [0, 39, 149]);
-assert.equal(gratis.maxPortfolio, 3, 'gratis: 3 proyectos con ficha completa');
+assert.equal(gratis.maxPortfolio, 3, 'gratis: sigue hasta 3 proyectos');
 assert.equal(gratis.fullCards, false);
 assert.equal(gratis.advancedFilters, false, 'gratis: solo filtros básicos');
 assert.equal(gratis.exportRows, 0);
@@ -155,18 +155,17 @@ const locked = o => o.locked === true && o.promoter === null && o.homes.value ==
 current = null;
 assert.ok(locked((await call({action: 'detail', id: 'p1'})).body), 'anónimo: ficha resumida');
 
-// Gratis siguiendo p1..p4: solo los 3 primeros (maxPortfolio) se ven completos.
+// Gratis siguiendo p1..p4: seguir no da la ficha completa (eso son los desbloqueos del mes).
 current = stored('gratis', ['p1', 'p2', 'p3', 'p4']);
-assert.ok(full((await call({action: 'detail', id: 'p1'})).body), 'gratis: ficha completa de un proyecto seguido');
-assert.ok(locked((await call({action: 'detail', id: 'p4'})).body), 'gratis: el 4.º seguido no tiene ficha completa');
+assert.ok(locked((await call({action: 'detail', id: 'p1'})).body), 'gratis: seguir un proyecto no abre su ficha completa');
 assert.ok(locked((await call({action: 'detail', id: 'p5'})).body), 'gratis: un proyecto no seguido, resumido');
 const recordsRes = await call({action: 'records', ids: ['p1', 'p5']});
-assert.deepEqual(recordsRes.body.map(o => full(o)), [true, false]);
+assert.deepEqual(recordsRes.body.map(o => full(o)), [false, false]);
 // La lista de seguidos que manda el cliente no da fichas completas.
 let search = await call({action: 'search', filters: {...EMPTY_FILTERS, minHomes: '50', from: '2026-01-01'}, followed: ['p5']});
 assert.equal(search.status, 200);
 assert.ok(locked(search.body.rows.find(o => o.id === 'p5')), 'gratis: «followed» del cliente no desbloquea');
-assert.ok(full(search.body.rows.find(o => o.id === 'p2')));
+assert.ok(locked(search.body.rows.find(o => o.id === 'p2')), 'gratis: tampoco los seguidos salen completos en la búsqueda');
 const sentFilters = globalThis.__radarTest.searchCalls.at(-1)[0];
 assert.equal(sentFilters.minHomes, '', 'gratis: el servidor quita los filtros avanzados antes de buscar');
 assert.equal(sentFilters.from, '');

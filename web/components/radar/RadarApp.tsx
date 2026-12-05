@@ -480,7 +480,7 @@ export function RadarApp() {
   const opportunity = openId ? (detail?.record || known.get(openId)) : undefined;
   const portfolio = sortRadar(followed.flatMap(id => known.get(id) || []), 'date');
   const disabled = ws.busy;
-  const active = activeFilters(filters);
+  const active = activeFilters(searchFilters);
   const lastPage = result ? Math.max(1, Math.ceil(count / result.pageSize)) : 1;
   const place = filters.municipality ? info?.municipalities.find(m => m.slug === filters.municipality) : null;
   const zonePlaces = useMemo(() => zones.flatMap(zone => {
@@ -559,6 +559,9 @@ export function RadarApp() {
     const usable = plan.advancedFilters ? next : Object.fromEntries(Object.entries(next).filter(([key]) => !(ADVANCED_FILTERS as readonly string[]).includes(key)));
     setFilters(current => ({...EMPTY_FILTERS, ...(keepZone ? {province: current.province, municipality: current.municipality} : {}), ...usable}));
     setView('Explorador');
+    // Una búsqueda guardada o un atajo son de texto o zona: sale del modo dirección.
+    setModo('texto');
+    setLicensePage(1);
     setMap(false);
     setSelected([]);
     setNotice('');
@@ -701,7 +704,7 @@ export function RadarApp() {
                     <option value="title">Nombre</option>
                   </select>
                 </label>}
-                {plan.exportRows > 0 && resultTab !== 'licencias' && <button type="button" className={styles.ghost} disabled={!count || catalog.pending || exporting || Boolean(catalog.error)}
+                {plan.exportRows > 0 && resultTab !== 'licencias' && !activeNear && <button type="button" className={styles.ghost} disabled={!count || catalog.pending || exporting || Boolean(catalog.error)}
                   onClick={() => void exportResults()}>{exporting ? 'Exportando…' : 'Exportar CSV'}</button>}
               </div>
             </div>}
@@ -713,7 +716,8 @@ export function RadarApp() {
             {(() => {
               if (waitingAddress) return <div className={styles.nearEmpty}>Escribe una dirección y elige el radio para ver los proyectos y las licencias que hay cerca.</div>;
               if (catalog.error) return <div className={styles.empty} role="alert"><p>{catalog.error}</p><button type="button" onClick={catalog.retry}>Reintentar</button></div>;
-              if (!result) return <RadarBuscando texto={activeNear ? 'Buscando lo que hay cerca…' : 'Buscando en el radar…'} />;
+              // Sin resultado, o con el de otra búsqueda (cambio de modo o de dirección): radar buscando.
+              if (!result || catalog.resultNear !== activeNear) return <RadarBuscando texto={activeNear ? 'Buscando lo que hay cerca…' : 'Buscando en el radar…'} />;
               if (resultTab === 'licencias' && !licenses) return <div className={styles.empty}><p>No se han podido cargar las licencias.</p><button type="button" onClick={catalog.retry}>Reintentar</button></div>;
 
               const showcaseMore = (what: string, total: string) => <div className={styles.showcaseMore}>
@@ -850,7 +854,7 @@ export function RadarApp() {
       </section>}
 
       {view === 'Avisos' && <RadarAlerts account={ws} onOpen={openDetails} onPlans={() => showPlans()} />}
-      {view === 'Planes' && <RadarPlans account={ws} onSignIn={() => ws.signIn()} />}
+      {view === 'Planes' && <RadarPlans account={ws} onSignIn={next => ws.signIn(next)} />}
       {view === 'Mi cuenta' && (ws.account ? <RadarAccountPanel account={ws} info={info} onPlans={() => showPlans()} />
         : <div className={styles.empty}><h3>Entra para ver tu cuenta</h3><button type="button" className={styles.primary} onClick={() => ws.signIn()}>Entrar</button></div>)}
 

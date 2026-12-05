@@ -868,3 +868,8 @@ body > :not(header) {
 .radar-promo-boton:hover { background: #fff; }
 @media (max-width: 1023px) { .radar-promo-lateral { display: none; } }
 
+/* Barra de fases en móvil: los nombres largos no se montan sobre el vecino */
+@media (max-width: 520px) {
+  .ficha-etapas-nombre { overflow-wrap: anywhere; hyphens: auto; }
+  .ficha-etapas-pasos li:not([data-estado="actual"]) .ficha-etapas-nombre { font-size: 9px; }
+}

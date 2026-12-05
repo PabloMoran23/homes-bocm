@@ -29,6 +29,9 @@ export function planWith(test: (id: RadarPlanId) => boolean) {
   return RADAR_PLANS[RADAR_PLAN_IDS.find(test) || 'equipo'];
 }
 
+/** Plan que el usuario pulsó antes de entrar (para llevarle al pago al volver, y solo entonces). */
+const PLAN_ELEGIDO = 'homes:plan-elegido';
+
 const euroCents = (value: number) => new Intl.NumberFormat('es-ES', {style: 'currency', currency: 'EUR', minimumFractionDigits: 2}).format(value);
 const INTERVAL_LABEL: Record<BillingInterval, string> = {mensual: 'Mensual', anual: 'Anual · 2 meses gratis'};
 
@@ -51,18 +54,25 @@ export function RadarPlans({account, onSignIn}: {account: Account; onSignIn: (ne
     if (autoStarted.current || !account.ready || !account.account || OPEN_ACCESS || !account.configured.payments) return;
     const params = new URLSearchParams(window.location.search);
     const wanted = params.get('plan');
-    if (!wanted || !isPaidPlan(wanted) || current === wanted) return;
+    // Solo si el propio usuario pulsó ese plan antes de entrar (no por un enlace de fuera)
+    // y si no tiene ya una suscripción: un cambio de plan nunca se lanza solo.
+    let elegido: string | null = null;
+    try { elegido = sessionStorage.getItem(PLAN_ELEGIDO); sessionStorage.removeItem(PLAN_ELEGIDO); } catch { /* sin almacenamiento: no se lanza */ }
+    if (!wanted || !isPaidPlan(wanted) || elegido !== wanted || (current && current !== 'gratis') || viaTeam) return;
     autoStarted.current = true;
     const periodo = params.get('periodo') === 'anual' ? 'anual' : 'mensual';
     params.delete('plan'); params.delete('periodo');
     window.history.replaceState(null, '', `${window.location.pathname}${params.size ? `?${params}` : ''}`);
     trackEvent('pago_inicio', {plan: wanted, periodo});
     void account.checkout(wanted, periodo);
-  }, [account, current]);
+  }, [account, current, viaTeam]);
 
   const elegir = (id: RadarPlanId) => {
     trackEvent('planes_elegir', {plan: id, periodo: interval});
     if (!account.account) {
+      if (isPaidPlan(id)) {
+        try { sessionStorage.setItem(PLAN_ELEGIDO, id); } catch { /* sin almacenamiento: tendrá que volver a pulsar */ }
+      }
       onSignIn(isPaidPlan(id) ? `/planes?plan=${id}&periodo=${interval}` : '/planes');
       return;
     }

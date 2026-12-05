@@ -94,6 +94,15 @@ export function FichaAccesoProvider({
     });
   }, []);
 
+  // Al volver del acceso con ?ficha=1, se limpia la URL (no se comparte con el parámetro).
+  useEffect(() => {
+    if (!userId) return;
+    const url = new URL(window.location.href);
+    if (!url.searchParams.has(FICHA_PARAM)) return;
+    url.searchParams.delete(FICHA_PARAM);
+    window.history.replaceState(window.history.state, '', `${url.pathname}${url.search}${url.hash}`);
+  }, [userId]);
+
   useEffect(() => {
     if (!ready || !userId) return;
     const controller = new AbortController();
@@ -121,7 +130,8 @@ export function FichaAccesoProvider({
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ id: projectId, desbloquear: true }),
       });
-      const body = await response.json() as FichaAccesoRespuesta;
+      const body = await response.json().catch(() => null) as FichaAccesoRespuesta | null;
+      if (!response.ok || !body || !body.nivel) throw new Error(body?.error || String(response.status));
       aplicar(body, userId);
       if (body.desbloqueada) trackEvent("ficha_desbloqueo", { usados: body.desbloqueos?.usados ?? 0 });
     } catch {
@@ -154,12 +164,16 @@ function urlFicha() {
   return `${url.pathname}${url.search}${url.hash}`;
 }
 
-/** Registra una sola vez por página que se ha visto un candado. */
+/** Páginas en las que ya se registró un candado visto (una vez por página, no por candado). */
+const vistos = new Set<string>();
+
+/** Registra que se ha visto un candado: solo si de verdad se pinta y con el nivel ya conocido. */
 function useVistoUnaVez(nivel: FichaNivel, activo: boolean) {
-  const sent = useRef(false);
   useEffect(() => {
-    if (!activo || sent.current) return;
-    sent.current = true;
+    if (!activo) return;
+    const pagina = window.location.pathname;
+    if (vistos.has(pagina)) return;
+    vistos.add(pagina);
     trackEvent("ficha_bloqueo_visto", { nivel });
   }, [activo, nivel]);
 }
@@ -190,7 +204,8 @@ export function FichaCandado({
   sinCaja?: boolean;
 }) {
   const ctx = useContext(FichaContext);
-  useVistoUnaVez(ctx?.nivel ?? "publico", Boolean(ctx));
+  const pinta = Boolean(ctx) && !ctx!.cargando && ctx!.nivel !== "completa" && !(tipo === "cuenta" && ctx!.nivel !== "publico");
+  useVistoUnaVez(ctx?.nivel ?? "publico", pinta);
   if (!ctx) return null;
   const { nivel, desbloqueos, cargando, error } = ctx;
   if (nivel === "completa") return null;

@@ -32,13 +32,13 @@ async function withDistricts(viewer: RadarViewer, rows: RadarOpportunity[]) {
 }
 
 /**
- * Proyectos que la cuenta sigue: sin fichas completas en su plan (gratis), los
- * que sigue sí las ven completas. Se leen en el servidor, no se fían del cliente.
+ * Seguir un proyecto ya no da su ficha completa: con el plan Gratis el acceso a
+ * fichas completas son los desbloqueos del mes (seguir, desbloquear y dejar de
+ * seguir permitía verlo todo sin límite). Seguir sirve para los avisos.
  */
 async function followedByAccount(viewer: RadarViewer): Promise<Set<string>> {
-  if ((viewer.plan.fullCards && !missingZone(viewer)) || !viewer.user || !viewer.account) return new Set();
-  const space = await adminRpc<{items: {opportunity_id: string}[]}>('radar_espacio', {p_user: viewer.user.id});
-  return new Set((space?.items || []).slice(0, viewer.plan.maxPortfolio).map(item => item.opportunity_id));
+  void viewer;
+  return new Set();
 }
 
 function present(viewer: RadarViewer, o: RadarOpportunity, followed: Set<string>) {

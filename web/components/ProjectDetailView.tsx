@@ -542,7 +542,7 @@ export function ProjectDetailView({
                   tab={activeTab}
                   tramitacion={activeTab === "cronologia" ? p.sigmaVisorTramitacion : null}
                 />
-                {activeTab === "datos" && programa && p.sigmaExpediente ? (
+                {activeTab === "datos" && programa && p.sigmaExpediente && docsAbiertos ? (
                   <SigmaProgramaPanel
                     programa={programa}
                     expedienteActual={p.sigmaExpediente}

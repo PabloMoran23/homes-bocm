@@ -10,7 +10,6 @@ export const metadata: Metadata = {
 const PUBLIC_LINKS = [
   { href: "/explore", label: "Explorar Madrid" },
   { href: "/radar?modo=direccion", label: "Radar · por dirección" },
-  { href: "/madrid/estadisticas", label: "Dashboard" },
   { href: "/", label: "Inicio" },
 ] as const;
 

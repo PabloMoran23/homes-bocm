@@ -22,6 +22,8 @@ export function useRadarCatalog(filters: RadarFilters, followed: string[], sort:
   near: RadarNear | null = null, licensePage = 1, enabled = true) {
   const [info, setInfo] = useState<RadarCatalogInfo | null>(null);
   const [result, setResult] = useState<RadarSearchPage | null>(null);
+  // Búsqueda por dirección a la que corresponde `result` (para no enseñar resultados de otra búsqueda).
+  const [resultNear, setResultNear] = useState<RadarNear | null>(null);
   const [pending, setPending] = useState(true);
   const [error, setError] = useState('');
   const [retry, setRetry] = useState(0);
@@ -45,6 +47,7 @@ export function useRadarCatalog(filters: RadarFilters, followed: string[], sort:
         .then((data: RadarSearchPage) => {
           if (controller.signal.aborted) return;
           setResult(data);
+          setResultNear(near);
           setPending(false);
         })
         .catch(() => {
@@ -59,7 +62,7 @@ export function useRadarCatalog(filters: RadarFilters, followed: string[], sort:
     };
   }, [filters, followed, sort, page, map, retry, identity, near, licensePage, enabled]);
 
-  return {info, result, pending, error, retry: () => setRetry(value => value + 1)};
+  return {info, result, resultNear, pending, error, retry: () => setRetry(value => value + 1)};
 }
 
 export function useRadarRecords(ids: string[], identity: string) {

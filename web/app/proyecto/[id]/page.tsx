@@ -155,7 +155,10 @@ export default async function ProyectoPage({ params }: PageProps) {
       numViviendas: project.numViviendas ?? null,
       supTotalM2: project.supTotalM2 ?? null,
     });
-    const projectPublico = { ...project, promotor: null, numViviendas: null, supTotalM2: null };
+    // Cifras y documentos de pago fuera de la versión pública (no viajan en los datos de la página).
+    const projectPublico = recorte || camposBloqueados.length
+      ? { ...project, promotor: null, numViviendas: null, supTotalM2: null, supEdificableM2: null, tipoVivienda: null, economicoResumen: null }
+      : project;
     return (
       <FichaAccesoProvider projectId={id} info={recorte?.info ?? null} bloqueos={recorte?.bloqueos ?? SIN_BLOQUEOS} camposBloqueados={camposBloqueados}>
       <SeguirProyectoProvider projectId={id} radarId={project.dbId ?? id} lugar={oferta.lugar}>
@@ -225,7 +228,8 @@ export default async function ProyectoPage({ params }: PageProps) {
       <SigmaExpedienteDetailView
         hasTerritoryNavigation={Boolean(directoryProject)}
         ficha={ficha}
-        metric={metric}
+        // Con investigación, las cifras del ayuntamiento son de la ficha completa.
+        metric={recorte ? null : metric}
         programa={programaCtx?.programa ?? null}
         programaRef={programaCtx?.ref ?? null}
         clasificacionByExpediente={clasificacionByExpediente}

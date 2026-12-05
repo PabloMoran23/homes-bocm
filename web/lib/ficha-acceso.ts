@@ -72,13 +72,17 @@ export function relatoIntro(resumen: string): { intro: string; resto: string } {
 
 const CHIP_CLAVES = ["num_viviendas", "sup_total_m2", "promotor"] as const;
 
+/** Cantidades escritas: «120 viviendas», «8.000 m²», «12 plantas», «1,5 ha», «3 millones de euros»… */
+const CANTIDAD = /\d[\d.,]*\s*(%|viviendas?|vpp?o?\b|m²|m2|metros|hect[aá]reas?|ha\b|plantas?|alturas?|aparcamientos?|plazas?|€|euros?|millones?|habitantes|locales|oficinas|dormitorios|unidades)/i;
+
 /** Dato que solo ve un plan de pago. */
 function esDePago(dato: ProyectoInfoDato): boolean {
   if (dato.clave === "nombre_publico") return false;
   if (dato.bloque === "cifras" || dato.bloque === "actores") return true;
   if (dato.clave && (CHIP_CLAVES as readonly string[]).includes(dato.clave)) return true;
-  // En «qué se va a construir» se ve la descripción; las cantidades, no.
-  if (dato.bloque === "programa" && dato.valorNumero != null) return true;
+  // En «qué se va a construir» se ve la descripción; las cantidades, no, tampoco
+  // si vienen escritas en el texto («120 viviendas», «8.000 m²»).
+  if (dato.bloque === "programa" && (dato.valorNumero != null || CANTIDAD.test(dato.valor))) return true;
   return false;
 }
 

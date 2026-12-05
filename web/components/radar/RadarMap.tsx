@@ -1,6 +1,6 @@
 'use client';
 
-import {useEffect} from 'react';
+import {useEffect, useMemo} from 'react';
 import {Circle, CircleMarker, MapContainer, Tooltip, useMap} from 'react-leaflet';
 import {HomesBasemapLayer} from '@/components/map/HomesBasemapLayer';
 import {HOMES_MAP_MAX_ZOOM, HOMES_MAP_MIN_ZOOM} from '@/lib/map-tiles';
@@ -28,7 +28,8 @@ export default function RadarMap({points, onOpen, center = null, licencias = fal
   /** Capa de licencias bajo las operaciones (vista «Todo»). */
   licencePoints?: RadarPoint[];
 }) {
-  const fitPoints = licencePoints.length ? [...points, ...licencePoints] : points;
+  // Memorizado: un array nuevo en cada render haría que el mapa se reencuadrara solo y pelease con el usuario.
+  const fitPoints = useMemo(() => licencePoints.length ? [...points, ...licencePoints] : points, [points, licencePoints]);
   return (
     <div className={`homes-map-shell ${styles.mapCanvas}`}>
       <MapContainer center={[40.2, -3.7]} zoom={6} minZoom={HOMES_MAP_MIN_ZOOM} maxZoom={HOMES_MAP_MAX_ZOOM} scrollWheelZoom={false}>

@@ -107,10 +107,12 @@ assert.equal(submit().props.disabled, true);
 await act(async () => field().props.onSelect({ label: 'PASEO GRACIA 43, Barcelona', lat: 41.39, lng: 2.16, municipality: 'Barcelona' }));
 await act(async () => renderer.root.findByType('form').props.onSubmit({ preventDefault() {} }));
 const url = new URL(navigations[0], 'http://test');
-assert.equal(url.pathname,'/boletin/resultados');
+// La búsqueda por dirección vive en el radar («Tu zona» se integró en él).
+assert.equal(url.pathname,'/radar');
+assert.equal(url.searchParams.get('modo'), 'direccion');
+assert.equal(url.searchParams.get('q'), 'PASEO GRACIA 43, Barcelona');
 assert.equal(url.searchParams.get('lat'), '41.39');
 assert.equal(url.searchParams.get('lng'), '2.16');
-assert.equal(url.searchParams.get('localidad'), 'Barcelona');
 await act(async () => field().props.onChange('Otra dirección'));
 assert.equal(submit().props.disabled, true);
 await act(async () => renderer.unmount());

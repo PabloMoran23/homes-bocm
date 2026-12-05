@@ -1,11 +1,13 @@
 import {NextResponse} from 'next/server';
 import {getViewer} from '@/lib/radar-server/account';
+import {appOrigin} from '@/lib/radar-server/origin';
 import {desbloquearFicha, desbloqueosDelMes, resumenDesbloqueos} from '@/lib/radar-server/ficha-desbloqueos';
 import {loadProjectById} from '@/lib/load-project';
 import {loadSigmaFichaBySlug} from '@/lib/load-sigma-ficha';
 import {loadProyectoInfoExtra} from '@/lib/load-proyecto-info-extra';
 import {
   CAMPOS_PAGO_VACIOS,
+  hayBloqueosDePago,
   recortarInvestigacion,
   SIN_BLOQUEOS,
   type FichaAccesoRespuesta,
@@ -54,8 +56,14 @@ function respuesta(ficha: Ficha, nivel: FichaNivel, extra: {pago: boolean; desbl
  * ficha completa con el cupo mensual de la cuenta gratuita.
  */
 export async function POST(request: Request) {
-  if (request.headers.get('origin') && request.headers.get('origin') !== new URL(request.url).origin) {
+  // Solo desde la propia web: mismo origen y JSON (un formulario de otra web no puede imitarlo).
+  const origin = request.headers.get('origin');
+  if ((origin && origin !== appOrigin(request) && origin !== new URL(request.url).origin)
+    || (!origin && request.headers.get('sec-fetch-site') === 'cross-site')) {
     return NextResponse.json({error: 'Origen no permitido.'}, {status: 403});
+  }
+  if (!request.headers.get('content-type')?.startsWith('application/json')) {
+    return NextResponse.json({error: 'Consulta inválida.'}, {status: 415});
   }
   const body = await request.json().catch(() => null) as {id?: unknown; desbloquear?: unknown} | null;
   const id = typeof body?.id === 'string' ? body.id.trim() : '';
@@ -70,6 +78,10 @@ export async function POST(request: Request) {
   const userId = viewer.user!.id;
   try {
     if (body?.desbloquear === true) {
+      // Una ficha sin nada reservado no gasta desbloqueos.
+      const reservado = ficha.info ? hayBloqueosDePago(recortarInvestigacion(ficha.info, 'cuenta').bloqueos) : false;
+      const camposReservados = Boolean(ficha.campos && (ficha.campos.promotor || ficha.campos.numViviendas != null || ficha.campos.supTotalM2 != null));
+      if (!reservado && !camposReservados) return respuesta(ficha, 'completa', {pago: false, desbloqueada: false, desbloqueos: null});
       const result = await desbloquearFicha(userId, id);
       const desbloqueos = resumenDesbloqueos(result.usados);
       if (!result.ok) return respuesta(ficha, 'cuenta', {pago: false, desbloqueada: false, desbloqueos, error: 'Ya has usado tus fichas completas de este mes.'});

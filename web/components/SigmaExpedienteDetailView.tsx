@@ -343,7 +343,7 @@ export function SigmaExpedienteDetailView({
                   tab={activeTab}
                   tramitacion={activeTab === "cronologia" ? ficha.tramitacion : null}
                 />
-                {activeTab === "datos" && programa ? (
+                {activeTab === "datos" && programa && docsAbiertos ? (
                   <SigmaProgramaPanel
                     programa={programa}
                     expedienteActual={ficha.expedienteGrupo}
