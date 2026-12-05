@@ -22,14 +22,15 @@
 --      (desempate determinista, sin noticias de contexto, previsiones ni plan general padre;
 --      fecha del portal municipal solo como respaldo y rotulada como tal).
 --      Informe: auditoria-radar-2026-12-05/sesiones/fecha-hito.md
---   2. Cifras válidas: homes.radar_cifra_motivo / radar_cifra_m2 / radar_plan_cifras; la CTE
+--   2. Cifras válidas (rama radar-cifras 5e7b0b85, db/radar_cifras_validas.sql): homes.radar_cifra_motivo /
+--      radar_cifra_m2 / radar_plan_cifras; la CTE
 --      «cifras» llama a radar_plan_cifras. Informe: sesiones/cifras.md
 --   4. Ubicación: no es exacta si el punto está en homes.radar_punto_generico (centroide de portal
 --      compartido por 15 o más ámbitos). El resto de la ubicación es la de prod.
 --   3. radar_detalle: cada dato de la investigación lleva fechaHecho (la web ordena la cronología por ella).
 --   5. Etapa = la del último trámite por fecha del hecho (radar_tramite_de, radar_tramite_etapa,
 --      radar_etapa_tramite, radar_tramite_prioridad, radar_plan_etapa; sesión de etapa, rama etapa-sql
---      0518f5e0; mismas filas candidatas y exclusiones que el hito). Sustituye al CASE sobre el rótulo del hito; respaldo: fase_normalizada. Informe: sesiones/etapa.md
+--      41ba5bb4; mismas filas candidatas y exclusiones que el hito). Sustituye al CASE sobre el rótulo del hito; respaldo: fase_normalizada. Informe: sesiones/etapa.md
 --
 -- Después: un único recálculo por lotes con db/radar_ficha_backfill.py (no regenera avisos).
 
@@ -190,9 +191,9 @@ SELECT CASE
     THEN 'unidad no es superficie'
   WHEN p_campo = 'superficie' AND x.et ~ '€|\meuros?\M|\meur\M|presupuest|importe|inversi[oó]n|\mcoste|valor estimado'
     THEN 'importe en euros'
-  WHEN p_campo = 'superficie' AND x.et ~ 'edificab|techo|construid|edificad'
+  WHEN p_campo = 'superficie' AND x.et ~ 'edificab|techo|construid|edificad|sostre|constru[iï]t|edificat'
     THEN 'es techo o construida, no suelo'
-  WHEN p_campo = 'superficie' AND x.et ~ 'existente|catastr'
+  WHEN p_campo = 'superficie' AND x.et ~ 'existent|catastr|cadastr'
     THEN 'existente o catastral'
   WHEN p_campo = 'superficie'
     AND (p_valor_numero * CASE WHEN x.un IN ('ha', 'hectareas', 'hectáreas') THEN 1e4 WHEN x.un = 'km2' THEN 1e6 ELSE 1 END
@@ -203,21 +204,24 @@ SELECT CASE
     THEN 'coeficiente, no m²'
   WHEN p_campo = 'edificabilidad' AND x.ev ~ '€|\meuros?\M|presupuest|importe'
     THEN 'importe en euros'
-  WHEN p_campo = 'edificabilidad' AND x.et ~ 'existente|catastr'
+  WHEN p_campo = 'edificabilidad' AND x.et ~ 'existent|catastr|cadastr'
     THEN 'existente o catastral'
   -- parte de la cifra
+  -- (en superficie, «ampliación/adicional» suele ser el propio ámbito del expediente: no se excluye)
   WHEN p_campo IN ('superficie', 'edificabilidad')
-    AND x.et ~ 'cesi[oó]n|\m10 ?%|transfer|trasvase|adicional|ampliaci[oó]n|incremento|reducci[oó]n|exceso|compensaci[oó]n'
+    AND x.et ~ 'cesi[oó]n|cessi[oó]|\m10 ?%|transfer|trasvase|increment|augment|reducci[oó]|exceso|excés|compensaci[oó]'
     THEN 'parte (cesión, ampliación, transferencia)'
-  WHEN p_campo = 'viviendas' AND x.et ~ 'incremento|adicional|ampliaci[oó]n'
+  WHEN p_campo = 'edificabilidad' AND x.et ~ 'adicional|ampliaci[oó]'
+    THEN 'parte (cesión, ampliación, transferencia)'
+  WHEN p_campo = 'viviendas' AND x.et ~ 'increment|augment|adicional|ampliaci[oó]'
     THEN 'parte (incremento)'
   -- salvedades que escribe la investigación
   WHEN x.ev ~ ('no (es|son|corresponde|equivale)[^.;]{0,70}(expediente|modificaci|parcela|exclusiv|espec[ií]fic|atribu|propia)'
-             || '|no atribuible|no es espec[ií]fica|sector completo|del conjunto del (sector|plan|municipio|t[eé]rmino|pol[ií]gono|[aá]rea)'
-             || '|t[eé]rmino municipal|todo el (municipio|t[eé]rmino|sector)|no es una medici[oó]n')
+             || '|no atribuible|no es espec[ií]fica|sector completo|del conjunto del (sector|plan|pol[ií]gono|[aá]rea)'
+             || '|todo el sector|no es una medici[oó]n')
     THEN 'otro ámbito (lo dice el dato)'
-  WHEN x.ev ~ ('anulad|derogad|hist[oó]ric|ordenaci[oó]n (anterior|previa|original)|planeamiento anterior'
-             || '|plan parcial (de (19|20)[0-9][0-9]|original)|\moriginal\M|preexistente|remanente|no es una cifra nueva'
+  WHEN x.et ~ '\moriginal\M' OR x.ev ~ ('anulad|anul·l|derogad|hist[oòó]ric|ordenaci[oó]n (anterior|previa|original)|planeamiento anterior'
+             || '|plan parcial (de (19|20)[0-9][0-9]|original)|preexistent|remanente|no es una cifra nueva'
              || '|no acredita (la )?edificabilidad vigente|antes del|situaci[oó]n anterior|no (es la )?cifra actual')
     THEN 'cifra histórica o anulada'
 END
@@ -334,7 +338,7 @@ DECLARE
   patrones constant text[] := ARRAY[
     'anula(cion|da|do)|\yanulo\y|sentencia .*anul|deja(r)? sin efecto|caducidad|archivo del expediente|desistimiento',
     'licencia (de|municipal de) obras?|licencia urbanistica|obra mayor|primera ocupacion|inicio de (las )?obras de edificacion|edificacion ejecutada|construccion de (las )?viviendas|viviendas entregadas|llave',
-    'obras de urbanizacion|recepcion de (las )?obras|recepcion de la urbanizacion|urbanizacion ejecutada|ejecucion de las obras',
+    'obras de urbanizacion|recepcion de (las )?obras|recepcion de la urbanizacion|urbanizacion ejecutada|ejecucion de las obras|reurbanizacion|obras de (mejora urbana|regeneracion|reurbanizacion)|fase de (las )?obras',
     'proyecto de urbanizacion|projecte d.urbanitzacio',
     'reparcel|compensacion|equidistribucion|estatutos y bases|junta de compensacion|programa de actuacion|\ypai\y|agente urbanizador|normalizacion de fincas|sustitucion del sistema|incumplimiento de (los )?deberes|expropiacion|operacion juridica complementaria|delimitacion de (la )?unidad',
     'aprobacion definitiva|aprobado definitivamente|aprobada definitivamente|aprobo definitivamente|aprovacio definitiva|entrada en vigor|publicacion (de la|de las) normas?|publicacion de la normativa|texto refundido',
@@ -455,7 +459,8 @@ cand AS (
     -- puede tener etapa por trámite. Cronología siempre; situación solo si su rótulo es un
     -- trámite o su valor narra un trámite con fecha completa.
     AND (d.bloque = 'cronologia'
-      OR (d.bloque = 'situacion' AND d.etiqueta ~* 'aprob|aprov|public|informaci|licenc|adjudic|inicio|recepci|reparcel|urbaniz|exposici')
+      -- (+ desistimiento, anulación, archivo y caducidad: propuesto también para hito_valido)
+      OR (d.bloque = 'situacion' AND d.etiqueta ~* 'aprob|aprov|public|informaci|licenc|adjudic|inicio|recepci|reparcel|urbaniz|exposici|desist|anula|archiv|caduc')
       OR (d.bloque = 'situacion'
           AND d.valor ~* 'aprob|aprov|public|informaci|licenc|adjudic|inicio de (las )?obras|recepci|reparcel|exposici|entrada en vigor|alegaci|sometid'
           AND d.valor ~* '\m\d{1,2} d[e''] ?(enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|setiembre|octubre|noviembre|diciembre|gener|febrer|març|maig|juny|juliol|agost|setembre|novembre|desembre|xaneiro|febreiro|maio|xuño|xullo|setembro|outubro|novembro|decembro)'))
@@ -529,7 +534,7 @@ hito_valido AS (
   JOIN inv i ON i.inv_id = d.investigacion_id
   LEFT JOIN homes.proyecto pp ON pp.id = i.proyecto_id
   WHERE (d.bloque = 'cronologia'
-      OR (d.bloque = 'situacion' AND d.etiqueta ~* 'aprob|aprov|public|informaci|licenc|adjudic|inicio|recepci|reparcel|urbaniz|exposici')
+      OR (d.bloque = 'situacion' AND d.etiqueta ~* 'aprob|aprov|public|informaci|licenc|adjudic|inicio|recepci|reparcel|urbaniz|exposici|desist|anula|archiv|caduc')
       -- situación con nombre genérico ("Estado de tramitación") pero con un trámite fechado al día en el texto
       OR (d.bloque = 'situacion'
           AND d.valor ~* 'aprob|aprov|public|informaci|licenc|adjudic|inicio de (las )?obras|recepci|reparcel|exposici|entrada en vigor|alegaci|sometid'
