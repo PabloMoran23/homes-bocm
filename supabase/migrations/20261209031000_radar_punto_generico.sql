@@ -18,8 +18,11 @@
 --   (t.lat_ambito IS NOT NULL AND t.ubicacion_precisa
 --    AND NOT EXISTS (SELECT 1 FROM homes.radar_punto_generico g
 --                    WHERE g.lat = t.lat_ambito AND g.lng = t.lng_ambito)) AS ubicacion_exacta
--- Tras aplicar esa condición, ejecutar SELECT homes.radar_punto_generico_encolar();
--- y el refresco horario recalcula esas fichas.
+-- Orden: esta migración antes que la integrada (20261209050000), que valida la
+-- tabla al crear radar_plan_calcular. Las fichas afectadas las recalcula el
+-- recálculo único de la integrada (db/radar_ficha_backfill.py), sin avisos:
+-- NO ejecutar radar_punto_generico_encolar() en esta puesta en marcha (el cron
+-- las recalcularía contra un radar_estado antiguo y daría avisos falsos).
 --
 -- Antes de aplicar: radar_refrescar y radar_refrescar_todo se redefinen sobre
 -- la versión de prod del 5-dic-2026. Comprobar que no han cambiado:
@@ -61,9 +64,10 @@ AS $$
 $$;
 REVOKE ALL ON FUNCTION homes.radar_punto_proyectos(double precision, double precision) FROM PUBLIC, anon, authenticated;
 
--- Recalcula los puntos dados. Si un punto entra o sale de la tabla, encola
--- los proyectos que están en él (salvo p_excluir, que ya se van a recalcular).
-CREATE OR REPLACE FUNCTION homes.radar_punto_generico_puntos(p_lat double precision[], p_lng double precision[], p_excluir text[] DEFAULT '{}')
+-- Recalcula los puntos dados. Con p_encolar, si un punto entra o sale de la
+-- tabla, encola los proyectos que están en él (salvo p_excluir, que ya se van
+-- a recalcular).
+CREATE OR REPLACE FUNCTION homes.radar_punto_generico_puntos(p_lat double precision[], p_lng double precision[], p_excluir text[] DEFAULT '{}', p_encolar boolean DEFAULT true)
 RETURNS integer
 LANGUAGE plpgsql
 SECURITY DEFINER
@@ -87,7 +91,7 @@ BEGIN
     ELSIF v_era THEN
       DELETE FROM homes.radar_punto_generico g WHERE g.lat = r.lat AND g.lng = r.lng;
     END IF;
-    IF v_era IS DISTINCT FROM (v_n >= homes.radar_punto_generico_umbral()) THEN
+    IF p_encolar AND v_era IS DISTINCT FROM (v_n >= homes.radar_punto_generico_umbral()) THEN
       v_cambios := v_cambios + 1;
       INSERT INTO homes.radar_cola (proyecto_id)
       SELECT q.id FROM homes.radar_punto_proyectos(r.lat, r.lng) q
@@ -98,7 +102,7 @@ BEGIN
   RETURN v_cambios;
 END;
 $$;
-REVOKE ALL ON FUNCTION homes.radar_punto_generico_puntos(double precision[], double precision[], text[]) FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION homes.radar_punto_generico_puntos(double precision[], double precision[], text[], boolean) FROM PUBLIC, anon, authenticated;
 
 -- Incremental: los puntos de los proyectos de la cola, el nuevo (proyecto) y
 -- el anterior (radar_ficha_plan), para que un proyecto que se va de un punto
@@ -131,7 +135,8 @@ REVOKE ALL ON FUNCTION homes.radar_punto_generico_actualizar() FROM PUBLIC, anon
 -- Completo: candidatos = puntos de radar_ficha_plan con 15 o más fichas (las
 -- fichas genéricas conservan su punto, así que siguen siendo candidatos), más
 -- los que ya están en la tabla. Recorre radar_ficha_plan (tabla estrecha), no
--- proyecto.
+-- proyecto. No encola: se usa en la carga inicial y en radar_refrescar_todo,
+-- que ya lo recalcula todo.
 CREATE OR REPLACE FUNCTION homes.radar_punto_generico_todo()
 RETURNS integer
 LANGUAGE plpgsql
@@ -149,13 +154,13 @@ BEGIN
     UNION
     SELECT g.lat, g.lng FROM homes.radar_punto_generico g
   ) x;
-  RETURN homes.radar_punto_generico_puntos(v_lat, v_lng);
+  RETURN homes.radar_punto_generico_puntos(v_lat, v_lng, '{}', false);
 END;
 $$;
 REVOKE ALL ON FUNCTION homes.radar_punto_generico_todo() FROM PUBLIC, anon, authenticated;
 
--- Encola todas las fichas de los puntos genéricos (para después de cambiar la
--- regla en radar_plan_calcular).
+-- Encola todas las fichas de los puntos genéricos. Solo para uso manual futuro
+-- (p. ej. si cambia el umbral); no forma parte de la puesta en marcha.
 CREATE OR REPLACE FUNCTION homes.radar_punto_generico_encolar()
 RETURNS integer
 LANGUAGE sql
@@ -206,6 +211,5 @@ BEGIN
 END;
 $function$;
 
--- Carga inicial (encola las fichas de los puntos que entran: sin la condición
--- en radar_plan_calcular, su recálculo no cambia nada).
+-- Carga inicial (no encola nada).
 SELECT homes.radar_punto_generico_todo();
