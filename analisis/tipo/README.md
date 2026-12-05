@@ -61,7 +61,7 @@ Cada búsqueda guardada decide qué tipos avisan: los avisos leen los ids con `r
 
 **Avisos de todos los tipos (migración `20261209070000_radar_avisos_por_tipo.sql`).** Hasta ahora, `homes.radar_eventos` solo generaba eventos para `es_urbanismo AND clase='operacion' AND principal`. Esta migración genera eventos para todo expediente principal (`clase='operacion' AND principal`). Quién recibe cada aviso lo sigue decidiendo cada búsqueda guardada por su tipo, y la cartera avisa siempre.
 - **Estado inicial sin avisos falsos:** `sembrar_estado.py` fija por tandas `radar_estado` de los expedientes que no lo tenían, *antes* de aplicar la migración. Sin eso, el primer cambio de cada uno daría «nueva operación». La migración repite la siembra al principio, en la misma transacción, para lo que haya entrado entre medias.
-- Las licencias ya tenían estado. En la copia local, las que se siembran son unas 3.400 de planeamiento y anuncios.
+- Las licencias ya tenían estado. En la copia local hay 2.157 expedientes principales de planeamiento con `es_urbanismo=false`, más los anuncios que no lo tengan: la cifra exacta la da `--probar`.
 - `radar_eventos` parte de la definición de main (`20261126210000`). La migración integrada 050000 no la redefine.
 
 ### Lo que no toca esta rama
