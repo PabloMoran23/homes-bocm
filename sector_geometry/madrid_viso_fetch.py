@@ -868,6 +868,15 @@ def run_fetch(
     }
 
 
+FIGURA_MAX_ERRORES_SEGUIDOS = 5
+FIGURA_GUARDAR_CADA = 50
+
+
+def _http_get_figura(url: str) -> tuple[int, bytes]:
+    # Corte corto: si servpub no responde, mejor parar y seguir en la próxima ejecución.
+    return _http_get(url, timeout=20.0, retries=1)
+
+
 def run_refresh_figuras(
     *,
     since_year: int,
@@ -876,58 +885,77 @@ def run_refresh_figuras(
     limit: int = 0,
     grupos: list[str] | None = None,
     http_get=None,
+    max_activas: int = 300,
+    max_errores_seguidos: int = FIGURA_MAX_ERRORES_SEGUIDOS,
+    guardar_cada: int = FIGURA_GUARDAR_CADA,
 ) -> dict[str, Any]:
     """Lee las fichas por figura (expUrbanizacion/expGestion ?figura=) y guarda sus
     trámites en byGrupoExpediente[grupo]["figuras"]. Incremental: expedientes activos
-    (algún trámite >= since_year) + `budget` fichas en rotación. Ver madrid_viso_figura."""
-    http_get = http_get or _http_get
+    (algún trámite >= since_year; como mucho `max_activas`, las leídas hace más tiempo
+    primero) + `budget` fichas en rotación. Ver madrid_viso_figura.
+
+    Si servpub falla `max_errores_seguidos` veces seguidas, se para la vuelta (lo
+    leído se guarda). El JSON se guarda cada `guardar_cada` fichas."""
+    http_get = http_get or _http_get_figura
     bundle = json.loads(OUT_JSON.read_text(encoding="utf-8")) if OUT_JSON.is_file() else {}
     by_g: dict[str, Any] = bundle.get("byGrupoExpediente") or {}
     raw = json.loads(INDEX_PATH.read_text(encoding="utf-8")) if INDEX_PATH.is_file() else {}
     figuras = figuras_por_grupo(raw.get("expedientes") or [], _grupo_expediente)
     if grupos:
         figuras = {g: u for g, u in figuras.items() if g in set(grupos)}
-        plan, cuentas = [(g, u) for g in sorted(figuras) for u in figuras[g]], {"activas": 0, "rotacion": 0, "pendientes": 0}
+        plan = [(g, u) for g in sorted(figuras) for u in figuras[g]]
+        cuentas = {"activas": 0, "activasAplazadas": 0, "rotacion": 0, "pendientes": 0}
     else:
         plan, cuentas = plan_refresco(
             figuras,
             by_g,
             activo=lambda g, rec: expediente_is_recent(rec, g, since_year=since_year),
             presupuesto=budget,
+            max_activas=max_activas,
         )
     if limit > 0:
         plan = plan[:limit]
-    peticiones = errores = con_tramites = 0
+    estado = {"peticiones": 0, "errores": 0, "conTramites": 0, "abortado": False}
+
+    def guardar() -> None:
+        bundle["byGrupoExpediente"] = by_g
+        bundle["figurasRefresco"] = {
+            "at": datetime.now(timezone.utc).isoformat(),
+            "figurasIndice": sum(len(v) for v in figuras.values()),
+            **cuentas,
+            **estado,
+        }
+        bundle["generatedAt"] = datetime.now(timezone.utc).isoformat()
+        OUT_JSON.write_text(json.dumps(bundle, ensure_ascii=False, indent=2), encoding="utf-8")
+
+    seguidos = 0
     for i, (g, url) in enumerate(plan):
         time.sleep(delay_s)
-        peticiones += 1
+        estado["peticiones"] += 1
         try:
             code, body = http_get(url)
         except Exception as ex:  # red: se reintenta en la próxima vuelta
             print(f"  [figura] {g} {url}: {ex}", flush=True)
             code, body = 0, b""
         rec = by_g.setdefault(g, {"expedienteGrupo": g})
-        if code != 200 or not body or b"wbvisor" not in body.lower():
-            errores += 1
+        parsed = parse_visor_figura(body, url) if code == 200 and body else None
+        if parsed is None or not parsed.get("fichaValida"):
+            estado["errores"] += 1
+            seguidos += 1
             aplicar_figura(rec, url, None)
+            if seguidos >= max_errores_seguidos:
+                estado["abortado"] = True
+                print(f"  [figura] {seguidos} errores seguidos (último {url}, HTTP {code}): se para la vuelta", flush=True)
+                break
             continue
-        parsed = parse_visor_figura(body, url)
+        seguidos = 0
         if parsed.get("tramitacion"):
-            con_tramites += 1
+            estado["conTramites"] += 1
         aplicar_figura(rec, url, parsed)
-        if (i + 1) % 100 == 0:
+        if guardar_cada > 0 and (i + 1) % guardar_cada == 0:
+            guardar()
             print(f"  [figura] {i + 1}/{len(plan)}", flush=True)
-    bundle["byGrupoExpediente"] = by_g
-    bundle["figurasRefresco"] = {
-        "at": datetime.now(timezone.utc).isoformat(),
-        "figurasIndice": sum(len(v) for v in figuras.values()),
-        **cuentas,
-        "peticiones": peticiones,
-        "errores": errores,
-        "conTramites": con_tramites,
-    }
-    bundle["generatedAt"] = datetime.now(timezone.utc).isoformat()
-    OUT_JSON.write_text(json.dumps(bundle, ensure_ascii=False, indent=2), encoding="utf-8")
+    guardar()
     return bundle["figurasRefresco"]
 
 
@@ -1002,6 +1030,12 @@ def main() -> None:
         default=200,
         help="Con --refresh-figuras: fichas en rotación por ejecución, además de las activas (-1 = todas).",
     )
+    ap.add_argument(
+        "--figura-max-activas",
+        type=int,
+        default=300,
+        help="Con --refresh-figuras: tope de fichas de expedientes activos por ejecución (-1 = sin tope).",
+    )
     args = ap.parse_args()
     since_year = args.since_year if args.since_year > 0 else None
 
@@ -1013,6 +1047,7 @@ def main() -> None:
             delay_s=args.delay,
             limit=args.limit,
             grupos=[_grupo_expediente(x) for x in args.extra] or None,
+            max_activas=args.figura_max_activas,
         )
         print(f"Fichas por figura: {json.dumps(res, ensure_ascii=False)}", flush=True)
         return

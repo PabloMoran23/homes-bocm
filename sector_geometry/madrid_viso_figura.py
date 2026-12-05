@@ -151,14 +151,19 @@ def parse_visor_figura(html_bytes: bytes, url: str | None = None) -> dict[str, A
     "presupuestoEur", "plazoMeses", "observaciones", "sinDatosVisor"}.
     """
     text = html_bytes.decode("utf-8", errors="replace")
+    plano = _fold(html_module.unescape(text))
     p = _Filas()
     p.feed(text)
     out: dict[str, Any] = {
-        "sinDatosVisor": "no se han encontrado datos" in _fold(html_module.unescape(text)),
+        "sinDatosVisor": "no se han encontrado datos" in plano,
         "tramitacion": [],
     }
+    # servpub devuelve su página de error con HTTP 200 («Error en la aplicación…»).
+    error_app = "error en la aplicacion" in plano
+    cabecera = "imprimir ficha" in plano
     seccion: str | None = None
     expediente: str | None = None
+    columnas: list[str] = []
     vistos: set[tuple[str, str]] = set()
     observaciones: list[str] = []
     en_obs = False
@@ -177,7 +182,12 @@ def parse_visor_figura(html_bytes: bytes, url: str | None = None) -> dict[str, A
             continue
         t = _titulo_seccion(celdas)
         if t:
-            seccion, expediente = t, None
+            seccion, expediente, columnas = t, None, []
+            continue
+        # Cabecera de tabla de trámites: «FECHA | TRÁMITE | ÓRGANO» o
+        # «FECHA | TRÁMITE | Nº EXPEDIENTE | ARCHIVO DE PLANOS».
+        if fp == "fecha" and len(celdas) >= 2 and _fold(celdas[1]).startswith("tram"):
+            columnas = [_fold(c) for c in celdas]
             continue
         # «Expediente: 511/2024/28742»
         for i, c in enumerate(celdas):
@@ -201,14 +211,16 @@ def parse_visor_figura(html_bytes: bytes, url: str | None = None) -> dict[str, A
         # Fila de trámite: «dd/mm/aaaa | trámite | órgano o nº de expediente | …»
         if RE_FECHA.match(primera) and len(celdas) >= 2 and celdas[1]:
             tramite = celdas[1]
-            resto = [c for c in celdas[2:] if c and c != "-"]
             organo = None
             exp_fila = expediente
-            for c in resto:
-                if RE_EXPEDIENTE.match(c.split()[0]):
-                    exp_fila = c.split()[0]
-                elif organo is None:
+            for i, c in enumerate(celdas[2:], start=2):
+                if not c or c == "-":
+                    continue
+                col = columnas[i] if i < len(columnas) else ""
+                if col.startswith("organo"):
                     organo = c
+                elif "expediente" in col and RE_EXPEDIENTE.match(c.split()[0]):
+                    exp_fila = c.split()[0]
             etiqueta = f"{_sentence_case(seccion)}: {tramite}" if seccion else tramite
             clave = (primera, _fold(etiqueta))
             if clave in vistos:
@@ -222,6 +234,12 @@ def parse_visor_figura(html_bytes: bytes, url: str | None = None) -> dict[str, A
     if obs:
         out["observaciones"] = obs[:4000]
         out["tramitacion"].extend(_tramites_observaciones(obs, url))
+    # Ficha válida: «no se han encontrado datos» (vacía de verdad) o una ficha con
+    # cabecera, trámites o presupuesto. Lo demás (página de error, mantenimiento,
+    # HTML cortado) no debe sustituir lo que ya teníamos.
+    out["fichaValida"] = not error_app and (
+        out["sinDatosVisor"] or cabecera or bool(out["tramitacion"]) or "presupuestoEur" in out
+    )
     return out
 
 
@@ -259,14 +277,19 @@ def tramitacion_completa(rec: dict[str, Any]) -> list[dict[str, Any]]:
     extra = tramites_figuras(rec)
     if not extra:
         return base
+    grupo = str(rec.get("expedienteGrupo") or "")
     vistos = {(str(t.get("fecha") or ""), _fold(str(t.get("tramite") or ""))) for t in base}
     out = list(base)
     for t in extra:
         k = (str(t.get("fecha") or ""), _fold(str(t.get("tramite") or "")))
-        # El trámite de figura lleva la sección delante («Proyecto de urbanización: Aprobación…»):
-        # si la ficha exp= ya tiene el mismo día y el mismo trámite sin sección, no se repite.
-        corto = (k[0], _fold(str(t.get("tramite") or "")).split(": ", 1)[-1])
-        if k in vistos or corto in vistos:
+        if k in vistos:
+            continue
+        # El trámite de figura lleva la sección delante («Delimitación unidad ejecución:
+        # Aprobación Definitiva»). Solo es el mismo hito que el de la ficha exp= (sin
+        # sección) si es del propio expediente; los de otros procedimientos (reparcelación,
+        # estatutos…) con la misma fecha y nombre se conservan.
+        corto = (k[0], k[1].split(": ", 1)[-1])
+        if corto in vistos and grupo and t.get("expediente") == grupo:
             continue
         vistos.add(k)
         out.append({k2: v for k2, v in t.items() if k2 in ("fecha", "tramite", "organo", "visorUrl")})
@@ -300,26 +323,33 @@ def plan_refresco(
     *,
     activo: Callable[[str, dict[str, Any]], bool],
     presupuesto: int,
+    max_activas: int = -1,
 ) -> tuple[list[tuple[str, str]], dict[str, int]]:
-    """Qué fichas pedir: todas las de expedientes activos y, además, `presupuesto`
-    fichas en rotación (nunca leídas primero, luego las más antiguas).
-    presupuesto < 0 = todas (carga inicial)."""
-    activas: list[tuple[str, str]] = []
+    """Qué fichas pedir: las de expedientes activos (como mucho `max_activas`, las
+    leídas hace más tiempo primero) y, además, `presupuesto` fichas en rotación
+    (nunca leídas primero, luego las más antiguas). Negativo = sin tope."""
+    activas: list[tuple[str, str, str]] = []
     resto: list[tuple[str, str, str]] = []
     for g in sorted(figuras):
         rec = by_g.get(g) or {}
         figs = rec.get("figuras") if isinstance(rec.get("figuras"), dict) else {}
         es_activo = activo(g, rec)
         for u in figuras[g]:
-            if es_activo:
-                activas.append((g, u))
-            else:
-                leida = str((figs.get(u) or {}).get("fetchedAt") or "")
-                resto.append((leida, g, u))
+            f = figs.get(u) or {}
+            # Una ficha que falló se aplaza hasta su turno siguiente, como si se hubiera leído.
+            leida = max(str(f.get("fetchedAt") or ""), str(f.get("errorAt") or ""))
+            (activas if es_activo else resto).append((leida, g, u))
     # Nunca leídas ("" ordena primero), luego las más antiguas; a igualdad, expedientes más nuevos.
     resto.sort(key=lambda x: (x[0], -_anyo(x[1]), x[1]))
     rotacion = [(g, u) for _, g, u in (resto if presupuesto < 0 else resto[:presupuesto])]
-    return activas + rotacion, {"activas": len(activas), "rotacion": len(rotacion), "pendientes": len(resto) - len(rotacion)}
+    activas.sort(key=lambda x: (x[0], -_anyo(x[1]), x[1]))
+    elegidas = [(g, u) for _, g, u in (activas if max_activas < 0 else activas[:max_activas])]
+    return elegidas + rotacion, {
+        "activas": len(elegidas),
+        "activasAplazadas": len(activas) - len(elegidas),
+        "rotacion": len(rotacion),
+        "pendientes": len(resto) - len(rotacion),
+    }
 
 
 def _anyo(grupo: str) -> int:
@@ -333,8 +363,14 @@ def aplicar_figura(rec: dict[str, Any], url: str, parsed: dict[str, Any] | None,
     figs = rec.setdefault("figuras", {})
     ahora = ahora or datetime.now(timezone.utc).isoformat()
     prev = figs.get(url) if isinstance(figs.get(url), dict) else {}
-    if parsed is None:
-        figs[url] = {**prev, "fetchedAt": ahora, "error": True}
+    vaciaria = bool(prev.get("tramitacion")) and parsed is not None and not parsed.get("tramitacion") \
+        and not parsed.get("sinDatosVisor")
+    if parsed is None or not parsed.get("fichaValida", True) or vaciaria:
+        # Error, página de error de servpub o ficha que de repente sale sin trámites:
+        # se conservan los trámites anteriores (save_proyecto_hijas borra e inserta).
+        figs[url] = {**prev, "error": True, "errorAt": ahora}
+        if "fetchedAt" not in figs[url]:
+            figs[url]["fetchedAt"] = ahora
         return
-    figs[url] = {**{k: v for k, v in parsed.items() if k != "sinDatosVisor"},
+    figs[url] = {**{k: v for k, v in parsed.items() if k not in ("sinDatosVisor", "fichaValida")},
                  "sinDatosVisor": bool(parsed.get("sinDatosVisor")), "fetchedAt": ahora}

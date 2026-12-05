@@ -244,7 +244,9 @@ def _apply_visor(row: dict[str, Any], rec: dict[str, Any], *, catalog: dict[str,
             "nti_documentos_total": nti_total if isinstance(nti_total, int) else (len(nti_docs) or None),
             "nti_documentos_muestra": nti_docs[:80],
             "visor_fetched_at": rec.get("generatedAt"),
-            "visor_raw": rec,
+            # Sin `figuras`: su fetchedAt cambia en cada vuelta y reescribiría visor_raw_json
+            # de todos los proyectos. Sus trámites ya van en `tramitacion`.
+            "visor_raw": {k: v for k, v in rec.items() if k != "figuras"},
             "pdf_urls": pdfs,
         }
     )

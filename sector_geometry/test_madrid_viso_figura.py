@@ -21,6 +21,7 @@ for p in (POC_ROOT, POC_ROOT / "db"):
 
 from sector_geometry import madrid_viso_fetch as vf  # noqa: E402
 from sector_geometry.madrid_viso_figura import (  # noqa: E402
+    aplicar_figura,
     figura_url,
     parse_visor_figura,
     plan_refresco,
@@ -89,7 +90,7 @@ class RefrescoTest(unittest.TestCase):
             figuras, by_g, activo=lambda g, rec: expediente_is_recent(rec, g, since_year=2024), presupuesto=2
         )
         self.assertEqual(plan[0], ("511/2024/30810", URB))          # activa por número de 2024
-        self.assertEqual(cuentas, {"activas": 1, "rotacion": 2, "pendientes": 1})
+        self.assertEqual(cuentas, {"activas": 1, "activasAplazadas": 0, "rotacion": 2, "pendientes": 1})
         # Nunca leídas primero (el expediente más nuevo antes); la leída queda pendiente.
         self.assertEqual([g for g, _ in plan[1:]], ["714/2003/04967", "711/2001/00002"])
 
@@ -101,6 +102,7 @@ class RefrescoTest(unittest.TestCase):
 
     def test_union_sin_repetir(self) -> None:
         rec = {
+            "expedienteGrupo": "511/2024/30810",
             "tramitacion": [{"fecha": "27/03/2025", "tramite": "Aprobación Inicial", "organo": "Junta de Gobierno"}],
             "figuras": {URB: parse_visor_figura((FIX / "expUrbanizacion_PU.08.518.html").read_bytes(), URB)},
         }
@@ -151,6 +153,7 @@ class ExtremoAExtremoTest(unittest.TestCase):
         for g in ("511/2024/30810", "714/2003/04967"):
             row = {"id": g, "titulo": g, "municipio": "Madrid", "fuente": "sigma", "expediente_grupo": g}
             me._apply_visor(row, bundle["byGrupoExpediente"][g], catalog={}, area=None, viviendas=None)
+            self.assertNotIn("figuras", row["visor_raw"])   # no reescribe visor_raw_json en cada vuelta
             mapped = portal_proyecto_row(row, slug="madrid", nombre="Madrid")
             self.assertEqual(mapped["id"], g)               # mismo proyecto, no uno nuevo
             filas.append({"id": mapped["id"], "_hijas": mapped["_hijas"]})
@@ -164,6 +167,106 @@ class ExtremoAExtremoTest(unittest.TestCase):
         self.assertIn(("714/2003/04967", "22/01/2026", "Proyecto de reparcelación: Aprobación Proyecto"), t)
         self.assertTrue(any(r[0] == "714/2003/04967" and r[2] == "16/09/2026" for r in escritas))
         self.assertTrue(all(r[5] in (URB, GES, None) for r in escritas))   # visor_url de la ficha
+
+
+class ErroresTest(unittest.TestCase):
+    """servpub responde HTTP 200 con su página de error: no debe borrar trámites."""
+
+    def test_pagina_de_error_no_es_ficha(self) -> None:
+        r = parse_visor_figura((FIX / "error_aplicacion.html").read_bytes(), GES)
+        self.assertFalse(r["fichaValida"])
+        self.assertFalse(r["sinDatosVisor"])
+        self.assertTrue(parse_visor_figura((FIX / "expGestion_UE.19.315.html").read_bytes(), GES)["fichaValida"])
+
+    def test_no_se_vacian_tramites(self) -> None:
+        rec: dict = {}
+        buena = parse_visor_figura((FIX / "expGestion_UE.19.315.html").read_bytes(), GES)
+        aplicar_figura(rec, GES, buena, ahora="2026-12-01T00:00:00+00:00")
+        n = len(rec["figuras"][GES]["tramitacion"])
+        # Página de error, fallo de red y ficha que de repente sale sin trámites: se conserva.
+        aplicar_figura(rec, GES, parse_visor_figura((FIX / "error_aplicacion.html").read_bytes(), GES), ahora="2026-12-02T00:00:00+00:00")
+        aplicar_figura(rec, GES, None, ahora="2026-12-03T00:00:00+00:00")
+        aplicar_figura(rec, GES, {"tramitacion": [], "sinDatosVisor": False, "fichaValida": True}, ahora="2026-12-04T00:00:00+00:00")
+        f = rec["figuras"][GES]
+        self.assertEqual(len(f["tramitacion"]), n)
+        self.assertEqual(f["fetchedAt"], "2026-12-01T00:00:00+00:00")
+        self.assertEqual(f["errorAt"], "2026-12-04T00:00:00+00:00")
+        # «No se han encontrado datos» sí vacía (la ficha ya no tiene nada).
+        aplicar_figura(rec, GES, {"tramitacion": [], "sinDatosVisor": True, "fichaValida": True}, ahora="2026-12-05T00:00:00+00:00")
+        self.assertEqual(rec["figuras"][GES]["tramitacion"], [])
+
+    def _bundle(self, tmp: Path, n: int):
+        urls = [f"https://servpub.madrid.es/VSURB_WBVISOR/seguimiento/expGestion.iam?figura=UE.00.{i:03d}" for i in range(n)]
+        indice = {"expedientes": [{"EXP_TX_NUMERO": f"711/2001/{i:05d}", "Enlace": u} for i, u in enumerate(urls)]}
+        idx, out = tmp / "idx.json", tmp / "visor.json"
+        idx.write_text(json.dumps(indice), encoding="utf-8")
+        out.write_text(json.dumps({"byGrupoExpediente": {}}), encoding="utf-8")
+        return idx, out
+
+    def test_corta_tras_errores_seguidos_y_guarda_lo_leido(self) -> None:
+        ok = (FIX / "expGestion_UE.19.315.html").read_bytes()
+        err = (FIX / "error_aplicacion.html").read_bytes()
+        respuestas = iter([(200, ok)] * 3 + [(200, err)] * 2 + [(0, b"")] * 10)
+        with tempfile.TemporaryDirectory() as tmp:
+            idx, out = self._bundle(Path(tmp), 15)
+            with patch.object(vf, "INDEX_PATH", idx), patch.object(vf, "OUT_JSON", out):
+                res = vf.run_refresh_figuras(since_year=2024, budget=50, delay_s=0,
+                                             http_get=lambda u: next(respuestas), max_errores_seguidos=5)
+            b = json.loads(out.read_text(encoding="utf-8"))
+        self.assertTrue(res["abortado"])
+        self.assertEqual(res["peticiones"], 8)          # 3 buenas + 5 errores seguidos
+        con = [g for g, r in b["byGrupoExpediente"].items() if any(f.get("tramitacion") for f in r["figuras"].values())]
+        self.assertEqual(len(con), 3)
+
+    def test_guarda_progreso_cada_n(self) -> None:
+        ok = (FIX / "expGestion_UE.19.315.html").read_bytes()
+        escrituras = []
+        with tempfile.TemporaryDirectory() as tmp:
+            idx, out = self._bundle(Path(tmp), 7)
+            real = Path.write_text
+
+            def espia(self_, *a, **k):
+                if self_ == out:
+                    escrituras.append(1)
+                return real(self_, *a, **k)
+
+            with patch.object(vf, "INDEX_PATH", idx), patch.object(vf, "OUT_JSON", out), \
+                    patch.object(Path, "write_text", espia):
+                vf.run_refresh_figuras(since_year=2024, budget=50, delay_s=0,
+                                       http_get=lambda u: (200, ok), guardar_cada=3)
+        self.assertEqual(len(escrituras), 3)            # tras 3, tras 6 y al final
+
+    def test_tope_de_activas(self) -> None:
+        figuras = {f"511/2025/{i:05d}": [f"u{i}"] for i in range(5)}
+        by_g = {"511/2025/00000": {"figuras": {"u0": {"fetchedAt": "2026-12-01"}}}}
+        plan, c = plan_refresco(figuras, by_g, activo=lambda g, r: True, presupuesto=10, max_activas=3)
+        self.assertEqual(c["activas"], 3)
+        self.assertEqual(c["activasAplazadas"], 2)
+        self.assertNotIn(("511/2025/00000", "u0"), plan)   # la leída más reciente se aplaza
+
+
+class ColumnasYUnionTest(unittest.TestCase):
+    def test_organo_solo_de_su_columna(self) -> None:
+        html = """<table><tr><td><b>PROYECTO DE REPARCELACIÓN</b></td></tr>
+        <tr><td>FECHA</td><td>TRÁMITE</td><td>Nº EXPEDIENTE</td><td>ARCHIVO DE PLANOS</td></tr>
+        <tr><td>01/02/2026</td><td>Aprobación</td><td>511/2025/00001</td><td>03/170</td></tr>
+        <tr><td>FECHA</td><td>TRÁMITE</td><td>ÓRGANO</td></tr>
+        <tr><td>02/02/2026</td><td>Publicación</td><td>Boletín Oficial CM</td></tr></table>Imprimir Ficha"""
+        r = parse_visor_figura(html.encode(), GES)
+        a, b = r["tramitacion"]
+        self.assertIsNone(a["organo"])                  # «03/170» es archivo de planos
+        self.assertEqual(a["expediente"], "511/2025/00001")
+        self.assertEqual(b["organo"], "Boletín Oficial CM")
+
+    def test_union_conserva_hitos_de_otro_procedimiento(self) -> None:
+        rec = {"expedienteGrupo": "714/2003/04967",
+               "tramitacion": [{"fecha": "30/11/2011", "tramite": "Aprobación Definitiva"}],
+               "figuras": {GES: {"tramitacion": [
+                   {"fecha": "30/11/2011", "tramite": "Delimitación unidad ejecución: Aprobación Definitiva", "expediente": "714/2003/04967"},
+                   {"fecha": "30/11/2011", "tramite": "Proyecto de estatutos: Aprobación Definitiva", "expediente": "714/2004/00375"},
+               ]}}}
+        t = [x["tramite"] for x in tramitacion_completa(rec)]
+        self.assertEqual(t, ["Aprobación Definitiva", "Proyecto de estatutos: Aprobación Definitiva"])
 
 
 if __name__ == "__main__":
