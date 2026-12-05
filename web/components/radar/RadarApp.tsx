@@ -553,16 +553,17 @@ export function RadarApp() {
     setNotice('');
   }
 
-  function runSearch(next: Partial<RadarFilters>, keepZone = false) {
+  /** `keepMode`: quitar filtros no saca de la búsqueda por dirección (atajos y búsquedas guardadas sí). */
+  function runSearch(next: Partial<RadarFilters>, keepZone = false, keepMode = false) {
     setPage(1);
     // Una búsqueda guardada con filtros que el plan ya no incluye se lanza sin ellos (como hace el servidor).
     const usable = plan.advancedFilters ? next : Object.fromEntries(Object.entries(next).filter(([key]) => !(ADVANCED_FILTERS as readonly string[]).includes(key)));
     setFilters(current => ({...EMPTY_FILTERS, ...(keepZone ? {province: current.province, municipality: current.municipality} : {}), ...usable}));
     setView('Explorador');
     // Una búsqueda guardada o un atajo son de texto o zona: sale del modo dirección.
-    setModo('texto');
+    if (!keepMode) setModo('texto');
     setLicensePage(1);
-    setMap(false);
+    if (!keepMode) setMap(false);
     setSelected([]);
     setNotice('');
   }
@@ -711,7 +712,7 @@ export function RadarApp() {
             {active.length > 0 && <div className={styles.filterChips}>
               {active.map(key => <button key={key} type="button" aria-label={`Quitar filtro ${filterLabel(key, filters[key], info)}`}
                 onClick={() => changeFilters({[key]: EMPTY_FILTERS[key]})}>{filterLabel(key, filters[key], info)} <span aria-hidden>×</span></button>)}
-              {active.length > 1 && <button type="button" className={styles.clearChips} onClick={() => runSearch({alcance: filters.alcance}, true)}>Quitar todos</button>}
+              {active.length > 1 && <button type="button" className={styles.clearChips} onClick={() => runSearch({alcance: filters.alcance}, true, true)}>Quitar todos</button>}
             </div>}
             {(() => {
               if (waitingAddress) return <div className={styles.nearEmpty}>Escribe una dirección y elige el radio para ver los proyectos y las licencias que hay cerca.</div>;
@@ -760,7 +761,7 @@ export function RadarApp() {
                     ? <><p>No hay hitos en los últimos 12 meses en {activeNear ? 'esta zona' : zoneName} con estos criterios.</p>
                       <button type="button" className={styles.primary} onClick={() => changeFilters({alcance: 'operaciones'})}>Ver también operaciones anteriores</button></>
                     : <><p>Prueba un criterio más amplio: muchas fichas aún no tienen cifras o promotor documentado.</p>
-                      <button type="button" className={styles.primary} onClick={() => runSearch({alcance: filters.alcance}, true)}>Quitar filtros</button></>}
+                      <button type="button" className={styles.primary} onClick={() => runSearch({alcance: filters.alcance}, true, true)}>Quitar filtros</button></>}
                 </div>;
 
               const mapView = resultTab === 'licencias'

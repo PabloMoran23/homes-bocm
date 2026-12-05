@@ -12,7 +12,10 @@
 -- 5. Disparadores SECURITY DEFINER (la ingesta puede escribir con otro rol), sin
 --    reescribir filas que no cambian, y resincronización al cambiar un inmueble.
 -- 6. radar_ficha_desbloquear: un límite nulo no significa «sin límite».
--- La carga de distrito_slug y su índice se hacen fuera, por tramos y CONCURRENTLY.
+-- La carga de distrito_slug y los índices (distrito y GiST de puntos) se hacen fuera,
+-- por tramos y CONCURRENTLY:
+--   CREATE INDEX CONCURRENTLY licencia_indice_distrito ON homes.licencia_indice (distrito_slug, fecha DESC NULLS LAST) WHERE distrito_slug IS NOT NULL;
+--   CREATE INDEX CONCURRENTLY licencia_indice_punto ON homes.licencia_indice USING gist (point(lng, lat)) WHERE lat IS NOT NULL;
 
 ALTER TABLE homes.licencia_indice ADD COLUMN IF NOT EXISTS distrito_slug text;
 
@@ -163,6 +166,8 @@ DECLARE
   v_zona text[] := ARRAY[]::text[];
   v_texto text[] := ARRAY[]::text[];
   v_order text := 'i.fecha DESC NULLS LAST, i.id DESC';
+  -- Orden con el que se eligen las 1.001 de la base (por distancia: vecino más cercano en el índice GiST).
+  v_order_base text;
   v_frecuente boolean := false;
   v_palabra text;
   v_out jsonb;
@@ -171,11 +176,15 @@ BEGIN
     v_lat := (p->'cerca'->>'lat')::double precision;
     v_lng := (p->'cerca'->>'lng')::double precision;
     v_radio := LEAST(GREATEST(COALESCE(CASE WHEN p->'cerca'->>'radio' ~ '^\d{1,5}$' THEN (p->'cerca'->>'radio')::double precision END, 500), 100), 3000);
-    v_w := v_w || format('i.lat BETWEEN %s AND %s AND i.lng BETWEEN %s AND %s',
-      v_lat - v_radio / 111000.0, v_lat + v_radio / 111000.0,
-      v_lng - v_radio / (111000.0 * cos(radians(v_lat))), v_lng + v_radio / (111000.0 * cos(radians(v_lat))));
+    -- Recuadro por el índice GiST de puntos (licencia_indice_punto) y distancia real después.
+    v_w := v_w || format('i.lat IS NOT NULL AND point(i.lng, i.lat) <@ box(point(%s, %s), point(%s, %s))',
+      v_lng - v_radio / (111000.0 * cos(radians(v_lat))), v_lat - v_radio / 111000.0,
+      v_lng + v_radio / (111000.0 * cos(radians(v_lat))), v_lat + v_radio / 111000.0);
     v_w := v_w || format('homes.haversine_m(%s, %s, i.lng, i.lat) <= %s', v_lng, v_lat, v_radio);
-    IF p->>'orden' = 'distancia' THEN v_order := format('homes.haversine_m(%s, %s, i.lng, i.lat), i.fecha DESC NULLS LAST, i.id DESC', v_lng, v_lat); END IF;
+    IF p->>'orden' = 'distancia' THEN
+      v_order := format('homes.haversine_m(%s, %s, i.lng, i.lat), i.fecha DESC NULLS LAST, i.id DESC', v_lng, v_lat);
+      v_order_base := format('point(i.lng, i.lat) <-> point(%s, %s)', v_lng, v_lat);
+    END IF;
   END IF;
   -- Zona del plan: solo los brazos con valores, cada uno con su índice.
   IF cardinality(v_zp) > 0 THEN v_zona := v_zona || format('i.provincia = ANY (%L::text[])', v_zp); END IF;
@@ -207,7 +216,7 @@ BEGIN
     WITH base AS MATERIALIZED (
       SELECT i.id, i.titulo, i.tipo, i.uso, i.procedimiento, i.direccion, i.distrito, i.municipio, i.municipio_slug,
         i.provincia, i.fecha, i.lat, i.lng, i.titular, i.proyecto_id
-      FROM homes.licencia_indice i WHERE %1$s ORDER BY %2$s LIMIT 1001
+      FROM homes.licencia_indice i WHERE %1$s ORDER BY %7$s LIMIT 1001
     )
     SELECT jsonb_build_object(
       'total', (SELECT count(*) FROM base),
@@ -227,7 +236,8 @@ BEGIN
     v_pagina,
     (v_pagina - 1) * v_por,
     CASE WHEN v_mapa THEN $m$COALESCE((SELECT jsonb_agg(jsonb_build_object('id', 'licencia-' || b.id, 'titulo', b.titulo, 'lat', b.lat, 'lng', b.lng, 'tipo', b.tipo, 'fecha', b.fecha))
-      FROM (SELECT * FROM base WHERE lat IS NOT NULL LIMIT 1000) b), '[]'::jsonb)$m$ ELSE 'NULL::jsonb' END
+      FROM (SELECT * FROM base WHERE lat IS NOT NULL LIMIT 1000) b), '[]'::jsonb)$m$ ELSE 'NULL::jsonb' END,
+    COALESCE(v_order_base, v_order)
   ) INTO v_out;
   RETURN v_out;
 END;

@@ -1,4 +1,5 @@
 import type { ProyectoInfoDato, ProyectoInfoExtra } from "@/lib/proyecto-info-extra";
+import type { SigmaExpedienteMetric } from "@/lib/sigma-metrics";
 
 /**
  * Qué parte de la investigación de una ficha ve cada visitante.
@@ -181,5 +182,7 @@ export type FichaAccesoRespuesta = {
   bloqueos: FichaBloqueos;
   campos: FichaCamposPago | null;
   desbloqueos: FichaDesbloqueos | null;
+  /** Métricas del ayuntamiento (fichas de Madrid): solo con la ficha completa. */
+  metric?: SigmaExpedienteMetric | null;
   error?: string;
 };

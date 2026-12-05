@@ -29,6 +29,8 @@ type Estado = {
   desbloqueos: FichaDesbloqueos | null;
   desbloqueada: boolean;
   pago: boolean;
+  /** Métricas del ayuntamiento con la ficha completa (null en la versión pública). */
+  metric: FichaAccesoRespuesta["metric"];
   cargando: boolean;
   error: string | null;
 };
@@ -66,7 +68,7 @@ export function FichaAccesoProvider({
   const userId = user?.id ?? null;
   const publico = useMemo<Estado>(() => ({
     nivel: "publico", info, bloqueos, campos: null, camposBloqueados, desbloqueos: null,
-    desbloqueada: false, pago: false, cargando: false, error: null,
+    desbloqueada: false, pago: false, metric: null, cargando: false, error: null,
   }), [info, bloqueos, camposBloqueados]);
   const [remoto, setRemoto] = useState<{ user: string; estado: Estado } | null>(null);
   const [cargando, setCargando] = useState(false);
@@ -88,6 +90,7 @@ export function FichaAccesoProvider({
         desbloqueos: body.desbloqueos,
         desbloqueada: body.desbloqueada,
         pago: body.pago,
+        metric: body.metric ?? null,
         cargando: false,
         error: body.error ?? null,
       },
@@ -142,8 +145,10 @@ export function FichaAccesoProvider({
   }, [projectId, userId, aplicar]);
 
   const estado = remoto && remoto.user === userId ? remoto.estado : publico;
-  const value = useMemo<Ctx>(() => ({ ...estado, cargando: cargando || abriendo || (Boolean(userId) && !ready), abriendo, desbloquear }),
-    [estado, cargando, abriendo, userId, ready, desbloquear]);
+  // Con sesión, «cargando» hasta que llega su nivel: así ningún candado se da por visto antes de tiempo.
+  const esperando = Boolean(userId) && (!ready || remoto?.user !== userId);
+  const value = useMemo<Ctx>(() => ({ ...estado, cargando: cargando || abriendo || esperando, abriendo, desbloquear }),
+    [estado, cargando, abriendo, esperando, desbloquear]);
   return <FichaContext.Provider value={value}>{children}</FichaContext.Provider>;
 }
 

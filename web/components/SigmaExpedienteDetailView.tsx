@@ -100,6 +100,8 @@ export function SigmaExpedienteDetailView({
   const infoExtra = useFichaInfo(infoExtraProp);
   const fichaBloqueos = useFichaBloqueos();
   const fichaAcceso = useFichaAcceso();
+  // Métricas: las de la página o, con la ficha completa, las que devuelve el servidor.
+  const metricVista = fichaAcceso?.metric ?? metricProp ?? null;
   // Documentos oficiales: se listan siempre; se abren con la ficha completa.
   const docsAbiertos = !fichaAcceso || fichaAcceso.nivel === "completa";
   const [tab, setTab] = useState<TabId>(infoExtra ? "datos" : "resumen");
@@ -119,7 +121,7 @@ export function SigmaExpedienteDetailView({
     figEtiq: c?.FIG_TX_ETIQ,
     tfigAbrev: c?.TFIG_TX_ABREV,
     organo: c?.ORG_TX_DESC,
-    metric: metricProp ?? null,
+    metric: metricVista,
     tramitacion: ficha.tramitacion,
     bocmCount: ficha.bocmProyectos.length,
     tieneDocumentos:
@@ -290,7 +292,7 @@ export function SigmaExpedienteDetailView({
             </div>
           ) : null}
 
-          <SigmaMetricsPanel metric={metricProp ?? null} compact />
+          <SigmaMetricsPanel metric={metricVista} compact />
 
           <Link
             href={`/explore?sigma=${encodeURIComponent(sigmaFichaSlug(ficha.expedienteGrupo))}`}
@@ -370,7 +372,7 @@ export function SigmaExpedienteDetailView({
                         presentation={presentation}
                         resumenContenido={ficha.resumenContenido}
                         visorFicha={ficha.visorFicha}
-                        metric={metricProp ?? null}
+                        metric={metricVista}
                         lastTramDate={lastTram?.fecha}
                       />
                       {ficha.visorFicha ? (
@@ -394,7 +396,7 @@ export function SigmaExpedienteDetailView({
                   presentation={presentation}
                   resumenContenido={ficha.resumenContenido}
                   visorFicha={ficha.visorFicha}
-                  metric={metricProp ?? null}
+                  metric={metricVista}
                   lastTramDate={lastTram?.fecha}
                 />
                 {ficha.visorFicha ? (
