@@ -33,6 +33,13 @@
 --      41ba5bb4; mismas filas candidatas y exclusiones que el hito). Sustituye al CASE sobre el rótulo del hito; respaldo: fase_normalizada. Informe: sesiones/etapa.md
 --
 -- Después: un único recálculo por lotes con db/radar_ficha_backfill.py (no regenera avisos).
+--
+-- Coste: radar_plan_calcular pasa de ~0,9 a ~2,4 ms por ficha (local), por radar_fecha_hecho y
+-- radar_tramite_de por dato (se calculan una sola vez y los comparten hito y etapa).
+-- radar_refrescar_todo() recalcula toda la base: necesita un statement_timeout amplio (o usar
+-- el backfill por lotes).
+-- Pendiente para una migración posterior: la cola (radar_cola_encolar) no vigila
+-- proyecto.raw_features_json (fecha del portal), sector_geo_key ni sector_key.
 
 -- Por si alguna base de pruebas tiene la versión de 2 argumentos (nunca aplicada en prod).
 DROP FUNCTION IF EXISTS homes.radar_fecha_hecho(text, date);
