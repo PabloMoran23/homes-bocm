@@ -21,6 +21,33 @@ export function approxCount(value: number) {
 }
 
 /** Superficies grandes en hectáreas, el resto en m². */
+/** «sin novedades», «1 novedad», «600+ novedades». */
+export function novedadesLabel(value: number) {
+  if (value <= 0) return 'sin novedades';
+  return `${approxCount(value)} ${value === 1 ? 'novedad' : 'novedades'}`;
+}
+
+const sinTildes = (text: string) => text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+
+/**
+ * Provincias que se pueden elegir: con algo dentro y sin las que son en
+ * realidad un municipio pegado a su provincia («Vícar-Almería»).
+ */
+export function provinciasElegibles<T extends {name: string; total: number}>(provinces: T[], selected = ''): T[] {
+  const nombres = new Set(provinces.map(p => sinTildes(p.name)));
+  return provinces.filter(p => {
+    if (p.name === selected) return true;
+    if (p.total <= 0) return false;
+    const partes = p.name.split('-');
+    return !(partes.length > 1 && nombres.has(sinTildes(partes[partes.length - 1])));
+  });
+}
+
+/** Municipios que se pueden elegir: con algo dentro (los vacíos suelen ser duplicados con otro nombre). */
+export function municipiosElegibles<T extends {slug: string; total: number}>(towns: T[], selected = ''): T[] {
+  return towns.filter(m => m.total > 0 || m.slug === selected);
+}
+
 export function formatArea(m2: number) {
   return m2 >= 100_000 ? `${new Intl.NumberFormat('es-ES', {maximumFractionDigits: 1}).format(m2 / 10_000)} ha` : `${integer.format(m2)} m²`;
 }

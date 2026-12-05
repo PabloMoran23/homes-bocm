@@ -1,9 +1,9 @@
-.wrap { margin: 8px auto 40px; max-width: 64rem; padding: 0 16px; }
+.wrap { box-sizing: border-box; width: 100%; min-width: 0; margin: 8px auto 40px; max-width: 64rem; padding: 0 16px; }
 @media (min-width: 640px) { .wrap { padding: 0 24px; } }
 .header { margin-bottom: 16px; }
 .kicker { font-size: 11px; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; color: var(--portal-accent); }
 .header h2 { margin-top: 6px; font-size: clamp(1.4rem, 2.4vw, 1.8rem); font-weight: 600; letter-spacing: -.03em; color: var(--portal-ink); }
-.scroll { overflow-x: auto; border: 1px solid #e2e6df; border-radius: 18px; background: #fff; }
+.scroll { max-width: 100%; overflow-x: auto; overscroll-behavior-x: contain; border: 1px solid #e2e6df; border-radius: 18px; background: #fff; }
 .table { width: 100%; min-width: 640px; border-collapse: collapse; font-size: 14px; color: var(--portal-ink); }
 .table th, .table td { padding: 12px 14px; border-bottom: 1px solid #eef0ec; text-align: left; vertical-align: top; }
 .table thead th { position: sticky; top: 0; background: #fbfaf6; font-size: 15px; font-weight: 700; }

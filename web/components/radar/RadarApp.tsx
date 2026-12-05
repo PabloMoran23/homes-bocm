@@ -7,7 +7,7 @@ import {
   type RadarCatalogInfo, type RadarTagGroup, type RadarFilters, type RadarItem, type RadarNear, type RadarOpportunity, type RadarScope, type RadarSearch, type RadarSort,
 } from '@/lib/radar';
 import {RadarComparison, RadarDetails, RadarDialog, formatDate} from './RadarDetails';
-import {approxCount, changeLabel, completenessLabel, formatNumber, headlineFacts, relativeDate} from './radarFormat';
+import {approxCount, changeLabel, completenessLabel, formatNumber, headlineFacts, municipiosElegibles, novedadesLabel, provinciasElegibles, relativeDate} from './radarFormat';
 import {PHASE_HINT, PHASE_ORDER, PHASE_STEPS, phaseTone} from './radarTheme';
 import {exportRadarCatalog, useRadarCatalog, useRadarDetail, useRadarRecords} from './useRadarCatalog';
 import {useRadarAccount} from './useRadarAccount';
@@ -124,8 +124,8 @@ function ZonePicker({filters, onChange, info, zones}: {
     ...(zones.some(zone => zone.type === 'distrito') ? [MUNICIPIO_POR_DISTRITOS] : [])]);
   const limited = zones.length > 0;
   const townProvinces = new Set((info?.municipalities || []).filter(m => zoneTowns.has(m.slug)).map(m => m.province));
-  const provinces = (info?.provinces || []).filter(p => !limited || zoneProvinces.has(p.name) || townProvinces.has(p.name));
-  const municipalities = (info?.municipalities || []).filter(place => (!filters.province || place.province === filters.province)
+  const provinces = provinciasElegibles(info?.provinces || [], filters.province).filter(p => !limited || zoneProvinces.has(p.name) || townProvinces.has(p.name));
+  const municipalities = municipiosElegibles(info?.municipalities || [], filters.municipality).filter(place => (!filters.province || place.province === filters.province)
     && (!limited || zoneProvinces.has(place.province) || zoneTowns.has(place.slug)));
   return (
     <div className={styles.zone} role="group" aria-label="Zona">
@@ -134,7 +134,7 @@ function ZonePicker({filters, onChange, info, zones}: {
       <select id="radar-province" value={filters.province} data-set={Boolean(filters.province)}
         onChange={event => onChange({province: event.target.value, municipality: ''})}>
         <option value="">{limited ? 'Toda mi zona' : 'Toda España'}</option>
-        {provinces.map(p => <option key={p.name} value={p.name}>{p.name} · {approxCount(p.recent)} novedades</option>)}
+        {provinces.map(p => <option key={p.name} value={p.name}>{p.name} · {novedadesLabel(p.recent)}</option>)}
       </select>
       <label className={styles.sr} htmlFor="radar-municipality">Municipio</label>
       <select id="radar-municipality" value={filters.municipality} data-set={Boolean(filters.municipality)}
@@ -144,7 +144,7 @@ function ZonePicker({filters, onChange, info, zones}: {
         }}>
         <option value="">Todos los municipios</option>
         {municipalities.map(place => <option key={place.slug} value={place.slug}>
-          {place.name}{!filters.province && place.province ? ` (${place.province})` : ''} · {approxCount(place.recent)}
+          {place.name}{!filters.province && place.province ? ` (${place.province})` : ''} · {novedadesLabel(place.recent)}
         </option>)}
       </select>
     </div>
