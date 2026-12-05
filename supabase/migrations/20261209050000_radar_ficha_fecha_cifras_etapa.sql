@@ -30,7 +30,7 @@
 --   3. radar_detalle: cada dato de la investigación lleva fechaHecho (la web ordena la cronología por ella).
 --   5. Etapa = la del último trámite por fecha del hecho (radar_tramite_de, radar_tramite_etapa,
 --      radar_etapa_tramite, radar_tramite_prioridad, radar_plan_etapa; sesión de etapa, rama etapa-sql
---      2f41f489; mismas filas candidatas y exclusiones que el hito). Sustituye al CASE sobre el rótulo del hito; respaldo: fase_normalizada. Informe: sesiones/etapa.md
+--      a3bc1a64; mismas filas candidatas y exclusiones que el hito). Sustituye al CASE sobre el rótulo del hito; respaldo: fase_normalizada. Informe: sesiones/etapa.md
 --
 -- Después: un único recálculo por lotes con db/radar_ficha_backfill.py (no regenera avisos).
 --
@@ -382,32 +382,36 @@ DECLARE
   -- Negación DELANTE del trámite (hasta 40 caracteres antes), para todos los trámites.
   neg_antes constant text := '(no acredita|no consta|sin que conste|no se ha|no ha sido|no han sido|todavia no|aun no|pendiente|propuesta|propone|solicit|rescind|rescision|desestim)';
   -- Además, solo para la aprobación definitiva (lo que no la alcanza sigue en tramitación).
-  neg_antes_ad constant text := '(continuacion|continuar|hacia la|para (su |la )?|a efectos de|previ[ao] a|en fase de|remision|sin efecto|anulad|suspendid|caducad|desistimiento|archivo|ni la)';
-  -- Negación DETRÁS (hasta 25 caracteres después): «aprobación definitiva no acreditada / pendiente».
+  neg_antes_ad constant text := '(continuacion|continuar|hacia la|antes de|para (su |la )?|a efectos de|previ[ao] a|en fase de|remision|sin efecto|anulad|suspendid|caducad|desistimiento|archivo|ni la)';
+  -- Negación DETRÁS (justo después del trámite): «aprobación definitiva no acreditada / pendiente».
   neg_despues constant text := '(no (esta |estan |ha sido |han sido |fue |queda )?acreditad|no consta|pendiente|sin (aprobar|ejecutar|acreditar|resolver)|en tramite|solicitad)';
   -- Un recurso (aunque pida la anulación) no es una anulación.
   neg_anulacion constant text := '(recurso|desestim|solicit|pretension)';
   -- Fiscal, presupuestario y dominio público (concesiones, pliegos): no son trámites urbanísticos (Granada, Ronda).
   fiscal constant text := 'concesion (administrativa|demanial)|uso privativo|\ypliegos?\y|ordenanza fiscal|\ytasas?\y|precio publico|(suplementos?|modificacion(es)?|creditos? extraordinarios?) de credito|presupuest';
+  -- Rendimiento: sin SELECT internos, pocas expresiones distintas por llamada (la caché de regex de
+  -- PostgreSQL guarda 32) y sin llamar a radar_plano. Un filtro previo con la unión de patrones era MÁS lento.
+  -- = homes.radar_plano(), en línea (una llamada menos por texto).
+  r text := translate(lower(COALESCE(p_rotulo, '')), 'áéíóúàèìòùäëïöüâêîôûñç·', 'aeiouaeiouaeiouaeiounc.');
+  v text := translate(lower(COALESCE(p_valor, '')), 'áéíóúàèìòùäëïöüâêîôûñç·', 'aeiouaeiouaeiouaeiounc.');
   t text;
   i int;
   negado boolean;
-  m text[];
 BEGIN
-  IF homes.radar_plano(concat_ws(' ', p_rotulo, p_valor)) ~ fiscal THEN RETURN NULL; END IF;
+  IF concat_ws(' ', CASE WHEN p_rotulo IS NOT NULL THEN r END, CASE WHEN p_valor IS NOT NULL THEN v END) ~ fiscal THEN
+    RETURN NULL;
+  END IF;
   -- Revocar un acuerdo concreto (p. ej. la aprobación inicial de un proyecto) es un paso atrás,
   -- no una etapa: la fila no cuenta y manda el trámite anterior (Dueñas).
-  IF homes.radar_plano(p_rotulo) ~ 'revoca' OR left(homes.radar_plano(p_valor), 120) ~ '\yrevoc' THEN RETURN NULL; END IF;
-  FOREACH t IN ARRAY ARRAY[homes.radar_plano(p_rotulo), left(homes.radar_plano(p_valor), 400)] LOOP
+  IF r ~ 'revoca' OR left(v, 120) ~ '\yrevoc' THEN RETURN NULL; END IF;
+  FOREACH t IN ARRAY ARRAY[r, left(v, 400)] LOOP
     CONTINUE WHEN t = '';
-    FOR i IN 1 .. array_length(codigos, 1) LOOP
+    FOR i IN 1 .. 10 LOOP
       CONTINUE WHEN t !~ patrones[i];
-      -- Texto que sigue al trámite (último grupo: los patrones tienen grupos propios).
-      m := regexp_match(t, '(?:' || patrones[i] || ')(.{0,25})');
-      negado := t ~ (neg_antes || '.{0,40}(?:' || patrones[i] || ')')
-        OR COALESCE(m[array_length(m, 1)], '') ~ ('^\W*' || neg_despues)
-        OR (codigos[i] = 'anulacion' AND t ~ (neg_anulacion || '.{0,40}(?:' || patrones[i] || ')'));
-      IF codigos[i] = 'ap_definitiva' AND (negado OR t ~ (neg_antes_ad || '.{0,40}(?:' || patrones[i] || ')')) THEN
+      -- Negado delante (hasta 40 caracteres) o justo detrás del trámite.
+      negado := t ~ (neg_antes || '.{0,40}(?:' || patrones[i] || ')|(?:' || patrones[i] || ')[ ,]{0,2}' || neg_despues)
+        OR (i = 1 AND t ~ (neg_anulacion || '.{0,40}(?:' || patrones[1] || ')'));
+      IF i = 6 AND (negado OR t ~ (neg_antes_ad || '.{0,40}(?:' || patrones[6] || ')')) THEN
         RETURN 'ap_en_curso';
       END IF;
       -- Negado: este trámite no está acreditado; se prueba el siguiente.
