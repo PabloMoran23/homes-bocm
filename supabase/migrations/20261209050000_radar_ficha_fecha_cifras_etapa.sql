@@ -30,7 +30,7 @@
 --   3. radar_detalle: cada dato de la investigación lleva fechaHecho (la web ordena la cronología por ella).
 --   5. Etapa = la del último trámite por fecha del hecho (radar_tramite_de, radar_tramite_etapa,
 --      radar_etapa_tramite, radar_tramite_prioridad, radar_plan_etapa; sesión de etapa, rama etapa-sql
---      a3bc1a64; mismas filas candidatas y exclusiones que el hito). Sustituye al CASE sobre el rótulo del hito; respaldo: fase_normalizada. Informe: sesiones/etapa.md
+--      04540ce0; mismas filas candidatas y exclusiones que el hito). Sustituye al CASE sobre el rótulo del hito; respaldo: fase_normalizada. Informe: sesiones/etapa.md
 --
 -- Después: un único recálculo por lotes con db/radar_ficha_backfill.py (no regenera avisos).
 --
@@ -371,7 +371,7 @@ DECLARE
     'anula(cion|da|do)|\yanulo\y|sentencia .*anul|deja(r)? sin efecto|caducidad|archivo del expediente|desistimiento',
     'licencia (de|municipal de) obras?|licencia urbanistica|obra mayor|primera ocupacion|inicio de (las )?obras de edificacion|edificacion ejecutada|construccion de (las )?viviendas|viviendas entregadas|llave',
     'obras de urbanizacion|recepcion de (las )?obras|recepcion de la urbanizacion|urbanizacion ejecutada|ejecucion de las obras|reurbanizacion|obras de (mejora urbana|regeneracion|reurbanizacion)|fase de (las )?obras',
-    'proyecto de urbanizacion|projecte d.urbanitzacio',
+    'proyectos? de urbanizacion|projectes? d.urbanitzacio',
     -- «compensación» solo como sistema de gestión, no «convenio de cesiones y compensaciones».
     'reparcel|(junta|proyecto|sistema) de compensacion|equidistribucion|estatutos y bases|programa de actuacion|\ypai\y|agente urbanizador|normalizacion de fincas|sustitucion del sistema|incumplimiento de (los )?deberes|expropiaci|expropiatori|justiprecio|tasacion conjunta|operacion juridica complementaria|delimitacion de (la )?unidad',
     'aprobacion definitiva|aprobad[oa]s? definitivamente|aprobo definitivamente|aprovacio definitiva|aprovat definitivament|entrada en vigor|publicacion (de la|de las) normas?|publicacion de la normativa|texto refundido',
@@ -379,14 +379,15 @@ DECLARE
     'aprobacion inicial|aprobad[oa]s? inicialmente|aprobo inicialmente|aprovacio inicial|aprovat inicialment|informacion publica|informacio publica|exposicion publica|alegacion|\yavance\y|consulta publica|admision a tramite|participacion publica',
     'evaluacion ambiental|informe ambiental|declaracion ambiental|documento de alcance|impacto ambiental|\yiate\y',
     'inicio del procedimiento|incoacion|formulacion|encargo de redaccion|redaccion del'];
-  -- Negación DELANTE del trámite (hasta 40 caracteres antes), para todos los trámites.
-  neg_antes constant text := '(no acredita|no consta|sin que conste|no se ha|no ha sido|no han sido|todavia no|aun no|pendiente|propuesta|propone|solicit|rescind|rescision|desestim)';
+  -- Negación DELANTE del trámite (hasta 40 caracteres antes), para todos los trámites. \y: palabra
+  -- entera («pendiente» no debe encontrarse dentro de «independientes»).
+  neg_antes constant text := '\y(no acredita|no consta|sin que conste|no se ha|no ha sido|no han sido|todavia no|aun no|pendiente|propuesta|propone|solicit|rescind|rescision|desestim)';
   -- Además, solo para la aprobación definitiva (lo que no la alcanza sigue en tramitación).
-  neg_antes_ad constant text := '(continuacion|continuar|hacia la|antes de|para (su |la )?|a efectos de|previ[ao] a|en fase de|remision|sin efecto|anulad|suspendid|caducad|desistimiento|archivo|ni la)';
+  neg_antes_ad constant text := '\y(continuacion|continuar|hacia la|antes de|para (su |la )?|a efectos de|previ[ao] a|en fase de|remision|sin efecto|anulad|suspendid|caducad|desistimiento|archivo|ni la)';
   -- Negación DETRÁS (justo después del trámite): «aprobación definitiva no acreditada / pendiente».
-  neg_despues constant text := '(no (esta |estan |ha sido |han sido |fue |queda )?acreditad|no consta|pendiente|sin (aprobar|ejecutar|acreditar|resolver)|en tramite|solicitad)';
+  neg_despues constant text := '\y(no (esta |estan |ha sido |han sido |fue |queda )?acreditad|no consta|pendiente|sin (aprobar|ejecutar|acreditar|resolver)|en tramite|solicitad)';
   -- Un recurso (aunque pida la anulación) no es una anulación.
-  neg_anulacion constant text := '(recurso|desestim|solicit|pretension)';
+  neg_anulacion constant text := '\y(recurso|desestim|solicit|pretension)';
   -- Fiscal, presupuestario y dominio público (concesiones, pliegos): no son trámites urbanísticos (Granada, Ronda).
   fiscal constant text := 'concesion (administrativa|demanial)|uso privativo|\ypliegos?\y|ordenanza fiscal|\ytasas?\y|precio publico|(suplementos?|modificacion(es)?|creditos? extraordinarios?) de credito|presupuest';
   -- Rendimiento: sin SELECT internos, pocas expresiones distintas por llamada (la caché de regex de
@@ -397,6 +398,8 @@ DECLARE
   t text;
   i int;
   negado boolean;
+  hay_neg boolean;
+  hay_neg_ad boolean;
 BEGIN
   IF concat_ws(' ', CASE WHEN p_rotulo IS NOT NULL THEN r END, CASE WHEN p_valor IS NOT NULL THEN v END) ~ fiscal THEN
     RETURN NULL;
@@ -406,12 +409,16 @@ BEGIN
   IF r ~ 'revoca' OR left(v, 120) ~ '\yrevoc' THEN RETURN NULL; END IF;
   FOREACH t IN ARRAY ARRAY[r, left(v, 400)] LOOP
     CONTINUE WHEN t = '';
+    -- Comprobación barata, una vez por texto: las expresiones de negación solo se evalúan si
+    -- aparece alguna de sus palabras (la mayoría de filas no tiene ninguna).
+    hay_neg := t ~ '\y(no|pendiente|propuesta|propone|solicit|rescind|rescision|desestim|sin|todavia|aun|recurso|pretension)';
+    hay_neg_ad := t ~ '(continua|hacia|antes de|para|a efectos|previ|en fase|remision|sin efecto|anulad|suspendid|caducad|desist|archivo|ni la)';
     FOR i IN 1 .. 10 LOOP
       CONTINUE WHEN t !~ patrones[i];
       -- Negado delante (hasta 40 caracteres) o justo detrás del trámite.
-      negado := t ~ (neg_antes || '.{0,40}(?:' || patrones[i] || ')|(?:' || patrones[i] || ')[ ,]{0,2}' || neg_despues)
-        OR (i = 1 AND t ~ (neg_anulacion || '.{0,40}(?:' || patrones[1] || ')'));
-      IF i = 6 AND (negado OR t ~ (neg_antes_ad || '.{0,40}(?:' || patrones[6] || ')')) THEN
+      negado := hay_neg AND t ~ (neg_antes || '.{0,40}(?:' || patrones[i] || ')|(?:' || patrones[i] || ')[ ,]{0,2}' || neg_despues)
+        OR (hay_neg AND i = 1 AND t ~ (neg_anulacion || '.{0,40}(?:' || patrones[1] || ')'));
+      IF i = 6 AND (negado OR hay_neg_ad AND t ~ (neg_antes_ad || '.{0,40}(?:' || patrones[6] || ')')) THEN
         RETURN 'ap_en_curso';
       END IF;
       -- Negado: este trámite no está acreditado; se prueba el siguiente.
