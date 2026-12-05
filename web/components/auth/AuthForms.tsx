@@ -250,7 +250,7 @@ export function AuthFlow({next: rawNext, initialError, reason, onClose, closeLab
 
         {step === 'email' && <>
           <p className="text-[22px] font-semibold leading-tight tracking-tight text-[var(--portal-ink)]">Te damos la bienvenida a Homes Urbanismo</p>
-          <p className="mt-1.5 text-sm leading-relaxed text-slate-600">{reason || 'Entra para usar el mapa, tu zona y el radar de oportunidades.'}</p>
+          <p className="mt-1.5 text-sm leading-relaxed text-slate-600">{reason || 'Crea tu cuenta gratis y entérate el primero de lo que se mueve en tu zona.'}</p>
           <form onSubmit={submitEmail} className="mt-5 space-y-3">
             <label className={label}>Correo electrónico
               <input className={field} type="email" name="email" autoComplete="email" inputMode="email" autoCapitalize="none" spellCheck={false} autoFocus required

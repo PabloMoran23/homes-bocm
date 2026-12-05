@@ -44,7 +44,7 @@ export async function generateMetadata(props: Props) {
   const { municipality, page } = await pageData(props);
   return withCanonical(directoryPagePath(municipality, page), {
     title: `Proyectos urbanísticos en ${municipality.name}${page > 1 ? ` · Página ${page}` : ""}`,
-    description: `Planes y actuaciones en ${municipality.name}. Consulta sus características y documentación.${page > 1 ? ` Página ${page}.` : ""}`,
+    description: `Proyectos urbanísticos en ${municipality.name}: planes, actuaciones y licencias con su fase y su fuente oficial. Entérate el primero de cada novedad.${page > 1 ? ` Página ${page}.` : ""}`,
   });
 }
 
@@ -70,12 +70,12 @@ export default async function MunicipalityPage(props: Props) {
           <span className={styles.eyebrow}>{province.name} · Municipio</span>
           <h1>{municipality.name}</h1>
           <p>
-            Una mirada al urbanismo de {municipality.name}. Explora sus planes,
-            conoce las actuaciones y accede a la información que explica cómo
-            evoluciona el municipio.
+            Todo lo que se mueve en el urbanismo de {municipality.name}:
+            proyectos, planes y licencias con su fase y su fuente oficial.
+            Entérate el primero de cada novedad.
           </p>
           <Link className={styles.heroAction} href="#actuaciones">
-            Descubre qué está pasando <span>↓</span>
+            Ver qué se está moviendo <span>↓</span>
           </Link>
         </div>
         <DirectoryMap
@@ -100,17 +100,19 @@ export default async function MunicipalityPage(props: Props) {
               <DirectoryProjectCards projects={list} headingLevel={3} />
             </div>
             <aside className={styles.catalogueAside}>
-              <span className={styles.eyebrow}>Sobre este lugar</span>
-              <h3>Entender {municipality.name}</h3>
+              <span className={styles.eyebrow}>Entérate el primero</span>
+              <h3>Lo nuevo en {municipality.name}</h3>
               <p>
-                La información reúne planeamiento y documentos públicos. Cada
-                actuación conserva sus fuentes para que puedas ampliar el
-                contexto.
+                El radar te avisa en cuanto aparece un proyecto nuevo o cambia de
+                fase uno existente en {municipality.name}.
               </p>
               <div className={styles.asideNote}>
-                Los análisis de Homes ofrecen una lectura más completa de las
-                actuaciones investigadas.
+                Las fichas investigadas por Homes reúnen fase, cifras, promotor y
+                documentos oficiales de cada actuación.
               </div>
+              <Link href="/radar">
+                Abrir el radar <span>↗</span>
+              </Link>
               <Link href={provincePath(province.slug)}>
                 Explora {province.name} <span>↗</span>
               </Link>

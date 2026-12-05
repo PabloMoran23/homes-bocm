@@ -120,8 +120,8 @@ export function useRadarAccount() {
     accountsEnabled: snapshot?.configured.accounts ?? false,
     clearFeedback: () => {setError(''); setMessage(''); setLimitHit(false);},
     reload: load,
-    signIn() {
-      window.location.assign(`/entrar?next=${encodeURIComponent(window.location.pathname + window.location.search)}`);
+    signIn(next?: string) {
+      window.location.assign(`/entrar?next=${encodeURIComponent(next || window.location.pathname + window.location.search)}`);
     },
     async signOut() {
       await radarSignOut();

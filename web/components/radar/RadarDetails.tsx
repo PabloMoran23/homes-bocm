@@ -1,5 +1,6 @@
 'use client';
 
+import {LockGlyph} from './LockGlyph';
 import {useEffect, useId, useRef, useState, type CSSProperties, type ReactNode} from 'react';
 import {RADAR_STAGES, documentMatches, safeUrl, type RadarFact, type RadarItem, type RadarOpportunity, type RadarStage} from '@/lib/radar';
 import {headlineFacts, relativeDate} from './radarFormat';
@@ -147,7 +148,9 @@ export function RadarDetails({opportunity, query, item, onSave, onRemove, onClos
         </div>
         <dl className={styles.figurePair}>
           {facts.length ? facts.map(fact => <div key={fact.label}><dt>{fact.label}</dt><dd title={fact.title}>{fact.value}</dd></div>)
-            : <div data-empty><dt>Cifras</dt><dd>{opportunity.locked ? 'Con un plan de pago' : 'Sin cifras documentadas'}</dd></div>}
+            : opportunity.locked ? <><div className={styles.lockedFigure}><dt>Viviendas</dt><dd aria-label="Con un plan de pago">███</dd></div>
+              <div className={styles.lockedFigure}><dt>Promotor</dt><dd aria-label="Con un plan de pago">████████</dd></div></>
+            : <div data-empty><dt>Cifras</dt><dd>Sin cifras documentadas</dd></div>}
           <div><dt>Último hito{opportunity.lastEvent && ` · ${relativeDate(opportunity.lastEvent)}`}</dt>
             <dd className={styles.figureText}>{opportunity.events[0]?.label || 'Sin hito fechado'}{opportunity.lastEvent && <small>{formatDate(opportunity.lastEvent)}</small>}</dd></div>
         </dl>
@@ -175,11 +178,20 @@ export function RadarDetails({opportunity, query, item, onSave, onRemove, onClos
         {(copyStatus || feedback) && <p className={styles.muted} role="status">{copyStatus || feedback}</p>}
       </div>
       {opportunity.locked ? <div className={styles.detailContent}>
+        {opportunity.summary && <p className={styles.lockedSummary}>{opportunity.summary}</p>}
         <div className={styles.lockedDetail}>
-          <h3>La ficha completa está en los planes de pago</h3>
-          <p>Incluye las cifras (viviendas, superficie, edificabilidad), el promotor y su papel, la cronología completa, qué falta por confirmar y el enlace a cada fuente oficial.</p>
-          {opportunity.summary && <p className={styles.muted}>{opportunity.summary}</p>}
-          <button type="button" className={styles.primary} onClick={onUnlock}>Ver planes · 14 días gratis</button>
+          <p className={styles.lockedKicker}><span aria-hidden><LockGlyph /></span> Ficha completa</p>
+          <h3>Todo lo que sabemos de este proyecto</h3>
+          <ul className={styles.lockedList}>
+            <li>Cifras: viviendas, superficie y edificabilidad</li>
+            <li>Quién está detrás: promotor y su papel</li>
+            <li>Cronología completa y qué falta por confirmar</li>
+            <li>El enlace a cada fuente oficial</li>
+          </ul>
+          <div className={styles.lockedActions}>
+            <button type="button" className={styles.lockedPrimary} onClick={onUnlock}>Probar Profesional 14 días gratis</button>
+            <span>Sin permanencia · cancela cuando quieras</span>
+          </div>
         </div>
       </div> : <>
       <div className={styles.detailTabs} aria-label="Secciones de la ficha">

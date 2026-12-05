@@ -19,7 +19,7 @@ import { LicenciaTitulo } from "@/components/LicenciaTitulo";
 import type { SigmaClassification } from "@/lib/sigma-classification";
 import type { SigmaPrograma } from "@/lib/sigma-programa";
 import type { SigmaExpedienteMetric } from "@/lib/sigma-metrics";
-import { boletinPath } from "@/lib/boletin-area";
+import { radarDireccionHref } from "@/lib/radar-direccion";
 import type { UbicacionFicha, UbicacionSigmaExpediente } from "@/lib/ubicacion";
 import { sigmaFichaPath } from "@/lib/sigma-ficha-path";
 
@@ -240,7 +240,7 @@ export function UbicacionDetailView({
 
           <div className="mt-6 flex flex-wrap gap-2">
             <Link
-              href={boletinPath(ndp)}
+              href={radarDireccionHref({ q: inv.direccion || null, lat: inv.lat, lng: inv.lng })}
               className="inline-flex rounded-lg bg-[var(--portal-accent)] px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-[var(--portal-accent-hover)]"
             >
               Boletín de la zona
@@ -309,7 +309,7 @@ export function UbicacionDetailView({
           </div>
 
           <Link
-            href={boletinPath(ndp)}
+            href={radarDireccionHref({ q: inv.direccion || null, lat: inv.lat, lng: inv.lng })}
             className="block rounded-xl border border-[var(--portal-accent)]/30 bg-[var(--portal-accent-soft)] px-4 py-3 text-center text-sm font-semibold text-[var(--portal-accent)] hover:bg-[var(--portal-accent-soft)]"
           >
             Explorar los alrededores

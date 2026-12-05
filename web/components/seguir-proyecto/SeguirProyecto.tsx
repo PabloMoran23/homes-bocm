@@ -327,3 +327,38 @@ function cardClass(position: SeguirPosicion) {
 export function SeguirProyectoPie() {
   return <SeguirProyectoForm position="pie" />;
 }
+
+/**
+ * Seguir el proyecto desde la columna lateral de la ficha. Cuenta como la
+ * posición «cabecera»: sustituye a la caja que había bajo la cabecera.
+ */
+export function SeguirProyectoLateral() {
+  const seguir = useSeguir();
+  const ref = useOnScreen<HTMLDivElement>("cabecera");
+  return (
+    <div ref={ref} className="ficha-lateral-seguir">
+      <p className="ficha-lateral-titulo">{seguir.copy.titulo}</p>
+      <p className="ficha-lateral-texto">{seguir.copy.texto}</p>
+      {seguir.siguiendo ? (
+        <p role="status" className="mt-3 text-sm leading-snug text-[#344a40]">
+          {seguir.copy.ya} <Link href="/radar" className={radarLink}>Ver en tu radar</Link>
+        </p>
+      ) : (
+        <button
+          type="button"
+          disabled={seguir.busy || !seguir.listo}
+          onClick={() => seguir.seguir("cabecera")}
+          className="mt-3 inline-flex min-h-10 w-full items-center justify-center rounded-lg border border-[var(--portal-accent)] bg-white px-4 text-sm font-semibold text-[var(--portal-accent)] hover:bg-[var(--portal-accent-soft)] disabled:cursor-wait disabled:opacity-65"
+        >
+          {seguir.busy ? "Guardando…" : seguir.copy.boton}
+        </button>
+      )}
+      {seguir.fallo?.posicion === "cabecera" ? (
+        <p role="alert" className="mt-2 text-sm leading-snug text-[#98432a]">
+          {seguir.fallo.mensaje}
+          {seguir.fallo.limite ? <> <Link href="/planes" className={radarLink}>Ver planes</Link></> : null}
+        </p>
+      ) : null}
+    </div>
+  );
+}

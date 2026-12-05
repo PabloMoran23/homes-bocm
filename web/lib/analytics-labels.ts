@@ -10,6 +10,7 @@ const PATH_TITLES: Record<string, string> = {
   "/": "Inicio",
   "/explore": "Mapa",
   "/boletin": "Tu zona",
+  "/radar/zona": "Radar · dirección",
   "/madrid/estadisticas": "Estadísticas de Madrid",
   "/proyectos": "Directorio de proyectos",
   "/ubicacion": "Ficha de ubicación",

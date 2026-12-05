@@ -25,6 +25,7 @@ const t = () => globalThis.__radarTest;
 export async function radarDetail(id) { return t().records[id] || null; }
 export async function radarRecords(ids) { return ids.map(id => t().records[id]).filter(Boolean); }
 export async function radarSearch(...args) { t().searchCalls.push(args); return {rows: Object.values(t().records), page: args[2], total: Object.keys(t().records).length}; }
+export async function radarLicenses() { return {count: 0, more: false, page: 1, pageSize: 25, rows: [], points: []}; }
 export async function radarExport(...args) { t().searchCalls.push(args); return Object.values(t().records); }
 export async function radarOptions() { return {provinces: [], municipalities: []}; }`,
 };

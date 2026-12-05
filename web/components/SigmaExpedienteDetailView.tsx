@@ -5,12 +5,18 @@ import Link from "next/link";
 import { trackEvent } from "@/lib/analytics";
 import { useEffect, useMemo, useState } from "react";
 import { SeguirProyectoForm } from "@/components/seguir-proyecto/SeguirProyecto";
+import { FichaEtapas } from "@/components/project-detail/FichaEtapas";
+import { FichaLateral } from "@/components/project-detail/FichaLateral";
+import { RadarPromo } from "@/components/project-detail/RadarPromo";
+import type { FichaEtapa } from "@/lib/load-ficha-etapa";
+import { FichaResumenAcceso, useFichaAcceso, useFichaInfo } from "@/components/ficha-acceso/FichaAcceso";
 import { DetailBreadcrumbLink } from "@/components/detail/DetailPageShell";
 import { SigmaMetricsPanel } from "@/components/detail/SigmaMetricsCards";
 import { ResearchProjectHero } from "@/components/project-detail/ResearchProjectHero";
 import { NtiDocumentList } from "@/components/project-detail/NtiDocumentList";
 import {
   ProyectoInfoTabPanel,
+  useFichaBloqueos,
   proyectoInfoTabs,
   type ProyectoInfoTabId,
 } from "@/components/project-detail/ProyectoInfoExtraPanel";
@@ -76,7 +82,8 @@ export function SigmaExpedienteDetailView({
   programa = null,
   programaRef = null,
   clasificacionByExpediente = {},
-  infoExtra = null,
+  infoExtra: infoExtraProp = null,
+  etapa = null,
   hasTerritoryNavigation = false,
 }: {
   ficha: SigmaFicha;
@@ -85,9 +92,18 @@ export function SigmaExpedienteDetailView({
   programaRef?: SigmaProgramaExpedienteRef | null;
   clasificacionByExpediente?: Record<string, SigmaClassification | null>;
   infoExtra?: ProyectoInfoExtra | null;
+  /** Etapa «del plan a la obra» (solo fichas con investigación). */
+  etapa?: FichaEtapa | null;
   hasTerritoryNavigation?: boolean;
 }) {
   const [ntiBundle, setNtiBundle] = useState<SigmaNtiLinkedBundle | null>(null);
+  const infoExtra = useFichaInfo(infoExtraProp);
+  const fichaBloqueos = useFichaBloqueos();
+  const fichaAcceso = useFichaAcceso();
+  // Métricas: las de la página o, con la ficha completa, las que devuelve el servidor.
+  const metricVista = fichaAcceso?.metric ?? metricProp ?? null;
+  // Documentos oficiales: se listan siempre; se abren con la ficha completa.
+  const docsAbiertos = !fichaAcceso || fichaAcceso.nivel === "completa";
   const [tab, setTab] = useState<TabId>(infoExtra ? "datos" : "resumen");
   const [sigmaGeo, setSigmaGeo] = useState<SectorFeatureCollection | null>(null);
 
@@ -105,7 +121,7 @@ export function SigmaExpedienteDetailView({
     figEtiq: c?.FIG_TX_ETIQ,
     tfigAbrev: c?.TFIG_TX_ABREV,
     organo: c?.ORG_TX_DESC,
-    metric: metricProp ?? null,
+    metric: metricVista,
     tramitacion: ficha.tramitacion,
     bocmCount: ficha.bocmProyectos.length,
     tieneDocumentos:
@@ -154,7 +170,7 @@ export function SigmaExpedienteDetailView({
     };
   }, [c?.sigma_layer_kind, c?.source, ficha.expedienteGrupo]);
 
-  const infoTabs = infoExtra ? proyectoInfoTabs(infoExtra) : [];
+  const infoTabs = infoExtra ? proyectoInfoTabs(infoExtra, fichaBloqueos) : [];
   const hasInfoCronologia = infoTabs.some((item) => item.id === "cronologia");
   const tabs: { id: TabId; label: string }[] = [
     ...infoTabs,
@@ -234,10 +250,13 @@ export function SigmaExpedienteDetailView({
         </div>
       ) : null}
 
-      <div className="my-7"><SeguirProyectoForm position="cabecera" /></div>
+      {infoExtra ? <FichaEtapas etapa={etapa} /> : <>
+        <div className="mt-7"><FichaResumenAcceso /></div>
+        <div className="my-7"><SeguirProyectoForm position="cabecera" /></div>
+      </>}
 
-      <div className={infoExtra ? "mt-6 min-w-0" : "mt-8 grid w-full min-w-0 gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]"}>
-        {infoExtra ? null : (
+      <div className={infoExtra ? "ficha-layout" : "mt-8 grid w-full min-w-0 gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]"}>
+        {infoExtra ? <FichaLateral etapa={etapa} municipio="Madrid" /> : (
         <aside className="min-w-0 space-y-5 lg:sticky lg:top-6 lg:self-start">
           {sigmaGeo ? (
             <div className="overflow-hidden rounded-xl border border-[var(--portal-paper-deep)] bg-[var(--portal-paper)] shadow-sm">
@@ -273,7 +292,7 @@ export function SigmaExpedienteDetailView({
             </div>
           ) : null}
 
-          <SigmaMetricsPanel metric={metricProp ?? null} compact />
+          <SigmaMetricsPanel metric={metricVista} compact />
 
           <Link
             href={`/explore?sigma=${encodeURIComponent(sigmaFichaSlug(ficha.expedienteGrupo))}`}
@@ -326,7 +345,7 @@ export function SigmaExpedienteDetailView({
                   tab={activeTab}
                   tramitacion={activeTab === "cronologia" ? ficha.tramitacion : null}
                 />
-                {activeTab === "datos" && programa ? (
+                {activeTab === "datos" && programa && docsAbiertos ? (
                   <SigmaProgramaPanel
                     programa={programa}
                     expedienteActual={ficha.expedienteGrupo}
@@ -353,7 +372,7 @@ export function SigmaExpedienteDetailView({
                         presentation={presentation}
                         resumenContenido={ficha.resumenContenido}
                         visorFicha={ficha.visorFicha}
-                        metric={metricProp ?? null}
+                        metric={metricVista}
                         lastTramDate={lastTram?.fecha}
                       />
                       {ficha.visorFicha ? (
@@ -377,7 +396,7 @@ export function SigmaExpedienteDetailView({
                   presentation={presentation}
                   resumenContenido={ficha.resumenContenido}
                   visorFicha={ficha.visorFicha}
-                  metric={metricProp ?? null}
+                  metric={metricVista}
                   lastTramDate={lastTram?.fecha}
                 />
                 {ficha.visorFicha ? (
@@ -404,14 +423,14 @@ export function SigmaExpedienteDetailView({
               <div>
                 <h2 className="text-lg font-semibold text-slate-900">Documentos oficiales</h2>
                 <p className="mt-1 mb-4 text-sm text-slate-600">{SIGMA_DOCUMENTOS_INTRO}</p>
-                <div className="mb-4">
-                  <SeguirProyectoForm position="documentos" />
-                </div>
+                {/* En la ficha con investigación, seguir ya está en la columna lateral. */}
+                {infoExtra ? null : <div className="mb-4"><SeguirProyectoForm position="documentos" /></div>}
                 <NtiDocumentList
                   linked={ntiLinked}
                   muestra={ficha.ntiDocumentosMuestra}
                   totalVisor={ficha.ntiDocumentosTotal}
                   listadoUrl={ficha.ntiListadoUrl}
+                  abierto={docsAbiertos}
                 />
               </div>
             )}
@@ -443,6 +462,7 @@ export function SigmaExpedienteDetailView({
           })}
         </div>
       </div>
+      {infoExtra ? <RadarPromo variante="final" municipio="Madrid" /> : null}
 
       <p className="mt-8 text-center text-xs text-slate-400">
         Fuente: registro municipal ·{" "}

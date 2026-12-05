@@ -2,7 +2,7 @@ import 'server-only';
 
 import {createClient, type SupabaseClient} from '@supabase/supabase-js';
 import type {
-  RadarCatalogInfo, RadarChange, RadarFact, RadarFilters, RadarOpportunity, RadarPoint, RadarSearchPage, RadarSort,
+  RadarCatalogInfo, RadarChange, RadarFact, RadarFilters, RadarLicensePage, RadarNear, RadarOpportunity, RadarPoint, RadarSearchPage, RadarSort,
 } from '@/lib/radar';
 
 /** Forma de homes.radar_tarjeta(): una ficha resumida de homes.radar_ficha. */
@@ -275,10 +275,13 @@ async function loadOptions(): Promise<RadarCatalogInfo> {
     etiquetas?: Record<string, {total: number; novedades: number}>;
     distritos?: {slug: string; nombre: string; total: number; novedades: number}[];
   }>('radar_opciones');
+  // Total de licencias para la cabecera; si falla, la cabecera sale sin esa cifra.
+  const licenses = await rpc<number>('radar_licencias_total').catch(() => null);
   return {
     updatedAt: data.actualizado,
     total: data.total,
     recent: data.novedades,
+    licenses: typeof licenses === 'number' ? licenses : null,
     provinces: data.provincias.map(p => ({name: p.nombre, total: p.total, recent: p.novedades})),
     municipalities: data.municipios.map(m => ({slug: m.slug, name: m.nombre, province: m.provincia || '', total: m.total, recent: m.novedades})),
     uses: data.usos,
@@ -297,9 +300,13 @@ export async function radarMatchingIds(filters: RadarFilters, access: RadarAcces
   return data.ids || [];
 }
 
-export async function radarSearch(filters: RadarFilters, sort: RadarSort, page: number, map: boolean, followed: string[], access: RadarAccessQuery = {}): Promise<RadarSearchPage> {
+function nearQuery(near: RadarNear | null | undefined) {
+  return near ? {cerca: {lat: near.lat, lng: near.lng, radio: near.radius}, orden: 'distancia'} : {};
+}
+
+export async function radarSearch(filters: RadarFilters, sort: RadarSort, page: number, map: boolean, followed: string[], access: RadarAccessQuery = {}, near: RadarNear | null = null): Promise<RadarSearchPage> {
   const data = await rpc<SearchResponse>('radar_buscar', {
-    p: toQuery(filters, {orden: SORT[sort], pagina: page, porPagina: 25, mapa: map, ...(filters.followed ? {ids: followed} : {}), ...access}),
+    p: toQuery(filters, {orden: SORT[sort], pagina: page, porPagina: 25, mapa: map, ...(filters.followed ? {ids: followed} : {}), ...access, ...nearQuery(near)}),
   });
   const points: RadarPoint[] = (data.puntos || []).map(point => ({
     id: point.id, title: point.titulo, lat: point.lat, lng: point.lng, phase: point.etapa,
@@ -356,5 +363,60 @@ export function redactOpportunity(o: RadarOpportunity): RadarOpportunity {
     // El tipo de cambio se ve; el dato nuevo (viviendas, superficie…) no.
     change: o.change ? {...o.change, detail: {}} : o.change,
     locked: true,
+  };
+}
+
+type LicenseRow = {
+  id: string; titulo: string; tipo: string | null; uso: string | null; procedimiento: string | null; direccion: string | null;
+  distrito: string | null; municipio: string | null; municipioSlug: string | null; provincia: string | null; fecha: string | null;
+  lat: number | null; lng: number | null; titular: string | null; proyectoId: string | null;
+};
+type LicenseResponse = {
+  total: number; masDe: boolean; pagina: number; porPagina: number; filas: LicenseRow[];
+  puntos: {id: string; titulo: string; lat: number; lng: number; tipo: string | null; fecha: string | null}[] | null;
+};
+
+/** Títulos de licencias en mayúsculas («INFORMACIÓN PÚBLICA…») pasan a frase normal. */
+function sentenceCase(value: string) {
+  const letters = value.replace(/[^A-Za-zÁÉÍÓÚÜÑáéíóúüñ]/g, '');
+  if (!letters || letters !== letters.toUpperCase()) return value;
+  const lower = value.toLowerCase();
+  return lower.charAt(0).toUpperCase() + lower.slice(1);
+}
+
+const MINUSCULAS = new Set(['de', 'del', 'la', 'las', 'el', 'los', 'y', 'e', 'a', 'en']);
+
+/** «PASEO CASTELLANA 214» → «Paseo Castellana 214» (solo si viene todo en mayúsculas). */
+function titleCase(value: string | null) {
+  if (!value) return value;
+  const letters = value.replace(/[^A-Za-zÁÉÍÓÚÜÑáéíóúüñ]/g, '');
+  if (!letters || letters !== letters.toUpperCase()) return value;
+  return value.toLowerCase().split(/(\s+)/).map((word, index) =>
+    index > 0 && MINUSCULAS.has(word) ? word : word.charAt(0).toUpperCase() + word.slice(1)).join('');
+}
+
+/**
+ * Todas las licencias que encajan con la búsqueda: texto, zona del plan o
+ * cercanía. Las que ya son operaciones del radar no se repiten aquí.
+ */
+export async function radarLicenses(filters: RadarFilters, page: number, map: boolean, access: RadarAccessQuery = {}, near: RadarNear | null = null): Promise<RadarLicensePage> {
+  const data = await rpc<LicenseResponse>('radar_licencias', {
+    p: {
+      q: filters.query, provincia: filters.province, municipio: filters.municipality, desde: filters.from, hasta: filters.to,
+      pagina: page, porPagina: 25, mapa: map, ...access, ...nearQuery(near),
+    },
+  });
+  return {
+    count: data.total,
+    more: data.masDe,
+    page: data.pagina,
+    pageSize: data.porPagina,
+    rows: (data.filas || []).map(row => ({
+      id: row.id, title: sentenceCase(clean(row.titulo) || 'Licencia'), type: clean(row.tipo), use: clean(row.uso),
+      procedure: clean(row.procedimiento), address: titleCase(clean(row.direccion)), district: titleCase(clean(row.distrito)),
+      municipality: clean(row.municipio), municipalityKey: row.municipioSlug, province: clean(row.provincia),
+      date: row.fecha, lat: row.lat, lng: row.lng, holder: clean(row.titular), projectId: row.proyectoId,
+    })),
+    points: (data.puntos || []).map(point => ({id: point.id, title: sentenceCase(clean(point.titulo) || 'Licencia'), lat: point.lat, lng: point.lng, type: clean(point.tipo), date: point.fecha})),
   };
 }

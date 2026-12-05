@@ -22,15 +22,14 @@ const geistMono = Geist_Mono({
 
 const isPublic = isPublicEdition();
 
-const siteName = isPublic ? "Homes · Urbanismo Madrid" : "Homes · Urbanismo";
-const siteDescription = isPublic
-  ? "Qué obras y planes hay en Madrid capital. Mapa, actividad cerca de tu calle y dashboard por barrios."
-  : "Seguimiento de actividad urbanística cerca de ti: mapa, alertas, estudio por zona y lectura clara.";
+const siteName = "Homes · Urbanismo";
+const siteDescription =
+  "Entérate el primero de lo que se mueve en España: planes, suelos, licencias, subastas y obras, con la información más completa (fase, cifras, promotor y fuente oficial) y aviso en cuanto hay algo nuevo en tu zona.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(getSiteUrl()),
   title: {
-    default: isPublic ? siteName : "Homes · Urbanismo — actividad en tu zona",
+    default: "Homes · Entérate el primero de lo que se mueve en España",
     template: "%s · Homes Urbanismo",
   },
   description: siteDescription,

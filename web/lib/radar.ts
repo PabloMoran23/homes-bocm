@@ -313,6 +313,8 @@ export type RadarCatalogInfo = {
   updatedAt: string | null;
   total: number;
   recent: number;
+  /** Licencias que se pueden buscar (todas las que tenemos). */
+  licenses?: number | null;
   provinces: {name: string; total: number; recent: number}[];
   municipalities: RadarPlace[];
   /** Distritos de Madrid capital (se eligen como zona en lugar de la ciudad entera). */
@@ -346,4 +348,42 @@ export type RadarSearchPage = {
   pageSize: number;
   phaseCounts: Record<string, number>;
   summary: {municipalities: number; withHomes: number; withPromoter: number; located: number};
+  /** Licencias que encajan con la misma búsqueda (texto, zona o dirección). */
+  licenses?: RadarLicensePage | null;
 };
+
+/** Búsqueda por dirección: punto, radio en metros y texto de la dirección elegida. */
+export type RadarNear = {lat: number; lng: number; radius: number; label: string};
+export const NEAR_RADII = [300, 500, 1000, 2000] as const;
+
+export function readNear(value: unknown): RadarNear | null {
+  if (!value || typeof value !== 'object') return null;
+  const v = value as Record<string, unknown>;
+  const lat = Number(v.lat), lng = Number(v.lng), radius = Number(v.radius);
+  if (!Number.isFinite(lat) || !Number.isFinite(lng) || lat < 27 || lat > 44.5 || lng < -18.5 || lng > 5) return null;
+  if (!(NEAR_RADII as readonly number[]).includes(radius)) return null;
+  const label = typeof v.label === 'string' ? v.label.slice(0, 200) : '';
+  return {lat, lng, radius, label};
+}
+
+/** Licencia del buscador (todas las que tenemos, no solo las que son operaciones del radar). */
+export type RadarLicense = {
+  id: string;
+  title: string;
+  type: string | null;
+  use: string | null;
+  procedure: string | null;
+  address: string | null;
+  district: string | null;
+  municipality: string | null;
+  municipalityKey: string | null;
+  province: string | null;
+  date: string | null;
+  lat: number | null;
+  lng: number | null;
+  /** Titular (solo empresas y entidades). Solo con fichas completas. */
+  holder: string | null;
+  projectId: string | null;
+};
+export type RadarLicensePoint = {id: string; title: string; lat: number; lng: number; type: string | null; date: string | null};
+export type RadarLicensePage = {count: number; more: boolean; page: number; pageSize: number; rows: RadarLicense[]; points: RadarLicensePoint[]};

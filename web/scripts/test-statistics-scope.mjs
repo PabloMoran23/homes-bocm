@@ -43,42 +43,5 @@ assert.deepEqual(createStatisticsScope(updated), updated.statisticsScope);
 const python = spawnSync("python3", ["-c", "import json,sys;sys.path.insert(0,'../db');from statistics_scope import create_statistics_scope;print(json.dumps(create_statistics_scope(json.load(sys.stdin))))"], { input: JSON.stringify(summary), encoding: "utf8", cwd: new URL("..", import.meta.url) });
 assert.equal(python.status, 0, python.stderr);
 assert.deepEqual(JSON.parse(python.stdout), summary.statisticsScope);
-// Exercise the real page adapter and rendered national tab with chart/network imports stubbed.
-const require = createRequire(import.meta.url);
-const ts = require("typescript");
-const React = require("react");
-const { renderToStaticMarkup } = require("react-dom/server");
-const compile = (path, extra, resolver) => {
-  const source = readFileSync(new URL(path, import.meta.url), "utf8");
-  const output = ts.transpileModule(source + extra, { compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX, esModuleInterop: true } }).outputText;
-  const exports = {};
-  runInNewContext(output, { exports, require: resolver, console: { warn() {} } });
-  return exports;
-};
-const adapter = compile("../app/madrid/estadisticas/page.tsx", "\nexports.testAdapter = espanaFromSummary;", (name) => {
-  if (name.includes("statistics-scope")) return { nationalStatisticsScope };
-  if (name.includes("seo")) return { withCanonical: () => ({}) };
-  return {};
-}).testAdapter;
-assert.equal(adapter(fixture("madrid-public")), null);
-assert.equal(adapter({ ...summary, total: 999 }), null);
-const view = adapter(summary);
-assert.equal(view.anuncios, 3);
-assert.equal(view.porAno.reduce((n, r) => n + r.count, 0), view.anuncios);
-assert.equal([...view.territorios, ...view.territoriosMenores].reduce((n, r) => n + r.count, 0), view.anuncios);
-const Presentation = compile("../components/madrid/dashboard/MadridPresentacion.tsx", "", (name) => {
-  if (name === "react") return { ...React, useState: () => ["espana", () => {}] };
-  if (name === "react/jsx-runtime") return require(name);
-  if (name === "next/dynamic") return () => () => null;
-  if (name === "next/link") return function TestLink({ children }) { return React.createElement("a", null, children); };
-  return new Proxy({}, { get: () => () => null });
-}).MadridPresentacion;
-const render = (espana) => renderToStaticMarkup(React.createElement(Presentation, { data: { licencias: { comparativa: [] } }, espana, proyectos: [] }));
-const html = render(view);
-assert.match(html, /España · cobertura parcial/);
-for (const label of ["bocm", "dogc", "Madrid", "Cataluña", "2025", "2026", summary.generatedAt, "Denominador: todos los anuncios publicados"]) assert.ok(html.includes(label), label);
-const unavailable = render(adapter(fixture("madrid-public")));
-assert.match(unavailable, /España · datos no disponibles/);
-assert.match(unavailable, /No hay un resumen con alcance nacional validado/);
-assert.doesNotMatch(unavailable, /anuncios publicados en las fuentes incluidas/);
-console.log("statistics-scope tests OK: Madrid rejected, actual adapter/render title and denominators, drift, failure/recovery, JS/Python parity");
+// La página del dashboard (/madrid/estadisticas) se retiró: ya no hay adaptador ni vista que probar.
+console.log("statistics-scope tests OK: Madrid rejected, drift, failure/recovery, JS/Python parity");

@@ -120,7 +120,7 @@ export function PlansPage() {
   return (
     <div className={styles.app}>
       <OpenAccessNotice />
-      <RadarPlans account={account} onSignIn={() => openAuth('/planes')} />
+      <RadarPlans account={account} onSignIn={next => openAuth(next || '/planes')} />
       {(account.error || account.message) && <p className={styles.status} role={account.error ? 'alert' : 'status'}>{account.error || account.message}</p>}
     </div>
   );

@@ -28,7 +28,7 @@ export default function NotFound() {
         </li>
         <li>
           <Link
-            href="/boletin"
+            href="/radar?modo=direccion"
             className="text-sm font-semibold text-[var(--portal-accent)] hover:underline"
           >
             Boletín de tu zona →

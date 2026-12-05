@@ -49,7 +49,7 @@ export function websiteJsonLd(): JsonLdNode {
       "@type": "SearchAction",
       target: {
         "@type": "EntryPoint",
-        urlTemplate: `${absoluteSiteUrl("/boletin")}?q={search_term_string}`,
+        urlTemplate: `${absoluteSiteUrl("/radar")}?modo=direccion&q={search_term_string}`,
       },
       "query-input": "required name=search_term_string",
     },

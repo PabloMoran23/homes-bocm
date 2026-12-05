@@ -53,7 +53,7 @@ export function LandingMunicipioSearch() {
           {status === "loading" ? "Cargando municipios…" : status === "error" ? <><span>No se han podido cargar los municipios. </span><button type="button" className="underline" onClick={() => { setStatus("loading"); setRetry(n => n + 1); }}>Reintentar</button></> : !matches.length ? "No encontramos ese municipio. Prueba con otro nombre." : `${municipios.length.toLocaleString("es-ES")} municipios disponibles`}
         </div>
       </div>}
-      <p className="mt-5 text-sm text-[var(--portal-ink)]/60">Selecciona un municipio para acceder a sus proyectos.</p>
+      <p className="mt-5 text-sm text-[var(--portal-ink)]/60">Busca tu municipio y descubre lo que se está moviendo.</p>
     </div>
   );
 }

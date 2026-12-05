@@ -86,7 +86,7 @@ export function SigmaDashboardFiltersBar({
 
   return (
     <DashboardFiltersShell
-      subtitle="Año de incoación y clasificación automática"
+      subtitle="Año de incoación y clasificación"
       activeCount={active}
       filteredCount={filteredCount}
       countLabel="expedientes"

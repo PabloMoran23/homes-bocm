@@ -1,7 +1,7 @@
 'use client';
 
 import {useEffect, useState} from 'react';
-import type {RadarCatalogInfo, RadarFilters, RadarOpportunity, RadarSearchPage, RadarSort} from '@/lib/radar';
+import type {RadarCatalogInfo, RadarFilters, RadarNear, RadarOpportunity, RadarSearchPage, RadarSort} from '@/lib/radar';
 import {radarFetch} from './radarSession';
 
 /** Consulta al catálogo con la sesión del usuario: el servidor aplica su plan. */
@@ -14,10 +14,16 @@ async function request(payload: Record<string, unknown>, signal?: AbortSignal) {
   return response;
 }
 
-/** `identity` cambia al entrar, salir o cambiar de plan: obliga a repetir la consulta. */
-export function useRadarCatalog(filters: RadarFilters, followed: string[], sort: RadarSort, page: number, map: boolean, identity: string) {
+/**
+ * `identity` cambia al entrar, salir o cambiar de plan: obliga a repetir la consulta.
+ * `near`: búsqueda por dirección. `enabled` en falso no consulta (dirección aún sin elegir).
+ */
+export function useRadarCatalog(filters: RadarFilters, followed: string[], sort: RadarSort, page: number, map: boolean, identity: string,
+  near: RadarNear | null = null, licensePage = 1, enabled = true) {
   const [info, setInfo] = useState<RadarCatalogInfo | null>(null);
   const [result, setResult] = useState<RadarSearchPage | null>(null);
+  // Búsqueda por dirección a la que corresponde `result` (para no enseñar resultados de otra búsqueda).
+  const [resultNear, setResultNear] = useState<RadarNear | null>(null);
   const [pending, setPending] = useState(true);
   const [error, setError] = useState('');
   const [retry, setRetry] = useState(0);
@@ -31,15 +37,17 @@ export function useRadarCatalog(filters: RadarFilters, followed: string[], sort:
   }, [retry]);
 
   useEffect(() => {
+    if (!enabled) return;
     const controller = new AbortController();
     const timer = window.setTimeout(() => {
       setPending(true);
       setError('');
-      void request({action: 'search', filters, followed, sort, page, map}, controller.signal)
+      void request({action: 'search', filters, followed, sort, page, map, near, licensePage}, controller.signal)
         .then(response => response.json())
         .then((data: RadarSearchPage) => {
           if (controller.signal.aborted) return;
           setResult(data);
+          setResultNear(near);
           setPending(false);
         })
         .catch(() => {
@@ -52,9 +60,9 @@ export function useRadarCatalog(filters: RadarFilters, followed: string[], sort:
       controller.abort();
       window.clearTimeout(timer);
     };
-  }, [filters, followed, sort, page, map, retry, identity]);
+  }, [filters, followed, sort, page, map, retry, identity, near, licensePage, enabled]);
 
-  return {info, result, pending, error, retry: () => setRetry(value => value + 1)};
+  return {info, result, resultNear, pending, error, retry: () => setRetry(value => value + 1)};
 }
 
 export function useRadarRecords(ids: string[], identity: string) {

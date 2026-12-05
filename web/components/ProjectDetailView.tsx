@@ -5,10 +5,16 @@ import Link from "next/link";
 import { trackEvent } from "@/lib/analytics";
 import { useEffect, useMemo, useState } from "react";
 import { SeguirProyectoForm } from "@/components/seguir-proyecto/SeguirProyecto";
+import { FichaEtapas } from "@/components/project-detail/FichaEtapas";
+import { FichaLateral } from "@/components/project-detail/FichaLateral";
+import { RadarPromo } from "@/components/project-detail/RadarPromo";
+import type { FichaEtapa } from "@/lib/load-ficha-etapa";
+import { FichaCandado, FichaResumenAcceso, useFichaAcceso, useFichaInfo, ValorOculto } from "@/components/ficha-acceso/FichaAcceso";
 import { ResearchProjectHero } from "@/components/project-detail/ResearchProjectHero";
 import { NtiDocumentList } from "@/components/project-detail/NtiDocumentList";
 import {
   ProyectoInfoTabPanel,
+  useFichaBloqueos,
   proyectoInfoTabs,
   type ProyectoInfoTabId,
 } from "@/components/project-detail/ProyectoInfoExtraPanel";
@@ -23,7 +29,6 @@ import {
   projectHeadline,
   relevanciaBadgeClass,
   relevanciaLabel,
-  sigmaMatchLabel,
 } from "@/lib/project-display";
 import {
   SIGMA_AYTO_INTRO,
@@ -138,7 +143,8 @@ export function ProjectDetailView({
   programa = null,
   programaRef = null,
   clasificacionByExpediente = {},
-  infoExtra = null,
+  infoExtra: infoExtraProp = null,
+  etapa = null,
   hasTerritoryNavigation = false,
 }: {
   project: Project;
@@ -146,11 +152,22 @@ export function ProjectDetailView({
   programaRef?: SigmaProgramaExpedienteRef | null;
   clasificacionByExpediente?: Record<string, SigmaClassification | null>;
   infoExtra?: ProyectoInfoExtra | null;
+  /** Etapa «del plan a la obra» (solo fichas con investigación). */
+  etapa?: FichaEtapa | null;
   hasTerritoryNavigation?: boolean;
 }) {
   const [sectorGeoJson, setSectorGeoJson] = useState<SectorFeatureCollection | null>(null);
   const [proyectoGeo, setProyectoGeo] = useState<SectorFeatureCollection | null>(null);
   const [ntiBundle, setNtiBundle] = useState<SigmaNtiLinkedBundle | null>(null);
+  const infoExtra = useFichaInfo(infoExtraProp);
+  const fichaBloqueos = useFichaBloqueos();
+  const fichaAcceso = useFichaAcceso();
+  // Sin proveedor (vistas internas), la ficha se ve con los campos que trae.
+  const camposPago = fichaAcceso ? fichaAcceso.campos ?? { promotor: null, numViviendas: null, supTotalM2: null }
+    : { promotor: p.promotor, numViviendas: p.numViviendas, supTotalM2: p.supTotalM2 };
+  const camposOcultos = fichaAcceso?.camposBloqueados ?? [];
+  // Documentos oficiales: se listan siempre; se abren con la ficha completa.
+  const docsAbiertos = !fichaAcceso || fichaAcceso.nivel === "completa";
   const [tab, setTab] = useState<TabId>(infoExtra ? "datos" : "resumen");
 
   useEffect(() => {
@@ -229,7 +246,7 @@ export function ProjectDetailView({
   const docTotal = ntiLinked?.stats.total ?? p.sigmaVisorNtiDocumentosTotal ?? 0;
   const docLocal = ntiLinked?.stats.downloaded ?? 0;
 
-  const infoTabs = infoExtra ? proyectoInfoTabs(infoExtra) : [];
+  const infoTabs = infoExtra ? proyectoInfoTabs(infoExtra, fichaBloqueos) : [];
   const hasInfoCronologia = infoTabs.some((item) => item.id === "cronologia");
   const visibleTabs = [
     ...infoTabs,
@@ -436,11 +453,14 @@ export function ProjectDetailView({
       </header>
       )}
 
-      <div className="my-7"><SeguirProyectoForm position="cabecera" /></div>
+      {infoExtra ? <FichaEtapas etapa={etapa} /> : <>
+        <div className="mt-7"><FichaResumenAcceso /></div>
+        <div className="my-7"><SeguirProyectoForm position="cabecera" /></div>
+      </>}
 
-      <div className={infoExtra ? "min-w-0" : "grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]"}>
+      <div className={infoExtra ? "ficha-layout" : "grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]"}>
         {/* Sidebar */}
-        {infoExtra ? null : (
+        {infoExtra ? <FichaLateral etapa={etapa} municipio={p.municipio || p.territorioLabel} /> : (
         <aside className="space-y-5 lg:sticky lg:top-6 lg:self-start">
           <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
             <WhenIdle
@@ -476,12 +496,6 @@ export function ProjectDetailView({
             </div>
           ) : null}
 
-          {p.sigmaMatchType ? (
-            <p className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-600">
-              Cómo enlazamos boletín y expediente: <strong>{sigmaMatchLabel(p.sigmaMatchType)}</strong>
-              {p.sigmaMatchScore != null ? ` (${p.sigmaMatchScore})` : ""}
-            </p>
-          ) : null}
         </aside>
         )}
 
@@ -528,7 +542,7 @@ export function ProjectDetailView({
                   tab={activeTab}
                   tramitacion={activeTab === "cronologia" ? p.sigmaVisorTramitacion : null}
                 />
-                {activeTab === "datos" && programa && p.sigmaExpediente ? (
+                {activeTab === "datos" && programa && p.sigmaExpediente && docsAbiertos ? (
                   <SigmaProgramaPanel
                     programa={programa}
                     expedienteActual={p.sigmaExpediente}
@@ -641,9 +655,10 @@ export function ProjectDetailView({
                   <h2 className="text-lg font-semibold text-slate-900">Documentos oficiales</h2>
                   <p className="mt-1 text-sm text-slate-600">{SIGMA_DOCUMENTOS_INTRO}</p>
                 </div>
-                <SeguirProyectoForm position="documentos" />
+                {/* En la ficha con investigación, seguir ya está en la columna lateral. */}
+                {infoExtra ? null : <SeguirProyectoForm position="documentos" />}
 
-                {(p.sigmaVisorDocumentacionUrls?.length ?? 0) > 0 ? (
+                {docsAbiertos && (p.sigmaVisorDocumentacionUrls?.length ?? 0) > 0 ? (
                   <ul className="flex flex-wrap gap-2">
                     {p.sigmaVisorDocumentacionUrls!.map((u) => (
                       <li key={u}>
@@ -665,6 +680,7 @@ export function ProjectDetailView({
                   muestra={p.sigmaVisorNtiDocumentosMuestra}
                   totalVisor={p.sigmaVisorNtiDocumentosTotal}
                   listadoUrl={p.sigmaVisorNtiListadoUrl}
+                  abierto={docsAbiertos}
                 />
 
                 {!ntiLinked &&
@@ -688,15 +704,15 @@ export function ProjectDetailView({
                 <DetailRow label="Estado trámite" value={p.estadoTramitacion} />
                 <DetailRow label="Fecha acuerdo" value={p.fechaAcuerdo} />
                 <DetailRow label="Órgano" value={p.organo} />
-                <DetailRow label="Promotor" value={p.promotor} />
+                <DetailRow label="Promotor" value={camposPago.promotor ?? (camposOcultos.includes("Promotor") ? <ValorOculto ancho={12} /> : null)} />
                 <DetailRow
                   label="Viviendas"
-                  value={p.numViviendas != null ? String(p.numViviendas) : null}
+                  value={camposPago.numViviendas != null ? String(camposPago.numViviendas) : camposOcultos.includes("Viviendas") ? <ValorOculto ancho={4} /> : null}
                 />
                 <DetailRow
                   label="Superficie total"
                   value={
-                    p.supTotalM2 != null ? `${p.supTotalM2.toLocaleString("es-ES")} m²` : null
+                    camposPago.supTotalM2 != null ? `${camposPago.supTotalM2.toLocaleString("es-ES")} m²` : camposOcultos.includes("Superficie total") ? <ValorOculto ancho={7} /> : null
                   }
                 />
                 <DetailRow label="ID" value={p.id} mono />
@@ -717,6 +733,12 @@ export function ProjectDetailView({
                 ) : null}
               </dl>
             )}
+            {activeTab === "boletin" && camposOcultos.length > 0 ? (
+              <div className="mt-4">
+                <FichaCandado tipo="pago" compacto lugar="datos-boletin" titulo="Promotor y cifras del anuncio"
+                  texto={`${camposOcultos.join(", ")}: lo que recoge el boletín oficial, en la ficha completa.`} />
+              </div>
+            ) : null}
 
             {activeTab === "relacionados" && (p.sigmaBoletinMismaExpediente?.length ?? 0) > 0 && (
               <div>
@@ -732,6 +754,7 @@ export function ProjectDetailView({
           })}
         </div>
       </div>
+      {infoExtra ? <RadarPromo variante="final" municipio={p.municipio || p.territorioLabel} /> : null}
     </main>
   );
 }

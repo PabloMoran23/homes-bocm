@@ -1,0 +1,17 @@
+.wrap { margin: 8px auto 40px; max-width: 64rem; padding: 0 16px; }
+@media (min-width: 640px) { .wrap { padding: 0 24px; } }
+.header { margin-bottom: 16px; }
+.kicker { font-size: 11px; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; color: var(--portal-accent); }
+.header h2 { margin-top: 6px; font-size: clamp(1.4rem, 2.4vw, 1.8rem); font-weight: 600; letter-spacing: -.03em; color: var(--portal-ink); }
+.scroll { overflow-x: auto; border: 1px solid #e2e6df; border-radius: 18px; background: #fff; }
+.table { width: 100%; min-width: 640px; border-collapse: collapse; font-size: 14px; color: var(--portal-ink); }
+.table th, .table td { padding: 12px 14px; border-bottom: 1px solid #eef0ec; text-align: left; vertical-align: top; }
+.table thead th { position: sticky; top: 0; background: #fbfaf6; font-size: 15px; font-weight: 700; }
+.table thead th small, .table tbody th small { display: block; margin-top: 2px; font-size: 12px; font-weight: 400; color: #6a7a72; }
+.table tbody th { width: 34%; font-weight: 500; }
+.table td { width: 22%; }
+.table [data-plan="profesional"] { background: rgba(31, 79, 83, .045); }
+.table thead [data-plan="profesional"] { background: var(--portal-accent-soft); color: var(--portal-accent); }
+.grupo th { padding-top: 20px; background: #fff; font-size: 11px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: #6a7a72; }
+.si { color: var(--portal-accent); font-weight: 700; }
+.no { color: #b8c0bb; }

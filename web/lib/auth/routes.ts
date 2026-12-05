@@ -1,3 +1,4 @@
+import {FICHA_DESBLOQUEOS_MES} from '@/lib/ficha-acceso';
 /**
  * Rutas de la plataforma que exigen sesión. Las fichas, proyectos y portada
  * siguen abiertas para que se indexen; el valor de uso (mapa, zona y radar)
@@ -44,8 +45,8 @@ export const SEGUIR_PARAM = 'seguir';
 
 const REASONS: Record<string, string> = {
   '/explore': 'Entra para usar el mapa de urbanismo.',
-  '/boletin': 'Entra para seguir lo que se mueve en tu zona.',
-  '/radar': 'Entra para usar el radar de oportunidades.',
+  '/boletin': 'Entra para enterarte de todo lo que pasa alrededor de una dirección.',
+  '/radar': 'Entra gratis y entérate el primero de los proyectos de tu zona.',
   '/cuenta': 'Entra para ver tu cuenta.',
 };
 
@@ -53,5 +54,9 @@ const REASONS: Record<string, string> = {
 export function reasonFor(target: string) {
   const [path, query = ''] = target.split('?');
   if (new URLSearchParams(query).has(SEGUIR_PARAM)) return 'Crea tu cuenta gratuita para seguir este proyecto. Te avisaremos por correo de sus cambios.';
+  if (new URLSearchParams(query).has(FICHA_PARAM)) return `Crea tu cuenta gratuita: verás la cronología y las fuentes de todas las fichas, y ${FICHA_DESBLOQUEOS_MES} fichas completas al mes con cifras y promotor.`;
   return Object.entries(REASONS).find(([prefix]) => matches(path, prefix))?.[1];
 }
+
+/** Parámetro con el que una ficha vuelve del acceso tras pedir la versión completa. */
+export const FICHA_PARAM = 'ficha';

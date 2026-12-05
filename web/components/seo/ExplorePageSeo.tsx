@@ -14,12 +14,12 @@ export function ExplorePageSeoPanel() {
           >
             ▶
           </span>
-          Licencias y planes en Madrid
+          Proyectos, planes y licencias en el mapa
         </span>
       </summary>
       <div className="max-h-[min(50dvh,18rem)] overflow-y-auto border-t border-slate-100 px-3 pb-3 pt-2 sm:max-h-[min(60dvh,22rem)] sm:px-4 sm:pb-4 sm:pt-3">
         <h1 className="text-base font-semibold tracking-tight text-slate-900">
-          Mapa de urbanismo en Madrid: licencias y planes
+          Mapa de urbanismo: proyectos, planes y licencias
         </h1>
         <p className="mt-2 text-sm leading-relaxed text-slate-600">
           Consulta en un solo mapa las obras con licencia, los planes en tramitación y los proyectos
@@ -28,15 +28,12 @@ export function ExplorePageSeoPanel() {
         </p>
         <p className="mt-2 text-xs text-slate-500">
           También puedes{" "}
-          <Link href="/boletin" className="font-medium text-[var(--portal-accent)] hover:underline">
+          <Link href="/radar?modo=direccion" className="font-medium text-[var(--portal-accent)] hover:underline">
             ver qué pasa cerca de tu dirección
           </Link>
-          {" o consultar "}
-          <Link
-            href="/madrid/estadisticas"
-            className="font-medium text-[var(--portal-accent)] hover:underline"
-          >
-            estadísticas por barrio
+          {" o "}
+          <Link href="/radar" className="font-medium text-[var(--portal-accent)] hover:underline">
+            buscar proyectos en el radar
           </Link>
           .
         </p>

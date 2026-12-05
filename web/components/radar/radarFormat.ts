@@ -1,6 +1,6 @@
 import type {RadarOpportunity} from '@/lib/radar';
 
-const integer = new Intl.NumberFormat('es-ES', {maximumFractionDigits: 0});
+const integer = new Intl.NumberFormat('es-ES', {maximumFractionDigits: 0, useGrouping: 'always'});
 
 export function formatNumber(value: number) {
   return integer.format(value);
@@ -16,7 +16,8 @@ export function approxCount(value: number) {
     const step = value < 100 ? 10 : 100;
     return `${Math.floor(value / step) * step}+`;
   }
-  return `${formatNumber(Math.floor(value / 1000))}k+`;
+  // Con todas sus cifras («36.400+»): se lee como lo que es, mucha información.
+  return `${formatNumber(Math.floor(value / 100) * 100)}+`;
 }
 
 /** Superficies grandes en hectáreas, el resto en m². */

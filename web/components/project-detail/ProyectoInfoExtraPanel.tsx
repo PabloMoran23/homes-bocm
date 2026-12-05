@@ -11,6 +11,9 @@ import {
 } from "@/lib/proyecto-info-extra";
 import type { SigmaVisorTramite } from "@/lib/types";
 import { proyectoHitoFecha } from "@/lib/proyecto-timeline";
+import { relatoIntro, SIN_BLOQUEOS, type FichaBloqueos } from "@/lib/ficha-acceso";
+import { FichaCandado, FichaNota, useFichaAcceso, ValorOculto } from "@/components/ficha-acceso/FichaAcceso";
+import { trackEvent } from "@/lib/analytics";
 
 const CONFIANZA_LABEL = { alta: "Alta", media: "Media", baja: "Baja" } as const;
 const FUENTE_LABEL = { oficial: "Oficial", prensa: "Prensa", web: "Web" } as const;
@@ -45,19 +48,30 @@ function formatDay(value: string | null | undefined): string | null {
   return date.toLocaleDateString("es-ES", { day: "numeric", month: "long", year: "numeric" });
 }
 
-export function proyectoInfoTabs(info: ProyectoInfoExtra): { id: ProyectoInfoTabId; label: string }[] {
+/**
+ * Secciones de la investigación. Con `bloqueos`, también las que el visitante
+ * no puede ver todavía: se muestran con su candado para que sepa que existen.
+ */
+export function proyectoInfoTabs(info: ProyectoInfoExtra, bloqueos: FichaBloqueos = SIN_BLOQUEOS): { id: ProyectoInfoTabId; label: string }[] {
   const tabs: { id: ProyectoInfoTabId; label: string }[] = [];
   if (info.resumen.trim()) tabs.push({ id: "relato", label: "Qué está pasando" });
-  if (info.datos.some((dato) => DATOS_COLUMNAS.flat().includes(dato.bloque) && dato.clave !== "nombre_publico")) {
+  if (info.datos.some((dato) => DATOS_COLUMNAS.flat().includes(dato.bloque) && dato.clave !== "nombre_publico")
+    || bloqueos.cifras.length || bloqueos.actores.length || bloqueos.programa.length || bloqueos.huecos || bloqueos.analisis
+    || info.huecos?.trim()) {
     tabs.push({ id: "datos", label: "Datos" });
   }
-  if (info.datos.some((dato) => dato.bloque === "cronologia")) {
+  if (info.datos.some((dato) => dato.bloque === "cronologia") || bloqueos.cronologia) {
     tabs.push({ id: "cronologia", label: "Cronología" });
   }
-  if (info.datos.some((dato) => dato.bloque === "prensa") || info.hallazgos.length > 0) {
+  if (info.datos.some((dato) => dato.bloque === "prensa") || info.hallazgos.length > 0 || bloqueos.prensa) {
     tabs.push({ id: "prensa", label: "Prensa" });
   }
   return tabs;
+}
+
+/** Bloqueos de la ficha en curso (ninguno fuera del proveedor de acceso). */
+export function useFichaBloqueos(): FichaBloqueos {
+  return useFichaAcceso()?.bloqueos ?? SIN_BLOQUEOS;
 }
 
 export function proyectoNombrePopular(info: ProyectoInfoExtra): string | null {
@@ -149,19 +163,73 @@ function SectionIcon({ bloque }: { bloque: ProyectoInfoBloque }) {
   return <svg className="research-section-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{paths[bloque]}</svg>;
 }
 
-function BloqueList({ info, bloque }: { info: ProyectoInfoExtra; bloque: ProyectoInfoBloque }) {
+/** Texto del candado de cada bloque reservado. */
+const RESERVADO: Record<"cifras" | "actores" | "programa" | "analisis", { titulo: string; texto: string }> = {
+  cifras: { titulo: "Las cifras del proyecto", texto: "Viviendas, superficies y edificabilidad documentadas, con la fuente oficial de cada cifra." },
+  actores: { titulo: "Quién está detrás del proyecto", texto: "El promotor y los demás actores que constan en las fuentes, con su papel en el proyecto." },
+  programa: { titulo: "Las cantidades del programa", texto: "Número de viviendas, superficies por uso y demás cantidades previstas, con su fuente." },
+  analisis: { titulo: "Qué falta por confirmar y análisis", texto: "Lo que todavía no consta en las fuentes y el contexto para valorar el proyecto." },
+};
+
+/**
+ * Bloque reservado a la ficha completa: plegado, con las etiquetas a la vista
+ * al desplegarlo y el candado de ese bloque debajo.
+ */
+function BloqueReservado({ tipo, titulo, icono, etiquetas, anidado = false }: {
+  tipo: keyof typeof RESERVADO;
+  titulo: string;
+  icono: ProyectoInfoBloque;
+  etiquetas: string[];
+  anidado?: boolean;
+}) {
+  if (!etiquetas.length) return null;
+  const textos = RESERVADO[tipo];
+  const cuerpo = (
+    <details className={`ficha-reservado${anidado ? " ficha-reservado-anidado" : ""}`}
+      onToggle={(event) => { if (event.currentTarget.open) trackEvent("ficha_bloqueo_clic", { accion: "abrir", lugar: `datos-${tipo}` }); }}>
+      <summary>
+        {anidado ? null : <SectionIcon bloque={icono} />}
+        <span className="ficha-reservado-titulo">{titulo}</span>
+        <span className="ficha-reservado-recuento">{etiquetas.length} {etiquetas.length === 1 ? "dato" : "datos"}</span>
+        <span className="ficha-reservado-pill"><CandadoMini /> Ficha completa</span>
+        <span className="ficha-reservado-chevron" aria-hidden="true" />
+      </summary>
+      <div className="ficha-reservado-cuerpo">
+        <ul className="ficha-reservado-lista">
+          {etiquetas.map((etiqueta, index) => (
+            <li key={`${index}-${etiqueta}`}><span>{etiqueta}</span><ValorOculto ancho={8 + (index * 5) % 7} /></li>
+          ))}
+        </ul>
+        <FichaCandado tipo="pago" compacto lugar={`datos-${tipo}`} titulo={textos.titulo} texto={textos.texto} />
+      </div>
+    </details>
+  );
+  return anidado ? cuerpo : <section className="research-data-block research-data-block-reservado">{cuerpo}</section>;
+}
+
+function CandadoMini() {
+  return <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></svg>;
+}
+
+function BloqueList({ info, bloque, ocultos = [] }: { info: ProyectoInfoExtra; bloque: ProyectoInfoBloque; ocultos?: string[] }) {
   const rows = info.datos.filter((dato) => dato.bloque === bloque && dato.clave !== "nombre_publico");
-  if (!rows.length) return null;
+  if (!rows.length && !ocultos.length) return null;
+  const label = bloque === "programa" && info.tipoEntrada && info.tipoEntrada !== "actuacion" ? "Contenido y condiciones" : PROYECTO_INFO_BLOQUE_LABEL[bloque];
+  const tipo = bloque === "cifras" || bloque === "actores" || bloque === "programa" ? bloque : null;
+  // Todo el bloque está reservado: se pliega entero.
+  if (!rows.length && tipo) return <BloqueReservado tipo={tipo} titulo={label} icono={bloque} etiquetas={ocultos} />;
   return (
     <section className="research-data-block">
       <header className="research-data-heading"><SectionIcon bloque={bloque} /><h3 className="text-xs font-semibold uppercase tracking-wide text-slate-500">
-        {bloque === "programa" && info.tipoEntrada && info.tipoEntrada !== "actuacion" ? "Contenido y condiciones" : PROYECTO_INFO_BLOQUE_LABEL[bloque]}
-      </h3><span>{rows.length} {rows.length === 1 ? "dato" : "datos"}</span></header>
+        {label}
+      </h3><span>{rows.length + ocultos.length} {rows.length + ocultos.length === 1 ? "dato" : "datos"}</span></header>
       <div className="mt-1">
         {rows.map((dato) => (
           <DatoRow key={`${dato.orden}-${dato.etiqueta}`} dato={dato} />
         ))}
       </div>
+      {/* Parte del bloque reservada (p. ej. las cantidades del programa): plegada debajo. */}
+      {ocultos.length && tipo ? <BloqueReservado anidado tipo={tipo} titulo={ocultos.length === 1 ? "1 dato más" : `${ocultos.length} datos más`} icono={bloque} etiquetas={ocultos} /> : null}
     </section>
   );
 }
@@ -229,24 +297,17 @@ export function ProyectoInfoTabPanel({
   tab: ProyectoInfoTabId;
   tramitacion?: SigmaVisorTramite[] | null;
 }) {
-  if (!proyectoInfoTabs(info).some((item) => item.id === tab)) return null;
+  const bloqueos = useFichaBloqueos();
+  if (!proyectoInfoTabs(info, bloqueos).some((item) => item.id === tab)) return null;
 
   if (tab === "relato") {
-    const resumen = info.resumen.trim();
-    const paragraphEnd = resumen.indexOf("\n\n");
-    const sentenceEnd = resumen.indexOf(". ", 200);
-    const splitAt = resumen.length > 600
-      ? paragraphEnd > 0 && paragraphEnd <= 500 ? paragraphEnd
-        : sentenceEnd >= 0 && sentenceEnd <= 500 ? sentenceEnd + 1
-          : resumen.lastIndexOf(" ", 420)
-      : -1;
-    const intro = splitAt > 0 ? resumen.slice(0, splitAt) : resumen;
-    const rest = splitAt > 0 ? resumen.slice(splitAt).trim() : "";
+    const { intro, resto: rest } = relatoIntro(info.resumen);
     return (
       <div className="research-story">
         <h2 className="text-lg font-semibold text-slate-900">Qué está pasando</h2>
         <p className="mt-3 whitespace-pre-wrap text-sm leading-relaxed text-slate-700">{intro}</p>
         {rest ? <StoryDisclosure text={rest} /> : null}
+        {bloqueos.relato ? <FichaNota tipo="cuenta" lugar="relato" texto="La historia sigue: el relato completo y la fuente de cada dato." /> : null}
       </div>
     );
   }
@@ -257,8 +318,10 @@ export function ProyectoInfoTabPanel({
         <h2 className="text-lg font-semibold text-slate-900">Datos</h2>
         <div className="research-data-sections space-y-8">
           {(["situacion", "programa", "cifras", "actores"] as const).map((bloque) => (
-            <BloqueList key={bloque} info={info} bloque={bloque} />
+            <BloqueList key={bloque} info={info} bloque={bloque}
+              ocultos={bloque === "cifras" ? bloqueos.cifras : bloque === "actores" ? bloqueos.actores : bloque === "programa" ? bloqueos.programa : []} />
           ))}
+          <PendientesYAnalisis info={info} bloqueos={bloqueos} />
         </div>
       </div>
     );
@@ -278,18 +341,15 @@ export function ProyectoInfoTabPanel({
             {years.map(year => <li className="research-timeline-year" key={year ?? "undated"}>
               <div className="research-timeline-marker"><span aria-hidden="true" /><strong>{year ?? "Sin fecha"}</strong></div>
               <div className="research-timeline-events">{events.filter(event => event.fecha.year === year).map(({ dato, fecha }) => <article className="research-event" key={`${dato.orden}-${dato.etiqueta}`}>
-                <p className="research-event-date">{fecha.label}</p><h3>{dato.etiqueta}</h3><p className="research-event-description">{dato.valor}</p><FuenteDisclosure dato={dato} />
+                <p className="research-event-date">{fecha.label}</p><h3>{dato.etiqueta}</h3>{dato.valor ? <><p className="research-event-description">{dato.valor}</p><FuenteDisclosure dato={dato} /></> : null}
               </article>)}</div>
             </li>)}
           </ol>
+          {bloqueos.cronologia ? <FichaNota tipo="cuenta" lugar="cronologia" texto="Qué se acordó en cada hito y el enlace al boletín o acuerdo oficial." /> : null}
         </div>
-        {tramitacion && tramitacion.length > 0 ? (
-          <div>
-            <h3 className="text-sm font-semibold text-slate-900">Tramitación del ayuntamiento</h3>
-            <div className="mt-4">
-              <TramitacionTimeline rows={tramitacion} />
-            </div>
-          </div>
+        {/* Una sola cronología: la del ayuntamiento solo si la investigación no tiene hitos. */}
+        {!rows.length && tramitacion && tramitacion.length > 0 ? (
+          <TramitacionTimeline rows={tramitacion} />
         ) : null}
       </div>
     );
@@ -306,13 +366,17 @@ export function ProyectoInfoTabPanel({
               <article className="research-news-card" key={`${dato.orden}-${dato.etiqueta}`}>
                 <div className="research-news-meta"><SectionIcon bloque="prensa" /><span>{dato.fuenteNombre || FUENTE_LABEL[dato.fuenteTipo]}</span></div>
                 {formatDay(dato.fuenteFecha) ? <p className="research-news-date">{formatDay(dato.fuenteFecha)}</p> : null}
-                <h3>{dato.etiqueta}</h3><p className="research-news-body">{dato.valor}</p>
-                <FuenteDisclosure dato={dato} />
-                {dato.fuenteUrl ? <a className="research-news-link" href={dato.fuenteUrl} target="_blank" rel="noopener noreferrer">Leer publicación <span aria-hidden="true">↗</span></a> : null}
+                <h3>{dato.etiqueta}</h3>
+                {dato.valor ? <>
+                  <p className="research-news-body">{dato.valor}</p>
+                  <FuenteDisclosure dato={dato} />
+                  {dato.fuenteUrl ? <a className="research-news-link" href={dato.fuenteUrl} target="_blank" rel="noopener noreferrer">Leer publicación <span aria-hidden="true">↗</span></a> : null}
+                </> : <p className="research-news-body ficha-noticia-oculta"><ValorOculto ancho={14} /><br /><ValorOculto ancho={11} /></p>}
               </article>
             ))}
           </div>
         ) : null}
+        {bloqueos.prensa ? <FichaNota tipo="pago" lugar="prensa" texto={bloqueos.prensa === 1 ? "La noticia completa y el enlace al original, en la ficha completa." : `Las ${bloqueos.prensa} noticias completas y el enlace al original, en la ficha completa.`} /> : null}
       </div>
       {info.hallazgos.length > 0 ? (
         <div>
@@ -326,4 +390,23 @@ export function ProyectoInfoTabPanel({
       ) : null}
     </div>
   );
+}
+
+/** «Qué falta por confirmar» y notas de análisis: solo en la ficha completa. */
+function PendientesYAnalisis({ info, bloqueos }: { info: ProyectoInfoExtra; bloqueos: FichaBloqueos }) {
+  const huecos = info.huecos?.trim();
+  if (huecos) {
+    return (
+      <section className="research-data-block">
+        <header className="research-data-heading"><SectionIcon bloque="situacion" /><h3 className="text-xs font-semibold uppercase tracking-wide text-slate-500">Qué falta por confirmar</h3></header>
+        <p className="mt-3 whitespace-pre-wrap text-sm leading-relaxed text-slate-700">{huecos}</p>
+      </section>
+    );
+  }
+  if (!bloqueos.huecos && !bloqueos.analisis) return null;
+  const etiquetas = [
+    ...(bloqueos.huecos ? ["Qué falta por confirmar"] : []),
+    ...Array.from({ length: bloqueos.analisis }, (_, index) => `Nota de análisis ${bloqueos.analisis > 1 ? index + 1 : ""}`.trim()),
+  ];
+  return <BloqueReservado tipo="analisis" titulo="Análisis" icono="situacion" etiquetas={etiquetas} />;
 }

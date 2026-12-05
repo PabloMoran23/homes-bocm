@@ -283,7 +283,7 @@ function MadridTab({
       </div>
       <p className="px-1 text-sm text-slate-600">
         La misma lectura, calle a calle, está en el{" "}
-        <Link href="/boletin" className="font-medium text-[var(--portal-accent)] hover:underline">
+        <Link href="/radar?modo=direccion" className="font-medium text-[var(--portal-accent)] hover:underline">
           boletín de tu zona
         </Link>
         .

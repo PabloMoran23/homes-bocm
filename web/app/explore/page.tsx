@@ -8,9 +8,9 @@ import { EXPLORE_FAQ } from "@/lib/seo-faq-content";
 import { withCanonical } from "@/lib/seo";
 
 export const metadata: Metadata = withCanonical("/explore", {
-  title: "Mapa de urbanismo Madrid: licencias y planes",
+  title: "Mapa de urbanismo: proyectos, planes y licencias",
   description:
-    "Mapa de licencias de obra, planeamiento y proyectos urbanísticos en Madrid capital.",
+    "Entérate el primero de lo que se mueve a tu alrededor: proyectos urbanísticos, planeamiento y licencias de obra en el mapa, con su fase y su fuente oficial.",
 });
 
 export default function ExplorePage() {

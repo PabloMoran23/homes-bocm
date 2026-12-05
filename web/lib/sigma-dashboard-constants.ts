@@ -7,6 +7,5 @@ export const SIGMA_DASHBOARD_PRIMARY_AXES = [
 ];
 
 export const SIGMA_DASHBOARD_NOTA =
-  "Cada proyecto urbanístico se enriquece con la ficha pública del Ayuntamiento de Madrid (promotor, distrito, objeto del plan, tramitación, superficie…). " +
-  "Sobre ese texto aplicamos una clasificación automática en cuatro ejes —categoría, tipo de obra, instrumento y escala— para comparar proyectos de forma homogénea. " +
-  "La fase que muestra el registro municipal puede diferir ligeramente de la fase normalizada del clasificador.";
+  "Cada proyecto urbanístico se clasifica en cuatro ejes —categoría, tipo de obra, instrumento y escala— para comparar proyectos de forma homogénea. " +
+  "La fase que muestra el registro municipal puede diferir ligeramente de la fase que usamos para comparar.";
