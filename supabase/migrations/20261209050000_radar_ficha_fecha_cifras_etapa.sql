@@ -7,8 +7,14 @@
 -- BASE: definiciones VIGENTES EN PROD el 2026-12-05 (pg_get_functiondef):
 --   homes.radar_plan_calcular  md5 104602c833bf93655716747e7b5fc1f1 (incluye radar_ubicacion_precisa)
 --   homes.radar_detalle        md5 bf9b76a6deeafbd1152321ad1d3d03b8
--- Requiere aplicadas antes: 20261209010000_radar_ubicacion_exacta.sql (PR #1219) y la migración de la
--- sesión de ubicación que crea homes.radar_punto_generico (lat, lng).
+-- Requiere aplicadas antes (rama fix/ubicacion-exacta-evidencia, PR #1219), en este orden:
+--   20261209010000_radar_ubicacion_exacta.sql (ya en prod)
+--   20261209021000_radar_cola_ubicacion.sql
+--   20261209031000_radar_punto_generico.sql (crea y llena homes.radar_punto_generico; no encola)
+-- No ejecutar homes.radar_punto_generico_encolar(): lo cubre el recálculo.
+-- Aplicar esta migración y lanzar el recálculo seguidos: lo que encole una carga real entre medias lo
+-- recalcula el cron con las reglas nuevas frente a su radar_estado antiguo, y sus avisos mezclarían el
+-- cambio real con el de reglas.
 --
 -- Cambios sobre esa base, y solo estos:
 --   1. Fecha del hito = fecha del HECHO, no la del documento que lo cita (fuente_fecha):
