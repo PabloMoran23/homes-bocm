@@ -29,9 +29,12 @@
 --   3. radar_detalle: cada dato de la investigación lleva fechaHecho (la web ordena la cronología por ella).
 --   5. Etapa = la del último trámite por fecha del hecho (radar_tramite_de, radar_tramite_etapa,
 --      radar_etapa_tramite, radar_tramite_prioridad, radar_plan_etapa; sesión de etapa, rama etapa-sql
---      b5b34f1c). Sustituye al CASE sobre el rótulo del hito; respaldo: fase_normalizada. Informe: sesiones/etapa.md
+--      0518f5e0; mismas filas candidatas y exclusiones que el hito). Sustituye al CASE sobre el rótulo del hito; respaldo: fase_normalizada. Informe: sesiones/etapa.md
 --
 -- Después: un único recálculo por lotes con db/radar_ficha_backfill.py (no regenera avisos).
+
+-- Por si alguna base de pruebas tiene la versión de 2 argumentos (nunca aplicada en prod).
+DROP FUNCTION IF EXISTS homes.radar_fecha_hecho(text, date);
 
 -- Fecha del hecho narrado en un dato de investigación.
 --  p_valor: texto del dato; p_fuente: fuente_fecha (fecha del DOCUMENTO); p_etiqueta: rótulo del dato;
@@ -340,7 +343,8 @@ DECLARE
     'evaluacion ambiental|informe ambiental|declaracion ambiental|documento de alcance|impacto ambiental|\yiate\y',
     'inicio del procedimiento|incoacion|formulacion|encargo de redaccion|redaccion del'];
   neg constant text := '(continuacion|continuar|hacia la|pendiente|propuesta|para (su |la )?|a efectos de|previ[ao] a|en fase de|solicitud de|remision|sin efecto|anulad|suspendid|caducad|desistimiento|archivo|no acredita|no consta|sin que conste|no se ha|no ha sido|todavia no|aun no|ni la)';
-  fiscal constant text := 'ordenanza fiscal|\ytasas?\y|precio publico|(suplementos?|modificacion(es)?|creditos? extraordinarios?) de credito|presupuest';
+  -- Fiscal, presupuestario y dominio público (concesiones, pliegos): no son trámites urbanísticos (Granada, Ronda).
+  fiscal constant text := 'concesion (administrativa|demanial)|uso privativo|\ypliegos?\y|ordenanza fiscal|\ytasas?\y|precio publico|(suplementos?|modificacion(es)?|creditos? extraordinarios?) de credito|presupuest';
   t text;
   i int;
 BEGIN
@@ -372,6 +376,11 @@ PARALLEL SAFE
 SET search_path = pg_catalog
 AS $$
   SELECT CASE
+    -- Instrumentos que no son urbanísticos: ordenanzas fiscales o reguladoras, prestaciones
+    -- patrimoniales, actividades (calificación ambiental, licencia de actividad), concesiones y
+    -- presupuestos. Sin etapa por trámite (Lepe, El Ejido, Carmona).
+    WHEN i ~ 'ordenanza (fiscal|reguladora)|prestacion patrimonial|calificacion ambiental|licencia (de |municipal de )?(actividad|apertura)|actividad clasificada|suplementos? de credito|presupuest|concesion (administrativa|demanial)|uso privativo'
+      THEN NULL
     -- Una ficha que ES un proyecto de urbanización no queda por debajo de Urbanización (El Ejido).
     WHEN e IN ('Aprobado', 'En tramitación', 'Gestión') AND i ~ '^\s*(proyecto de urbanizacion|projecte d.urbanitzacio)'
       THEN 'Urbanización'
@@ -440,7 +449,25 @@ cand AS (
     d.orden
   FROM inv i
   JOIN homes.proyecto_dato_extra d ON d.investigacion_id = i.inv_id
-  WHERE d.publicable AND d.bloque IN ('cronologia', 'situacion')
+  LEFT JOIN homes.proyecto pp ON pp.id = i.proyecto_id
+  WHERE d.publicable
+    -- Mismas filas candidatas que hito_valido (20261209050000): una ficha sin hito válido no
+    -- puede tener etapa por trámite. Cronología siempre; situación solo si su rótulo es un
+    -- trámite o su valor narra un trámite con fecha completa.
+    AND (d.bloque = 'cronologia'
+      OR (d.bloque = 'situacion' AND d.etiqueta ~* 'aprob|aprov|public|informaci|licenc|adjudic|inicio|recepci|reparcel|urbaniz|exposici')
+      OR (d.bloque = 'situacion'
+          AND d.valor ~* 'aprob|aprov|public|informaci|licenc|adjudic|inicio de (las )?obras|recepci|reparcel|exposici|entrada en vigor|alegaci|sometid'
+          AND d.valor ~* '\m\d{1,2} d[e''] ?(enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|setiembre|octubre|noviembre|diciembre|gener|febrer|març|maig|juny|juliol|agost|setembre|novembre|desembre|xaneiro|febreiro|maio|xuño|xullo|setembro|outubro|novembro|decembro)'))
+    -- Mismos filtros de exclusión que hito_valido (20261209050000), para que etapa e hito salgan
+    -- de las mismas filas: sin rótulos de contexto ni previsiones…
+    AND d.etiqueta !~* 'estado actual|situaci[oó]n actual|revisi[oó]n de la p[aá]gina|consulta (de|en|a)|fuente|documento|previsi|previst|prev[eé]'
+    -- …sin prensa ni webs que no narren un trámite u obra…
+    AND NOT (d.fuente_tipo IN ('prensa', 'web')
+      AND d.etiqueta !~* 'aprob|aprov|public|informaci|licenc|licitaci|adjudic|inicio|obras|demoli|recepci|reparcel|exposici')
+    -- …y sin trámites del plan general padre en un ámbito que no es el plan general.
+    AND NOT (concat_ws(' ', d.etiqueta, d.valor) ~* 'revisi[oó]n (del|de las) (pgou|pgmo|plan general|normas)'
+      AND concat_ws(' ', pp.denominacion, pp.bocm_title) !~* 'revisi[oó]n (del|de las) (pgou|pgmo|plan general|normas)|plan general|pgou|pgmo|normas subsidiarias')
   UNION ALL
   -- Trámites del extractor (boletín, visor municipal).
   SELECT x.proyecto_id, homes.radar_tramite_de(x.tramite, NULL), homes.radar_fecha(x.fecha), 1, 0, x.orden
