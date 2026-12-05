@@ -62,13 +62,19 @@ export function hayBloqueosDePago(b: FichaBloqueos | null | undefined): boolean 
 export function relatoIntro(resumen: string): { intro: string; resto: string } {
   const text = resumen.trim();
   if (text.length <= 600) return { intro: text, resto: "" };
+  // Se corta en un párrafo o en una frase completa; solo si no hay ninguna
+  // a mano, en una palabra y con «…», nunca a mitad de frase sin avisar.
   const paragraphEnd = text.indexOf("\n\n");
-  const sentenceEnd = text.indexOf(". ", 200);
-  const splitAt = paragraphEnd > 0 && paragraphEnd <= 500 ? paragraphEnd
-    : sentenceEnd >= 0 && sentenceEnd <= 500 ? sentenceEnd + 1
-      : text.lastIndexOf(" ", 420);
-  if (splitAt <= 0) return { intro: text, resto: "" };
-  return { intro: text.slice(0, splitAt).trim(), resto: text.slice(splitAt).trim() };
+  if (paragraphEnd >= 120 && paragraphEnd <= 520) {
+    return { intro: text.slice(0, paragraphEnd).trim(), resto: text.slice(paragraphEnd).trim() };
+  }
+  const head = text.slice(0, 521);
+  let sentenceEnd = -1;
+  for (const m of head.matchAll(/[.!?…»)](?=\s)/g)) if (m.index >= 60) sentenceEnd = m.index + 1;
+  if (sentenceEnd > 0) return { intro: text.slice(0, sentenceEnd).trim(), resto: text.slice(sentenceEnd).trim() };
+  const wordEnd = text.lastIndexOf(" ", 420);
+  if (wordEnd <= 0) return { intro: text, resto: "" };
+  return { intro: `${text.slice(0, wordEnd).trim().replace(/[,;:]$/, "")}…`, resto: text.slice(wordEnd).trim() };
 }
 
 const CHIP_CLAVES = ["num_viviendas", "sup_total_m2", "promotor"] as const;

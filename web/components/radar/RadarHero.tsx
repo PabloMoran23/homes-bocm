@@ -62,7 +62,9 @@ function Contador({valor: exacto}: {valor: number}) {
     let frame = 0;
     const paso = (ahora: number) => {
       const t = Math.min(1, (ahora - inicio) / duracion);
-      setVisto(Math.round(valor * (1 - Math.pow(1 - t, 3))));
+      // También mientras sube, en centenas: nunca se ve una cifra exacta con «+».
+      const actual = valor * (1 - Math.pow(1 - t, 3));
+      setVisto(t >= 1 ? valor : valor >= 1000 ? Math.floor(actual / 100) * 100 : Math.round(actual));
       if (t < 1) frame = requestAnimationFrame(paso);
     };
     frame = requestAnimationFrame(paso);

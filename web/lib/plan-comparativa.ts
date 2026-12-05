@@ -15,10 +15,12 @@ function porPlan(fn: (plan: RadarPlan) => Celda): Record<RadarPlanId, Celda> {
 
 const fichaCompleta = (plan: RadarPlan): Celda => plan.fullCards ? true : `${FICHA_DESBLOQUEOS_MES} fichas al mes`;
 
+/** Todos los planes ven toda España; cambia dónde las tarjetas salen completas. */
 function territorio(plan: RadarPlan): string {
-  if (plan.zone.type === 'municipio') return `Hasta ${plan.zone.max} municipios`;
-  if (plan.zone.type === 'provincia') return `Hasta ${plan.zone.max} provincias`;
-  return plan.fullCards ? 'Toda España' : 'Toda España, tarjetas resumidas';
+  if (!plan.fullCards) return 'Toda España, tarjetas resumidas';
+  if (plan.zone.type === 'municipio') return `Toda España; completas en tus ${plan.zone.max} municipios`;
+  if (plan.zone.type === 'provincia') return `Toda España; completas en tus ${plan.zone.max} provincias`;
+  return 'Toda España, tarjetas completas';
 }
 
 function avisosZona(plan: RadarPlan): Celda {
@@ -61,7 +63,7 @@ export function comparativaPlanes(): GrupoComparativa[] {
     {
       titulo: 'Radar',
       filas: [
-        {etiqueta: 'Territorio', valores: porPlan(territorio)},
+        {etiqueta: 'Territorio', detalle: 'Dónde ves tarjetas completas', valores: porPlan(territorio)},
         {etiqueta: 'Filtros', valores: porPlan(plan => plan.advancedFilters ? 'Todos: promotor, viviendas, superficie, fase…' : 'Básicos: uso e instrumento')},
         {etiqueta: 'Búsquedas guardadas', valores: porPlan(plan => n(plan.maxSearches))},
         {etiqueta: 'Comparador de proyectos', valores: porPlan(plan => plan.compare)},
