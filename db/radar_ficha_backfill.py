@@ -19,14 +19,14 @@ ganan fecha), «avance de etapa» o «nueva operación» (asuntos cuya principal
 Por eso cada lote fija radar_estado, sin generar eventos, solo para el «grupo» del lote: sus
 ids y las fichas de su mismo asunto.
 
-Cola: radar_plan_actualizar(false) vacía la cola ENTERA por diseño. Para no tragarse cambios
-reales de otros proyectos encolados por una carga mientras corre el lote:
-  - antes, se anota qué hay en la cola (bf_previa);
-  - del grupo, solo se silencian las fichas que NO estaban ya en la cola (las que sí estaban
-    tienen un cambio real pendiente y deben pasar por radar_eventos);
-  - después, se vuelve a encolar todo lo recalculado que no sea grupo silenciado: proyectos
-    ajenos y pendientes reales. El cron de las :41 los recalcula (idempotente) y genera sus
-    avisos con radar_eventos, como si el lote no hubiera pasado.
+Cola: radar_plan_actualizar(false) vacía la cola ENTERA por diseño, así que el lote procesa
+también lo que hayan encolado cargas reales. Eso es lo mismo que haría el cron, siempre que
+esos proyectos conserven su radar_estado: radar_indice_sincronizar llama a radar_eventos con
+las fichas que cambian y genera sus avisos auténticos en el propio lote. Por eso:
+  - antes se anota qué hay en la cola (bf_previa);
+  - del grupo solo se silencian las fichas que NO estaban ya en la cola (las que sí estaban
+    tienen un cambio real pendiente y pasan por radar_eventos como cualquier otra);
+  - los proyectos ajenos no se tocan: sus avisos salen en el lote, sin volver a encolarlos.
 Ventana residual: un proyecto del grupo encolado entre la foto de la cola y el DELETE de
 radar_plan_actualizar (milisegundos) quedaría silenciado.
 
@@ -74,7 +74,8 @@ SELECT (SELECT max(id) FROM f) AS ultimo,
 LOTE = [
     # Foto de la cola antes del lote (cambios reales pendientes, propios o ajenos).
     "CREATE TEMP TABLE bf_previa ON COMMIT DROP AS SELECT DISTINCT proyecto_id FROM homes.radar_cola",
-    "INSERT INTO homes.radar_cola (proyecto_id) SELECT unnest(%(ids)s::text[])",
+    # Sin índice único en proyecto_id hoy (la PK es id desde 20261204020000); ON CONFLICT por si vuelve.
+    "INSERT INTO homes.radar_cola (proyecto_id) SELECT unnest(%(ids)s::text[]) ON CONFLICT DO NOTHING",
     # radar_plan_actualizar vacía la cola entera y recalcula esos proyectos y los de su asunto.
     "CREATE TEMP TABLE bf_recalc ON COMMIT DROP AS SELECT unnest(homes.radar_plan_actualizar(false)) AS id",
     # Grupo del lote: sus ids y las fichas de su mismo asunto, sin cambios reales pendientes.
@@ -100,15 +101,8 @@ LOTE = [
     WHERE (s.etapa, s.hito, s.hito_fecha, s.viviendas, s.superficie_m2, s.tiene_promotor)
       IS DISTINCT FROM (EXCLUDED.etapa, EXCLUDED.hito, EXCLUDED.hito_fecha, EXCLUDED.viviendas, EXCLUDED.superficie_m2, EXCLUDED.tiene_promotor)
     """,
-    # Devolver a la cola lo que no es grupo silenciado (ajenos y pendientes reales): el cron
-    # los recalcula y genera sus avisos. Más lo que hubiera en la foto y ya no esté.
-    """
-    INSERT INTO homes.radar_cola (proyecto_id)
-    SELECT id FROM bf_recalc WHERE id NOT IN (SELECT id FROM bf_grupo)
-    UNION
-    SELECT proyecto_id FROM bf_previa
-    """,
     "SELECT homes.radar_etiquetar(ARRAY(SELECT id FROM bf_recalc))",
+    # Sincroniza el índice y llama a radar_eventos con las fichas que cambian (avisos reales de ajenos y pendientes).
     "SELECT homes.radar_indice_sincronizar(ARRAY(SELECT id FROM bf_recalc), '{}'::text[])",
 ]
 
