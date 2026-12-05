@@ -122,6 +122,11 @@ def context(project, *, explorer=False):
             'asuntos_existentes': _asuntos(cur, row.get('municipio')),
         }
         if explorer:
+            cur.execute("SELECT to_regclass('homes.anuncio_explorer_revision') AS revisiones")
+            if cur.fetchone()['revisiones']:
+                cur.execute('''SELECT anuncio_id, resultado FROM homes.anuncio_explorer_revision
+                    WHERE proyecto_id=%s ORDER BY anuncio_id''', (project,))
+                result['anuncios_vinculados'] = [dict(announcement) for announcement in cur.fetchall()]
             cur.execute('''SELECT i.id, i.estado, i.tipo_entrada, i.resumen, i.huecos, i.payload
                 FROM homes.proyecto_investigacion_actual a
                 JOIN homes.proyecto_investigacion i ON i.id=a.investigacion_id WHERE a.proyecto_id=%s''', (project,))

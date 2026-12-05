@@ -1,6 +1,7 @@
 # Explorer de Cursor · investigación viva
 
-En cada ejecución, investiga como máximo una entrada de la cola de Supabase. Mantén el
+En cada ejecución, investiga como máximo un proyecto, y al terminar comprueba una vez la cola
+corta de anuncios de la sección 7. Mantén el
 horario configurado en la automatización. Trabaja sobre el checkout actualizado de `main`
 con la migración `20261209110000_cursor_explorer_live` aplicada. Si falta la migración,
 el helper o `SUPABASE_DB_URL`/`DATABASE_URL`, informa `error`, `guardadas=0` y termina.
@@ -15,7 +16,7 @@ python3 db/research_explorer.py claim --owner "$OWNER" --ttl 600
 ```
 
 Si `resultado` es `sin_trabajo`, `ocupado` o `sin_cambios_en_fuentes`, informa ese resultado,
-`guardadas=0` y termina. Si es `reservado`, conserva `proyecto_id` como ID, `token` como TOKEN
+`guardadas=0` y pasa a la sección 7. Si es `reservado`, conserva `proyecto_id` como ID, `token` como TOKEN
 y `source_hash` como SOURCE_HASH. `tipo` distingue `alta` y `actualizacion`. `motivos` indica
 qué fuentes dispararon la revisión. Investiga solo esa entrada.
 
@@ -79,7 +80,7 @@ El proyecto queda disponible para reintento tras 24 horas. Si se completó la re
 python3 db/research_explorer.py unchanged --project "$ID" --owner "$OWNER" --token "$TOKEN" --source-hash "$SOURCE_HASH"
 ```
 
-Termina con `guardadas=0` solo cuando el helper confirme ese resultado.
+Informa `guardadas=0` cuando el helper confirme ese resultado y pasa a la sección 7.
 
 En cada fila de cronología o situación con un hito confirmado, registra `hecho_fecha` en
 `YYYY-MM-DD` si consta el día exacto. Escríbelo también en `valor` («el 7 de julio de 2020»).
@@ -260,4 +261,42 @@ para errores transitorios. Si el error persiste, aplaza el caso con `defer` y de
 el resultado. Si las fuentes cambiaron, usa `release` para que se pueda reservar en el siguiente turno.
 Después del resultado puedes consultar `python3 db/research_explorer.py stats` para mostrar
 `guardadas_7d` y `pendientes`. Si ese recuento falla, informa el error sin cambiar el resultado
-confirmado del guardado. No lances otra investigación.
+confirmado del guardado. No reserves otro proyecto. Pasa a la sección 7 cuando ya no tengas
+una reserva activa de proyecto y queden al menos cinco minutos para terminar.
+
+7. Revisar un anuncio nuevo del Radar
+
+Esta revisión es adicional y breve. Usa la cola de anuncios una sola vez en esta ejecución.
+Supabase aplica un cupo propio de cuatro reservas diarias en horario de Madrid. Si la migración
+`20261209120000_cursor_explorer_anuncios` no está disponible, informa el fallo de anuncios
+sin alterar el resultado del proyecto.
+
+```bash
+python3 db/research_explorer_anuncios.py claim
+```
+
+Si el resultado no es `anuncio_reservado`, devuelve ese estado y termina. Si se reserva,
+conserva `anuncio_id` como ANUNCIO, `token` como TOKEN y `source_hash` como SOURCE_HASH.
+Durante un máximo de cinco minutos, consulta la fuente oficial y busca la fecha de publicación si
+está vacía, la fecha exacta de fin de plazo cuando corresponda y cualquier hecho nuevo que afecte
+al `proyecto_id` devuelto. Las fechas `fecha_publicacion`, `fecha_fin` y `hecho_fecha` usan
+`YYYY-MM-DD`. Distingue la fecha del acuerdo, la de publicación y la de cierre del trámite.
+Guarda solo fechas textualmente acreditadas. Si solo consta una duración como «20 días hábiles»,
+transcríbela en `nota` y deja `fecha_fin` vacía. No uses la fecha de retirada del tablón como plazo.
+
+Para un hito confirmado de un proyecto, `hito` describe el hecho, `hecho_fecha` puede quedar sin
+valor si no consta, y `fuente_url` y `extracto` documentan el vínculo y lo ocurrido. El helper
+comprueba que el número de expediente corresponde a un único proyecto del municipio. Si no hay
+coincidencia exacta o el documento pertenece a otra unidad, no escribas `hito` para el proyecto.
+Para registrar dos fechas en una revisión, usa una fuente y un extracto que acrediten ambas.
+Si la página oficial carga y no hay información nueva, explica en `nota` qué se pudo comprobar.
+Ante un fallo temporal de acceso, informa el fallo y deja caducar la reserva para reintentar otro día.
+
+Guarda un JSON con los campos que procedan, por ejemplo `fecha_fin`, `fuente_url`, `extracto` y `nota`.
+
+```bash
+python3 db/research_explorer_anuncios.py save --anuncio "$ANUNCIO" --token "$TOKEN" --source-hash "$SOURCE_HASH" --file anuncio.json
+```
+
+Informa el resultado del anuncio por separado del recuento `guardadas` de proyectos. Indica
+`anuncio_id`, `fechas_anadidas` y el `proyecto_id` vinculado cuando el helper los confirme.
