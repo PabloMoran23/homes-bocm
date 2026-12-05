@@ -95,6 +95,22 @@ python3 db/research_explorer.py stats
 SELECT * FROM homes.cursor_explorer_guardados_diarios ORDER BY dia DESC;
 ```
 
+## Anuncios nuevos del Radar
+
+La migración `20261209120000_cursor_explorer_anuncios` añade una comprobación al final
+de la ejecución de proyectos, con hasta cuatro reservas de anuncios al día en horario de Madrid.
+Entran anuncios vigentes dados de alta desde la activación cuando aparecen en el Radar y les
+falta una fecha de publicación, hay señales de un plazo por comprobar o coinciden con un
+expediente de un municipio. El descubrimiento mira las altas de los últimos siete días y la
+cola conserva los casos ya descubiertos. El histórico previo queda fuera.
+
+La revisión guarda URL oficial y extracto, y completa las fechas acreditadas en `homes.anuncio`
+para que las recoja Radar. Un hito confirmado de un único expediente en el mismo municipio
+aparece en el contexto de la siguiente investigación de ese proyecto. Los anuncios tienen su
+propio recuento en `homes.cursor_explorer_anuncios_diarios` y en
+`python3 db/research_explorer_anuncios.py stats`. Los casos sin fecha acreditada conservan su nota.
+Al activar esta migración, usa el prompt vigente de `main` sin modificar el horario de Explorer.
+
 ## Migraciones y preservación
 
 Se aplicó `20261017140000_regional_research.sql` para la prueba territorial inicial; la migración

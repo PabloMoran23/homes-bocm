@@ -10,6 +10,7 @@ from unittest.mock import patch
 import psycopg2
 import research_asunto as r
 import research_explorer as explorer
+import research_explorer_anuncios as announcements
 
 ROOT=Path(__file__).resolve().parents[1]
 URL='https://oficial.example/plan-1'
@@ -44,7 +45,7 @@ class RegionalTest(unittest.TestCase):
               num_viviendas_max int,metric_num_viviendas_max int,bocm_num_viviendas_max int,
               sup_total_m2 float,metric_sup_total_m2 float,bocm_sup_total_m2 float,updated_at timestamptz,
               inserted_at timestamptz DEFAULT now(),exp_numero_original text,tipo_figura text,tipo_legal text,
-              fase text,fase_normalizada text,fecha_aprob text,
+              fase text,fase_normalizada text,fecha_aprob text,municipio_slug text,bocm_procedimiento_expediente text,
               infopublica_inicio text,infopublica_fin text,organo_tramitador text,enlace text,visor_url text,
               bocm_pub_date date,bocm_title text,bocm_pdf_url text,bocm_fecha_acuerdo text,bocm_promotor text,
               sup_edificable_m2 float,metric_sup_edificable_m2 float,bocm_sup_edificable_m2 float)''')
@@ -56,13 +57,16 @@ class RegionalTest(unittest.TestCase):
             c.execute((ROOT/'supabase/migrations/20261018190000_researched_project_titles.sql').read_text())
             c.execute((ROOT/'supabase/migrations/20250602140000_proyecto_hijas.sql').read_text())
             c.execute((ROOT/'supabase/migrations/20261209110000_cursor_explorer_live.sql').read_text())
+            c.execute((ROOT/'supabase/migrations/20261126120000_anuncio.sql').read_text())
+            c.execute("CREATE TABLE homes.radar_anuncio (id text PRIMARY KEY, fecha_fin date, hito_fecha date)")
+            c.execute((ROOT/'supabase/migrations/20261209120000_cursor_explorer_anuncios.sql').read_text())
 
     @classmethod
     def tearDownClass(cls):cls.conn.close();cls.env.stop()
 
     def setUp(self):
         with self.conn,self.conn.cursor() as c:
-            c.execute('TRUNCATE homes.proyecto CASCADE; TRUNCATE homes.asunto CASCADE; TRUNCATE public.homes_analytics_events')
+            c.execute('TRUNCATE homes.anuncio,homes.radar_anuncio CASCADE; TRUNCATE homes.proyecto CASCADE; TRUNCATE homes.asunto CASCADE; TRUNCATE public.homes_analytics_events')
             c.execute("INSERT INTO homes.proyecto(id,denominacion,municipio) VALUES ('p1','Plano 1','Municipio'),('p2','Plano 2','Municipio')")
 
     def sql(self,s,args=()):
@@ -72,6 +76,54 @@ class RegionalTest(unittest.TestCase):
 
     def save(self,data=None,**kw):
         return r.save(data or payload(),request_id=kw.pop('request_id',str(uuid.uuid4())),unleased_test=True,**kw)
+
+    def test_announcement_dates_are_attributed_preserved_and_queue_the_matching_project(self):
+        self.sql("UPDATE homes.proyecto SET municipio_slug='municipio', exp_numero_original='EXP-1' WHERE id='p1'")
+        self.sql("DELETE FROM homes.proyecto_explorer_pendiente")
+        before = r.context('p1', explorer=True)['source_hash']
+        self.sql('''INSERT INTO homes.anuncio(id,municipio_slug,fuente,titulo,expediente,fecha_publicacion,first_seen_at)
+            VALUES ('nuevo','municipio','gestiona','Exposición pública','EXP-1',DATE '2026-02-01',now()),
+                   ('historico','municipio','gestiona','Exposición pública','EXP-1',NULL,now()-interval '10 days'),
+                   ('no-radar','municipio','gestiona','Exposición pública','EXP-1',NULL,now()),
+                   ('sin-plazo','municipio','gestiona','Anuncio informativo',NULL,DATE '2026-02-01',now())''')
+        self.sql("""INSERT INTO homes.anuncio(id,municipio_slug,fuente,titulo,explorer_seguimiento)
+                 VALUES ('preactivacion','municipio','gestiona','Exposición pública',false)""")
+        self.sql("INSERT INTO homes.radar_anuncio(id) VALUES ('anu-nuevo'),('anu-historico'),('anu-sin-plazo'),('anu-preactivacion')")
+        item = announcements.claim()
+        self.assertEqual((item['anuncio_id'], item['proyecto_id']), ('nuevo', 'p1'))
+        data = {'fecha_fin': '2026-02-21', 'hecho_fecha': '2026-01-30', 'hito': 'Abierta la exposición pública',
+                'fuente_url': URL, 'extracto': 'El plazo finaliza el 21 de febrero de 2026'}
+        args = (item['anuncio_id'], item['token'], item['source_hash'], data)
+        result = announcements.save(*args)
+        self.assertEqual(result['fechas_anadidas'], 1)
+        self.assertEqual(announcements.save(*args), result)
+        self.assertEqual(announcements.claim()['resultado'], 'sin_anuncios')
+        self.assertEqual(announcements.stats()['dias_con_revisiones'][0]['revisados'], 1)
+        self.assertEqual(self.sql("SELECT fecha_fin::text FROM homes.radar_anuncio WHERE id='anu-nuevo'"), [('2026-02-21',)])
+        self.sql("UPDATE homes.anuncio SET fecha_fin=NULL,last_seen_at=now() WHERE id='nuevo'")
+        self.assertEqual(self.sql("SELECT fecha_fin::text FROM homes.anuncio WHERE id='nuevo'"), [('2026-02-21',)])
+        context = r.context('p1', explorer=True)
+        self.assertNotEqual(context['source_hash'], before)
+        self.assertEqual(context['anuncios_vinculados'][0]['resultado']['hecho_fecha'], '2026-01-30')
+        self.assertEqual(explorer.claim('cursor:explorer:test')['motivos'], ['anuncios_radar'])
+
+    def test_announcement_quota_and_stale_or_ambiguous_evidence(self):
+        self.sql("UPDATE homes.proyecto SET municipio_slug='municipio', exp_numero_original='EXP-1'")
+        self.sql('''INSERT INTO homes.anuncio(id,municipio_slug,fuente,titulo,expediente)
+            SELECT g::text,'municipio','gestiona','Exposición pública','EXP-1' FROM generate_series(1,5) g''')
+        self.sql("INSERT INTO homes.radar_anuncio(id) SELECT 'anu-'||g FROM generate_series(1,5) g")
+        first = announcements.claim()
+        self.assertEqual(announcements.claim()['resultado'], 'anuncios_ocupado')
+        self.assertIsNone(first['proyecto_id'])
+        self.sql("UPDATE homes.anuncio SET titulo='Nueva publicación' WHERE id=%s", (first['anuncio_id'],))
+        with self.assertRaisesRegex(ValueError, 'anuncio cambiado'):
+            announcements.save(first['anuncio_id'], first['token'], first['source_hash'], {'nota': 'Consultado'})
+        self.sql("UPDATE homes.anuncio_explorer_revision SET vence_at=now() WHERE anuncio_id=%s", (first['anuncio_id'],))
+        for _ in range(3):
+            item = announcements.claim()
+            announcements.save(item['anuncio_id'], item['token'], item['source_hash'], {'nota': 'Consultado'})
+        self.assertEqual(announcements.claim()['resultado'], 'cupo_anuncios')
+        self.assertEqual(announcements.stats()['pendientes'], 2)
 
     def test_explorer_claim_skips_retry_delay(self):
         from research_lease import maintain
@@ -267,7 +319,7 @@ class RegionalMigrationTest(unittest.TestCase):
                       num_viviendas_max int,metric_num_viviendas_max int,bocm_num_viviendas_max int,
                       sup_total_m2 float,metric_sup_total_m2 float,bocm_sup_total_m2 float,updated_at timestamptz,
               inserted_at timestamptz DEFAULT now(),exp_numero_original text,tipo_figura text,tipo_legal text,
-              fase text,fase_normalizada text,fecha_aprob text,
+              fase text,fase_normalizada text,fecha_aprob text,municipio_slug text,bocm_procedimiento_expediente text,
               infopublica_inicio text,infopublica_fin text,organo_tramitador text,enlace text,visor_url text,
               bocm_pub_date date,bocm_title text,bocm_pdf_url text,bocm_fecha_acuerdo text,bocm_promotor text,
               sup_edificable_m2 float,metric_sup_edificable_m2 float,bocm_sup_edificable_m2 float)''')

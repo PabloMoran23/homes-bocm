@@ -12,7 +12,7 @@ from psycopg2.extras import RealDictCursor
 import research_asunto as regional
 from research_lease import connection, maintain
 
-MOTIVOS = {1: 'ficha', 2: 'documentos', 4: 'tramites', 8: 'publicaciones'}
+MOTIVOS = {1: 'ficha', 2: 'documentos', 4: 'tramites', 8: 'publicaciones', 16: 'anuncios_radar'}
 TRAMITES = {
     'anulacion', 'licencia_obra', 'obras_urb', 'proy_urb', 'gestion',
     'ap_definitiva', 'ap_provisional', 'ap_inicial', 'ambiental', 'inicio', 'ap_en_curso',
