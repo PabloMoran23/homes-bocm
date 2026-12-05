@@ -109,9 +109,10 @@ def validate_facts(data):
 
 def stats():
     with connection() as conn, conn.cursor(cursor_factory=RealDictCursor) as cur:
-        cur.execute('''SELECT count(*) AS guardadas_7d, count(DISTINCT proyecto_id) AS proyectos_7d,
-          max(investigado_at) AS ultimo_guardado_7d FROM homes.proyecto_investigacion
-          WHERE payload->'cursor_explorer'->>'version' = '1' AND investigado_at >= now() - interval '7 days' ''')
+        cur.execute('''SELECT count(*) AS guardadas_7d, count(DISTINCT i.proyecto_id) AS proyectos_7d,
+          max(i.investigado_at) AS ultimo_guardado_7d FROM homes.proyecto_explorer_guardado g
+          JOIN homes.proyecto_investigacion i ON i.id=g.investigacion_id
+          WHERE i.investigado_at >= now() - interval '7 days' ''')
         result = dict(cur.fetchone())
         cur.execute('''SELECT count(*) AS pendientes, min(pendiente_desde) AS pendiente_mas_antiguo
           FROM homes.proyecto_explorer_pendiente WHERE pendiente_desde IS NOT NULL''')
