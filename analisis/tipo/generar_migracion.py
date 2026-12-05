@@ -199,3 +199,35 @@ REVOKE ALL ON FUNCTION homes.radar_buscar(jsonb) FROM PUBLIC, anon, authenticate
 out = '\n'.join([CABECERA, 'BEGIN;', TABLA, reglas.sql(), TIPIFICAR, etiquetar, '', sinc, '', buscar, PIE, 'COMMIT;', ''])
 open(SALIDA, 'w').write(out)
 print(SALIDA, len(out.splitlines()), 'líneas')
+
+
+# ================================================================ 2.ª migración: avisos de todos los tipos
+# radar_eventos generaba eventos solo para es_urbanismo. Con el tipo de registro, cada búsqueda guardada
+# decide qué tipos avisan (radarMatchingIds aplica sus filtros), así que el evento debe existir para
+# todo expediente principal. Antes hay que fijar radar_estado de los que no lo tenían, sin avisar
+# (analisis/tipo/sembrar_estado.py por tandas; aquí se repite para el resto, que será casi nada).
+SALIDA2 = os.path.join(MIG, '20261209070000_radar_avisos_por_tipo.sql')
+eventos = funcion('20261126210000_radar_incremental.sql', 'homes.radar_eventos')
+eventos = cambiar(eventos, "    FROM homes.radar_ficha WHERE es_urbanismo AND clase = 'operacion' AND principal;",
+                  "    FROM homes.radar_ficha WHERE clase = 'operacion' AND principal;")
+eventos = cambiar(eventos, "  WHERE id = ANY (p_ids) AND es_urbanismo AND clase = 'operacion' AND principal;",
+                  "  WHERE id = ANY (p_ids) AND clase = 'operacion' AND principal;")
+SIEMBRA = """
+-- Estado inicial, sin eventos, de los expedientes que aún no lo tienen (antes solo se seguían los
+-- es_urbanismo). Lo normal es que analisis/tipo/sembrar_estado.py ya lo haya hecho por tandas.
+INSERT INTO homes.radar_estado (proyecto_id, reglas, etapa, hito, hito_fecha, viviendas, superficie_m2, tiene_promotor)
+SELECT f.id, f.reglas, f.etapa, f.hito, f.hito_fecha, f.viviendas, GREATEST(f.superficie_m2, f.edificabilidad_m2), f.tiene_promotor
+FROM homes.radar_indice i
+JOIN homes.radar_ficha f ON f.id = i.id
+WHERE i.expediente AND NOT EXISTS (SELECT 1 FROM homes.radar_estado s WHERE s.proyecto_id = i.id)
+ON CONFLICT (proyecto_id) DO NOTHING;
+"""
+out2 = '\n'.join([
+    "-- Radar: avisos de todos los tipos de registro (después de 20261209060000 y de su carga).",
+    "-- Cada búsqueda guardada decide qué tipos avisan: sin tocar el filtro, operaciones urbanísticas y",
+    "-- licencias u obras (radar_buscar con operacion); con «tipos», los marcados. La cartera avisa siempre.",
+    "-- Orden: analisis/tipo/subir.py → analisis/tipo/sembrar_estado.py → esta migración.",
+    '', 'BEGIN;', "SET LOCAL statement_timeout = '110s';", SIEMBRA, eventos,
+    'REVOKE ALL ON FUNCTION homes.radar_eventos(text[]) FROM PUBLIC, anon, authenticated;', 'COMMIT;', ''])
+open(SALIDA2, 'w').write(out2)
+print(SALIDA2, len(out2.splitlines()), 'líneas')

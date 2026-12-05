@@ -23,6 +23,7 @@ sys.path.insert(0, str(AQUI))
 import reglas  # noqa: E402
 
 MIG = (AQUI / '../../supabase/migrations/20261209060000_radar_tipo_registro.sql').read_text()
+MIG2 = (AQUI / '../../supabase/migrations/20261209070000_radar_avisos_por_tipo.sql').read_text()
 
 STUB = r"""
 DROP SCHEMA IF EXISTS homes CASCADE; CREATE SCHEMA homes;
@@ -47,7 +48,13 @@ CREATE TABLE homes.radar_anuncio (id text PRIMARY KEY, titulo text, clase text, 
   buscar text, generado_at timestamptz DEFAULT now());
 CREATE TABLE homes.radar_licencia (id text PRIMARY KEY, titulo text, usos text[], viviendas double precision, distrito text);
 CREATE TABLE homes.radar_etiqueta (id text PRIMARY KEY, etiquetas text[] NOT NULL DEFAULT '{}', actualizado_at timestamptz NOT NULL DEFAULT now());
-CREATE TABLE homes.radar_ficha (id text PRIMARY KEY, fuente text, es_urbanismo boolean, clase text, principal boolean, titulo text,
+CREATE TABLE homes.radar_estado (proyecto_id text PRIMARY KEY, reglas integer NOT NULL, etapa text NOT NULL, hito text, hito_fecha date,
+  viviendas double precision, superficie_m2 double precision, tiene_promotor boolean NOT NULL, visto_at timestamptz NOT NULL DEFAULT now());
+CREATE TABLE homes.radar_evento (id bigserial PRIMARY KEY, proyecto_id text NOT NULL, tipo text NOT NULL, detalle jsonb NOT NULL DEFAULT '{}',
+  hecho_fecha date, detectado_at timestamptz NOT NULL DEFAULT now(), notificable boolean NOT NULL);
+CREATE FUNCTION homes.radar_etapa_orden(p text) RETURNS integer LANGUAGE sql IMMUTABLE AS
+  $f$ SELECT array_position(ARRAY['En tramitación', 'Aprobado', 'Gestión', 'Urbanización', 'Edificación'], p) $f$;
+CREATE TABLE homes.radar_ficha (id text PRIMARY KEY, fuente text, es_urbanismo boolean, clase text, principal boolean, titulo text, reglas integer DEFAULT 1, hito text,
   municipio text, municipio_slug text, provincia text, lat double precision, lng double precision, ubicacion_exacta boolean,
   etapa text, instrumento text, usos text[], viviendas double precision, superficie_m2 double precision, edificabilidad_m2 double precision,
   tiene_promotor boolean, hito_fecha date, completitud integer, buscar text);
@@ -181,6 +188,26 @@ def main():
     b = buscar({'alcance': 'todas', 'tipos': ['urbanistica'], 'soloIds': True})
     print('avisos (soloIds) con tipos:', 'ok' if b['ids'] == ['p1'] else f'FALLO {b}')
     fallos += b['ids'] != ['p1']
+    # 5. Avisos de todos los tipos: siembra sin eventos y, después, eventos también sin es_urbanismo.
+    cur.execute("INSERT INTO homes.radar_estado (proyecto_id, reglas, etapa, tiene_promotor) SELECT id, 1, etapa, false FROM homes.radar_ficha WHERE es_urbanismo")
+    cur.execute("UPDATE homes.radar_ficha SET tiene_promotor = false WHERE tiene_promotor IS NULL")
+    cur.execute(MIG2)
+    cur.execute("SELECT count(*) FROM homes.radar_evento")
+    n0 = cur.fetchone()[0]
+    cur.execute("SELECT proyecto_id FROM homes.radar_estado ORDER BY 1")
+    est = [r[0] for r in cur.fetchall()]
+    ok = n0 == 0 and est == ['l1', 'p1', 'p2', 'p3', 'p4']
+    print('siembra sin avisos:', 'ok' if ok else f'FALLO {n0} {est}')
+    fallos += not ok
+    cur.execute("""INSERT INTO homes.radar_ficha (id, fuente, es_urbanismo, clase, principal, titulo, etapa, hito_fecha, completitud, tiene_promotor)
+      VALUES ('p5', 'planeamiento', false, 'operacion', true, 'Venta de parcela municipal', 'Otros trámites', current_date, 1, false)""")
+    cur.execute("UPDATE homes.radar_ficha SET hito_fecha = current_date + 1 WHERE id = 'p4'")
+    cur.execute("SELECT homes.radar_eventos(ARRAY['p4', 'p5'])")
+    cur.execute("SELECT proyecto_id, tipo FROM homes.radar_evento ORDER BY 1")
+    ev = cur.fetchall()
+    ok = ev == [('p4', 'nuevo_hito'), ('p5', 'nueva_operacion')]
+    print('eventos sin es_urbanismo:', 'ok' if ok else f'FALLO {ev}')
+    fallos += not ok
     print('FALLOS:', fallos)
     sys.exit(1 if fallos else 0)
 

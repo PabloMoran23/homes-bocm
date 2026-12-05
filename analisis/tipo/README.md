@@ -59,7 +59,10 @@ Efecto en «operación» (lo que se ve y avisa por defecto):
 
 Cada búsqueda guardada decide qué tipos avisan: los avisos leen los ids con `radar_buscar` y los filtros guardados (`radarMatchingIds`). Por defecto, sin tocar el filtro, avisan las operaciones urbanísticas y las licencias u obras.
 
-**Decisión de producto pendiente.** Hoy `homes.radar_eventos` solo genera eventos para `es_urbanismo AND clase='operacion' AND principal`. Mientras sea así, una búsqueda guardada que marque otros tipos los **encuentra**, pero **no recibe avisos** de las fichas con `es_urbanismo=false`. Para que avisen, `radar_eventos` debería filtrar por `clase='operacion' AND principal`. Ese cambio necesita su propia migración, posterior a la integrada (20261209050000), y un relleno previo de `homes.radar_estado` para esas fichas, sin avisar. Si no, la primera vez lanzaría «nueva operación» de forma masiva.
+**Avisos de todos los tipos (migración `20261209070000_radar_avisos_por_tipo.sql`).** Hasta ahora, `homes.radar_eventos` solo generaba eventos para `es_urbanismo AND clase='operacion' AND principal`. Esta migración genera eventos para todo expediente principal (`clase='operacion' AND principal`). Quién recibe cada aviso lo sigue decidiendo cada búsqueda guardada por su tipo, y la cartera avisa siempre.
+- **Estado inicial sin avisos falsos:** `sembrar_estado.py` fija por tandas `radar_estado` de los expedientes que no lo tenían, *antes* de aplicar la migración. Sin eso, el primer cambio de cada uno daría «nueva operación». La migración repite la siembra al principio, en la misma transacción, para lo que haya entrado entre medias.
+- Las licencias ya tenían estado. En la copia local, las que se siembran son unas 3.400 de planeamiento y anuncios.
+- `radar_eventos` parte de la definición de main (`20261126210000`). La migración integrada 050000 no la redefine.
 
 ### Lo que no toca esta rama
 
@@ -75,6 +78,10 @@ Cada búsqueda guardada decide qué tipos avisan: los avisos leen los ids con `r
 1. Aplicar `supabase/migrations/20261209060000_radar_tipo_registro.sql` a mano, fuera de :38-:50.
 2. `python3 analisis/tipo/subir.py analisis/tipo/llm_dudosos_2026-12-05.jsonl.gz --probar` (solo EXPLAIN) y, sin `--probar`, la carga por tandas de 2.000. Hace las decisiones del LLM, `radar_tipificar` de todo el índice, UPDATE directo de `radar_indice` (sin avisos), índice `(tipo, hito_fecha)` CONCURRENTLY por el puerto 5432, ANALYZE y caché.
 3. Desplegar la web.
+4. Avisos de todos los tipos (puede ir después, por separado):
+   1. `python3 analisis/tipo/sembrar_estado.py --probar`;
+   2. sin `--probar`;
+   3. aplicar `20261209070000_radar_avisos_por_tipo.sql`.
 
 ## Reproducir
 
