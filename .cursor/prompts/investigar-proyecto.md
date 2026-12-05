@@ -150,6 +150,12 @@ valor_numero y unidad si es una cifra (viviendas, m2, eur).
 confianza: alta, media o baja.
 fuente_tipo: oficial (administración o documento primario del promotor), prensa, web.
 fuente_nombre, fuente_url, fuente_fecha (YYYY-MM-DD), extracto (cita corta).
+fuente_fecha es la fecha del DOCUMENTO consultado (boletín, nota, PDF), no la del hecho. En las filas de
+cronologia y situacion, escribe en valor la fecha completa del hecho («el 7 de julio de 2020») y, si el
+hecho es anterior al documento, no la omitas: Radar calcula la fecha del hito a partir de ella.
+No uses como fecha la de creación o firma del documento en la sede electrónica ni la de una nota de prensa
+si existe la del boletín. No metas en cronologia trámites del plan general o de otras unidades: van a
+hallazgos o al asunto padre.
 destacado: true solo en los pocos KPIs de cabecera (viviendas, superficie, promotor, fase).
 publicable: false si no debe salir en la web.
 orden: orden dentro del bloque.

@@ -40,6 +40,8 @@ type SearchResponse = {
 type Dato = {
   bloque: string | null; clave: string | null; etiqueta: string | null; valor: string | null; valorNumero: number | null;
   unidad: string | null; fuenteNombre: string | null; fuenteUrl: string | null; fuenteFecha: string | null; extracto: string | null;
+  /** Fecha del hecho narrado (homes.radar_fecha_hecho); fuenteFecha es la del documento que lo cuenta. */
+  fechaHecho?: string | null;
 };
 type DetailResponse = {
   tarjeta: Card;
@@ -151,6 +153,7 @@ function cardToOpportunity(card: Card): RadarOpportunity {
     designation: null,
     hypothesis: null,
     lastEvent: card.hitoFecha,
+    lastEventLabel: card.hito,
     summary: card.resumen || '',
     gaps: [],
     actors: promoter ? [{
@@ -213,20 +216,27 @@ function detailToOpportunity(detail: DetailResponse): RadarOpportunity {
     label: clean(finding.titulo) || 'Hallazgo', value: clean(finding.cuerpo) || '', url: sourceUrl(finding.fuenteUrl) || '',
     sourceDate: finding.fuenteFecha, sourceName: clean(finding.fuenteNombre), excerpt: null, amount: null, unit: null,
   }));
+  // La cronología se fecha por el hecho, no por el documento que lo cita: un acta de 2026 que repasa
+  // un decreto de 2020 no es un hito de 2026. La fecha del documento solo se enseña si es distinta.
+  const chronology = datos.filter(dato => dato.bloque === 'cronologia');
+  const eventDate = (dato: Dato) => dato.fechaHecho === undefined ? dato.fuenteFecha : dato.fechaHecho;
   const events = [
-    ...datos.filter(dato => dato.bloque === 'cronologia' && dato.fuenteFecha).map(dato => ({
-      date: dato.fuenteFecha!, label: clean(dato.etiqueta) || 'Hito', text: clean(dato.valor) || '',
-      url: sourceUrl(dato.fuenteUrl) || '', basis: 'investigacion', source_date: dato.fuenteFecha,
+    ...chronology.filter(dato => eventDate(dato)).map(dato => ({
+      date: eventDate(dato)!, label: clean(dato.etiqueta) || 'Hito', text: clean(dato.valor) || '',
+      url: sourceUrl(dato.fuenteUrl) || '', basis: 'investigacion',
+      source_date: dato.fuenteFecha && dato.fuenteFecha !== eventDate(dato) ? dato.fuenteFecha : null,
     })),
     ...stepsToEvents(detail),
   ].sort((a, b) => b.date.localeCompare(a.date));
+  // Antecedentes citados sin fecha legible: se quedan como hechos documentados, no en la línea de tiempo.
+  const undated = chronology.filter(dato => !eventDate(dato) && dato.fuenteFecha).map(datoToFact);
   return {
     ...base,
     summary: clean(research.resumen) || base.summary,
     gaps: clean(research.huecos) ? [research.huecos!.trim()] : [],
     actors: block('actores').length ? block('actores') : base.actors,
     figures: [...block('cifras'), ...datos.filter(d => d.bloque === 'programa' && d.valorNumero !== null && d.unidad).map(datoToFact)],
-    useEvidence: [...block('situacion'), ...datos.filter(d => d.bloque === 'programa' && !(d.valorNumero !== null && d.unidad)).map(datoToFact), ...findings, ...block('prensa')],
+    useEvidence: [...block('situacion'), ...undated, ...datos.filter(d => d.bloque === 'programa' && !(d.valorNumero !== null && d.unidad)).map(datoToFact), ...findings, ...block('prensa')],
     events: events.length ? events : base.events,
   };
 }
