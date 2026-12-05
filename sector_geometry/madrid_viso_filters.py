@@ -25,8 +25,19 @@ def expediente_year(grupo: str) -> int | None:
     return None
 
 
+def _hitos(rec: dict[str, Any]):
+    yield from rec.get("tramitacion") or []
+    # Trámites de las fichas por figura (urbanización/gestión; madrid_viso_figura):
+    # un expediente antiguo con una reparcelación o unas obras de 2026 está vivo.
+    figs = rec.get("figuras")
+    if isinstance(figs, dict):
+        for f in figs.values():
+            if isinstance(f, dict):
+                yield from f.get("tramitacion") or []
+
+
 def any_tramite_since(rec: dict[str, Any], since_year: int) -> bool:
-    for hito in rec.get("tramitacion") or []:
+    for hito in _hitos(rec):
         if not isinstance(hito, dict):
             continue
         dt = parse_es_date(hito.get("fecha"))
