@@ -17,17 +17,19 @@ Los criterios de desempate están en `guia_tipos.md`, la misma guía que usan el
 
 ## Cómo se decide
 
-1. **Reglas deterministas** (`reglas.py`, versión `tipo-2026-12-05.2`). Hay una sola fuente: el mismo fichero clasifica en Python (carga en local) y, con `--sql`, genera `homes.radar_tipo_de` para las fichas nuevas. Orden de las reglas:
+1. **Reglas deterministas** (`reglas.py`, versión `tipo-2026-12-05.3`). Hay una sola fuente: el mismo fichero clasifica en Python (carga en local) y, con `--sql`, genera `homes.radar_tipo_de` para las fichas nuevas. Orden de las reglas:
    1. fuente licencia;
    2. asunto ajeno en el título (`AJENO`, lista versionada);
    3. instrumento urbanístico nombrado en el título (`URB`): manda si el título empieza por él, y si el asunto ajeno es solo el marco gana `DOMINA`;
    4. clase del anuncio del tablón;
    5. instrumento del extractor;
    6. objeto de la investigación;
-   7. registros de visores de planeamiento: urbanísticos si hay señal de ámbito (sector, suelo, ámbito, códigos como «UE-3» o «(SU-NC SE 2d)») y, **sin ninguna señal, otro trámite**.
+   7. registros de visores de planeamiento: urbanísticos si hay señal de ámbito (sector, suelo, ámbito, macrosector, PXOM o POUM, códigos letras-dígito en cualquier posición como «S - 4.1», «SURND/SN 02» o «UET-REYES»); obra si hablan de obras, proyecto o reforma; **sin ninguna señal, otro trámite**. «Memoria» sola no basta.
 
-   Cada alternativa de `AJENO`, `URB` y `DOMINA` empieza en límite de palabra (`palabra()`): «curso de» ya no casa con «concurso de», ni «licitación» con «felicitación», ni «antena» con «seixantena». «Puente» y «carretera» solo cuentan como obra si hay contexto de obra, así que «Puente Arce» o «Carretera de Moraleja (UR1)» ya no salen como obra. Si nada encaja, la ficha queda **dudosa**.
-2. **LLM solo para las dudosas**, en local y por lotes: 3.779 fichas (3,6 %), en `llm_dudosos_2026-12-05.jsonl.gz` (tipo y confianza). Se cargan con origen `llm` y se respetan mientras no cambie el título (huella md5). Hasta el siguiente lote, una dudosa nueva recibe un tipo **provisional**: lo que dice hoy el sistema.
+   El texto se normaliza con `homes.radar_tipo_norm` / `norm()`: Unicode NFC (89 fichas traen las tildes descompuestas), minúsculas, sin tildes y `_` como separador. No se toca `homes.radar_norm`, que usan las etiquetas.
+
+   Cada alternativa de `AJENO`, `URB` y `DOMINA` empieza en límite de palabra (`palabra()`): «curso de» ya no casa con «concurso de», ni «licitación» con «felicitación», ni «antena» con «seixantena». «Puente», «carretera», «polideportivo» y «piscina» solo cuentan como obra si hay contexto de obra, así que «Puente Arce», «Carretera de Moraleja (UR1)» o «Cursos Polideportivo» ya no salen como obra. Si nada encaja, la ficha queda **dudosa**.
+2. **LLM solo para las dudosas**, en local y por lotes: 3.789 fichas (3,6 %), en `llm_dudosos_2026-12-05.jsonl.gz` (tipo y confianza). Se cargan con origen `llm` y se respetan mientras no cambie el título (huella md5). Hasta el siguiente lote, una dudosa nueva recibe un tipo **provisional**: lo que dice hoy el sistema.
 
 El SQL y el Python dan el mismo tipo en las 105.755 fichas de la copia local (`test_tipo_sql.py`).
 
@@ -39,7 +41,8 @@ Cada muestra tiene 60 fichas al azar de las marcadas hoy como operación y 40 de
 |---|---|---:|---:|---:|
 | Ciega 1 (`muestra_ciega_2026-12-05.jsonl`) | .1 | **92/100** | 57/60 | 35/40 |
 | Ciega 2, nueva tras la revisión (`muestra_ciega_2_2026-12-05.jsonl`) | .2 | **95/100** | 59/60 | 36/40 |
-| Muestra 1 con las reglas .2 (ya no es ciega) | .2 | 96/100 | 60/60 | 36/40 |
+| Muestra 1 con las reglas .3 (ya no es ciega) | .3 | 96/100 | 60/60 | 36/40 |
+| Muestra 2 con las reglas .3 (ya no es ciega: sus fallos se vieron) | .3 | 96/100 | 59/60 | 37/40 |
 
 - En la muestra ciega 2, las reglas aciertan 89 de las 94 que deciden y el LLM, 6 de 6. Fallos:
   - un «Plan General de Accesibilidad» (sale urbanística; el revisor dice obra);
@@ -52,17 +55,17 @@ Cada muestra tiene 60 fichas al azar de las marcadas hoy como operación y 40 de
 
 | Tipo | Total | Planeamiento «operación» hoy | Planeamiento archivo | Anuncios | Licencias |
 |---|---:|---:|---:|---:|---:|
-| Operación urbanística | 68.104 | 16.074 | 51.650 | 380 | — |
-| Licencia u obra | 18.677 | 764 | 1.406 | 107 | 16.400 |
-| Otro trámite municipal | 15.197 | 1.399 | 13.764 | 34 | — |
-| Actividad o medio ambiente | 1.646 | 716 | 829 | 101 | — |
-| Normativa general | 1.587 | 500 | 1.060 | 27 | — |
-| Patrimonio o suelo público | 544 | 187 | 315 | 42 | — |
+| Operación urbanística | 71.080 | 16.069 | 54.631 | 380 | — |
+| Licencia u obra | 19.259 | 759 | 1.993 | 107 | 16.400 |
+| Otro trámite municipal | 11.634 | 1.407 | 10.193 | 34 | — |
+| Actividad o medio ambiente | 1.650 | 717 | 832 | 101 | — |
+| Normativa general | 1.584 | 500 | 1.057 | 27 | — |
+| Patrimonio o suelo público | 548 | 188 | 318 | 42 | — |
 
-Origen: 101.976 por regla y 3.779 por el LLM. El archivo tiene muchos más «otro» que en la primera versión: son registros de visores sin ninguna señal de ámbito (UUID, nombres de página, trámites).
+Origen: 101.966 por regla y 3.789 por el LLM. Respecto a la versión .1, 5.460 fichas pasan a «otro», casi todas registros de visores sin señal de ámbito. En una muestra de 30 de ellas, unas 27 son de verdad otro trámite: transparencia, bandos, edictos, UUID, «Política de cookies», listas de personal. Quedan dudosas «01 Memoria» y topónimos sueltos como «Les Basetes».
 
 Efecto en «operación», que es lo que se ve y avisa por defecto:
-- Planeamiento: salen 2.802 de 19.640 (14 %) y entran 582 que tenían mal puesto `es_urbanismo=false` (planes especiales, estudios de detalle, alineaciones…).
+- Planeamiento: salen 2.812 de 19.640 (14 %) y entran 578 que tenían mal puesto `es_urbanismo=false` (planes especiales, estudios de detalle, alineaciones…).
 - Anuncios: salen 195 de 663.
 
 ## Producto (migración `20261209060000_radar_tipo_registro.sql`)

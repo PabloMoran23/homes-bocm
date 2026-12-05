@@ -7,7 +7,7 @@
 --   * homes.radar_tipo: tipo por ficha y origen (regla | provisional | llm | manual). Las filas
 --     llm/manual (clasificación por lotes en local, analisis/tipo/) se respetan mientras no cambie
 --     el título (huella = md5 del título).
---   * homes.radar_tipo_de: reglas deterministas generadas por analisis/tipo/reglas.py (tipo-2026-12-05.2).
+--   * homes.radar_tipo_de: reglas deterministas generadas por analisis/tipo/reglas.py (tipo-2026-12-05.3).
 --   * homes.radar_tipificar(ids): calcula el tipo de esas fichas; lo llama homes.radar_etiquetar,
 --     así que entra en todos los refrescos sin redefinir radar_refrescar ni radar_plan_calcular.
 --   * homes.radar_indice: columnas tipo y expediente. «operacion» pasa a ser expediente principal de
@@ -43,7 +43,13 @@ RETURNS text LANGUAGE sql IMMUTABLE PARALLEL SAFE
 AS $f$ SELECT CASE p WHEN 'Plan general' THEN 'urbanistica' WHEN 'Plan especial' THEN 'urbanistica' WHEN 'Plan parcial' THEN 'urbanistica' WHEN 'Estudio de detalle' THEN 'urbanistica' WHEN 'Gestión urbanística' THEN 'urbanistica' WHEN 'Convenio' THEN 'urbanistica' WHEN 'Proyecto de urbanización' THEN 'urbanistica' WHEN 'Catálogo y protección' THEN 'urbanistica' WHEN 'Vivienda protegida' THEN 'urbanistica' WHEN 'Evaluación ambiental' THEN 'urbanistica' WHEN 'Licencia' THEN 'obra' WHEN 'Certificado energético' THEN 'obra' WHEN 'Cédula de habitabilidad' THEN 'obra' WHEN 'Licitación de obra' THEN 'obra' WHEN 'Adjudicación de obra' THEN 'obra' WHEN 'Licencia de actividad' THEN 'actividad' WHEN 'Venta de suelo y patrimonio' THEN 'patrimonio' WHEN 'Expropiación' THEN 'patrimonio' WHEN 'Ordenanza' THEN 'normativa' END $f$;
 REVOKE ALL ON FUNCTION homes.radar_tipo_instrumento(text) FROM PUBLIC, anon, authenticated;
 
--- Generado por analisis/tipo/reglas.py (tipo-2026-12-05.2): no editar a mano.
+-- Generado por analisis/tipo/reglas.py (tipo-2026-12-05.3): no editar a mano.
+-- Normalización propia del tipo (no se toca homes.radar_norm, que usan las etiquetas).
+CREATE OR REPLACE FUNCTION homes.radar_tipo_norm(p text)
+RETURNS text LANGUAGE sql IMMUTABLE PARALLEL SAFE
+AS $f$ SELECT regexp_replace(translate(lower(normalize(COALESCE(p, ''), NFC)), 'áéíóúàèìòùäëïöüâêîôûñç·_', 'aeiouaeiouaeiouaeiounc. '), '\s+', ' ', 'g'); $f$;
+REVOKE ALL ON FUNCTION homes.radar_tipo_norm(text) FROM PUBLIC, anon, authenticated;
+
 CREATE OR REPLACE FUNCTION homes.radar_tipo_ajeno(p text)
 RETURNS text[] LANGUAGE sql IMMUTABLE PARALLEL SAFE
 SET search_path = homes, pg_catalog
@@ -53,7 +59,7 @@ AS $f$
     (1, 'otro', '\ypresupuest|\ycredito(s)? (extraordinario|extraordinarios)|\ysuplemento(s)? de credito|\ysuplement de credit|\ymodificacio de credit|\ycredit extraordinari|\ydomiciliacion|\ytributos|\ymodificacion(es)? (presupuestaria|de credito)|\ytransferencia(s)? de credito|\ycuenta general|\yremanente|\yplantilla (de personal|organica|municipal)|\yrelacion de puestos|\yrpt\y|\yretribucion|\yproceso selectivo|\yprocedimiento selectivo|\yoferta (publica )?de empleo|\ybolsa de (trabajo|empleo)|\yconvocatoria (de|del|para) (una|la|las|el|\d)|\yplaza(s)? de (tecnic|auxiliar|administrativ|agente|policia|operari|arquitect|ingenier|letrad|conserje|peon|oficial|monitor)|\yoposicion(es)?\y|\yconcurso[- ]oposicion|\ynombramiento|\ycese\y|\ytoma de posesion|\yjunta de gobierno|\ydelegacion(es)? de (competencias|atribuciones|funciones)|\yteniente(s)? de alcalde|\yregimen de sesiones|\ysesion (ordinaria|extraordinaria)|\ypleno (ordinario|extraordinario)|\yconvocatoria del pleno|\yorden del dia|\yactas?\y (de|del) (pleno|sesion)|\yjuez de paz|\yelecciones|\ypadron(es)? (municipal|de habitantes|fiscal|cobratori|de (la )?tasa|tasa|\d{4})|\ytasa(s)? (por|de|del)\y|\yordenanza(s)? fiscal|\yordenanca fiscal|\ytaxa\y|\yimpost (sobre|de)|\yimpuesto|\yprecio(s)? public|\ytarifa|\ytaxi|\yauto-?taxi|\ycementerio|\yfunerari|\ynicho|\ysepultura|\ysubvencion|\yayudas? (para|a|de) (la|el|los|las)? ?(contratacion|familias|asociaciones|deportistas|alquiler|estudiantes|emprendedores|comercio|autonomos)|\ybecas?\y|\yfiestas?\y|\yfestejos|\ycarnaval|\yconcierto|\ycuentacuentos|\ymasterclass|\yexposicion (de pintura|fotografica)|\ytaller(es)? de (empleo|formacion|lectura|pintura|teatro|musica|cocina|manualidades|memoria)|\ycurso de|\yjornadas?\y|\ysemana (cultural|santa)|\yferia (de|del)|\ymercadillo|\yventa ambulante|\yvehiculo(s)? (abandonad|en situacion de abandono)|\ynotificacion(es)? (fallida|por comparecencia|infructuosa)|\yedicto de notificacion|\yexpediente sancionador|\ysancion(es)?\y|\ymultas?\y|\yrecurso de reposicion|\ycontrato (de|del) (suministro|servicio)|\ysuministro de|\yservicio(s)? de (limpieza|recogida|ayuda a domicilio|transporte|comedor|socorrismo|mantenimiento|conserjeria)|\yrecogida de residuos|\yexplotacion del bar|\ybar (de|del) (la|las|el|los)? ?(piscina|polideportivo|hogar)|\yproteccion civil|\yvoluntari(os|ado)\y|\yhonores y distinciones|\yhijo predilecto|\yhermanamiento|\yproceso participativo de presupuestos|\ypresupuestos participativos|\ycurso(s)? (gratuito|de|online)|\yformacion (gratuita|para|en)|\ybases del concurso|\yconcurso (de|del) (paellas|fotografia|dibujo|pintura|carteles|belenes|disfraces|relatos|cuentos)|\ycobranza|\yrecaudacion|\ypadron fiscal|\yplantilla|\ybandera|\yescudo|\ycarta de servicios|\yguardia urbana|\ypolicia local|\yextraescolar|\yplazas disponibles|\yinscripcion|\ymatricula|\yescuela (de musica|municipal de)|\yexaltacion|\ytribunal de cuentas|\yinmatriculacion|\yautoliquidacion|\yplan (local )?de emergencia|\yproteccion civil|\yduprocim|\yagenda (urbana|2030)|\ymovilidad (urbana )?sostenible|\ypmus\y|\yenergia sostenible|\ypaes\y|\yigualdad|\yconciliacion|\yjuventud|\ydeportes?\y'),
     (2, 'normativa', '\yordenanza|\yordenanca|\yreglamento|\yreglament\y|\ydecreto[- ]ley|\yreal decreto\y|^ley \d|^decreto \d+/\d{4}|\yplan basico autonomico|\ydirectrices de ordenacion del territorio'),
     (3, 'patrimonio', '\yenajenacion|\ysubasta|\yventa de (la |las |los |el )?(parcela|solar|finca|inmueble|vivienda|local|suelo|bien)|\yconcesion (administrativa|demanial|de uso|del uso|para (el|la) (uso|explotacion|ocupacion))|\yuso privativo|\yquiosco|\ykiosco|\yarrendamiento (de|del) (una|un|la|el|las|los)? ?(vivienda|local|finca|parcela|nave|inmueble|solar|terreno|bien)|\ycesion (gratuita )?(de uso )?(de|del) (la |el |una |un )?(parcela|solar|terreno|inmueble|edificio|local|finca|bien)|\ypermuta|\ydesafectacion|\ymutacion demanial|\yinventario (municipal )?de bienes|\ypatrimonio municipal del suelo|\yvia(s)? pecuaria|\ydominio publico|\yrecuperacion de oficio|\ymonte(s)? (publico|vecinal|de utilidad publica)|\yderecho de superficie|\yexpropiacion forzosa|\yjustiprecio|\yocupacion temporal'),
-    (4, 'obra', '\ylicitacion|\yadjudicacion (del contrato )?de (las |la )?obra|\ycontrato (de|del) obra|\y(proyecto|obras?) (basico y )?de ejecucion|\yobras? de (reparacion|mejora|renovacion|pavimentacion|asfaltado|acondicionamiento|rehabilitacion|construccion|ampliacion|reforma|adecuacion|sustitucion|instalacion|conservacion|mantenimiento|demolicion|cubierta)|\yasfaltad|\ypavimentacion|\yreasfaltado|\yacerado|\yalumbrado( publico)?|\yabastecimiento|\ysaneamiento|\yalcantarillado|\ycolector|\ytuberia|\ydeposito de agua|\yedar\y|\ydepuradora|\yestacion depuradora|\ybombeo|\ypabellon|\ypiscina(s)? (municipal|cubierta|publica)|\ypolideportivo|\yarea de autocaravanas|\yurbanizacion (de|del) (la |el )?(calle|vial|avenida|plaza|camino|paseo|acceso|travesia)|\ycampo de futbol|\ypista(s)? (deportiva|de padel|polideportiva)|\yc\.? ?p\.? ?[a-z]{1,3}-?\d|\ycarril bici|\y(obra|proyecto|construccion|mejora|ensanche|acondicionamiento|reparacion|rehabilitacion|variante|desdoblamiento|licitacion)s?\y.{0,40}\y(de la |del |de un |de una |de )?(carretera|travesia|glorieta|rotonda|puente|pasarela)|\yl?licencia(s)? (de|municipal de) obra|\yl?licencia urbanistica|\yreurbanizacion (de|del) (la |el )?(calle|vial|avenida|plaza|camino|paseo|acceso|travesia)|\ydeclaracion responsable (de|para) obra|\yprimera ocupacion|\ycedula de habitabilidad|\ycertificado (de eficiencia )?energetico|\yorden de ejecucion|\yruina|\ydemolicion|\yelectrificacion')) AS a(orden, tipo, patron)
+    (4, 'obra', '\ylicitacion|\yadjudicacion (del contrato )?de (las |la )?obra|\ycontrato (de|del) obra|\y(proyecto|obras?) (basico y )?de ejecucion|\yobras? de (reparacion|mejora|renovacion|pavimentacion|asfaltado|acondicionamiento|rehabilitacion|construccion|ampliacion|reforma|adecuacion|sustitucion|instalacion|conservacion|mantenimiento|demolicion|cubierta)|\yasfaltad|\ypavimentacion|\yreasfaltado|\yacerado|\yalumbrado( publico)?|\yabastecimiento|\ysaneamiento|\yalcantarillado|\ycolector|\ytuberia|\ydeposito de agua|\yedar\y|\ydepuradora|\yestacion depuradora|\ybombeo|\y(construccion|obras?|proyecto|ampliacion|reforma|mejora|rehabilitacion|cubierta|cubricion|adecuacion|licitacion)\y.{0,40}\y(pabellon|piscina|polideportivo|campo de futbol|pista)|\ynuevo (pabellon|polideportivo)|\yarea de autocaravanas|\yurbanizacion (de|del) (la |el )?(calle|vial|avenida|plaza|camino|paseo|acceso|travesia)|\yc\.? ?p\.? ?[a-z]{1,3}-?\d|\ycarril bici|\y(obra|proyecto|construccion|mejora|ensanche|acondicionamiento|reparacion|rehabilitacion|variante|desdoblamiento|licitacion)s?\y.{0,40}\y(de la |del |de un |de una |de )?(carretera|travesia|glorieta|rotonda|puente|pasarela)|\yl?licencia(s)? (de|municipal de) obra|\yl?licencia urbanistica|\yreurbanizacion (de|del) (la |el )?(calle|vial|avenida|plaza|camino|paseo|acceso|travesia)|\ydeclaracion responsable (de|para) obra|\yprimera ocupacion|\ycedula de habitabilidad|\ycertificado (de eficiencia )?energetico|\yorden de ejecucion|\yruina|\ydemolicion|\yelectrificacion')) AS a(orden, tipo, patron)
   WHERE p ~ a.patron ORDER BY a.orden LIMIT 1;
 $f$;
 REVOKE ALL ON FUNCTION homes.radar_tipo_ajeno(text) FROM PUBLIC, anon, authenticated;
@@ -66,8 +72,8 @@ LANGUAGE plpgsql IMMUTABLE PARALLEL SAFE
 SET search_path = homes, pg_catalog
 AS $f$
 DECLARE
-  tit text := homes.radar_norm(p_titulo);
-  obj text := left(homes.radar_norm(p_objeto), 600);
+  tit text := homes.radar_tipo_norm(p_titulo);
+  obj text := left(homes.radar_tipo_norm(p_objeto), 600);
   urb text;
   aj text[];
   t text;
@@ -101,8 +107,10 @@ BEGIN
     RETURN ARRAY[NULL, 'titulo:vacio'];
   END IF;
   IF p_fuente = 'planeamiento' AND p_clase = 'registro' THEN
-    urb := CASE WHEN tit !~ '^[0-9a-f]{8}-[0-9a-f]{4}-' THEN substring(tit FROM '(\y(expropiacion|avance|avanc|mpg|calificacion|qualificacio|pp|ppi|sur|sup|su|sau|ua|ue|ur|pau|pe|ped|peri|rp|sg|nucleo|plano|planos|solares|sector|suelo|ambito|ambit|zona|poligono|poligon|area|unidad|manzana|parcela|plan|pla|estudio|memoria|tomo|ordenacion|ordenacio|normas|modificacion|modificacio|catalogo|equipamiento|sistema general|sg[a-z]*)\y|^[a-z]{1,5}[ .-]?\d|[ (,/][a-z]{1,4}-?\d|\([a-z]{1,5}[- .]?([a-z]{1,5}[- .]?)?\d)') END;
+    urb := CASE WHEN tit !~ '^[0-9a-f]{8}-[0-9a-f]{4}-' THEN substring(tit FROM '(urbaniz|urbanis|zonificaci|estudis? de detall|memoria (ambiental|justificativa)|\ymem just|\y(pri|pu|pemu|pmu|eae|residencial|densidad|macrosector|subsector|poum|pxom|pxou|dsu|expropiacion|avance|avanc|mpg|calificacion|qualificacio|pp|ppi|sur|sup|su|sau|ua|ue|ur|pau|pe|ped|peri|rp|sg|nucleo|plano|planos|solares|sector|sectores|sectors|dotacional|suelo|ambito|ambit|zona|poligono|poligon|area|unidad|manzana|parcela|plan|pla|estudio|tomo|ordenacion|ordenacio|normas|modificacion|modificacio|catalogo|equipamiento|sistema general|sg[a-z]*)\y|(^|[^a-z0-9])[a-z]{1,6} ?[./-]? ?\d|^(?!(anti|auto|semi|post|pre|pro|ex|co|bio|eco|micro|super|inter|tele|multi|mini|socio)-)[a-z]{2,4}-[a-z]{3,}|\([a-z]{1,5}[- .]?([a-z]{1,5}[- .]?)?\d)') END;
     IF urb IS NOT NULL THEN RETURN ARRAY['urbanistica', 'registro:' || urb]; END IF;
+    urb := substring(tit FROM '(\y(obras?|obres|proyectos?|projectes?|condicionament|acondicionamiento|reforma|rehabilitacio|construccion|construccio|ampliacion|ampliacio)\y)');
+    IF urb IS NOT NULL THEN RETURN ARRAY['obra', 'registro:' || urb]; END IF;
     RETURN ARRAY['otro', 'registro:sin_senal'];
   END IF;
   RETURN ARRAY[NULL, 'sin_senal'];
@@ -119,7 +127,7 @@ AS $f$
 $f$;
 REVOKE ALL ON FUNCTION homes.radar_tipo_provisional(text, boolean, text[]) FROM PUBLIC, anon, authenticated;
 
-CREATE OR REPLACE FUNCTION homes.radar_tipo_version() RETURNS text LANGUAGE sql IMMUTABLE AS $f$ SELECT 'tipo-2026-12-05.2'::text $f$;
+CREATE OR REPLACE FUNCTION homes.radar_tipo_version() RETURNS text LANGUAGE sql IMMUTABLE AS $f$ SELECT 'tipo-2026-12-05.3'::text $f$;
 -- Tipos válidos: 'urbanistica', 'obra', 'actividad', 'patrimonio', 'normativa', 'otro'
 
 

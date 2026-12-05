@@ -17,8 +17,9 @@ import gzip
 import json
 import re
 import sys
+import unicodedata
 
-VERSION = 'tipo-2026-12-05.2'
+VERSION = 'tipo-2026-12-05.3'
 
 # ------------------------------------------------------------------ tipos
 TIPOS = [
@@ -33,11 +34,14 @@ TIPOS = [
 CODIGOS = [t[0] for t in TIPOS]
 
 # ------------------------------------------------------------------ normalización
-_TR = str.maketrans('áéíóúàèìòùäëïöüâêîôûñç·', 'aeiouaeiouaeiouaeiounc.')
+# Como homes.radar_tipo_norm: NFC (89 fichas traen las tildes descompuestas), minúsculas, sin tildes,
+# «_» como separador («NORMAS_APLICABLES_UE13») y espacios colapsados.
+_ORIG, _DEST = 'áéíóúàèìòùäëïöüâêîôûñç·_', 'aeiouaeiouaeiouaeiounc. '
+_TR = str.maketrans(_ORIG, _DEST)
 
 
 def norm(t):
-    return re.sub(r'\s+', ' ', (t or '').lower().translate(_TR))
+    return re.sub(r'\s+', ' ', unicodedata.normalize('NFC', t or '').lower().translate(_TR))
 
 
 # ------------------------------------------------------------------ patrones
@@ -48,7 +52,7 @@ AJENO = [
     ('otro', r'presupuest|credito(s)? (extraordinario|extraordinarios)|suplemento(s)? de credito|suplement de credit|modificacio de credit|credit extraordinari|domiciliacion|tributos|modificacion(es)? (presupuestaria|de credito)|transferencia(s)? de credito|cuenta general|\yremanente|plantilla (de personal|organica|municipal)|relacion de puestos|\yrpt\y|retribucion|proceso selectivo|procedimiento selectivo|oferta (publica )?de empleo|bolsa de (trabajo|empleo)|convocatoria (de|del|para) (una|la|las|el|\d)|\yplaza(s)? de (tecnic|auxiliar|administrativ|agente|policia|operari|arquitect|ingenier|letrad|conserje|peon|oficial|monitor)|oposicion(es)?\y|concurso[- ]oposicion|nombramiento|\ycese\y|toma de posesion|junta de gobierno|delegacion(es)? de (competencias|atribuciones|funciones)|teniente(s)? de alcalde|regimen de sesiones|sesion (ordinaria|extraordinaria)|pleno (ordinario|extraordinario)|convocatoria del pleno|orden del dia|\yactas?\y (de|del) (pleno|sesion)|juez de paz|elecciones|padron(es)? (municipal|de habitantes|fiscal|cobratori|de (la )?tasa|tasa|\d{4})|\ytasa(s)? (por|de|del)\y|ordenanza(s)? fiscal|ordenanca fiscal|\ytaxa\y|\yimpost (sobre|de)|impuesto|precio(s)? public|tarifa|\ytaxi|auto-?taxi|cementerio|funerari|\ynicho|sepultura|subvencion|ayudas? (para|a|de) (la|el|los|las)? ?(contratacion|familias|asociaciones|deportistas|alquiler|estudiantes|emprendedores|comercio|autonomos)|becas?\y|fiestas?\y|festejos|carnaval|concierto|cuentacuentos|masterclass|exposicion (de pintura|fotografica)|taller(es)? de (empleo|formacion|lectura|pintura|teatro|musica|cocina|manualidades|memoria)|curso de|jornadas?\y|semana (cultural|santa)|feria (de|del)|mercadillo|venta ambulante|vehiculo(s)? (abandonad|en situacion de abandono)|notificacion(es)? (fallida|por comparecencia|infructuosa)|edicto de notificacion|expediente sancionador|sancion(es)?\y|multas?\y|recurso de reposicion|contrato (de|del) (suministro|servicio)|suministro de|servicio(s)? de (limpieza|recogida|ayuda a domicilio|transporte|comedor|socorrismo|mantenimiento|conserjeria)|recogida de residuos|explotacion del bar|\ybar (de|del) (la|las|el|los)? ?(piscina|polideportivo|hogar)|proteccion civil|voluntari(os|ado)\y|honores y distinciones|hijo predilecto|hermanamiento|proceso participativo de presupuestos|presupuestos participativos|curso(s)? (gratuito|de|online)|formacion (gratuita|para|en)|bases del concurso|concurso (de|del) (paellas|fotografia|dibujo|pintura|carteles|belenes|disfraces|relatos|cuentos)|cobranza|recaudacion|padron fiscal|plantilla|bandera|\yescudo|carta de servicios|guardia urbana|policia local|extraescolar|plazas disponibles|inscripcion|matricula|escuela (de musica|municipal de)|exaltacion|tribunal de cuentas|inmatriculacion|autoliquidacion|plan (local )?de emergencia|proteccion civil|\yduprocim|agenda (urbana|2030)|movilidad (urbana )?sostenible|\ypmus\y|energia sostenible|\ypaes\y|igualdad|conciliacion|juventud|deportes?\y'),
     ('normativa', r'ordenanza|ordenanca|reglamento|reglament\y|\ydecreto[- ]ley|\yreal decreto\y|^ley \d|^decreto \d+/\d{4}|plan basico autonomico|directrices de ordenacion del territorio'),
     ('patrimonio', r'enajenacion|subasta|venta de (la |las |los |el )?(parcela|solar|finca|inmueble|vivienda|local|suelo|bien)|concesion (administrativa|demanial|de uso|del uso|para (el|la) (uso|explotacion|ocupacion))|uso privativo|\yquiosco|\ykiosco|arrendamiento (de|del) (una|un|la|el|las|los)? ?(vivienda|local|finca|parcela|nave|inmueble|solar|terreno|bien)|cesion (gratuita )?(de uso )?(de|del) (la |el |una |un )?(parcela|solar|terreno|inmueble|edificio|local|finca|bien)|permuta|desafectacion|mutacion demanial|inventario (municipal )?de bienes|patrimonio municipal del suelo|via(s)? pecuaria|dominio publico|recuperacion de oficio|monte(s)? (publico|vecinal|de utilidad publica)|derecho de superficie|expropiacion forzosa|justiprecio|ocupacion temporal'),
-    ('obra', r'licitacion|adjudicacion (del contrato )?de (las |la )?obra|contrato (de|del) obra|(proyecto|obras?) (basico y )?de ejecucion|obras? de (reparacion|mejora|renovacion|pavimentacion|asfaltado|acondicionamiento|rehabilitacion|construccion|ampliacion|reforma|adecuacion|sustitucion|instalacion|conservacion|mantenimiento|demolicion|cubierta)|asfaltad|pavimentacion|reasfaltado|acerado|alumbrado( publico)?|abastecimiento|saneamiento|alcantarillado|colector|tuberia|deposito de agua|\yedar\y|depuradora|estacion depuradora|bombeo|pabellon|piscina(s)? (municipal|cubierta|publica)|polideportivo|area de autocaravanas|urbanizacion (de|del) (la |el )?(calle|vial|avenida|plaza|camino|paseo|acceso|travesia)|campo de futbol|pista(s)? (deportiva|de padel|polideportiva)|\yc\.? ?p\.? ?[a-z]{1,3}-?\d|carril bici|(obra|proyecto|construccion|mejora|ensanche|acondicionamiento|reparacion|rehabilitacion|variante|desdoblamiento|licitacion)s?\y.{0,40}\y(de la |del |de un |de una |de )?(carretera|travesia|glorieta|rotonda|puente|pasarela)|l?licencia(s)? (de|municipal de) obra|l?licencia urbanistica|reurbanizacion (de|del) (la |el )?(calle|vial|avenida|plaza|camino|paseo|acceso|travesia)|declaracion responsable (de|para) obra|primera ocupacion|cedula de habitabilidad|certificado (de eficiencia )?energetico|orden de ejecucion|ruina|demolicion|electrificacion'),
+    ('obra', r'licitacion|adjudicacion (del contrato )?de (las |la )?obra|contrato (de|del) obra|(proyecto|obras?) (basico y )?de ejecucion|obras? de (reparacion|mejora|renovacion|pavimentacion|asfaltado|acondicionamiento|rehabilitacion|construccion|ampliacion|reforma|adecuacion|sustitucion|instalacion|conservacion|mantenimiento|demolicion|cubierta)|asfaltad|pavimentacion|reasfaltado|acerado|alumbrado( publico)?|abastecimiento|saneamiento|alcantarillado|colector|tuberia|deposito de agua|\yedar\y|depuradora|estacion depuradora|bombeo|(construccion|obras?|proyecto|ampliacion|reforma|mejora|rehabilitacion|cubierta|cubricion|adecuacion|licitacion)\y.{0,40}\y(pabellon|piscina|polideportivo|campo de futbol|pista)|nuevo (pabellon|polideportivo)|area de autocaravanas|urbanizacion (de|del) (la |el )?(calle|vial|avenida|plaza|camino|paseo|acceso|travesia)|\yc\.? ?p\.? ?[a-z]{1,3}-?\d|carril bici|(obra|proyecto|construccion|mejora|ensanche|acondicionamiento|reparacion|rehabilitacion|variante|desdoblamiento|licitacion)s?\y.{0,40}\y(de la |del |de un |de una |de )?(carretera|travesia|glorieta|rotonda|puente|pasarela)|l?licencia(s)? (de|municipal de) obra|l?licencia urbanistica|reurbanizacion (de|del) (la |el )?(calle|vial|avenida|plaza|camino|paseo|acceso|travesia)|declaracion responsable (de|para) obra|primera ocupacion|cedula de habitabilidad|certificado (de eficiencia )?energetico|orden de ejecucion|ruina|demolicion|electrificacion'),
 ]
 
 # Excepciones: el título nombra un instrumento urbanístico aunque encaje un patrón ajeno
@@ -92,9 +96,11 @@ CLASE_ANUNCIO = {
 
 # Señal mínima de ámbito para los registros de visores de planeamiento («Sector "El Quint"», «UBA-1.2»,
 # «Z21-P11.S — Suelo Urbano Consolidado»).
-REGISTRO_URB = r'\y(expropiacion|avance|avanc|mpg|calificacion|qualificacio|pp|ppi|sur|sup|su|sau|ua|ue|ur|pau|pe|ped|peri|rp|sg|nucleo|plano|planos|solares|sector|suelo|ambito|ambit|zona|poligono|poligon|area|unidad|manzana|parcela|plan|pla|estudio|memoria|tomo|ordenacion|ordenacio|normas|modificacion|modificacio|catalogo|equipamiento|sistema general|sg[a-z]*)\y|^[a-z]{1,5}[ .-]?\d|[ (,/][a-z]{1,4}-?\d|\([a-z]{1,5}[- .]?([a-z]{1,5}[- .]?)?\d'
+REGISTRO_URB = r'urbaniz|urbanis|zonificaci|estudis? de detall|memoria (ambiental|justificativa)|\ymem just|\y(pri|pu|pemu|pmu|eae|residencial|densidad|macrosector|subsector|poum|pxom|pxou|dsu|expropiacion|avance|avanc|mpg|calificacion|qualificacio|pp|ppi|sur|sup|su|sau|ua|ue|ur|pau|pe|ped|peri|rp|sg|nucleo|plano|planos|solares|sector|sectores|sectors|dotacional|suelo|ambito|ambit|zona|poligono|poligon|area|unidad|manzana|parcela|plan|pla|estudio|tomo|ordenacion|ordenacio|normas|modificacion|modificacio|catalogo|equipamiento|sistema general|sg[a-z]*)\y|(^|[^a-z0-9])[a-z]{1,6} ?[./-]? ?\d|^(?!(anti|auto|semi|post|pre|pro|ex|co|bio|eco|micro|super|inter|tele|multi|mini|socio)-)[a-z]{2,4}-[a-z]{3,}|\([a-z]{1,5}[- .]?([a-z]{1,5}[- .]?)?\d'
 
 UUID = r'^[0-9a-f]{8}-[0-9a-f]{4}-'
+# Registros sin señal de ámbito que hablan de obras o de un proyecto.
+OBRA_REGISTRO = r'\y(obras?|obres|proyectos?|projectes?|condicionament|acondicionamiento|reforma|rehabilitacio|construccion|construccio|ampliacion|ampliacio)\y'
 
 # Títulos sin contenido (nombres de fichero, páginas de portal, metacomentarios).
 VACIO = r'^[\w .,_()-]{0,60}\.(pdf|docx?|zip|dwg|jpe?g|kmz)\y|^\d[\d-]{8,}|\yes (un|el nombre de un|la denominacion|el documento|un archivo|un documento)\y|^(transparencia|urbanismo|ordenanzas|instrumentos de planeamiento|expedientes urbanisticos|anuncios|edictos|tablon)\y.{0,40}$'
@@ -193,6 +199,9 @@ def tipo_de(fuente, clase, categoria, instrumento, titulo, objeto, es_urbanismo)
         m = None if rx(UUID).search(tit) else rx(REGISTRO_URB).search(tit)
         if m:
             return 'urbanistica', f'registro:{m.group(0)}'
+        m = rx(OBRA_REGISTRO).search(tit)
+        if m:
+            return 'obra', f'registro:{m.group(0)}'
         return 'otro', 'registro:sin_senal'
     return None, 'sin_senal'
 
@@ -224,6 +233,12 @@ def sql():
     tipos = ', '.join(q(c) for c in CODIGOS)
     domina = '\n'.join(f"    t := substring(tit FROM {q('(' + p + ')')}); IF t IS NOT NULL THEN RETURN ARRAY[{q(k)}, 'titulo:' || t]; END IF;" for k, p in DOMINA.items())
     return f"""-- Generado por analisis/tipo/reglas.py ({VERSION}): no editar a mano.
+-- Normalización propia del tipo (no se toca homes.radar_norm, que usan las etiquetas).
+CREATE OR REPLACE FUNCTION homes.radar_tipo_norm(p text)
+RETURNS text LANGUAGE sql IMMUTABLE PARALLEL SAFE
+AS $f$ SELECT regexp_replace(translate(lower(normalize(COALESCE(p, ''), NFC)), {q(_ORIG)}, {q(_DEST)}), '\\s+', ' ', 'g'); $f$;
+REVOKE ALL ON FUNCTION homes.radar_tipo_norm(text) FROM PUBLIC, anon, authenticated;
+
 CREATE OR REPLACE FUNCTION homes.radar_tipo_ajeno(p text)
 RETURNS text[] LANGUAGE sql IMMUTABLE PARALLEL SAFE
 SET search_path = homes, pg_catalog
@@ -242,8 +257,8 @@ LANGUAGE plpgsql IMMUTABLE PARALLEL SAFE
 SET search_path = homes, pg_catalog
 AS $f$
 DECLARE
-  tit text := homes.radar_norm(p_titulo);
-  obj text := left(homes.radar_norm(p_objeto), 600);
+  tit text := homes.radar_tipo_norm(p_titulo);
+  obj text := left(homes.radar_tipo_norm(p_objeto), 600);
   urb text;
   aj text[];
   t text;
@@ -276,6 +291,8 @@ BEGIN
   IF p_fuente = 'planeamiento' AND p_clase = 'registro' THEN
     urb := CASE WHEN tit !~ {q(UUID)} THEN substring(tit FROM {q('(' + REGISTRO_URB + ')')}) END;
     IF urb IS NOT NULL THEN RETURN ARRAY['urbanistica', 'registro:' || urb]; END IF;
+    urb := substring(tit FROM {q('(' + OBRA_REGISTRO + ')')});
+    IF urb IS NOT NULL THEN RETURN ARRAY['obra', 'registro:' || urb]; END IF;
     RETURN ARRAY['otro', 'registro:sin_senal'];
   END IF;
   RETURN ARRAY[NULL, 'sin_senal'];
