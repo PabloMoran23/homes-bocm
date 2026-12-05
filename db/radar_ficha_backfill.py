@@ -2,7 +2,7 @@
 """Recalcula por lotes las fichas de planeamiento que cambian con las reglas nuevas de la ficha.
 
 Acompaña a 20261209050000_radar_ficha_fecha_cifras_etapa.sql (fecha del hito por la fecha
-del hecho, cifras válidas y, cuando se integre, etapa por trámite). Esa migración solo cambia
+del hecho, cifras válidas, punto genérico de portal y etapa por trámite). Esa migración solo cambia
 la derivación (homes.radar_plan_calcular). El refresco horario solo recalcula lo que entra en
 homes.radar_cola, así que las fichas antiguas seguirían como estaban hasta que algo las toque.
 Un único recálculo para todo; sustituye a db/radar_cifras_backfill.py de la rama radar-cifras.
@@ -30,6 +30,14 @@ las fichas que cambian y genera sus avisos auténticos en el propio lote. Por es
 Ventana residual: un proyecto del grupo encolado entre la foto de la cola y el DELETE de
 radar_plan_actualizar (milisegundos) quedaría silenciado.
 
+Ventana entre la migración y el final del recálculo: el silenciado solo cubre los lotes. Lo que
+encole una carga real mientras tanto lo recalcula el cron (o un lote, como «pendiente») con las
+reglas nuevas frente a su radar_estado antiguo, y su aviso mezclaría el cambio real con el de
+reglas. Para acotarlo: ejecutar homes.radar_refrescar() justo ANTES de aplicar la migración (vacía
+la cola con las reglas viejas), aplicar la migración y lanzar --aplicar enseguida, fuera de horas
+de carga. El script avisa si al empezar la cola no está vacía. Cero riesgo solo pausando el job
+de pg_cron del refresco durante el recálculo (decisión del usuario).
+
   SUPABASE_DB_URL=... python3 db/radar_ficha_backfill.py                        # solo cuenta
   SUPABASE_DB_URL=... python3 db/radar_ficha_backfill.py --aplicar              # recalcula
   SUPABASE_DB_URL=... python3 db/radar_ficha_backfill.py --aplicar --verificar  # y vuelve a contar
@@ -49,6 +57,7 @@ import sys
 import time
 
 import psycopg2
+import psycopg2.errors
 
 # `principal` no se compara: depende del grupo del asunto, que una página puede partir;
 # radar_plan_actualizar recalcula el grupo entero.
@@ -136,16 +145,21 @@ def pendientes(conn, pagina: int, pausa: float) -> list[str]:
 
 
 def esperar_fuera_del_cron() -> None:
-    # El refresco horario corre a las :41; no pisarlo.
-    while 38 <= dt.datetime.now(dt.timezone.utc).minute <= 50:
+    # El refresco horario corre a las :41. Ninguna transacción empieza entre :35 y :50, y el
+    # statement_timeout del lote (5 min) hace que una que empiece a las :34 acabe antes de las :40.
+    while 35 <= dt.datetime.now(dt.timezone.utc).minute <= 50:
         time.sleep(30)
+
+
+REINTENTABLES = (psycopg2.errors.DeadlockDetected, psycopg2.errors.LockNotAvailable,
+                 psycopg2.errors.SerializationFailure)
 
 
 def lote(conn, ids: list[str]) -> dict:
     with conn.cursor() as cur:
         try:
             cur.execute("BEGIN")
-            cur.execute("SET LOCAL statement_timeout = '5min'")
+            cur.execute("SET LOCAL statement_timeout = '5min'")  # no llega a las :41 (ver esperar_fuera_del_cron)
             cur.execute("SET LOCAL lock_timeout = '10s'")
             for sql in LOTE:
                 cur.execute(sql, {"ids": ids})
@@ -155,6 +169,28 @@ def lote(conn, ids: list[str]) -> dict:
             cur.execute("ROLLBACK")
             raise
     return res
+
+
+def lote_con_reintentos(conn, ids: list[str], intentos: int = 3) -> dict:
+    for n in range(1, intentos + 1):
+        esperar_fuera_del_cron()
+        try:
+            return lote(conn, ids)
+        except REINTENTABLES as e:
+            if n == intentos:
+                raise
+            print(f"  reintento {n} tras {type(e).__name__}", flush=True)
+            time.sleep(10 * n)
+
+
+def cola_pendiente(conn) -> int:
+    with conn.cursor() as cur:
+        cur.execute("BEGIN READ ONLY")
+        cur.execute("SET LOCAL statement_timeout = '30s'")
+        cur.execute("SELECT count(*) FROM homes.radar_cola")
+        n = cur.fetchone()[0]
+        cur.execute("ROLLBACK")
+    return n
 
 
 def main() -> None:
@@ -181,10 +217,13 @@ def main() -> None:
     if not args.aplicar or not ids:
         print("ejemplos:", ids[:10])
         return
+    pend = cola_pendiente(conn)
+    if pend:
+        print(f"AVISO: la cola tiene {pend} proyectos al empezar; sus avisos mezclarán cambio real y de reglas "
+              "(ver «Ventana» en la cabecera).", flush=True)
     for i in range(0, len(ids), args.lote):
-        esperar_fuera_del_cron()
         t1 = time.monotonic()
-        res = lote(conn, ids[i:i + args.lote])
+        res = lote_con_reintentos(conn, ids[i:i + args.lote])
         print(f"{min(i + args.lote, len(ids))}/{len(ids)} {res} {time.monotonic() - t1:.1f}s", flush=True)
         time.sleep(args.pausa)
     if args.verificar:
