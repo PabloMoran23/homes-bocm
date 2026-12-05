@@ -1,5 +1,5 @@
-import {radarDetail, radarExport, radarOptions, radarRecords, radarSearch, redactOpportunity} from '@/lib/radar-live';
-import {basicFilters, readFilters, radarCsv, type RadarAccess, type RadarOpportunity, type RadarSort} from '@/lib/radar';
+import {radarDetail, radarExport, radarLicenses, radarOptions, radarRecords, radarSearch, redactOpportunity} from '@/lib/radar-live';
+import {basicFilters, readFilters, readNear, radarCsv, type RadarAccess, type RadarLicensePage, type RadarOpportunity, type RadarSort} from '@/lib/radar';
 import {adminRpc} from '@/lib/radar-server/admin';
 import {allowedScope, getViewer, isShowcase, missingZone, zoneQuery, zonesForPlan, type RadarViewer} from '@/lib/radar-server/account';
 
@@ -95,9 +95,17 @@ export async function POST(request: Request) {
 
     const showcase = isShowcase(viewer);
     const requested = Number.isSafeInteger(input.page) && input.page >= 1 ? input.page : 1;
-    const [result, mine] = await Promise.all([
-      radarSearch(query, sort, showcase ? 1 : requested, input.map === true, followed, zone || {}),
+    const licensePage = Number.isSafeInteger(input.licensePage) && input.licensePage >= 1 ? input.licensePage : 1;
+    // Búsqueda por dirección: lo que hay alrededor del punto elegido.
+    const near = readNear(input.near);
+    const [result, mine, licenses] = await Promise.all([
+      radarSearch(query, sort, showcase ? 1 : requested, input.map === true, followed, zone || {}, near),
       followedByAccount(viewer),
+      // Las licencias no deben tumbar la búsqueda: si fallan, salen los proyectos solos.
+      radarLicenses(query, showcase ? 1 : licensePage, input.map === true, zone || {}, near).catch((error): RadarLicensePage | null => {
+        console.error('[radar] licencias', error);
+        return null;
+      }),
     ]);
     const access: RadarAccess = {
       plan: viewer.plan.id,
@@ -116,6 +124,8 @@ export async function POST(request: Request) {
       points: fullView ? result.points : (result.points || []).map(point => ({...point, homes: null})),
       // El escaparate no recorre páginas: muestra cuántas hay, no su contenido.
       page: showcase ? 1 : result.page,
+      // El titular de la licencia es información de la ficha completa.
+      licenses: licenses && {...licenses, page: showcase ? 1 : licenses.page, rows: fullView ? licenses.rows : licenses.rows.map(row => ({...row, holder: null}))},
       access,
     });
   } catch (error) {

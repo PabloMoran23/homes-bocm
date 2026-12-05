@@ -3,7 +3,7 @@ export type SeoFaqItem = { q: string; a: string };
 export const EXPLORE_FAQ: readonly SeoFaqItem[] = [
   {
     q: "¿Qué puedo ver en el mapa?",
-    a: "Obras con licencia, planes urbanísticos en tramitación y proyectos que pueden cambiar tu barrio: nuevos edificios, reformas de uso, reparcelaciones y actuaciones sobre el suelo. Todo geolocalizado en Madrid capital.",
+    a: "Obras con licencia, planes urbanísticos en tramitación y proyectos que pueden cambiar tu barrio: nuevos edificios, reformas de uso, reparcelaciones y actuaciones sobre el suelo. Todo geolocalizado, con el detalle de licencias de obra en Madrid capital.",
   },
   {
     q: "¿Qué diferencia hay entre una licencia y un plan?",
@@ -11,11 +11,11 @@ export const EXPLORE_FAQ: readonly SeoFaqItem[] = [
   },
   {
     q: "¿Cómo busco una calle o un proyecto?",
-    a: "Abre el panel de filtros y escribe en el buscador. También puedes introducir tu dirección en el boletín de tu zona si quieres ver qué ha pasado cerca de casa. Cada proyecto tiene su ficha con trámites y documentos.",
+    a: "Abre el panel de filtros y escribe en el buscador. También puedes buscar en el radar lo que se mueve cerca de una dirección. Cada proyecto tiene su ficha con trámites y documentos.",
   },
   {
     q: "¿Con qué frecuencia se actualizan los datos?",
-    a: "Semanalmente, a partir de fuentes públicas del Ayuntamiento de Madrid. La fecha de la última actualización aparece en la portada y en las estadísticas.",
+    a: "Cada semana, a partir de fuentes públicas oficiales. La fecha de la última actualización aparece en cada ficha.",
   },
 ];
 

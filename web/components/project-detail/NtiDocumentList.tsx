@@ -6,6 +6,7 @@ import { formatBytes } from "@/lib/sigma-nti-linked";
 import type { SigmaVisorNtiDoc } from "@/lib/types";
 import { hasValue } from "@/lib/project-display";
 import { sigmaDocumentosLabel } from "@/lib/sigma-user-labels";
+import { FichaNota } from "@/components/ficha-acceso/FichaAcceso";
 
 type DocRow = {
   key: string;
@@ -55,11 +56,17 @@ export function NtiDocumentList({
   muestra,
   totalVisor,
   listadoUrl,
+  abierto = true,
 }: {
   linked: SigmaNtiLinkedGrupo | null;
   muestra?: SigmaVisorNtiDoc[];
   totalVisor?: number | null;
   listadoUrl?: string | null;
+  /**
+   * Con la ficha completa (plan de pago o desbloqueo) cada documento se abre.
+   * Sin ella se ve la lista (título, tipo, tamaño) pero no hay enlaces.
+   */
+  abierto?: boolean;
 }) {
   const [q, setQ] = useState("");
   const docs = useMemo(() => mergeDocs(linked, muestra), [linked, muestra]);
@@ -90,6 +97,11 @@ export function NtiDocumentList({
         </p>
       </div>
 
+      {!abierto ? (
+        <FichaNota tipo="pago" lugar="documentos"
+          texto={visibleTotal === 1 ? "El documento se abre desde la ficha completa." : `Los ${visibleTotal.toLocaleString("es-ES")} documentos se abren desde la ficha completa.`} />
+      ) : null}
+
       {docs.length > 8 ? (
         <label className="block">
           <span className="sr-only">Buscar documento</span>
@@ -107,14 +119,14 @@ export function NtiDocumentList({
         {filtered.length === 0 ? (
           <li className="px-4 py-8 text-center text-sm text-slate-500">Sin coincidencias</li>
         ) : (
-          filtered.map((d) => <NtiRow key={d.key} doc={d} />)
+          filtered.map((d) => <NtiRow key={d.key} doc={d} abierto={abierto} />)
         )}
       </ul>
 
       {totalVisor && docs.length < totalVisor && !linked ? (
         <p className="text-xs text-slate-500">
           Mostrando {docs.length} de {totalVisor} documentos del expediente.
-          {hasValue(listadoUrl) ? (
+          {abierto && hasValue(listadoUrl) ? (
             <>
               {" "}
               <a
@@ -171,7 +183,7 @@ function StatPill({
   );
 }
 
-function NtiRow({ doc }: { doc: DocRow }) {
+function NtiRow({ doc, abierto }: { doc: DocRow; abierto: boolean }) {
   const local = doc.localPath?.trim();
   const href = local ? ntiAssetHref(local) : doc.url;
   const isLocal = Boolean(local);
@@ -179,16 +191,23 @@ function NtiRow({ doc }: { doc: DocRow }) {
   return (
     <li className="group bg-[var(--portal-paper)] px-4 py-3 transition hover:bg-[var(--portal-accent-soft)]/40">
       <div className="flex flex-wrap items-start justify-between gap-2">
-        <a
-          href={href}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="text-sm font-medium text-[var(--portal-ink)] hover:underline"
-        >
-          {doc.titulo}
-        </a>
+        {abierto ? (
+          <a
+            href={href}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-sm font-medium text-[var(--portal-ink)] hover:underline"
+          >
+            {doc.titulo}
+          </a>
+        ) : (
+          <span className="inline-flex items-start gap-1.5 text-sm font-medium text-[var(--portal-ink)]/80">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="mt-1 shrink-0 text-slate-400"><rect x="4" y="11" width="16" height="10" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></svg>
+            {doc.titulo}
+          </span>
+        )}
         <div className="flex shrink-0 flex-wrap gap-1.5">
-          {isLocal ? (
+          {isLocal && abierto ? (
             <span className="rounded bg-emerald-100 px-1.5 py-0.5 text-[10px] font-semibold uppercase text-emerald-900">
               Disponible
             </span>

@@ -1,19 +1,17 @@
 import Link from "next/link";
 import { SiteLogo } from "@/components/SiteLogo";
-import { isPublicEdition } from "@/lib/edition";
 import { SITE_CONTACT_EMAIL, siteContactMailto } from "@/lib/site-contact";
-import { DASHBOARD } from "@/lib/ui-labels";
 import { LEGAL_PAGES } from "@/lib/legal";
 
 const FOOTER_LINKS = [
-  { href: "/explore", label: "Explorar" },
+  { href: "/explore", label: "Mapa" },
+  { href: "/radar", label: "Radar" },
+  { href: "/radar?modo=direccion", label: "Buscar por dirección" },
   { href: "/proyectos", label: "Proyectos por municipio" },
-  { href: "/madrid/estadisticas", label: DASHBOARD },
-  { href: "/boletin", label: "Tu zona" },
+  { href: "/planes", label: "Planes" },
 ] as const;
 
 export function SiteFooter() {
-  const isPublic = isPublicEdition();
 
   return (
     <footer className="mt-auto shrink-0 bg-[var(--portal-ink)] text-[var(--portal-paper)]">
@@ -28,9 +26,7 @@ export function SiteFooter() {
             </span>
           </Link>
           <p className="mt-4 max-w-sm text-sm leading-relaxed text-white/70">
-            {isPublic
-              ? "Obra, planes y el panorama de Madrid ciudad, y el planeamiento que se publica en España."
-              : "Obra, planes y lectura clara de lo que se mueve alrededor de tu zona."}
+            Entérate el primero de lo que se mueve en España: planes, suelos, licencias y obras, con su fuente oficial.
           </p>
         </div>
 
@@ -72,7 +68,7 @@ export function SiteFooter() {
               Planes
             </Link>
           </nav>
-          <span>Madrid ciudad · España</span>
+          <span>Toda España</span>
         </div>
       </div>
     </footer>

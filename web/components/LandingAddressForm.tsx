@@ -1,5 +1,6 @@
 "use client";
 
+import { radarDireccionHref } from "@/lib/radar-direccion";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
@@ -26,9 +27,7 @@ export function LandingAddressForm({
   function goToBoletin(e?: FormEvent) {
     e?.preventDefault();
     if (!selected) return;
-    const params = new URLSearchParams({ q: selected.label, lat: String(selected.lat), lng: String(selected.lng) });
-    if (selected.municipality) params.set("localidad", selected.municipality);
-    router.push(`/boletin/resultados?${params}`);
+    router.push(radarDireccionHref({ q: selected.label, lat: selected.lat, lng: selected.lng }));
   }
 
   return (
@@ -60,7 +59,7 @@ export function LandingAddressForm({
         </button>
         {showSecondaryLink ? (
           <Link
-            href="/boletin"
+            href="/radar?modo=direccion"
             className="inline-flex items-center justify-center rounded-xl border border-[var(--portal-paper-deep)] bg-[var(--portal-paper)] px-5 py-3 text-sm font-semibold text-[var(--portal-ink)]/80 shadow-sm transition hover:bg-[var(--portal-paper-deep)]"
           >
             Abrir sin dirección

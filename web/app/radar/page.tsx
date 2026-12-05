@@ -4,7 +4,7 @@ import { EmailLinkTracker } from '@/components/radar/EmailLinkTracker';
 
 export const metadata: Metadata = {
   title: 'Radar de oportunidades',
-  description: 'Operaciones urbanísticas de toda España con cifras, promotores, hitos y fuentes oficiales.',
+  description: 'Entérate el primero de los proyectos urbanísticos de España: fase, cifras, promotor, hitos y fuente oficial de cada operación.',
   robots: {index:false, follow:false},
 };
 export default function RadarPage() {

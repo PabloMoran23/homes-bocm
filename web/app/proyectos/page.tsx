@@ -11,7 +11,7 @@ import { withCanonical } from "@/lib/seo";
 export const metadata = withCanonical("/proyectos", {
   title: "Proyectos urbanísticos por provincia y municipio",
   description:
-    "Explora el territorio y descubre planes y actuaciones urbanísticas por municipio.",
+    "Proyectos, planes y licencias por provincia y municipio, con su fase y su fuente oficial. Entérate el primero de lo que se mueve en cada municipio.",
 });
 export default function ProjectsDirectoryPage() {
   const directory = getProjectDirectory();
@@ -36,7 +36,7 @@ export default function ProjectsDirectoryPage() {
       />
       <header className={atlasStyles.heading}>
         <h1>
-          El territorio, <em>en transformación.</em>
+          Lo que se mueve en España, <em>municipio a municipio.</em>
         </h1>
       </header>
       <ProvinceAtlas provinces={provinces} />

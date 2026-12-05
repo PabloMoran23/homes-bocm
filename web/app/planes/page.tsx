@@ -4,6 +4,7 @@ import {PlansPage} from '@/components/account/AccountPages';
 import {CoverageMap, type CoverageLevels} from '@/components/account/CoverageMap';
 import {radarOptions} from '@/lib/radar-live';
 import {PROVINCE_SHAPES} from '@/lib/radar-coverage-shapes';
+import {PlanComparativa} from '@/components/account/PlanComparativa';
 
 // El mapa de cobertura cambia despacio: se recalcula cada hora.
 export const revalidate = 3600;
@@ -32,7 +33,7 @@ async function coverageLevels(): Promise<CoverageLevels | null> {
 
 export const metadata: Metadata = {
   title: 'Planes',
-  description: 'Gratis, Profesional y Equipo: sigue proyectos, recibe avisos de tu provincia o de toda España, con cifras, filtros y exportación.',
+  description: 'Entérate el primero de los proyectos de tu zona o de toda España: fichas completas con cifras, promotor, documentos y análisis, avisos diarios, filtros y exportación.',
   alternates: {canonical: '/planes'},
 };
 
@@ -41,6 +42,7 @@ export default async function Planes() {
   return (
     <>
       <PlansPage />
+      <PlanComparativa />
       {levels && <CoverageMap levels={levels} />}
       <p className="mx-auto mb-10 max-w-5xl px-4 text-center text-xs leading-relaxed text-slate-500 sm:px-6">
         Precios sin IVA; se añade el 21 % en la factura. El pago anual equivale a diez meses. La primera suscripción incluye 14 días de prueba y

@@ -1,5 +1,4 @@
 import { SeguirProyectoProvider } from "@/components/seguir-proyecto/SeguirProyecto";
-import { ExploreAreaBanner } from "@/components/project-detail/ExploreAreaBanner";
 import { firstPlaceName, resolveSeguirOferta } from "@/lib/seguir-proyecto";
 import type { Metadata } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
@@ -30,6 +29,9 @@ import {
 } from "@/lib/proyecto-seo";
 import type { SigmaPrograma } from "@/lib/sigma-programa";
 import { withCanonical } from "@/lib/seo";
+import { FichaAccesoProvider } from "@/components/ficha-acceso/FichaAcceso";
+import { loadFichaEtapa } from "@/lib/load-ficha-etapa";
+import { camposPagoBloqueados, recortarInvestigacion, SIN_BLOQUEOS } from "@/lib/ficha-acceso";
 
 type PageProps = {
   params: Promise<{ id: string }>;
@@ -144,7 +146,18 @@ export default async function ProyectoPage({ params }: PageProps) {
       ambito: project.nombreSector,
       municipio,
     });
+    // La página (cacheada e indexada) lleva solo la versión pública; con sesión,
+    // FichaAccesoProvider pide al servidor la que corresponde a la cuenta.
+    const recorte = infoExtra ? recortarInvestigacion(infoExtra, "publico") : null;
+    const etapa = recorte ? await loadFichaEtapa(project.dbId ?? id) : null;
+    const camposBloqueados = camposPagoBloqueados({
+      promotor: project.promotor || null,
+      numViviendas: project.numViviendas ?? null,
+      supTotalM2: project.supTotalM2 ?? null,
+    });
+    const projectPublico = { ...project, promotor: null, numViviendas: null, supTotalM2: null };
     return (
+      <FichaAccesoProvider projectId={id} info={recorte?.info ?? null} bloqueos={recorte?.bloqueos ?? SIN_BLOQUEOS} camposBloqueados={camposBloqueados}>
       <SeguirProyectoProvider projectId={id} radarId={project.dbId ?? id} lugar={oferta.lugar}>
         {directoryProject ? (
           <ProjectTerritoryNavigation project={{ ...directoryProject, title: pageTitle || directoryProject.title }} />
@@ -154,17 +167,18 @@ export default async function ProyectoPage({ params }: PageProps) {
         <ProyectoViewTracker id={id} kind="bocm" />
         <ProjectDetailView
           hasTerritoryNavigation={Boolean(directoryProject)}
-          project={project}
+          project={projectPublico}
           programa={programaCtx?.programa ?? null}
           programaRef={programaCtx?.ref ?? null}
           clasificacionByExpediente={clasificacionByExpediente}
-          infoExtra={infoExtra}
+          infoExtra={recorte?.info ?? null}
+          etapa={etapa}
         />
-        <div className="mx-auto w-full max-w-6xl px-4 pb-8 sm:px-6"><ExploreAreaBanner /></div>
         {directoryProject ? (
           <RelatedDirectoryProjects project={directoryProject} />
         ) : null}
       </SeguirProyectoProvider>
+      </FichaAccesoProvider>
     );
   }
 
@@ -197,7 +211,10 @@ export default async function ProyectoPage({ params }: PageProps) {
     ambito: ficha.visorFicha?.ambitoOrdenacion || ficha.visorFicha?.descripcionAmbito,
     municipio,
   });
+  const recorte = infoExtra ? recortarInvestigacion(infoExtra, "publico") : null;
+  const etapa = recorte ? await loadFichaEtapa(ficha.expedienteGrupo) : null;
   return (
+    <FichaAccesoProvider projectId={id} info={recorte?.info ?? null} bloqueos={recorte?.bloqueos ?? SIN_BLOQUEOS}>
     <SeguirProyectoProvider projectId={id} radarId={ficha.expedienteGrupo} lugar={oferta.lugar}>
       {directoryProject ? (
         <ProjectTerritoryNavigation project={{ ...directoryProject, title: pageTitle || directoryProject.title }} />
@@ -212,12 +229,13 @@ export default async function ProyectoPage({ params }: PageProps) {
         programa={programaCtx?.programa ?? null}
         programaRef={programaCtx?.ref ?? null}
         clasificacionByExpediente={clasificacionByExpediente}
-        infoExtra={infoExtra}
+        infoExtra={recorte?.info ?? null}
+        etapa={etapa}
       />
-      <div className="mx-auto w-full max-w-6xl px-4 pb-8 sm:px-6"><ExploreAreaBanner /></div>
       {directoryProject ? (
         <RelatedDirectoryProjects project={directoryProject} />
       ) : null}
     </SeguirProyectoProvider>
+    </FichaAccesoProvider>
   );
 }

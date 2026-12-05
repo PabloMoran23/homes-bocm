@@ -1,0 +1,8 @@
+/* Radar: modos de búsqueda (por zona o texto / cerca de una dirección) */
+.modos { display: inline-flex; gap: 4px; margin: 0 0 14px; padding: 4px; border: 1px solid #e0e2d8; border-radius: 999px; background: #fff; }
+.modos button.modo { padding: 7px 16px; border: 0; border-radius: 999px; background: transparent; font-size: 13px; font-weight: 600; color: #55665c; white-space: nowrap; cursor: pointer; min-height: 0; transform: none; box-shadow: none; }
+.modos button.modo:hover { color: var(--portal-ink); }
+.modos button.modo[aria-selected="true"] { background: var(--portal-accent); color: #fff; }
+@media (max-width: 520px) { .modos button.modo { flex: 1; padding-inline: 8px; white-space: normal; } }
+
+@media (max-width: 520px) { .modos { display: flex; } }

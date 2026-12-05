@@ -1,16 +1,20 @@
 'use client';
 
 import dynamic from 'next/dynamic';
-import {useEffect, useMemo, useState, type CSSProperties} from 'react';
+import {useEffect, useMemo, useState, useSyncExternalStore, type CSSProperties} from 'react';
 import {
-  ADVANCED_FILTERS, EMPTY_FILTERS, RADAR_STAGES, RADAR_TAGS, radarCsv, sortRadar, tagLabel, workLabels,
-  type RadarCatalogInfo, type RadarTagGroup, type RadarFilters, type RadarItem, type RadarOpportunity, type RadarScope, type RadarSearch, type RadarSort,
+  ADVANCED_FILTERS, EMPTY_FILTERS, NEAR_RADII, RADAR_STAGES, RADAR_TAGS, radarCsv, sortRadar, tagLabel, workLabels,
+  type RadarCatalogInfo, type RadarTagGroup, type RadarFilters, type RadarItem, type RadarNear, type RadarOpportunity, type RadarScope, type RadarSearch, type RadarSort,
 } from '@/lib/radar';
 import {RadarComparison, RadarDetails, RadarDialog, formatDate} from './RadarDetails';
 import {approxCount, changeLabel, completenessLabel, formatNumber, headlineFacts, relativeDate} from './radarFormat';
 import {PHASE_HINT, PHASE_ORDER, PHASE_STEPS, phaseTone} from './radarTheme';
 import {exportRadarCatalog, useRadarCatalog, useRadarDetail, useRadarRecords} from './useRadarCatalog';
 import {useRadarAccount} from './useRadarAccount';
+import {RadarBuscando, RadarHero} from './RadarHero';
+import {LockGlyph} from './LockGlyph';
+import {RadarLicencias, RadarLicenciasResumen} from './RadarLicencias';
+import {AddressAutocomplete} from '@/components/AddressAutocomplete';
 import {RadarAccountPanel, RadarAlerts, RadarFirstSteps, RadarPlans, zoneAllowance, zoneLabel} from './RadarAccountViews';
 import {MUNICIPIO_POR_DISTRITOS, isPaidPlan, zoneFits, type RadarZone} from '@/lib/radar-plans';
 import styles from './RadarApp.module.css';
@@ -24,8 +28,8 @@ const RadarMap = dynamic(() => import('./RadarMap'), {
 const views = ['Explorador', 'Avisos', 'Mis búsquedas', 'Mi cartera'] as const;
 type View = typeof views[number] | 'Planes' | 'Mi cuenta';
 const scopes: {value: RadarScope; label: string; hint: string}[] = [
-  {value: 'novedades', label: 'Novedades', hint: 'Operaciones con un hito en los últimos 12 meses'},
-  {value: 'operaciones', label: 'Todas las operaciones', hint: 'Todo el urbanismo investigado, también lo antiguo'},
+  {value: 'novedades', label: 'Últimos 12 meses', hint: 'Operaciones con un hito en los últimos 12 meses'},
+  {value: 'operaciones', label: 'Todas las fechas', hint: 'Todo el urbanismo investigado, también lo antiguo'},
   {value: 'archivo', label: 'Archivo completo', hint: 'Incluye documentos sueltos y registros sin investigar'},
 ];
 const labels: Partial<Record<keyof RadarFilters, string>> = {
@@ -83,13 +87,16 @@ function StageTrack({phase}: {phase: string}) {
   );
 }
 
-function PhaseBar({counts, value, onChange}: {counts: Record<string, number>; value: string; onChange: (phase: string) => void}) {
+/** Periodo de cada alcance, para decirlo junto a las cifras. */
+const PERIODO: Record<RadarScope, string> = {novedades: 'últimos 12 meses', operaciones: 'todas las fechas', archivo: 'archivo completo'};
+
+function PhaseBar({counts, value, onChange, periodo}: {counts: Record<string, number>; value: string; onChange: (phase: string) => void; periodo: string}) {
   const phases = PHASE_ORDER.filter(phase => counts[phase]);
   if (!phases.length) return null;
   return (
     <div className={styles.phaseBar} role="group" aria-label="Filtrar por etapa">
       <div className={styles.phaseHeading}>
-        <span>Del plan a la obra</span>
+        <span>Del plan a la obra <b className={styles.phasePeriod}>· {periodo}</b></span>
         {value && <button type="button" className={styles.textButton} onClick={() => onChange('')}>Todas las etapas</button>}
       </div>
       <div className={styles.phaseTrack}>
@@ -185,7 +192,6 @@ function FilterPanel({filters, onChange, info, advanced = true, onPlans}: {
         <fieldset>
           <legend>Quién y cómo</legend>
           {TAG_FIELDS.map(field => <TagSelect key={field.group} group={field.group} label={field.label} filters={filters} onChange={onChange} info={info} />)}
-          <small>Clasificación automática a partir del título y la investigación de cada ficha.</small>
         </fieldset>
         <fieldset>
           <legend>Tamaño mínimo</legend>
@@ -242,6 +248,20 @@ function TagSelect({group, label, filters, onChange, info, disabled = false}: {
   );
 }
 
+/** Pantalla ancha (escritorio grande): lista y mapa a la vez. */
+const PANTALLA_GRANDE = '(min-width: 1280px)';
+function usePantallaGrande() {
+  return useSyncExternalStore(
+    onChange => {
+      const query = window.matchMedia(PANTALLA_GRANDE);
+      query.addEventListener('change', onChange);
+      return () => query.removeEventListener('change', onChange);
+    },
+    () => window.matchMedia(PANTALLA_GRANDE).matches,
+    () => false,
+  );
+}
+
 function Results({opportunities, items, selected, onSelect, onOpen, onUnlock, selectable = true}: {
   opportunities: RadarOpportunity[]; items: Record<string, RadarItem>; selected: string[];
   onSelect: (id: string) => void; onOpen: (id: string) => void; onUnlock: () => void;
@@ -258,7 +278,7 @@ function Results({opportunities, items, selected, onSelect, onOpen, onUnlock, se
         const change = changeLabel(o.change);
         const work = workLabels(o.tags).slice(0, 2);
         return (
-          <li key={o.id} className={styles.card} data-selected={isSelected} style={tone(o.phase)}>
+          <li key={o.id} className={styles.card} data-selected={isSelected} data-selectable={selectable} style={tone(o.phase)}>
             {selectable && <label className={styles.cardCheck}>
               <input type="checkbox" checked={isSelected} onChange={() => onSelect(o.id)} />
               <span className={styles.sr}>Seleccionar {o.title} para comparar</span>
@@ -280,8 +300,12 @@ function Results({opportunities, items, selected, onSelect, onOpen, onUnlock, se
                 {o.intervention && <span className={styles.instrument}>{o.intervention}</span>}
               </div>}
               {o.summary && <p className={styles.cardSummary}>{o.summary}</p>}
-              {o.locked && <button type="button" className={styles.lockHint} onClick={onUnlock}>
-                Cifras, promotor y fuentes oficiales disponibles con un plan de pago</button>}
+              {o.locked && <button type="button" className={styles.lockHint} onClick={onUnlock} aria-label="Cifras, promotor y fuentes oficiales: ver con un plan de pago">
+                <span className={styles.lockIcon} aria-hidden><LockGlyph /></span>
+                <span className={styles.lockBlur} aria-hidden>███ viviendas</span>
+                <span className={styles.lockBlur} aria-hidden>Promotor ████████</span>
+                <span className={styles.lockCta} aria-hidden>Cifras, promotor y fuentes <b>· Desbloquear</b></span>
+              </button>}
               <dl className={styles.cardFooter}>
                 {o.events[0] && <div><dt>Último hito</dt><dd>{o.events[0].label}{o.lastEvent && <> · {formatDate(o.lastEvent)}</>}</dd></div>}
                 {o.promoter && <div><dt>{o.promoter.role}</dt><dd title={o.promoter.name}>{o.promoter.name}</dd></div>}
@@ -337,6 +361,16 @@ export function RadarApp() {
   const [sort, setSort] = useState<RadarSort>('date');
   const [map, setMap] = useState(false);
   const [page, setPage] = useState(1);
+  // Dos formas de buscar: por zona o texto, y por dirección (lo que hay cerca).
+  const [modo, setModo] = useState<'texto' | 'direccion'>('texto');
+  const [near, setNear] = useState<RadarNear | null>(null);
+  const [addressText, setAddressText] = useState('');
+  const [radius, setRadius] = useState<number>(500);
+  // Resultados: operaciones del radar y licencias, de la misma búsqueda.
+  // «Todo» por defecto: operaciones con un bloque de licencias dentro y las dos capas en el mapa.
+  const [resultTab, setResultTab] = useState<'todo' | 'proyectos' | 'licencias'>('todo');
+  const [licensePage, setLicensePage] = useState(1);
+  const split = usePantallaGrande();
   const [exporting, setExporting] = useState(false);
   const [selected, setSelected] = useState<string[]>([]);
   const [openId, setOpenId] = useState<string | null>(null);
@@ -349,6 +383,24 @@ export function RadarApp() {
   // Primeros pasos: solo tras un alta de pago (Profesional o Equipo), una vez.
   const firstSteps = Boolean(ws.ready && ws.account && !firstStepsClosed && !ws.account.firstStepsDone
     && isPaidPlan(ws.account.subscribedPlan) && ws.account.status !== 'cancelada');
+
+  // Búsqueda por dirección enlazada (`/radar?modo=direccion&q=…&lat=…&lng=…`), p. ej. desde la portada.
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('modo') !== 'direccion') return;
+    const lat = Number(params.get('lat')), lng = Number(params.get('lng'));
+    const radio = Number(params.get('radio'));
+    const label = params.get('q') || '';
+    queueMicrotask(() => {
+      setModo('direccion');
+      setAddressText(label);
+      if ((NEAR_RADII as readonly number[]).includes(radio)) setRadius(radio);
+      if (Number.isFinite(lat) && Number.isFinite(lng) && params.get('lat') && params.get('lng')) {
+        setNear({lat, lng, radius: 500, label});
+        setMap(true);
+      }
+    });
+  }, []);
 
   useEffect(() => {
     const read = () => setOpenId(new URLSearchParams(window.location.search).get('o'));
@@ -402,9 +454,18 @@ export function RadarApp() {
   const items = ws.workspace.items;
   const followed = useMemo(() => Object.keys(items), [items]);
   const identity = `${ws.account?.email || 'anon'}|${ws.plan.id}|${JSON.stringify(ws.account?.zones || [])}`;
-  const catalog = useRadarCatalog(filters, followed, sort, page, map, identity);
+  const activeNear = useMemo(() => modo === 'direccion' && near ? {...near, radius} : null, [modo, near, radius]);
+  // Por dirección manda el punto: el texto y el municipio del otro modo no se aplican.
+  const searchFilters = useMemo(() => modo === 'direccion' ? {...filters, query: '', province: '', municipality: ''} : filters, [modo, filters]);
+  const catalog = useRadarCatalog(searchFilters, followed, sort, page, map || split, identity, activeNear, licensePage, modo === 'texto' || Boolean(near));
   const {info, result} = catalog;
   const results = useMemo(() => result?.rows || [], [result]);
+  const licenses = result?.licenses || null;
+  const licensePoints = useMemo(() => (licenses?.points || []).map(point => ({
+    id: point.id, title: point.title, lat: point.lat, lng: point.lng, phase: 'Edificación', precise: true, municipality: point.type || '', homes: null,
+  })), [licenses]);
+  const lastLicensePage = licenses ? Math.max(1, Math.ceil(Math.min(licenses.count, 1000) / licenses.pageSize)) : 1;
+  const waitingAddress = modo === 'direccion' && !near;
   const count = result?.count || 0;
   const portfolioIds = useMemo(() => [...new Set([...followed, ...selected])], [followed, selected]);
   const {records, error: recordsError} = useRadarRecords(portfolioIds, identity);
@@ -455,6 +516,18 @@ export function RadarApp() {
     setOpenId(id);
   }
 
+  function changeMode(next: 'texto' | 'direccion') {
+    setModo(next);
+    setPage(1);
+    setLicensePage(1);
+    if (next === 'direccion' && near) setMap(true);
+  }
+
+  function goToLicensePage(nextPage: number) {
+    setLicensePage(nextPage);
+    document.getElementById('radar-results')?.scrollIntoView({block: 'start'});
+  }
+
   function goToPage(nextPage: number) {
     setPage(nextPage);
     document.getElementById('radar-results')?.scrollIntoView({block: 'start'});
@@ -462,6 +535,7 @@ export function RadarApp() {
 
   function changeFilters(patch: Partial<RadarFilters>) {
     setPage(1);
+    setLicensePage(1);
     setFilters(current => ({...current, ...patch}));
     setNotice('');
   }
@@ -535,8 +609,22 @@ export function RadarApp() {
       </div>}
 
       {view === 'Explorador' && <>
-        <h1 className={styles.sr}>Explorador de operaciones urbanísticas</h1>
-        <div className={styles.toolbar}>
+        <RadarHero modo={modo} onModo={changeMode}
+          cifras={info ? [
+            {valor: info.total, texto: 'proyectos y operaciones en seguimiento'},
+            {valor: info.recent, texto: 'con novedades en los últimos 12 meses'},
+            ...(info.licenses ? [{valor: info.licenses, texto: 'licencias de obra y actividad'}] : []),
+          ] : null}>
+        {modo === 'direccion' ? <>
+          <div className={styles.nearBar}>
+            <AddressAutocomplete value={addressText} onChange={setAddressText} label="Dirección"
+              onSelect={location => {setNear({lat: location.lat, lng: location.lng, radius, label: location.label}); setPage(1); setLicensePage(1); setMap(true);}} />
+            <div className={styles.radiusChips} role="group" aria-label="Radio de búsqueda"><span>Radio</span>
+              {NEAR_RADII.map(r => <button key={r} type="button" aria-pressed={radius === r} onClick={() => {setRadius(r); setPage(1); setLicensePage(1);}}>{r < 1000 ? `${r} m` : `${r / 1000} km`}</button>)}
+            </div>
+          </div>
+          <p className={styles.nearNotice}><strong>No todos los proyectos tienen una ubicación concreta.</strong> Algunos solo constan por municipio y no aparecen al buscar por distancia: para verlos, busca por municipio en «Por zona o texto».</p>
+        </> : <div className={`${styles.toolbar} ${styles.heroToolbar}`}>
           <ZonePicker filters={filters} onChange={changeFilters} info={info} zones={zones} />
           <form className={styles.searchBar} role="search" onSubmit={event => event.preventDefault()}>
             <svg aria-hidden viewBox="0 0 20 20" className={styles.searchIcon}><circle cx="8.5" cy="8.5" r="5.5" /><path d="m13 13 4 4" /></svg>
@@ -546,9 +634,10 @@ export function RadarApp() {
               onChange={event => changeFilters({query: event.target.value})} />
           </form>
           <button type="button" className={styles.primary} disabled={disabled} onClick={() => requireAccount(() => setSearchEditor(true))}>Guardar búsqueda</button>
-        </div>
+        </div>}
+        </RadarHero>
         {access && !access.signedIn && <div className={styles.accessBanner}>
-          <p><strong>Estás viendo el escaparate.</strong> Tarjetas resumidas y solo la primera página. Entra para seguir un municipio, o prueba un plan de pago 14 días para ver cifras, promotores y recibir avisos.</p>
+          <p><strong>Estás viendo una muestra.</strong> Entra gratis para recorrer los proyectos de tu zona, o prueba Profesional 14 días para ver las cifras y el promotor de todos y enterarte el primero de cada novedad.</p>
           <div className={styles.actions}><button type="button" className={styles.primary} onClick={() => ws.signIn()}>Entrar</button>
             <button type="button" className={styles.ghost} onClick={() => showPlans()}>Ver planes</button></div>
         </div>}
@@ -557,14 +646,14 @@ export function RadarApp() {
           <div className={styles.actions}><button type="button" className={styles.primary} onClick={() => setView('Mi cuenta')}>Elegir zona</button></div>
         </div>}
         {access?.signedIn && !access.showcase && !access.fullCards && <div className={styles.accessBanner} data-tone="soft">
-          <p><strong>Plan Gratis:</strong> ves qué se mueve y en qué etapa está, y la ficha completa de los 3 proyectos que sigas. Las cifras y el promotor de todo, los avisos de tu zona y todos los filtros llegan con el plan Profesional.</p>
+          <p><strong>Plan Gratis:</strong> ves qué se mueve y en qué fase está. Con Profesional ves las cifras y el promotor de todos los proyectos y te enteras el primero de lo nuevo en tu zona, con aviso diario.</p>
           <div className={styles.actions}><button type="button" className={styles.primary} onClick={() => showPlans()}>Probar Profesional 14 días</button></div>
         </div>}
-        <div className={styles.presets}><span>Atajos</span>
+        {modo === 'texto' && <div className={styles.presets}><span>Atajos</span>
           {presets.filter(preset => (plan.advancedFilters || !ADVANCED_FILTERS.some(key => key in preset.filters))
             && (!preset.filters.alcance || plan.scopes.includes(preset.filters.alcance)))
             .map(preset => <button key={preset.name} type="button" onClick={() => runSearch(preset.filters, true)}>{preset.name}</button>)}
-        </div>
+        </div>}
 
         <div className={styles.scopeTabs} role="tablist" aria-label="Qué mostrar">
           {scopes.filter(scope => plan.scopes.includes(scope.value)).map(scope => (
@@ -577,69 +666,117 @@ export function RadarApp() {
           <p>{scopes.find(scope => scope.value === filters.alcance)?.hint}{filters.alcance !== 'archivo' ? ` en ${zoneName}.` : '.'}</p>
         </div>
 
-        <PhaseBar counts={result?.phaseCounts || {}} value={filters.phase} onChange={phase => changeFilters({phase})} />
+        {resultTab !== 'licencias' && <PhaseBar counts={result?.phaseCounts || {}} value={filters.phase} onChange={phase => changeFilters({phase})} periodo={PERIODO[access?.scope || filters.alcance]} />}
 
         <div className={styles.layout}>
           <FilterPanel filters={filters} onChange={changeFilters} info={info} advanced={plan.advancedFilters} onPlans={() => showPlans()} />
           <section id="radar-results" className={styles.results} aria-label="Resultados" aria-busy={catalog.pending}>
-            <div className={styles.resultBar}>
+            {!waitingAddress && <div className={styles.resultTabs} role="tablist" aria-label="Tipo de resultado">
+              <button type="button" role="tab" aria-selected={resultTab === 'todo'} onClick={() => setResultTab('todo')}>Todo</button>
+              <button type="button" role="tab" aria-selected={resultTab === 'proyectos'} onClick={() => setResultTab('proyectos')}>Proyectos{result && <span>{approxCount(count)}</span>}</button>
+              <button type="button" role="tab" aria-selected={resultTab === 'licencias'} onClick={() => setResultTab('licencias')}>Licencias{licenses && <span>{licenses.more ? '1.000+' : approxCount(licenses.count)}</span>}</button>
+            </div>}
+            {!waitingAddress && <div className={styles.resultBar}>
               <div>
                 <h2 aria-live="polite">{catalog.pending && !result ? 'Buscando…' : catalog.error ? 'Error al buscar'
+                  : resultTab === 'licencias' ? (licenses ? `${licenses.more ? 'Más de 1.000' : approxCount(licenses.count)} ${licenses.count === 1 ? 'licencia' : 'licencias'}` : 'Licencias')
+                  : resultTab === 'todo' && licenses?.count ? `${approxCount(count)} ${count === 1 ? 'operación' : 'operaciones'} y ${licenses.more ? 'más de 1.000' : approxCount(licenses.count)} ${licenses.count === 1 ? 'licencia' : 'licencias'}`
                   : `${approxCount(count)} ${count === 1 ? 'operación' : 'operaciones'}`}</h2>
-                {result && <p className={styles.summary}>
+                {activeNear && <p className={styles.summary}><span>A menos de <strong>{activeNear.radius < 1000 ? `${activeNear.radius} m` : `${activeNear.radius / 1000} km`}</strong> de {activeNear.label || 'la dirección'}</span></p>}
+                {result && resultTab !== 'licencias' && !activeNear && <p className={styles.summary}>
                   <span><strong>{approxCount(result.summary.municipalities)}</strong> {result.summary.municipalities === 1 ? 'municipio' : 'municipios'}</span>
                   <span><strong>{approxCount(result.summary.withHomes)}</strong> con viviendas cuantificadas</span>
                   <span><strong>{approxCount(result.summary.withPromoter)}</strong> con promotor</span>
                 </p>}
               </div>
               <div className={styles.actions}>
-                <div className={styles.switch} role="group" aria-label="Vista de resultados">
+                {!split && <div className={styles.switch} role="group" aria-label="Vista de resultados">
                   <button type="button" aria-pressed={!map} onClick={() => setMap(false)}>Lista</button>
                   <button type="button" aria-pressed={map} onClick={() => setMap(true)}>Mapa</button>
-                </div>
-                <label className={styles.sortLabel}><span>Ordenar</span>
+                </div>}
+                {!activeNear && resultTab !== 'licencias' && <label className={styles.sortLabel}><span>Ordenar</span>
                   <select value={sort} onChange={event => {setPage(1); setSort(event.target.value as RadarSort);}}>
                     <option value="date">Más recientes</option><option value="homes">Más viviendas</option>
                     <option value="buildable">Más superficie</option><option value="completeness">Fichas más completas</option>
                     <option value="title">Nombre</option>
                   </select>
-                </label>
-                {plan.exportRows > 0 && <button type="button" className={styles.ghost} disabled={!count || catalog.pending || exporting || Boolean(catalog.error)}
+                </label>}
+                {plan.exportRows > 0 && resultTab !== 'licencias' && <button type="button" className={styles.ghost} disabled={!count || catalog.pending || exporting || Boolean(catalog.error)}
                   onClick={() => void exportResults()}>{exporting ? 'Exportando…' : 'Exportar CSV'}</button>}
               </div>
-            </div>
+            </div>}
             {active.length > 0 && <div className={styles.filterChips}>
               {active.map(key => <button key={key} type="button" aria-label={`Quitar filtro ${filterLabel(key, filters[key], info)}`}
                 onClick={() => changeFilters({[key]: EMPTY_FILTERS[key]})}>{filterLabel(key, filters[key], info)} <span aria-hidden>×</span></button>)}
               {active.length > 1 && <button type="button" className={styles.clearChips} onClick={() => runSearch({alcance: filters.alcance}, true)}>Quitar todos</button>}
             </div>}
-            {catalog.error ? <div className={styles.empty} role="alert">
-              <p>{catalog.error}</p><button type="button" onClick={catalog.retry}>Reintentar</button>
-            </div> : !result ? <p className={styles.contextLine} role="status">Consultando el catálogo…</p> : map ? <div className={styles.mapFrame} data-pending={catalog.pending}>
-              <p className={styles.contextLine}>{approxCount(result.summary.located)} de {approxCount(count)} operaciones ubicadas.
-                {result.points.length < result.summary.located && ` Se muestran las ${formatNumber(result.points.length)} más recientes.`}
-                {' '}Los puntos huecos están en el centro del municipio porque la fuente no delimita el ámbito.</p>
-              {result.points.length > 0 ? <RadarMap points={result.points} onOpen={openDetails} /> : <p className={styles.empty}>Sin operaciones ubicadas con estos filtros.</p>}
-            </div> : results.length ? <div data-pending={catalog.pending} className={styles.resultList}>
-              <Results opportunities={results} items={items} selected={selected} onSelect={toggleSelection} onOpen={openDetails}
-                onUnlock={() => showPlans()} selectable={plan.compare || plan.exportRows > 0} />
-              {access?.showcase && lastPage > 1 ? <div className={styles.showcaseMore}>
-                <p>Hay <strong>{approxCount(count)}</strong> operaciones con estos criterios. {access.signedIn ? 'Elige tu zona para recorrerlas todas.' : 'Entra para recorrerlas en tu zona.'}</p>
-                {access.signedIn ? <button type="button" className={styles.primary} onClick={() => setView('Mi cuenta')}>Elegir zona</button>
+            {(() => {
+              if (waitingAddress) return <div className={styles.nearEmpty}>Escribe una dirección y elige el radio para ver los proyectos y las licencias que hay cerca.</div>;
+              if (catalog.error) return <div className={styles.empty} role="alert"><p>{catalog.error}</p><button type="button" onClick={catalog.retry}>Reintentar</button></div>;
+              if (!result) return <RadarBuscando texto={activeNear ? 'Buscando lo que hay cerca…' : 'Buscando en el radar…'} />;
+              if (resultTab === 'licencias' && !licenses) return <div className={styles.empty}><p>No se han podido cargar las licencias.</p><button type="button" onClick={catalog.retry}>Reintentar</button></div>;
+
+              const showcaseMore = (what: string, total: string) => <div className={styles.showcaseMore}>
+                <p>Hay <strong>{total}</strong> {what} con esta búsqueda. {access?.signedIn ? 'Elige tu zona para recorrerlas todas.' : 'Entra gratis para recorrerlas todas.'}</p>
+                {access?.signedIn ? <button type="button" className={styles.primary} onClick={() => setView('Mi cuenta')}>Elegir zona</button>
                   : <button type="button" className={styles.primary} onClick={() => ws.signIn()}>Entrar</button>}
-              </div> : lastPage > 1 && <nav className={styles.pagination} aria-label="Paginación de resultados">
-                <button type="button" disabled={result.page <= 1} onClick={() => goToPage(result.page - 1)}>Anterior</button>
-                <span>Página {formatNumber(result.page)}</span>
-                <button type="button" disabled={result.page >= lastPage} onClick={() => goToPage(result.page + 1)}>Siguiente</button>
-              </nav>}
-            </div> : <div className={styles.empty}>
-              <h3>Nada en el radar con estos filtros</h3>
-              {filters.alcance === 'novedades'
-                ? <><p>No hay hitos en los últimos 12 meses en {zoneName} con estos criterios.</p>
-                  <button type="button" className={styles.primary} onClick={() => changeFilters({alcance: 'operaciones'})}>Ver también operaciones anteriores</button></>
-                : <><p>Prueba un criterio más amplio: muchas fichas aún no tienen cifras o promotor documentado.</p>
-                  <button type="button" className={styles.primary} onClick={() => runSearch({alcance: filters.alcance}, true)}>Quitar filtros</button></>}
-            </div>}
+              </div>;
+
+              const list = resultTab === 'licencias' ? (licenses!.rows.length ? <div data-pending={catalog.pending} className={styles.resultList}>
+                <RadarLicencias licenses={licenses!.rows} />
+                {access?.showcase && lastLicensePage > 1 ? showcaseMore('licencias', licenses!.more ? 'más de 1.000' : approxCount(licenses!.count))
+                  : lastLicensePage > 1 && <nav className={styles.pagination} aria-label="Paginación de licencias">
+                    <button type="button" disabled={licenses!.page <= 1} onClick={() => goToLicensePage(licenses!.page - 1)}>Anterior</button>
+                    <span>Página {formatNumber(licenses!.page)}</span>
+                    <button type="button" disabled={licenses!.page >= lastLicensePage} onClick={() => goToLicensePage(licenses!.page + 1)}>Siguiente</button>
+                  </nav>}
+              </div> : <div className={styles.empty}><h3>No hay licencias con esta búsqueda</h3><p>Prueba con otra calle, otra palabra{activeNear ? ' o un radio mayor' : ''}.</p></div>)
+                : results.length ? <div data-pending={catalog.pending} className={styles.resultList}>
+                  {resultTab === 'todo' && result.page === 1 && licenses?.rows.length ? <>
+                    {/* Las licencias, dentro del listado: tras las primeras operaciones, para que siempre se vean. */}
+                    <Results opportunities={results.slice(0, 3)} items={items} selected={selected} onSelect={toggleSelection} onOpen={openDetails}
+                      onUnlock={() => showPlans()} selectable={plan.compare || plan.exportRows > 0} />
+                    <RadarLicenciasResumen licenses={licenses.rows.slice(0, 5)} total={licenses.count} more={licenses.more} near={Boolean(activeNear)} onVerTodas={() => setResultTab('licencias')} />
+                    {results.length > 3 && <Results opportunities={results.slice(3)} items={items} selected={selected} onSelect={toggleSelection} onOpen={openDetails}
+                      onUnlock={() => showPlans()} selectable={plan.compare || plan.exportRows > 0} />}
+                  </> : <Results opportunities={results} items={items} selected={selected} onSelect={toggleSelection} onOpen={openDetails}
+                    onUnlock={() => showPlans()} selectable={plan.compare || plan.exportRows > 0} />}
+                  {access?.showcase && lastPage > 1 ? showcaseMore('operaciones', approxCount(count))
+                    : lastPage > 1 && <nav className={styles.pagination} aria-label="Paginación de resultados">
+                      <button type="button" disabled={result.page <= 1} onClick={() => goToPage(result.page - 1)}>Anterior</button>
+                      <span>Página {formatNumber(result.page)}</span>
+                      <button type="button" disabled={result.page >= lastPage} onClick={() => goToPage(result.page + 1)}>Siguiente</button>
+                    </nav>}
+                </div> : resultTab === 'todo' && licenses?.rows.length ? <div data-pending={catalog.pending} className={styles.resultList}>
+                  <p className={styles.contextLine}>Ninguna operación con esta búsqueda{filters.alcance === 'novedades' ? ' en los últimos 12 meses' : ''}, pero sí licencias:</p>
+                  <RadarLicenciasResumen licenses={licenses.rows.slice(0, 10)} total={licenses.count} more={licenses.more} near={Boolean(activeNear)} onVerTodas={() => setResultTab('licencias')} />
+                </div> : <div className={styles.empty}>
+                  <h3>Nada en el radar con estos filtros</h3>
+                  {filters.alcance === 'novedades'
+                    ? <><p>No hay hitos en los últimos 12 meses en {activeNear ? 'esta zona' : zoneName} con estos criterios.</p>
+                      <button type="button" className={styles.primary} onClick={() => changeFilters({alcance: 'operaciones'})}>Ver también operaciones anteriores</button></>
+                    : <><p>Prueba un criterio más amplio: muchas fichas aún no tienen cifras o promotor documentado.</p>
+                      <button type="button" className={styles.primary} onClick={() => runSearch({alcance: filters.alcance}, true)}>Quitar filtros</button></>}
+                </div>;
+
+              const mapView = resultTab === 'licencias'
+                ? <div className={styles.mapFrame} data-pending={catalog.pending}>
+                  {licensePoints.length > 0 ? <RadarMap points={licensePoints} onOpen={() => {}} center={activeNear} licencias />
+                    : <p className={styles.empty}>Sin licencias ubicadas con esta búsqueda.</p>}
+                </div>
+                : <div className={styles.mapFrame} data-pending={catalog.pending}>
+                  <p className={styles.contextLine}>{approxCount(result.summary.located)} de {approxCount(count)} operaciones ubicadas.
+                    {result.points.length < result.summary.located && ` Se muestran las ${formatNumber(result.points.length)} más recientes.`}
+                    {!activeNear && ' Los puntos huecos están en el centro del municipio porque la fuente no delimita el ámbito.'}</p>
+                  {result.points.length > 0 || activeNear || (resultTab === 'todo' && licensePoints.length > 0)
+                    ? <RadarMap points={result.points} onOpen={openDetails} center={activeNear} licencePoints={resultTab === 'todo' ? licensePoints : []} />
+                    : <p className={styles.empty}>Sin operaciones ubicadas con estos filtros.</p>}
+                </div>;
+
+              // Pantallas grandes: lista y mapa a la vez; el mapa acompaña al bajar.
+              if (split) return <div className={styles.split}><div className={styles.splitList}>{list}</div><div className={styles.splitMap}>{mapView}</div></div>;
+              return map ? mapView : list;
+            })()}
           </section>
         </div>
 
@@ -717,7 +854,7 @@ export function RadarApp() {
       {view === 'Mi cuenta' && (ws.account ? <RadarAccountPanel account={ws} info={info} onPlans={() => showPlans()} />
         : <div className={styles.empty}><h3>Entra para ver tu cuenta</h3><button type="button" className={styles.primary} onClick={() => ws.signIn()}>Entrar</button></div>)}
 
-      <p className={styles.footnote}>Fichas elaboradas a partir de boletines oficiales, sedes municipales e investigación documental de Homes. Cada cifra enlaza a su fuente en la ficha. Varios registros pueden corresponder a una misma operación.</p>
+      <p className={styles.footnote}>Cada cifra enlaza a su fuente oficial en la ficha. Varios registros pueden corresponder a una misma operación.</p>
 
       {/* Sin sesión no se abre la ficha (taparía el acceso); el enlace ?o= se conserva para después de entrar. */}
       {openId && opportunity && (ws.account || !ws.accountsEnabled) && <RadarDetails key={opportunity.id} opportunity={opportunity}

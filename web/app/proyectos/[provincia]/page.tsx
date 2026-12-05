@@ -29,7 +29,7 @@ export async function generateMetadata({ params }: Props) {
   const { province } = provinceData((await params).provincia);
   return withCanonical(provincePath(province.slug), {
     title: `Proyectos urbanísticos en ${province.name}`,
-    description: `Consulta los municipios de ${province.name} con planes, actuaciones y proyectos urbanísticos disponibles.`,
+    description: `Proyectos, planes y licencias en ${province.name}, municipio a municipio, con su fase y su fuente oficial. Entérate el primero de cada novedad.`,
   });
 }
 
@@ -49,8 +49,8 @@ export default async function ProvincePage({ params }: Props) {
           <span className={styles.eyebrow}>Territorio · Provincia</span>
           <h1>{province.name}</h1>
           <p>
-            Cada municipio cuenta una parte de la historia. Descubre los planes
-            y actuaciones que dan forma a {province.name}.
+            Entérate de los proyectos, planes y licencias que se mueven en{" "}
+            {province.name}, con su fase y su fuente oficial.
           </p>
           <Link className={styles.heroAction} href="#lugares">
             Explora sus municipios <span>↓</span>

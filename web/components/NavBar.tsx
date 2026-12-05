@@ -5,7 +5,6 @@ import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { SiteLogo } from "@/components/SiteLogo";
 import { editionLabel, isPublicEdition } from "@/lib/edition";
-import { DASHBOARD } from "@/lib/ui-labels";
 import { useTier } from "@/components/TierProvider";
 import { signOut } from "@/lib/auth/browser";
 import { TIER_LABEL } from "@/lib/tiers";
@@ -13,31 +12,16 @@ import { AuthModalHost, openAuth } from "@/components/auth/AuthModal";
 import { RADAR_ALERTS_HREF, openRadarView } from "@/lib/radar-links";
 
 const navLinks = [
-  { href: "/explore", label: "Explorar" },
-  { href: "/proyectos", label: "Proyectos" },
+  { href: "/explore", label: "Mapa" },
   { href: "/radar", label: "Radar" },
-  { href: "/madrid/estadisticas", label: DASHBOARD },
-  { href: "/boletin", label: "Tu zona" },
   { href: "/planes", label: "Planes" },
 ] as const;
 
 function isNavActive(pathname: string, href: string) {
   if (pathname === href) return true;
-  if (href === "/proyectos" && (pathname.startsWith("/proyectos/") || pathname.startsWith("/proyecto/"))) return true;
-  if (href === "/boletin" && pathname.startsWith("/boletin")) return true;
-  if (
-    href === "/explore" &&
-    (pathname.startsWith("/explore") ||
-      pathname.startsWith("/ubicacion"))
-  ) {
-    return true;
-  }
-  if (
-    href === "/madrid/estadisticas" &&
-    (pathname.startsWith("/madrid/estadisticas") || pathname === "/estadisticas")
-  ) {
-    return true;
-  }
+  if (href === "/explore") return pathname.startsWith("/explore") || pathname.startsWith("/ubicacion");
+  // «Cerca de una dirección» es un modo del radar.
+  if (href === "/radar") return pathname.startsWith("/radar/");
   return false;
 }
 

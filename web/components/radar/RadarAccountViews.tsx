@@ -1,7 +1,8 @@
 'use client';
 
 import {GOOGLE_ENABLED} from '@/lib/auth/routes';
-import {useEffect, useState} from 'react';
+import {useEffect, useRef, useState} from 'react';
+import {trackEvent} from '@/lib/analytics';
 import {EMPTY_FILTERS, type RadarCatalogInfo, type RadarFilters} from '@/lib/radar';
 import {
   ALERT_FREQUENCIES, ALERT_LABEL, BILLING_INTERVALS, MUNICIPIO_POR_DISTRITOS, OPEN_ACCESS, planPrice, RADAR_PLAN_IDS, RADAR_PLANS, isPaidPlan, zoneFits,
@@ -31,19 +32,51 @@ export function planWith(test: (id: RadarPlanId) => boolean) {
 const euroCents = (value: number) => new Intl.NumberFormat('es-ES', {style: 'currency', currency: 'EUR', minimumFractionDigits: 2}).format(value);
 const INTERVAL_LABEL: Record<BillingInterval, string> = {mensual: 'Mensual', anual: 'Anual · 2 meses gratis'};
 
-export function RadarPlans({account, onSignIn}: {account: Account; onSignIn: () => void}) {
+export function RadarPlans({account, onSignIn}: {account: Account; onSignIn: (next?: string) => void}) {
   // Plan contratado de verdad (el acceso abierto y el equipo no cuentan como contratados).
   const data = account.account;
+  const [now] = useState(() => Date.now());
   const lapsed = Boolean(data) && (data!.status === 'cancelada' || data!.status === 'impago')
-    && (!data!.periodEnd || new Date(data!.periodEnd).getTime() < Date.now());
+    && (!data!.periodEnd || new Date(data!.periodEnd).getTime() < now);
   const current = data ? (lapsed ? 'gratis' : data.subscribedPlan) : null;
   const viaTeam = account.team?.memberOf || null;
   const [interval, setBilling] = useState<BillingInterval>('mensual');
+  const autoStarted = useRef(false);
+
+  useEffect(() => { trackEvent('planes_ver', {}); }, []);
+
+  // Quien eligió un plan sin cuenta vuelve aquí tras entrar con ?plan=…: se le
+  // lleva directo al pago, sin tener que volver a pulsar.
+  useEffect(() => {
+    if (autoStarted.current || !account.ready || !account.account || OPEN_ACCESS || !account.configured.payments) return;
+    const params = new URLSearchParams(window.location.search);
+    const wanted = params.get('plan');
+    if (!wanted || !isPaidPlan(wanted) || current === wanted) return;
+    autoStarted.current = true;
+    const periodo = params.get('periodo') === 'anual' ? 'anual' : 'mensual';
+    params.delete('plan'); params.delete('periodo');
+    window.history.replaceState(null, '', `${window.location.pathname}${params.size ? `?${params}` : ''}`);
+    trackEvent('pago_inicio', {plan: wanted, periodo});
+    void account.checkout(wanted, periodo);
+  }, [account, current]);
+
+  const elegir = (id: RadarPlanId) => {
+    trackEvent('planes_elegir', {plan: id, periodo: interval});
+    if (!account.account) {
+      onSignIn(isPaidPlan(id) ? `/planes?plan=${id}&periodo=${interval}` : '/planes');
+      return;
+    }
+    if (isPaidPlan(id)) {
+      trackEvent('pago_inicio', {plan: id, periodo: interval});
+      void account.checkout(id, interval);
+    }
+  };
+
   return (
     <section className={styles.workspacePanel} aria-labelledby="plans-title">
       <header className={styles.pageHeader}>
-        <div><p className={styles.kicker}>Planes</p><h1 id="plans-title">Entérate antes de lo que se mueve en tu zona</h1>
-          <p>Tu primera suscripción incluye 14 días de prueba. Cancela cuando quieras desde tu cuenta. Precios sin IVA.</p></div>
+        <div><p className={styles.kicker}>Planes</p><h1 id="plans-title">Entérate el primero, con la información más completa</h1>
+          <p>Cifras, promotor, documentos y análisis de cada proyecto, y aviso diario de lo nuevo en tu zona. Prueba Profesional o Equipo 14 días gratis y cancela cuando quieras desde tu cuenta. Precios sin IVA.</p></div>
       </header>
       {account.ready && !account.loadFailed && !account.configured.payments && <p className={styles.status}>Los pagos aún no están configurados en este entorno.</p>}
       <div className={styles.billingToggle} role="radiogroup" aria-label="Periodo de facturación">
@@ -63,15 +96,16 @@ export function RadarPlans({account, onSignIn}: {account: Account; onSignIn: () 
                 ? <p className={styles.planPrice}><strong>{euro(planPrice(plan, 'anual'))}</strong> / año
                   <small>Equivale a {euroCents(plan.annualPrice / 12)} al mes · ahorras {euro(plan.price * 12 - plan.annualPrice)}</small></p>
                 : <p className={styles.planPrice}><strong>{euro(plan.price)}</strong> / mes</p>}
+              <p className={styles.planIncludes}>Qué incluye</p>
               <ul>{plan.features.map(feature => <li key={feature}>{feature}</li>)}</ul>
               {isCurrent ? <button type="button" className={styles.ghost} disabled>Tu plan actual</button>
                 : viaTeam && id === 'equipo' ? <button type="button" className={styles.ghost} disabled>Lo tienes con el equipo de {viaTeam}</button>
-                : !account.account ? <button type="button" className={id === 'profesional' ? styles.primary : styles.ghost} onClick={onSignIn}>
-                  {plan.price ? 'Empezar prueba gratis' : 'Crear cuenta gratis'}</button>
+                : !account.account ? <button type="button" className={id === 'profesional' ? styles.primary : styles.ghost} onClick={() => elegir(id)}>
+                  {plan.price ? 'Probar 14 días gratis' : 'Crear cuenta gratis'}</button>
                 : isPaidPlan(id) && OPEN_ACCESS ? <button type="button" className={styles.ghost} disabled>Disponible muy pronto</button>
                 : isPaidPlan(id) ? <button type="button" className={id === 'profesional' ? styles.primary : styles.ghost}
-                  disabled={account.busy || !account.configured.payments} onClick={() => void account.checkout(id, interval)}>
-                  {current && current !== 'gratis' ? `Cambiar a ${plan.name}` : account.account.hasBilling ? `Contratar ${plan.name}` : 'Empezar prueba gratis'}</button>
+                  disabled={account.busy || !account.configured.payments} onClick={() => elegir(id)}>
+                  {current && current !== 'gratis' ? `Cambiar a ${plan.name}` : account.account.hasBilling ? `Contratar ${plan.name}` : 'Probar 14 días gratis'}</button>
                 : <button type="button" className={styles.ghost} disabled={account.busy || !account.account.hasBilling} onClick={() => void account.portal()}>Cancelar desde facturación</button>}
             </article>
           );

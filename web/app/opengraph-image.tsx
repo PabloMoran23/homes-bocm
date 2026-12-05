@@ -1,6 +1,6 @@
 import { ImageResponse } from "next/og";
 
-export const alt = "Homes · Urbanismo Madrid";
+export const alt = "Homes · Entérate el primero de lo que se mueve en España";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -38,7 +38,7 @@ export default function OpenGraphImage() {
           </div>
           <div style={{ display: "flex", flexDirection: "column" }}>
             <span style={{ fontSize: 28, fontWeight: 700, color: "#2a2622" }}>Homes</span>
-            <span style={{ fontSize: 22, color: "#1f4f53", fontWeight: 600 }}>Urbanismo Madrid</span>
+            <span style={{ fontSize: 22, color: "#1f4f53", fontWeight: 600 }}>Urbanismo</span>
           </div>
         </div>
 
@@ -52,16 +52,16 @@ export default function OpenGraphImage() {
               letterSpacing: "-0.02em",
             }}
           >
-            Qué se está moviendo cerca de ti
+            Entérate el primero de lo que se mueve en España
           </div>
           <div style={{ fontSize: 26, color: "#6a6158", lineHeight: 1.4 }}>
-            Obras, planes y actividad urbanística en Madrid capital — mapa, tu calle y dashboard.
+            Planes, suelos, licencias, subastas y obras, con fase, cifras, promotor y fuente oficial.
           </div>
         </div>
 
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
           <span style={{ fontSize: 22, color: "#1f4f53", fontWeight: 600 }}>homes-urbanismo.es</span>
-          <span style={{ fontSize: 18, color: "#8a8278" }}>Mapa · Tu zona · Dashboard</span>
+          <span style={{ fontSize: 18, color: "#8a8278" }}>Radar · Fichas · Avisos</span>
         </div>
       </div>
     ),

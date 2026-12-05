@@ -4,8 +4,8 @@ import type { FeaturedProject } from "@/lib/landing-featured-projects";
 export function LandingFeaturedProjects({ projects }: { projects: FeaturedProject[] }) {
   return <section className="landing-editorial" aria-labelledby="landing-projects-heading">
     <header className="landing-section-heading">
-      <div><p className="landing-eyebrow">Selección de Homes</p><h2 id="landing-projects-heading">Proyectos destacados</h2></div>
-      <p>Conoce qué se proyecta en cada ámbito, quién lo impulsa y qué documentación está disponible.</p>
+      <div><p className="landing-eyebrow">Investigado por Homes</p><h2 id="landing-projects-heading">Lo que hay detrás de cada proyecto</h2></div>
+      <p>Fase, cifras, promotor y documentación oficial, reunidos y contrastados en una sola ficha.</p>
     </header>
     {projects.length ? <div className="landing-news-grid">
       {projects.map((item, index) => <article key={item.id} className={index === 0 ? "landing-news-lead" : "landing-news-brief"}>
@@ -15,6 +15,6 @@ export function LandingFeaturedProjects({ projects }: { projects: FeaturedProjec
         <footer><Link href={item.href}>Explorar proyecto <span aria-hidden>↗</span></Link></footer>
       </article>)}
     </div> : <p className="py-8 text-slate-600">Consulta las fichas de proyectos para acceder a la documentación disponible.</p>}
-    <div className="landing-news-bottom"><span>Proyectos investigados · Fuentes y documentación en cada ficha</span><Link href="/proyectos">Todos los proyectos ↗</Link></div>
+    <div className="landing-news-bottom"><span>Cada dato, con su fuente oficial</span><Link href="/radar">Ver todos en el radar ↗</Link></div>
   </section>;
 }

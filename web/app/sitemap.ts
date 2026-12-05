@@ -24,9 +24,8 @@ const PUBLIC_PAGES: {
 }[] = [
   { path: "/", changeFrequency: "weekly", priority: 1 },
   { path: "/proyectos", changeFrequency: "weekly", priority: 0.9 },
-  // /explore, /boletin y /radar exigen sesión: no se listan.
+  // /explore y /radar exigen sesión: no se listan.
   { path: "/planes", changeFrequency: "monthly", priority: 0.7 },
-  { path: "/madrid/estadisticas", changeFrequency: "weekly", priority: 0.8 },
 ];
 
 // Google admite 50.000 URLs por sitemap; el resto queda para páginas fijas y el directorio.
