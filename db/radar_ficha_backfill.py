@@ -45,12 +45,20 @@ de pg_cron del refresco durante el recálculo (decisión del usuario).
 La detección es un refresco completo de planeamiento en CPU (radar_plan_calcular por páginas):
 pausa entre páginas y respeta la ventana del cron igual que los lotes.
 
+Reanudable: el progreso (última clave detectada, fichas detectadas y lotes aplicados) se guarda
+en --estado; con --reanudar sigue donde se quedó, sin repetir la detección.
+
+radar_cache_opciones: la llama radar_indice_sincronizar en cada lote que cambia algo (va dentro
+de esa función, que esta migración no redefine; la sesión de tipo de registro sí la redefine).
+Para no ejecutarla por lote habría que añadirle un parámetro allí. Coste: un lote por cada 200 fichas.
+
 Reglas de prod: transacciones cortas con SET LOCAL (el pooler es de modo transacción;
 nunca SET de sesión ni sesión read-only), lecturas por índice, lotes pequeños con pausa
 y nunca a la vez que el refresco programado (minuto 41).
 """
 
 import argparse
+import json
 import datetime as dt
 import os
 import sys
@@ -83,6 +91,8 @@ SELECT (SELECT max(id) FROM f) AS ultimo,
 LOTE = [
     # Foto de la cola antes del lote (cambios reales pendientes, propios o ajenos).
     "CREATE TEMP TABLE bf_previa ON COMMIT DROP AS SELECT DISTINCT proyecto_id FROM homes.radar_cola",
+    # Como el cron (radar_refrescar): puntos genéricos de portal al día antes de recalcular.
+    "SELECT homes.radar_punto_generico_actualizar()",
     # Sin índice único en proyecto_id hoy (la PK es id desde 20261204020000); ON CONFLICT por si vuelve.
     "INSERT INTO homes.radar_cola (proyecto_id) SELECT unnest(%(ids)s::text[]) ON CONFLICT DO NOTHING",
     # radar_plan_actualizar vacía la cola entera y recalcula esos proyectos y los de su asunto.
@@ -116,81 +126,132 @@ LOTE = [
 ]
 
 
-def pendientes(conn, pagina: int, pausa: float) -> list[str]:
-    ids: list[str] = []
-    desde = ""
-    leidas = con_inv = sin_inv = cambian_sin = 0
-    while True:
+class Conexion:
+    """Conexión con reconexión: el pooler puede cortar conexiones largas."""
+
+    def __init__(self, url: str):
+        self.url = url
+        self.conn = None
+        self.abrir()
+
+    def abrir(self) -> None:
+        try:
+            if self.conn is not None:
+                self.conn.close()
+        except Exception:
+            pass
+        self.conn = psycopg2.connect(self.url, connect_timeout=10)
+        self.conn.autocommit = True  # las transacciones se abren a mano
+        self.pg17 = self.conn.server_version >= 170000  # transaction_timeout existe desde PG 17
+
+    def cursor(self):
+        return self.conn.cursor()
+
+
+# Reintentables: interbloqueo, lock_timeout, serialización, timeouts (QueryCanceled) y pérdida de
+# conexión (OperationalError/InterfaceError: se reconecta antes de reintentar).
+REINTENTABLES = (psycopg2.errors.DeadlockDetected, psycopg2.errors.LockNotAvailable,
+                 psycopg2.errors.SerializationFailure, psycopg2.errors.QueryCanceled,
+                 psycopg2.OperationalError, psycopg2.InterfaceError)
+
+
+def con_reintentos(cx: Conexion, accion, intentos: int = 3):
+    for n in range(1, intentos + 1):
         esperar_fuera_del_cron()
-        with conn.cursor() as cur:
-            cur.execute("BEGIN READ ONLY")
-            cur.execute("SET LOCAL statement_timeout = '60s'")
-            cur.execute(PAGINA, {"desde": desde, "n": pagina})
-            ultimo, cambian, sin, n = cur.fetchone()
+        try:
+            return accion()
+        except REINTENTABLES as e:
+            if n == intentos:
+                raise
+            print(f"  reintento {n} tras {type(e).__name__}: {str(e).strip()[:160]}", flush=True)
+            if isinstance(e, (psycopg2.OperationalError, psycopg2.InterfaceError)) and not isinstance(e, psycopg2.errors.QueryCanceled):
+                time.sleep(10 * n)
+                cx.abrir()
+            else:
+                time.sleep(10 * n)
+
+
+def transaccion(cx: Conexion, cuerpo, solo_lectura: bool, timeout: str):
+    """Abre una transacción, ejecuta cuerpo(cur) y cierra. El ROLLBACK del error no tapa el original."""
+    cur = cx.cursor()
+    try:
+        cur.execute("BEGIN READ ONLY" if solo_lectura else "BEGIN")
+        # Prod es PG 17: transaction_timeout acota la transacción entera; statement_timeout, cada sentencia.
+        if cx.pg17:
+            cur.execute(f"SET LOCAL transaction_timeout = '{timeout}'")
+        cur.execute(f"SET LOCAL statement_timeout = '{timeout}'")
+        if not solo_lectura:
+            cur.execute("SET LOCAL lock_timeout = '10s'")
+        res = cuerpo(cur)
+        cur.execute("ROLLBACK" if solo_lectura else "COMMIT")
+        return res
+    except Exception:
+        try:
             cur.execute("ROLLBACK")
+        except Exception:
+            pass  # conexión caída: el error que importa es el original
+        raise
+    finally:
+        try:
+            cur.close()
+        except Exception:
+            pass
+
+
+def guardar_estado(ruta: str, estado: dict) -> None:
+    tmp = ruta + ".tmp"
+    with open(tmp, "w") as f:
+        json.dump(estado, f)
+    os.replace(tmp, ruta)
+
+
+def pendientes(cx: Conexion, pagina: int, pausa: float, estado: dict, ruta: str) -> list[str]:
+    """Detección por páginas de la PK. Reanudable: el estado guarda la última clave y lo detectado."""
+    det = estado.setdefault("deteccion", {"desde": "", "ids": [], "leidas": 0, "sin_inv": 0, "cambian_sin": 0, "fin": False})
+    while not det["fin"]:
+        def pag(cur):
+            cur.execute(PAGINA, {"desde": det["desde"], "n": pagina})
+            return cur.fetchone()
+        ultimo, cambian, sin, n = con_reintentos(cx, lambda: transaccion(cx, pag, True, "60s"))
         if ultimo is None:
-            break
-        sin_set = set(sin)
-        leidas += n
-        sin_inv += len(sin_set)
-        cambian_sin += sum(1 for x in cambian if x in sin_set)
-        ids.extend(cambian)
-        desde = ultimo
-        time.sleep(pausa)
-    con_inv = leidas - sin_inv
-    cambian_con = len(ids) - cambian_sin
-    print(f"leídas {leidas}: con investigación {con_inv} (cambian {cambian_con}), "
-          f"sin investigación {sin_inv} (cambian {cambian_sin})", flush=True)
+            det["fin"] = True
+        else:
+            sin_set = set(sin)
+            det["leidas"] += n
+            det["sin_inv"] += len(sin_set)
+            det["cambian_sin"] += sum(1 for x in cambian if x in sin_set)
+            det["ids"].extend(cambian)
+            det["desde"] = ultimo
+        guardar_estado(ruta, estado)
+        if not det["fin"]:
+            time.sleep(pausa)
+    ids = det["ids"]
+    con_inv = det["leidas"] - det["sin_inv"]
+    print(f"leídas {det['leidas']}: con investigación {con_inv} (cambian {len(ids) - det['cambian_sin']}), "
+          f"sin investigación {det['sin_inv']} (cambian {det['cambian_sin']})", flush=True)
     return ids
 
 
 def esperar_fuera_del_cron() -> None:
     # El refresco horario corre a las :41. Ninguna transacción empieza entre :35 y :50, y el
-    # statement_timeout del lote (5 min) hace que una que empiece a las :34 acabe antes de las :40.
+    # transaction_timeout del lote (5 min) hace que una que empiece a las :34 acabe antes de las :40.
     while 35 <= dt.datetime.now(dt.timezone.utc).minute <= 50:
         time.sleep(30)
 
 
-REINTENTABLES = (psycopg2.errors.DeadlockDetected, psycopg2.errors.LockNotAvailable,
-                 psycopg2.errors.SerializationFailure)
+def lote(cx: Conexion, ids: list[str]) -> dict:
+    def cuerpo(cur):
+        for sql in LOTE:
+            cur.execute(sql, {"ids": ids})
+        return cur.fetchone()[0]
+    return transaccion(cx, cuerpo, False, "5min")
 
 
-def lote(conn, ids: list[str]) -> dict:
-    with conn.cursor() as cur:
-        try:
-            cur.execute("BEGIN")
-            cur.execute("SET LOCAL statement_timeout = '5min'")  # no llega a las :41 (ver esperar_fuera_del_cron)
-            cur.execute("SET LOCAL lock_timeout = '10s'")
-            for sql in LOTE:
-                cur.execute(sql, {"ids": ids})
-            res = cur.fetchone()[0]
-            cur.execute("COMMIT")
-        except Exception:
-            cur.execute("ROLLBACK")
-            raise
-    return res
-
-
-def lote_con_reintentos(conn, ids: list[str], intentos: int = 3) -> dict:
-    for n in range(1, intentos + 1):
-        esperar_fuera_del_cron()
-        try:
-            return lote(conn, ids)
-        except REINTENTABLES as e:
-            if n == intentos:
-                raise
-            print(f"  reintento {n} tras {type(e).__name__}", flush=True)
-            time.sleep(10 * n)
-
-
-def cola_pendiente(conn) -> int:
-    with conn.cursor() as cur:
-        cur.execute("BEGIN READ ONLY")
-        cur.execute("SET LOCAL statement_timeout = '30s'")
+def cola_pendiente(cx: Conexion) -> int:
+    def cuerpo(cur):
         cur.execute("SELECT count(*) FROM homes.radar_cola")
-        n = cur.fetchone()[0]
-        cur.execute("ROLLBACK")
-    return n
+        return cur.fetchone()[0]
+    return transaccion(cx, cuerpo, True, "30s")
 
 
 def main() -> None:
@@ -202,32 +263,51 @@ def main() -> None:
     ap.add_argument("--verificar", action="store_true", help="tras aplicar, volver a contar lo que queda (otro refresco completo)")
     ap.add_argument("--pausa", type=float, default=5.0, help="segundos entre lotes")
     ap.add_argument("--max", type=int, default=0, help="recalcular como mucho N fichas (0 = todas)")
+    ap.add_argument("--estado", default="radar_ficha_backfill.estado.json",
+                    help="fichero de progreso (detección y lotes aplicados) para reanudar")
+    ap.add_argument("--reanudar", action="store_true", help="continuar desde el fichero de estado")
     args = ap.parse_args()
 
     url = os.environ.get("SUPABASE_DB_URL") or os.environ.get("DATABASE_URL")
     if not url:
         sys.exit("Falta SUPABASE_DB_URL o DATABASE_URL")
-    conn = psycopg2.connect(url, connect_timeout=10)
-    conn.autocommit = True  # las transacciones se abren a mano
+    if args.reanudar:
+        with open(args.estado) as f:
+            estado = json.load(f)
+        print(f"reanudando: detección {'completa' if estado.get('deteccion', {}).get('fin') else 'parcial'}, "
+              f"aplicadas {estado.get('aplicadas', 0)}", flush=True)
+    else:
+        if os.path.exists(args.estado):
+            sys.exit(f"Ya existe {args.estado}: usa --reanudar o bórralo para empezar de cero")
+        estado = {"inicio": dt.datetime.now(dt.timezone.utc).isoformat()}
+    cx = Conexion(url)
     t0 = time.monotonic()
-    ids = pendientes(conn, args.pagina, args.pausa_pagina)
+    ids = pendientes(cx, args.pagina, args.pausa_pagina, estado, args.estado)
     print(f"fichas que cambian: {len(ids)} (detección {time.monotonic() - t0:.0f}s)")
     if args.max:
         ids = ids[:args.max]
     if not args.aplicar or not ids:
         print("ejemplos:", ids[:10])
         return
-    pend = cola_pendiente(conn)
+    pend = cola_pendiente(cx)
     if pend:
         print(f"AVISO: la cola tiene {pend} proyectos al empezar; sus avisos mezclarán cambio real y de reglas "
               "(ver «Ventana» en la cabecera).", flush=True)
-    for i in range(0, len(ids), args.lote):
+    hechas = estado.get("aplicadas", 0)
+    for i in range(hechas, len(ids), args.lote):
         t1 = time.monotonic()
-        res = lote_con_reintentos(conn, ids[i:i + args.lote])
-        print(f"{min(i + args.lote, len(ids))}/{len(ids)} {res} {time.monotonic() - t1:.1f}s", flush=True)
+        parte = ids[i:i + args.lote]
+        res = con_reintentos(cx, lambda: lote(cx, parte))
+        estado["aplicadas"] = min(i + args.lote, len(ids))
+        guardar_estado(args.estado, estado)
+        print(f"{estado['aplicadas']}/{len(ids)} {res} {time.monotonic() - t1:.1f}s", flush=True)
         time.sleep(args.pausa)
+    # radar_indice_sincronizar llama a radar_cache_opciones en cada lote con cambios (va dentro de
+    # esa función, que no se redefine aquí). Al final, una vez más por si el último lote no cambió nada.
+    con_reintentos(cx, lambda: transaccion(cx, lambda cur: cur.execute("SELECT homes.radar_cache_opciones()"), False, "5min"))
     if args.verificar:
-        print(f"quedan: {len(pendientes(conn, args.pagina, args.pausa_pagina))}")
+        estado["deteccion"] = {"desde": "", "ids": [], "leidas": 0, "sin_inv": 0, "cambian_sin": 0, "fin": False}
+        print(f"quedan: {len(pendientes(cx, args.pagina, args.pausa_pagina, estado, args.estado))}")
 
 
 if __name__ == "__main__":
