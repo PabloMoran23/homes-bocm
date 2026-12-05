@@ -20,6 +20,8 @@ type Card = {
   fuente?: 'planeamiento' | 'licencia' | 'anuncio';
   etiquetas?: string[];
   distrito?: string | null;
+  /** Tipo de registro (solo en radar_buscar). */
+  tipo?: string | null;
   anuncio?: {
     clase: string | null; sede: string | null; expediente: string | null; procedimiento: string | null; categoria: string | null;
     fechaPublicacion: string | null; fechaFin: string | null; retirado: boolean; tituloOriginal: string | null;
@@ -35,7 +37,7 @@ type SearchResponse = {
   total: number; pagina: number; porPagina: number; filas: Card[];
   etapas: Record<string, number>;
   resumen: {municipios: number; conViviendas: number; conPromotor: number; ubicadas: number};
-  puntos: {id: string; titulo: string; lat: number; lng: number; etapa: string; exacta: boolean; municipio: string | null; viviendas: number | null}[] | null;
+  puntos: {id: string; titulo: string; lat: number; lng: number; etapa: string | null; tipo?: string | null; exacta: boolean; municipio: string | null; viviendas: number | null}[] | null;
 };
 type Dato = {
   bloque: string | null; clave: string | null; etiqueta: string | null; valor: string | null; valorNumero: number | null;
@@ -145,7 +147,9 @@ function cardToOpportunity(card: Card): RadarOpportunity {
     province: card.provincia || undefined,
     district: card.licencia?.distrito || null,
     uses: card.usos || [],
-    phase: card.etapa,
+    // Lo que no es operación urbanística ni licencia llega sin etapa.
+    phase: card.etapa || '',
+    ...(card.tipo !== undefined ? {recordType: card.tipo} : {}),
     kind: license ? licenseKind(card).kind : notice ? 'Anuncio municipal' : CLASS_LABEL[card.clase] || 'Expediente',
     intervention: card.instrumento,
     designation: null,
@@ -244,6 +248,7 @@ function toQuery(filters: RadarFilters, extra: Record<string, unknown>) {
     hasta: filters.to,
     minViviendas: filters.minHomes,
     minSuperficie: filters.minBuildable,
+    tipos: filters.recordTypes ? filters.recordTypes.split(',') : undefined,
     hace: filters.work,
     vivienda: filters.housing,
     quien: filters.promoterKind,
@@ -311,7 +316,7 @@ export async function radarSearch(filters: RadarFilters, sort: RadarSort, page: 
     p: toQuery(filters, {orden: SORT[sort], pagina: page, porPagina: 25, mapa: map, ...(filters.followed ? {ids: followed} : {}), ...access, ...nearQuery(near)}),
   });
   const points: RadarPoint[] = (data.puntos || []).map(point => ({
-    id: point.id, title: point.titulo, lat: point.lat, lng: point.lng, phase: point.etapa,
+    id: point.id, title: point.titulo, lat: point.lat, lng: point.lng, phase: point.etapa || '', recordType: point.tipo ?? null,
     precise: point.exacta, municipality: point.municipio || '', homes: point.viviendas,
   }));
   return {
@@ -335,8 +340,14 @@ export async function radarRecords(ids: string[]): Promise<RadarOpportunity[]> {
 }
 
 export async function radarDetail(id: string): Promise<RadarOpportunity | null> {
-  const data = await rpc<DetailResponse | null>('radar_detalle', {p_id: id});
-  return data?.tarjeta ? detailToOpportunity(data) : null;
+  // radar_detalle no trae el tipo: se lee del índice (una fila por clave primaria).
+  const [data, card] = await Promise.all([
+    rpc<DetailResponse | null>('radar_detalle', {p_id: id}),
+    radarRecords([id]).then(rows => rows[0] || null).catch(() => null),
+  ]);
+  if (!data?.tarjeta) return null;
+  const detail = detailToOpportunity(data);
+  return card?.recordType ? {...detail, recordType: card.recordType, phase: card.phase, intervention: card.intervention} : detail;
 }
 
 /** Cada fila exportada lee sus textos del origen: 1.000 filas tardan unos 9 s. */

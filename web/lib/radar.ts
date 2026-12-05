@@ -20,6 +20,8 @@ export type RadarOpportunity = {
   district: string | null;
   uses: string[];
   phase: string;
+  /** Tipo de registro (homes.radar_tipo): urbanistica, obra, actividad, patrimonio, normativa u otro. */
+  recordType?: string | null;
   kind: string;
   intervention: string | null;
   reportedType?: string | null;
@@ -90,6 +92,8 @@ export type RadarFilters = {
   to: string;
   minHomes: string;
   minBuildable: string;
+  /** Tipos de registro separados por comas (RADAR_RECORD_TYPES). Vacío = los de por defecto. */
+  recordTypes: string;
   /** Qué se va a hacer (etiqueta hace:…). */
   work: string;
   /** Tipo de vivienda (viv:…). */
@@ -106,9 +110,42 @@ export type RadarSort = 'date' | 'homes' | 'buildable' | 'title' | 'completeness
 
 export const EMPTY_FILTERS: RadarFilters = {
   alcance: 'novedades', query: '', use: '', phase: '', followed: false, scope: 'all', district: '', province: '', municipality: '', kind: '', intervention: '',
-  milestone: '', actor: '', from: '', to: '', minHomes: '', minBuildable: '', work: '', housing: '', promoterKind: '', signal: '',
+  milestone: '', actor: '', from: '', to: '', minHomes: '', minBuildable: '', recordTypes: '', work: '', housing: '', promoterKind: '', signal: '',
   withActor: false, mapped: false,
 };
+
+/**
+ * Tipo de registro de cada ficha (lista cerrada; analisis/tipo/guia_tipos.md). Nada se oculta:
+ * sin filtro se ven, y avisan, las operaciones urbanísticas y las licencias u obras; el resto se
+ * elige en el filtro «Tipo» y una búsqueda guardada avisa de los tipos que tenga marcados.
+ */
+export const RADAR_RECORD_TYPES = {
+  urbanistica: 'Operación urbanística', obra: 'Licencia u obra', actividad: 'Actividad o medio ambiente',
+  patrimonio: 'Patrimonio o suelo público', normativa: 'Normativa general', otro: 'Otro trámite municipal',
+} as const;
+export type RadarRecordType = keyof typeof RADAR_RECORD_TYPES;
+export const DEFAULT_RECORD_TYPES: RadarRecordType[] = ['urbanistica', 'obra'];
+
+/** Tipos que entran sin filtro: en el archivo todos; si no, operaciones urbanísticas y licencias u obras. */
+export function defaultRecordTypes(alcance: RadarScope): RadarRecordType[] {
+  return alcance === 'archivo' ? Object.keys(RADAR_RECORD_TYPES) as RadarRecordType[] : DEFAULT_RECORD_TYPES;
+}
+
+/** Tipos elegidos en unos filtros (vacío = los de por defecto de su alcance). */
+export function selectedRecordTypes(filters: Pick<RadarFilters, 'recordTypes' | 'alcance'>): RadarRecordType[] {
+  const values = filters.recordTypes.split(',').filter((v): v is RadarRecordType => v in RADAR_RECORD_TYPES);
+  return values.length ? values : defaultRecordTypes(filters.alcance);
+}
+
+/** Valor del filtro para un conjunto de tipos: '' si son los de por defecto del alcance o ninguno. */
+export function recordTypesValue(types: RadarRecordType[], alcance: RadarScope): string {
+  const ordered = (Object.keys(RADAR_RECORD_TYPES) as RadarRecordType[]).filter(t => types.includes(t));
+  return !ordered.length || ordered.join(',') === defaultRecordTypes(alcance).join(',') ? '' : ordered.join(',');
+}
+
+export function recordTypeLabel(value: string | null | undefined): string | null {
+  return value ? (RADAR_RECORD_TYPES as Record<string, string>)[value] || null : null;
+}
 
 /** Etiquetas de contenido: grupo de filtro → prefijo y valores en el orden en que se muestran. */
 export const RADAR_TAGS = {
@@ -193,13 +230,14 @@ export function readFilters(input: unknown): RadarFilters | null {
   if (!input || typeof input !== 'object') return null;
   const value = input as Partial<RadarFilters>;
   const result = {...EMPTY_FILTERS};
-  for (const key of ['query', 'use', 'phase', 'district', 'province', 'municipality', 'kind', 'intervention', 'milestone', 'actor', 'from', 'to', 'minHomes', 'minBuildable', 'work', 'housing', 'promoterKind', 'signal'] as const) {
+  for (const key of ['query', 'use', 'phase', 'district', 'province', 'municipality', 'kind', 'intervention', 'milestone', 'actor', 'from', 'to', 'minHomes', 'minBuildable', 'recordTypes', 'work', 'housing', 'promoterKind', 'signal'] as const) {
     const field = value[key];
     if (field === undefined) continue;
     if (typeof field !== 'string' || field.length > 200) return null;
     if (field && ['from', 'to'].includes(key) && !validDate(field)) return null;
     if (field && ['minHomes', 'minBuildable'].includes(key) && !/^\d{1,9}$/.test(field)) return null;
     if (field && (RADAR_TAG_GROUPS as string[]).includes(key) && !/^[a-z_]{1,40}$/.test(field)) return null;
+    if (field && key === 'recordTypes' && !field.split(',').every(v => v in RADAR_RECORD_TYPES)) return null;
     result[key] = field;
   }
   for (const key of ['followed', 'withActor', 'mapped'] as const) {
@@ -343,6 +381,7 @@ export type RadarCatalogInfo = {
 };
 export type RadarPoint = {
   id: string; title: string; lat: number; lng: number; phase: string; precise: boolean; municipality: string; homes: number | null;
+  recordType?: string | null;
 };
 /** Lo que el plan del usuario permite en la consulta actual. */
 export type RadarAccess = {

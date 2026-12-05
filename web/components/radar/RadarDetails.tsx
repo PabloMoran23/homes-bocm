@@ -2,7 +2,7 @@
 
 import {LockGlyph} from './LockGlyph';
 import {useEffect, useId, useRef, useState, type CSSProperties, type ReactNode} from 'react';
-import {RADAR_STAGES, documentMatches, safeUrl, sourceUrl, type RadarFact, type RadarItem, type RadarOpportunity, type RadarStage} from '@/lib/radar';
+import {RADAR_STAGES, documentMatches, recordTypeLabel, safeUrl, sourceUrl, type RadarFact, type RadarItem, type RadarOpportunity, type RadarStage} from '@/lib/radar';
 import {headlineFacts, relativeDate} from './radarFormat';
 import {PHASE_HINT, PHASE_STEPS, phaseTone} from './radarTheme';
 import styles from './RadarApp.module.css';
@@ -140,12 +140,12 @@ export function RadarDetails({opportunity, query, item, onSave, onRemove, onClos
 
   return (
     <RadarDialog title={opportunity.title} onClose={onClose} drawer accent={phaseTone(opportunity.phase).ink}
-      kicker={<><span className={styles.phasePill}>{opportunity.phase}</span>{[opportunity.municipality, opportunity.district, opportunity.province !== opportunity.municipality ? opportunity.province : null, opportunity.kind].filter(Boolean).join(' · ')}</>}>
+      kicker={<><span className={styles.phasePill}>{opportunity.phase || recordTypeLabel(opportunity.recordType) || 'Sin etapa'}</span>{[opportunity.municipality, opportunity.district, opportunity.province !== opportunity.municipality ? opportunity.province : null, opportunity.kind].filter(Boolean).join(' · ')}</>}>
       <div className={styles.detailLead}>
-        <div className={styles.journey} aria-label={`Etapa: ${opportunity.phase}`}>
+        {opportunity.phase ? <div className={styles.journey} aria-label={`Etapa: ${opportunity.phase}`}>
           <ol>{PHASE_STEPS.map((step, index) => <li key={step} data-on={stageIndex >= 0 && index <= stageIndex} data-current={index === stageIndex}>{step}</li>)}</ol>
           <p>{PHASE_HINT[opportunity.phase]}</p>
-        </div>
+        </div> : <p className={styles.figureNote}>No es una operación urbanística: no tiene etapa del plan a la obra.</p>}
         <dl className={styles.figurePair}>
           {facts.length ? facts.map(fact => <div key={fact.label}><dt>{fact.label}</dt><dd title={fact.title}>{fact.value}</dd></div>)
             : opportunity.locked ? <><div className={styles.lockedFigure}><dt>Viviendas</dt><dd aria-label="Con un plan de pago">███</dd></div>
@@ -160,6 +160,7 @@ export function RadarDetails({opportunity, query, item, onSave, onRemove, onClos
           {opportunity.builder && <div><dt>Constructor</dt><dd>{opportunity.builder}</dd></div>}
         </dl>}
         <div className={styles.tagGroup}>
+          {recordTypeLabel(opportunity.recordType) && <span>{recordTypeLabel(opportunity.recordType)}</span>}
           {opportunity.uses.map(use => <span key={use}>{use}</span>)}
           {(opportunity.intervention || opportunity.reportedType) && <span>{opportunity.intervention || opportunity.reportedType}</span>}
           {opportunity.designation && <span>{opportunity.designation}</span>}

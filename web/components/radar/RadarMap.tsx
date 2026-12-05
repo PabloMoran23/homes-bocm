@@ -4,7 +4,7 @@ import {useEffect, useMemo} from 'react';
 import {Circle, CircleMarker, MapContainer, Tooltip, useMap} from 'react-leaflet';
 import {HomesBasemapLayer} from '@/components/map/HomesBasemapLayer';
 import {HOMES_MAP_MAX_ZOOM, HOMES_MAP_MIN_ZOOM} from '@/lib/map-tiles';
-import type {RadarNear, RadarPoint} from '@/lib/radar';
+import {recordTypeLabel, type RadarNear, type RadarPoint} from '@/lib/radar';
 import 'leaflet/dist/leaflet.css';
 import {formatNumber} from './radarFormat';
 import {PHASE_ORDER, phaseTone} from './radarTheme';
@@ -58,7 +58,7 @@ export default function RadarMap({points, onOpen, center = null, licencias = fal
             eventHandlers={{click: () => onOpen(p.id)}}>
             <Tooltip direction="top" offset={[0, -6]} className={styles.mapTip}>
               <strong>{p.title}</strong>
-              <span>{licencias ? 'Licencia' : p.phase} · {p.municipality}{p.homes ? ` · ${formatNumber(p.homes)} viviendas` : ''}</span>
+              <span>{[licencias ? 'Licencia' : p.phase || recordTypeLabel(p.recordType), p.municipality].filter(Boolean).join(' · ')}{p.homes ? ` · ${formatNumber(p.homes)} viviendas` : ''}</span>
               {!p.precise && !licencias && <span>Ubicación aproximada: centro del municipio</span>}
             </Tooltip>
           </CircleMarker>
