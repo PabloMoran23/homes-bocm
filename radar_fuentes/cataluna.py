@@ -89,6 +89,12 @@ class Local:
         self.rec = list(csv.DictReader(open(recientes)))
         self.hist = historial
         self.cee = list(csv.DictReader(open(cee)))
+        # Ficheros de una descarga anterior a las columnas nuevas: sin numero_cedula ninguna
+        # solicitud sería conjunta y sin normativa_construcci faltarían indicios. Mejor parar.
+        faltan = [c for c in ('numero_cedula', 'estat_cedula') if self.rec and c not in self.rec[0]]
+        faltan += [c for c in ('normativa_construcci', 'any_construccio') if self.cee and c not in self.cee[0]]
+        if faltan:
+            raise SystemExit(f'Ficheros locales sin {", ".join(faltan)}: vuelve a descargarlos con radar_fuentes.descargar_cataluna')
 
     def cedulas_desde(self, desde):
         return [x for x in self.rec if x['data_solicitud'][:10] >= desde.isoformat()]
@@ -209,7 +215,9 @@ def indicios_existente(po, cee_parcela):
                   and (d := fecha(x.get('data_entrada'))) and ini - timedelta(days=120) <= d <= ini + VENTANA * 3]
     if existentes:
         motivos.append(f'{len(existentes)} certificado(s) energético(s) de compraventa o alquiler de pisos de la parcela en esas fechas')
-    anyos = [a for x in cee_parcela if (a := _anyo(x))]
+    # El año de un certificado de edificio terminado no prueba nada: en obra nueva suele
+    # ser el que el Catastro aún da a la parcela. Solo cuentan los de edificios existentes.
+    anyos = [a for x in cee_parcela if x.get('tipus_tramit') != 'Edificis acabats' and (a := _anyo(x))]
     if anyos and max(anyos) < ini.year - ANTIGUEDAD:
         motivos.append(f'año de construcción declarado {max(anyos)}')
     elif any((x.get('normativa_construcci') or '') in ('Abans de 1979', 'Antes de 1979', 'NBE-CT-79', 'NRE-AT-87') for x in cee_parcela) \
@@ -227,6 +235,12 @@ def decidir_cedulas(po, cee_parcela):
     terminado = [x for x in cee_parcela if x.get('tipus_tramit') == 'Edificis acabats' and _cee_valido(x)
                  and (d := fecha(x.get('data_entrada'))) and d >= ini - SIN_ACTIVIDAD]
     motivos, anyo = indicios_existente(po, cee_parcela)
+    # Un certificado de nueva construcción explícita («Nova construcció», sin «gran
+    # rehabilitació») gana al historial de la parcela: derribo y obra nueva.
+    obra_nueva = [x for x in terminado if not _motivo_rehab(x)]
+    anteriores = motivos if obra_nueva else []
+    if obra_nueva:
+        motivos = []
     conjunta = po['conjunta'] >= MIN_VIVIENDAS
     # Solicitudes aún sin número (en tramitación): se aceptan solo si llegan juntas y nada dice que el edificio ya existía.
     pendiente = po['sin_numero'] >= MIN_VIVIENDAS and po['rafaga'] >= 0.8 and not motivos
@@ -239,8 +253,8 @@ def decidir_cedulas(po, cee_parcela):
         return None
     if bloque and not conjunta and not terminado:
         return {'terminado': [], 'motivos': [], 'anyo': anyo, 'lectura': 'entrada en uso'}
-    nuevo = bool(terminado) and not motivos and not any(_motivo_rehab(x) and (_anyo(x) or 9999) < ini.year - 3 for x in terminado)
-    return {'terminado': terminado, 'motivos': motivos, 'anyo': anyo,
+    nuevo = bool(obra_nueva) or (bool(terminado) and not motivos and not any(_motivo_rehab(x) and (_anyo(x) or 9999) < ini.year - 3 for x in terminado))
+    return {'terminado': terminado, 'motivos': motivos, 'anyo': anyo, 'anteriores': anteriores,
             'lectura': 'nuevo' if nuevo else 'rehabilitado' if motivos else 'nuevo o rehabilitado'}
 
 
@@ -361,6 +375,8 @@ def construir(ced_por_parcela, cee_por_parcela, munis, desde):
                       f'; {po["otorgadas"]} otorgadas, la última el {fmt(po["concesion"])}.' if po['concesion'] else '; en tramitación.')
             if lectura['lectura'] == 'nuevo':
                 texto += ' La parcela tiene certificado energético de edificio nuevo terminado: edificio nuevo que entra en uso.'
+                if lectura.get('anteriores'):
+                    texto += f' Hubo un edificio anterior en la parcela ({"; ".join(lectura["anteriores"])}): derribo y obra nueva.'
             elif lectura['lectura'] == 'rehabilitado':
                 texto += (f' Edificio existente ({"; ".join(lectura["motivos"])}): viviendas que salen de una rehabilitación, '
                           f'división o cambio de uso del edificio.')

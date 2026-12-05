@@ -134,6 +134,46 @@ class Cedulas(unittest.TestCase):
         self.assertIn('Edificio existente', f['resumen'])
         self.assertIn('1870', f['resumen'])
 
+    def test_anyo_del_certificado_de_obra_nueva_no_es_indicio(self):
+        """Ocho pisos en una solicitud y certificado «Nova construcció» con año 1950
+        (el del Catastro): edificio nuevo, no existente."""
+        p = '2222222DF2222B'
+        ceds = [ced(p + f'{i:04d}XX', '2025-06-02', '2025-07-01', f'CHB01234525{i:03d}') for i in range(1, 9)]
+        certs = [cee(p, '2025-04-10', 'Nova construcció', 'Edificis acabats', '1950', us="Bloc d'habitatges plurifamiliar",
+                     normativa='CTE 2019')]
+        f = una({p: ceds}, {p: certs})
+        self.assertEqual(f['tipo'], 'Primera ocupación')
+        self.assertIn('edificio nuevo que entra en uso', f['resumen'])
+        self.assertNotIn('Edificio existente', f['resumen'])
+        self.assertNotIn('año de construcción declarado 1950', f['resumen'])
+
+    def test_derribo_y_obra_nueva_gana_al_historial(self):
+        """Parcela con cédulas desde 2000 y certificados de compraventa del edificio viejo;
+        luego certificado «Nova construcció» y doce viviendas en una solicitud."""
+        p = '6585501DF3868F'
+        viejas = [ced(p + f'00{i:02d}YY', '2000-03-01', '2000-03-20', f'CHB0{i}00000001') for i in range(3)]
+        nuevas = [ced(p + f'1{i:03d}XX', '2025-09-01', '2025-10-01', f'CHB05555525{i:03d}') for i in range(1, 13)]
+        certs = [cee(p + '0001YY', '2019-05-01', 'Compravenda', 'Edificis existents', '1925', normativa='Abans de 1979'),
+                 cee(p, '2025-07-15', 'Nova construcció', 'Edificis acabats', '2025', us="Bloc d'habitatges plurifamiliar",
+                     normativa='CTE 2019')]
+        f = una({p: viejas + nuevas}, {p: certs})
+        self.assertEqual(f['tipo'], 'Primera ocupación')
+        self.assertEqual(f['viviendas'], 12)
+        self.assertIn('edificio nuevo que entra en uso', f['resumen'])
+        self.assertIn('derribo y obra nueva', f['resumen'])
+        self.assertNotIn('Edificio existente', f['resumen'])
+
+    def test_gran_rehabilitacion_con_historial_sigue_como_rehabilitacion(self):
+        """Con «Nova construcció o gran rehabilitació» el historial sí cuenta."""
+        p = '3333333DF3333C'
+        viejas = [ced(p + f'00{i:02d}YY', '2001-03-01', '2001-03-20', f'CHB0{i}00000101') for i in range(3)]
+        nuevas = [ced(p + f'1{i:03d}XX', '2025-09-01', '2025-10-01', f'CHB06666625{i:03d}') for i in range(1, 7)]
+        certs = [cee(p, '2025-07-15', 'Nova construcció o gran rehabilitació', 'Edificis acabats', '1920',
+                     us="Bloc d'habitatges plurifamiliar")]
+        f = una({p: viejas + nuevas}, {p: certs})
+        self.assertIn('Edificio existente', f['resumen'])
+        self.assertIn('cédulas desde 2001', f['resumen'])
+
     def test_cedulas_denegadas_no_cuentan(self):
         p = '1111111DF1111A'
         ceds = [ced(p + f'{i:04d}XX', '2025-03-01', '2025-04-01', f'CHB0011112500{i}', estat='Denegada') for i in range(1, 6)]
@@ -182,6 +222,36 @@ class Certificados(unittest.TestCase):
         p = self.P
         certs = [cee(p + f'00{i:02d}XX', '2025-05-10', 'Compravenda', 'Edificis existents', '1960', num=f'n{i}') for i in range(5)]
         self.assertIsNone(una({}, {p: certs}))
+
+
+class Limpieza(unittest.TestCase):
+    def test_plan_borra_solo_cat_que_ya_no_se_calculan(self):
+        from radar_fuentes import limpiar_cataluna as l
+        existentes = {'cat-A', 'cat-B', 'cat-C', 'cat-D', 'vlc-1', '12345'}
+        borrar, ret = l.plan(existentes, {'cat-A', 'cat-X'}, {'cat-C'}, min_volcado=2, max_borrar=10)
+        self.assertEqual(borrar, ['cat-B', 'cat-D'])
+        self.assertEqual(ret, ['cat-C'])
+        borrar, ret = l.plan(existentes, {'cat-A', 'cat-X'}, {'cat-C'}, 2, 10, incluir_seguidas=True)
+        self.assertEqual(borrar, ['cat-B', 'cat-C', 'cat-D'])
+
+    def test_plan_aborta_con_volcado_corto_o_borrado_excesivo(self):
+        from radar_fuentes import limpiar_cataluna as l
+        with self.assertRaises(ValueError):
+            l.plan({'cat-A'}, {'cat-A'}, set(), min_volcado=2, max_borrar=10)
+        with self.assertRaises(ValueError):
+            l.plan({'cat-A', 'cat-B', 'cat-C'}, {'cat-X', 'cat-Y'}, set(), min_volcado=2, max_borrar=2)
+
+
+class Local(unittest.TestCase):
+    def test_ficheros_sin_columnas_nuevas_paran(self):
+        import tempfile, os
+        d = tempfile.mkdtemp()
+        rec, hist, cee_f = (os.path.join(d, n) for n in ('r.csv', 'h.csv', 'c.csv'))
+        open(rec, 'w').write('referencia_cadastral,data_solicitud\n9529409DF2892H0008ZA,2026-01-30\n')
+        open(hist, 'w').write('referencia_cadastral,data_solicitud\n')
+        open(cee_f, 'w').write('num_cas,referencia_cadastral,any_construccio,normativa_construcci\nx,9529409DF2892H,1900,Abans de 1979\n')
+        with self.assertRaises(SystemExit):
+            c.Local(rec, hist, cee_f)
 
 
 if __name__ == '__main__':
