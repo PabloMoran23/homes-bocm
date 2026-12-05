@@ -61,7 +61,7 @@ function filterLabel(key: keyof RadarFilters, value: string | boolean, info: Rad
     return place ? `Municipio · ${place.name}` : 'Municipio';
   }
   if (key === 'alcance') return scopes.find(scope => scope.value === value)?.label || '';
-  if (key === 'recordTypes' && typeof value === 'string') return `Tipo · ${selectedRecordTypes({recordTypes: value}).map(t => RADAR_RECORD_TYPES[t]).join(', ')}`;
+  if (key === 'recordTypes' && typeof value === 'string') return `Tipo · ${selectedRecordTypes({recordTypes: value, alcance: 'novedades'}).map(t => RADAR_RECORD_TYPES[t]).join(', ')}`;
   if (key in RADAR_TAGS && typeof value === 'string') return `${labels[key]} · ${tagLabel(key as RadarTagGroup, value)}`;
   return typeof value === 'boolean' ? labels[key] : `${labels[key]} · ${value}`;
 }
@@ -240,7 +240,7 @@ function FilterPanel({filters, onChange, info, advanced = true, onPlans}: {
 function RecordTypeChecks({filters, onChange}: {filters: RadarFilters; onChange: (next: Partial<RadarFilters>) => void}) {
   const selected = selectedRecordTypes(filters);
   const toggle = (type: RadarRecordType) => onChange({recordTypes: recordTypesValue(
-    selected.includes(type) ? selected.filter(t => t !== type) : [...selected, type])});
+    selected.includes(type) ? selected.filter(t => t !== type) : [...selected, type], filters.alcance)});
   return (
     <div role="group" aria-label="Tipo de registro" className={styles.recordTypes}>
       <span>Tipo de registro</span>

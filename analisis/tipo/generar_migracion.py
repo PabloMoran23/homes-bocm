@@ -50,8 +50,8 @@ sinc = cambiar(sinc,
     "    (f.clase = 'operacion' AND f.principal AND tp.tipo IN ('urbanistica', 'obra')) IS TRUE AS operacion,")
 sinc = cambiar(sinc,
     "    f.etapa, f.instrumento, COALESCE(f.usos, '{}') AS usos, f.viviendas,",
-    "    -- Lo que no es operación urbanística ni licencia no lleva etapa, ni un instrumento de otro tipo.\n"
-    "    CASE WHEN tp.tipo = 'urbanistica' OR f.fuente = 'licencia' THEN f.etapa END AS etapa,\n"
+    "    -- Lo que no es operación urbanística ni licencia u obra no lleva etapa, ni un instrumento de otro tipo.\n"
+    "    CASE WHEN tp.tipo IN ('urbanistica', 'obra') THEN f.etapa END AS etapa,\n"
     "    CASE WHEN homes.radar_tipo_instrumento(f.instrumento) IS NULL OR homes.radar_tipo_instrumento(f.instrumento) = tp.tipo THEN f.instrumento END AS instrumento,\n"
     "    COALESCE(f.usos, '{}') AS usos, f.viviendas,")
 sinc = cambiar(sinc,
@@ -74,15 +74,27 @@ buscar = funcion('20261208020000_radar_busqueda_unificada.sql', 'homes.radar_bus
 buscar = cambiar(buscar, "  v_etapa text := NULLIF(p->>'etapa', '');\n",
     "  v_etapa text := NULLIF(p->>'etapa', '');\n"
     f"  v_tipos text[] := CASE WHEN jsonb_typeof(p->'tipos') = 'array' THEN NULLIF(ARRAY(SELECT DISTINCT x FROM jsonb_array_elements_text(p->'tipos') x WHERE x IN ({CODIGOS})), '{{}}') END;\n")
-buscar = cambiar(buscar, "    IF v_alcance <> 'archivo' THEN v_w := v_w || 'i.operacion'::text; END IF;\n",
-    "    -- Sin «tipos»: como siempre (operaciones urbanísticas y licencias/obras; el archivo, todo).\n"
-    "    -- Con «tipos»: expedientes de esos tipos (en el archivo, también registros y documentos).\n"
-    "    IF v_tipos IS NULL THEN\n"
-    "      IF v_alcance <> 'archivo' THEN v_w := v_w || 'i.operacion'::text; END IF;\n"
-    "    ELSE\n"
-    "      IF v_alcance <> 'archivo' THEN v_w := v_w || 'i.expediente'::text; END IF;\n"
-    "      v_w := v_w || format('i.tipo = ANY (%L::text[])', v_tipos);\n"
-    "    END IF;\n")
+buscar = cambiar(buscar, """  IF v_ids IS NOT NULL THEN
+    v_w := v_w || format('i.id = ANY (%L::text[])', v_ids);
+  ELSE
+    IF v_alcance <> 'archivo' THEN v_w := v_w || 'i.operacion'::text; END IF;
+""", """  IF v_ids IS NOT NULL THEN
+    v_w := v_w || format('i.id = ANY (%L::text[])', v_ids);
+  END IF;
+  -- Qué tipos entran. Con ids (cartera, fichas sueltas) no se filtra, salvo en los avisos (soloIds):
+  -- ahí los ids son las fichas con eventos y la búsqueda guardada decide los tipos.
+  -- Sin «tipos»: como siempre (operaciones urbanísticas y licencias u obras; el archivo, todo).
+  -- Con «tipos»: expedientes de esos tipos (en el archivo, también registros y documentos).
+  IF v_ids IS NULL OR COALESCE((p->>'soloIds')::boolean, false) THEN
+    IF v_tipos IS NULL THEN
+      IF v_alcance <> 'archivo' THEN v_w := v_w || 'i.operacion'::text; END IF;
+    ELSE
+      IF v_alcance <> 'archivo' THEN v_w := v_w || 'i.expediente'::text; END IF;
+      v_w := v_w || format('i.tipo = ANY (%L::text[])', v_tipos);
+    END IF;
+  END IF;
+  IF v_ids IS NULL THEN
+""")
 buscar = cambiar(buscar, "        i.viviendas, i.sup_max, i.completitud, i.tiene_promotor, i.hito_fecha, i.etiquetas, i.distrito\n",
                  "        i.viviendas, i.sup_max, i.completitud, i.tiene_promotor, i.hito_fecha, i.etiquetas, i.distrito, i.tipo, i.instrumento\n")
 buscar = cambiar(buscar, "      SELECT i.id, i.etiquetas, i.distrito, row_number() OVER (ORDER BY %3$s) AS ord\n",
@@ -106,9 +118,11 @@ CABECERA = f"""-- Tipo de registro de cada ficha de Radar (auditoría del 5-dic-
 --   * homes.radar_tipificar(ids): calcula el tipo de esas fichas; lo llama homes.radar_etiquetar,
 --     así que entra en todos los refrescos sin redefinir radar_refrescar ni radar_plan_calcular.
 --   * homes.radar_indice: columnas tipo y expediente. «operacion» pasa a ser expediente principal de
---     tipo urbanística u obra; etapa e instrumento se vacían donde no aplican.
+--     tipo urbanística u obra; etapa solo en urbanística y obra; instrumento vaciado si es de otro tipo.
 --   * homes.radar_buscar: filtro «tipos» (lista) y el tipo en cada tarjeta y punto del mapa. Sin
---     «tipos» se comporta como antes, así que las búsquedas y avisos guardados no cambian.
+--     «tipos», operaciones urbanísticas y licencias u obras, como antes. Con ids y soloIds (avisos)
+--     también se aplican operación y tipos: cada búsqueda guardada decide de qué tipos avisa.
+--     (Qué fichas generan eventos lo amplía 20261209070000.)
 --
 -- Carga inicial: analisis/tipo/subir.py (por tandas, fuera de :38-:50).
 """
@@ -217,9 +231,8 @@ SIEMBRA = """
 -- es_urbanismo). Lo normal es que analisis/tipo/sembrar_estado.py ya lo haya hecho por tandas.
 INSERT INTO homes.radar_estado (proyecto_id, reglas, etapa, hito, hito_fecha, viviendas, superficie_m2, tiene_promotor)
 SELECT f.id, f.reglas, f.etapa, f.hito, f.hito_fecha, f.viviendas, GREATEST(f.superficie_m2, f.edificabilidad_m2), f.tiene_promotor
-FROM homes.radar_indice i
-JOIN homes.radar_ficha f ON f.id = i.id
-WHERE i.expediente AND NOT EXISTS (SELECT 1 FROM homes.radar_estado s WHERE s.proyecto_id = i.id)
+FROM homes.radar_ficha f
+WHERE f.clase = 'operacion' AND f.principal AND NOT EXISTS (SELECT 1 FROM homes.radar_estado s WHERE s.proyecto_id = f.id)
 ON CONFLICT (proyecto_id) DO NOTHING;
 """
 out2 = '\n'.join([

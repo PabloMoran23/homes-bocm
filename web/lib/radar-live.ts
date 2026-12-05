@@ -37,7 +37,7 @@ type SearchResponse = {
   total: number; pagina: number; porPagina: number; filas: Card[];
   etapas: Record<string, number>;
   resumen: {municipios: number; conViviendas: number; conPromotor: number; ubicadas: number};
-  puntos: {id: string; titulo: string; lat: number; lng: number; etapa: string; exacta: boolean; municipio: string | null; viviendas: number | null}[] | null;
+  puntos: {id: string; titulo: string; lat: number; lng: number; etapa: string | null; tipo?: string | null; exacta: boolean; municipio: string | null; viviendas: number | null}[] | null;
 };
 type Dato = {
   bloque: string | null; clave: string | null; etiqueta: string | null; valor: string | null; valorNumero: number | null;
@@ -316,7 +316,7 @@ export async function radarSearch(filters: RadarFilters, sort: RadarSort, page: 
     p: toQuery(filters, {orden: SORT[sort], pagina: page, porPagina: 25, mapa: map, ...(filters.followed ? {ids: followed} : {}), ...access, ...nearQuery(near)}),
   });
   const points: RadarPoint[] = (data.puntos || []).map(point => ({
-    id: point.id, title: point.titulo, lat: point.lat, lng: point.lng, phase: point.etapa || '',
+    id: point.id, title: point.titulo, lat: point.lat, lng: point.lng, phase: point.etapa || '', recordType: point.tipo ?? null,
     precise: point.exacta, municipality: point.municipio || '', homes: point.viviendas,
   }));
   return {

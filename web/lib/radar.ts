@@ -126,16 +126,21 @@ export const RADAR_RECORD_TYPES = {
 export type RadarRecordType = keyof typeof RADAR_RECORD_TYPES;
 export const DEFAULT_RECORD_TYPES: RadarRecordType[] = ['urbanistica', 'obra'];
 
-/** Tipos elegidos en unos filtros (vacío = los de por defecto). */
-export function selectedRecordTypes(filters: Pick<RadarFilters, 'recordTypes'>): RadarRecordType[] {
-  const values = filters.recordTypes.split(',').filter((v): v is RadarRecordType => v in RADAR_RECORD_TYPES);
-  return values.length ? values : DEFAULT_RECORD_TYPES;
+/** Tipos que entran sin filtro: en el archivo todos; si no, operaciones urbanísticas y licencias u obras. */
+export function defaultRecordTypes(alcance: RadarScope): RadarRecordType[] {
+  return alcance === 'archivo' ? Object.keys(RADAR_RECORD_TYPES) as RadarRecordType[] : DEFAULT_RECORD_TYPES;
 }
 
-/** Valor del filtro para un conjunto de tipos: '' si son los de por defecto o ninguno. */
-export function recordTypesValue(types: RadarRecordType[]): string {
+/** Tipos elegidos en unos filtros (vacío = los de por defecto de su alcance). */
+export function selectedRecordTypes(filters: Pick<RadarFilters, 'recordTypes' | 'alcance'>): RadarRecordType[] {
+  const values = filters.recordTypes.split(',').filter((v): v is RadarRecordType => v in RADAR_RECORD_TYPES);
+  return values.length ? values : defaultRecordTypes(filters.alcance);
+}
+
+/** Valor del filtro para un conjunto de tipos: '' si son los de por defecto del alcance o ninguno. */
+export function recordTypesValue(types: RadarRecordType[], alcance: RadarScope): string {
   const ordered = (Object.keys(RADAR_RECORD_TYPES) as RadarRecordType[]).filter(t => types.includes(t));
-  return !ordered.length || ordered.join(',') === DEFAULT_RECORD_TYPES.join(',') ? '' : ordered.join(',');
+  return !ordered.length || ordered.join(',') === defaultRecordTypes(alcance).join(',') ? '' : ordered.join(',');
 }
 
 export function recordTypeLabel(value: string | null | undefined): string | null {
@@ -376,6 +381,7 @@ export type RadarCatalogInfo = {
 };
 export type RadarPoint = {
   id: string; title: string; lat: number; lng: number; phase: string; precise: boolean; municipality: string; homes: number | null;
+  recordType?: string | null;
 };
 /** Lo que el plan del usuario permite en la consulta actual. */
 export type RadarAccess = {

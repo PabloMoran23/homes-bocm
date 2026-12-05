@@ -11,76 +11,105 @@ Auditoría del 5-dic-2026: una de cada cuatro fichas de planeamiento marcadas co
 | `actividad` | Actividad o medio ambiente | licencias de actividad, calificación ambiental, energía, telecomunicaciones, explotaciones |
 | `patrimonio` | Patrimonio o suelo público | venta, subasta, cesión o arrendamiento de bienes públicos, concesiones demaniales, vías pecuarias |
 | `normativa` | Normativa general | ordenanzas y reglamentos no urbanísticos, leyes y decretos sin ámbito |
-| `otro` | Otro trámite municipal | presupuesto, personal, órganos de gobierno, tasas, servicios, cultura, notificaciones |
+| `otro` | Otro trámite municipal | presupuesto, personal, órganos de gobierno, tasas, servicios, cultura, notificaciones, páginas sin asunto |
 
-Criterios de desempate: `guia_tipos.md`. La guía es la misma para el revisor ciego y para el LLM.
+Los criterios de desempate están en `guia_tipos.md`, la misma guía que usan el revisor ciego y el LLM.
 
 ## Cómo se decide
 
-1. **Reglas deterministas** (`reglas.py`, versión `tipo-2026-12-05.1`). Una sola fuente: en Python para la carga en local y, con `--sql`, la función `homes.radar_tipo_de` para las fichas nuevas. Se aplican en este orden: fuente licencia → asunto ajeno en el título (lista versionada `AJENO`) → instrumento urbanístico nombrado en el título (`URB`; manda si el título empieza por él, y si el asunto ajeno es solo el marco gana `DOMINA`) → clase del anuncio del tablón → instrumento del extractor → objeto de la investigación → registros y documentos de portales de planeamiento. Si nada encaja, la ficha queda **dudosa**.
-2. **LLM solo para las dudosas**, en local y por lotes: 3.609 fichas (3,4 %). El resultado está en `llm_dudosos_2026-12-05.jsonl.gz` (tipo y confianza) y se carga con origen `llm`. Se respeta mientras no cambie el título (huella md5). Hasta el siguiente lote, una dudosa nueva recibe un tipo **provisional**: lo que dice hoy el sistema (urbanística, salvo `es_urbanismo=false` o `hace:no_urbanistico`, que pasan a otro trámite).
+1. **Reglas deterministas** (`reglas.py`, versión `tipo-2026-12-05.2`). Hay una sola fuente: el mismo fichero clasifica en Python (carga en local) y, con `--sql`, genera `homes.radar_tipo_de` para las fichas nuevas. Orden de las reglas:
+   1. fuente licencia;
+   2. asunto ajeno en el título (`AJENO`, lista versionada);
+   3. instrumento urbanístico nombrado en el título (`URB`): manda si el título empieza por él, y si el asunto ajeno es solo el marco gana `DOMINA`;
+   4. clase del anuncio del tablón;
+   5. instrumento del extractor;
+   6. objeto de la investigación;
+   7. registros de visores de planeamiento: urbanísticos si hay señal de ámbito (sector, suelo, ámbito, códigos como «UE-3» o «(SU-NC SE 2d)») y, **sin ninguna señal, otro trámite**.
+
+   Cada alternativa de `AJENO`, `URB` y `DOMINA` empieza en límite de palabra (`palabra()`): «curso de» ya no casa con «concurso de», ni «licitación» con «felicitación», ni «antena» con «seixantena». «Puente» y «carretera» solo cuentan como obra si hay contexto de obra, así que «Puente Arce» o «Carretera de Moraleja (UR1)» ya no salen como obra. Si nada encaja, la ficha queda **dudosa**.
+2. **LLM solo para las dudosas**, en local y por lotes: 3.779 fichas (3,6 %), en `llm_dudosos_2026-12-05.jsonl.gz` (tipo y confianza). Se cargan con origen `llm` y se respetan mientras no cambie el título (huella md5). Hasta el siguiente lote, una dudosa nueva recibe un tipo **provisional**: lo que dice hoy el sistema.
 
 El SQL y el Python dan el mismo tipo en las 105.755 fichas de la copia local (`test_tipo_sql.py`).
 
 ## Precisión
 
-- **Muestra ciega nueva de 100 fichas** (`muestra_ciega_2026-12-05.jsonl`): 60 al azar de las marcadas hoy como operación y 40 del archivo, sin repetir las de la auditoría. Las etiquetó un revisor que no veía la salida del sistema.
-  - **Sistema completo: 92/100.** En «operación», 57/60 (95 %); en el archivo, 35/40 (87,5 %).
-  - Reglas: 86/94 en las que deciden. LLM: 6/6 dudosas.
-  - Fallos: un proyecto de urbanización y un plan especial de una subestación y de una fotovoltaica (salían como actividad), una expropiación para una rotonda (salía como obra; el revisor dijo patrimonio), dos registros y un PDF sin asunto (salían como urbanística), y un contrato de redacción del PGOU.
-  - Después corregí tres reglas generales: «el título empieza por el instrumento», «Las Canteras» como topónimo y «núm.» confundido con NUM. Con ellas, 94/100, **pero esa cifra ya no es ciega**.
-- **Verdad de la auditoría**: `muestra_clasificada.csv` y `verificacion/`, traducidas al tipo en `verdad_auditoria.py`. Las reglas aciertan 316 de 321 fichas decididas; 4 quedan dudosas. Las reglas se ajustaron viendo estos casos, así que la cifra es optimista.
+Cada muestra tiene 60 fichas al azar de las marcadas hoy como operación y 40 del archivo, sin repetir las de la auditoría. Las etiqueta un revisor que no ve la salida del sistema.
+
+| Muestra | Reglas | Total | En «operación» | En archivo |
+|---|---|---:|---:|---:|
+| Ciega 1 (`muestra_ciega_2026-12-05.jsonl`) | .1 | **92/100** | 57/60 | 35/40 |
+| Ciega 2, nueva tras la revisión (`muestra_ciega_2_2026-12-05.jsonl`) | .2 | **95/100** | 59/60 | 36/40 |
+| Muestra 1 con las reglas .2 (ya no es ciega) | .2 | 96/100 | 60/60 | 36/40 |
+
+- En la muestra ciega 2, las reglas aciertan 89 de las 94 que deciden y el LLM, 6 de 6. Fallos:
+  - un «Plan General de Accesibilidad» (sale urbanística; el revisor dice obra);
+  - dos registros: una reforma de almacén y un área infantil;
+  - un expediente de gestión de un servicio;
+  - una página de visor.
+- Contra la verdad de la auditoría (`verdad_auditoria.py`, sobre `muestra_clasificada.csv` y `verificacion/`), las reglas aciertan 316 de 321. Es una cifra optimista, porque las reglas se ajustaron viendo esos casos.
 
 ## Recuento por tipo (copia local del 5-dic, 105.755 fichas)
 
 | Tipo | Total | Planeamiento «operación» hoy | Planeamiento archivo | Anuncios | Licencias |
 |---|---:|---:|---:|---:|---:|
-| Operación urbanística | 76.754 | 16.050 | 60.324 | 380 | — |
-| Licencia u obra | 18.898 | 777 | 1.612 | 109 | 16.400 |
-| Otro trámite municipal | 6.335 | 1.417 | 4.885 | 33 | — |
-| Actividad o medio ambiente | 1.660 | 717 | 842 | 101 | — |
-| Normativa general | 1.577 | 498 | 1.052 | 27 | — |
-| Patrimonio o suelo público | 531 | 181 | 309 | 41 | — |
+| Operación urbanística | 68.104 | 16.074 | 51.650 | 380 | — |
+| Licencia u obra | 18.677 | 764 | 1.406 | 107 | 16.400 |
+| Otro trámite municipal | 15.197 | 1.399 | 13.764 | 34 | — |
+| Actividad o medio ambiente | 1.646 | 716 | 829 | 101 | — |
+| Normativa general | 1.587 | 500 | 1.060 | 27 | — |
+| Patrimonio o suelo público | 544 | 187 | 315 | 42 | — |
 
-Origen: 102.117 por regla, 3.609 por el LLM y 29 provisionales.
+Origen: 101.976 por regla y 3.779 por el LLM. El archivo tiene muchos más «otro» que en la primera versión: son registros de visores sin ninguna señal de ámbito (UUID, nombres de página, trámites).
 
-Efecto en «operación» (lo que se ve y avisa por defecto):
-- Planeamiento: salen 2.813 de 19.640 (14 %; 1.417 otro trámite, 717 actividad, 498 normativa y 181 patrimonio) y entran 576. Estas últimas tenían `es_urbanismo=false` mal puesto: planes especiales, estudios de detalle, alineaciones…
-- Anuncios: salen 193 de 663.
+Efecto en «operación», que es lo que se ve y avisa por defecto:
+- Planeamiento: salen 2.802 de 19.640 (14 %) y entran 582 que tenían mal puesto `es_urbanismo=false` (planes especiales, estudios de detalle, alineaciones…).
+- Anuncios: salen 195 de 663.
 
 ## Producto (migración `20261209060000_radar_tipo_registro.sql`)
 
-- `homes.radar_tipo`: tipo, origen, motivo, versión y huella por ficha. `homes.radar_tipificar(ids)` la rellena; la llama `homes.radar_etiquetar`, así que entra en todos los refrescos sin redefinir `radar_refrescar` ni `radar_plan_calcular`.
-- `homes.radar_indice`: columnas `tipo` y `expediente` (`clase='operacion' AND principal`). `operacion` = expediente de tipo urbanística u obra. `etapa` solo se rellena en urbanística y licencias. `instrumento` se vacía si es de otro tipo (un «Plan general» en una ordenanza de aguas).
-- `homes.radar_buscar`: nuevo filtro `tipos` (lista). Sin él, todo funciona como antes, así que las búsquedas y avisos guardados no cambian. Con él, filtra los expedientes de esos tipos (y, en el archivo, también registros y documentos). La tarjeta y el mapa llevan el `tipo`.
-- Web: casillas «Tipo de registro» en Afinar (filtro básico, para todos los planes), guardadas con la búsqueda. Etiqueta en la tarjeta: en lugar de la etapa cuando no tiene, o junto a los datos si es una licencia u obra. En la ficha: tipo en las etiquetas y, si no es operación, una nota en lugar del recorrido de etapas.
+- **`homes.radar_tipo`**: guarda tipo, origen, motivo, versión y huella. La rellena `homes.radar_tipificar(ids)`, a la que llama `homes.radar_etiquetar`, así que entra en todos los refrescos.
+- **`homes.radar_indice`**: nuevas columnas `tipo` y `expediente` (`clase='operacion' AND principal`).
+  - `operacion` pasa a ser «expediente de tipo urbanística u obra».
+  - `etapa` solo en urbanística y obra (la obra pública la conserva).
+  - `instrumento` se vacía si es de otro tipo, como un «Plan general» puesto a una ordenanza de aguas.
+- **`homes.radar_buscar`**: nuevo filtro `tipos` (lista). La tarjeta y el mapa llevan el tipo.
+  - Sin `tipos`: igual que antes, operaciones urbanísticas y licencias u obras; en el archivo, todo.
+  - Con `tipos`: expedientes de esos tipos; en el archivo, también registros y documentos.
+  - **Con `ids` y `soloIds` (avisos) también se aplican operación y tipos.** Con `ids` sin `soloIds` (cartera, fichas sueltas) no se filtra.
+- **Web**:
+  - Casillas «Tipo de registro» en Afinar, como filtro básico para todos los planes, que se guardan con la búsqueda. En el archivo salen todas marcadas, porque ahí se ve todo.
+  - Tarjeta: etiqueta del tipo en lugar de la etapa cuando no tiene, o junto a los datos si es licencia u obra.
+  - Ficha: tipo en las etiquetas y, si no es operación, una nota en lugar del recorrido de etapas.
+  - Mapa: el tipo cuando no hay etapa.
 
-### Avisos (propuesta)
+### Avisos por tipo
 
-Cada búsqueda guardada decide qué tipos avisan: los avisos leen los ids con `radar_buscar` y los filtros guardados (`radarMatchingIds`). Por defecto, sin tocar el filtro, avisan las operaciones urbanísticas y las licencias u obras.
-
-**Avisos de todos los tipos (migración `20261209070000_radar_avisos_por_tipo.sql`).** Hasta ahora, `homes.radar_eventos` solo generaba eventos para `es_urbanismo AND clase='operacion' AND principal`. Esta migración genera eventos para todo expediente principal (`clase='operacion' AND principal`). Quién recibe cada aviso lo sigue decidiendo cada búsqueda guardada por su tipo, y la cartera avisa siempre.
-- **Estado inicial sin avisos falsos:** `sembrar_estado.py` fija por tandas `radar_estado` de los expedientes que no lo tenían, *antes* de aplicar la migración. Sin eso, el primer cambio de cada uno daría «nueva operación». La migración repite la siembra al principio, en la misma transacción, para lo que haya entrado entre medias.
-- Las licencias ya tenían estado. En la copia local hay 2.157 expedientes principales de planeamiento con `es_urbanismo=false`, más los anuncios que no lo tengan: la cifra exacta la da `--probar`.
-- `radar_eventos` parte de la definición de main (`20261126210000`). La migración integrada 050000 no la redefine.
+- **Quién recibe cada aviso.** Los avisos cruzan las fichas con eventos con cada búsqueda guardada (`alerts.ts` → `radarMatchingIds` → `radar_buscar` con `ids` y `soloIds`). Sin tipos, avisan las operaciones urbanísticas y las licencias u obras; con tipos, solo esos. La cartera avisa siempre.
+- **Qué fichas generan eventos.** Lo cambia la migración `20261209070000_radar_avisos_por_tipo.sql`. `homes.radar_eventos` solo seguía `es_urbanismo AND clase='operacion' AND principal`; ahora sigue todo expediente principal, sin exigir `es_urbanismo`.
+- **Estado inicial sin avisos falsos.** Antes de aplicar la 070000, `sembrar_estado.py` fija por tandas `radar_estado` de los expedientes que no lo tenían, leyendo de `radar_ficha`. La 070000 repite esa siembra al principio de la misma transacción. En la copia local son 2.157 expedientes principales de planeamiento con `es_urbanismo=false`, más los anuncios; la cifra exacta la da `--probar`.
+- **Ojo con el relleno de la rama integrada.** `db/radar_ficha_backfill.py` (rama `radar-ficha-integrada`) fija `radar_estado` solo para las fichas con `es_urbanismo`. Si se relanza después de la 070000, los demás expedientes conservarían su estado antiguo y el cambio de reglas daría avisos de «nuevo hito» falsos. En ese caso hay que lanzarlo con el filtro `clase='operacion' AND principal`.
 
 ### Lo que no toca esta rama
 
-`homes.radar_plan_calcular`, `radar_detalle`, `radar_tarjeta` y `radar_eventos` (redefinidos en la migración integrada de fecha-hito/etapa, 20261209050000). Lo acordado con esa sesión el 5-dic:
+`homes.radar_plan_calcular`, `radar_detalle` y `radar_tarjeta`, que redefine la migración integrada 20261209050000. Lo acordado con esa sesión: etapa e instrumento se vacían solo en la capa de presentación, es decir, en el índice y, desde él, en el buscador, las tarjetas, el mapa y la ficha (que los toma del índice en `radarDetail`). Hacerlo dentro de `radar_plan_calcular` tiene dos problemas:
+- Es `LANGUAGE sql` y no puede leer una tabla que nace en una migración posterior.
+- En el refresco corre antes que `radar_tipificar`. `radar_indice_sincronizar`, en cambio, corre después de los dos.
 
-- La etapa y el instrumento se vacían **en la capa de presentación** (`radar_indice`, y por tanto el buscador, las tarjetas, el mapa y la ficha abierta, que los toma del índice en `radarDetail`). No se hace en `radar_plan_calcular`, por dos motivos:
-  - Orden de migraciones: esa función es `LANGUAGE sql` y no puede leer una tabla que nace en una migración posterior.
-  - Circularidad: en el refresco, `radar_plan_actualizar` corre antes que `radar_etiquetar`/`radar_tipificar`. `radar_indice_sincronizar` corre después de las dos, así que el índice siempre tiene el tipo al día.
-- Si algún día se quiere en `radar_plan_calcular`, habrá que partir de la definición de la 050000, migrar después y calcular el tipo antes de `radar_plan_actualizar`.
+Pendiente: `radar_cache_opciones` solo ofrece en el desplegable los instrumentos de `operacion`. Los de otros tipos, como «Licencia de actividad» u «Ordenanza», no aparecen aunque se filtre por esos tipos.
 
-## Aplicar (con OK del usuario)
+## Aplicar (con OK del usuario, después de la 050000)
 
 1. Aplicar `supabase/migrations/20261209060000_radar_tipo_registro.sql` a mano, fuera de :38-:50.
-2. `python3 analisis/tipo/subir.py analisis/tipo/llm_dudosos_2026-12-05.jsonl.gz --probar` (solo EXPLAIN) y, sin `--probar`, la carga por tandas de 2.000. Hace las decisiones del LLM, `radar_tipificar` de todo el índice, UPDATE directo de `radar_indice` (sin avisos), índice `(tipo, hito_fecha)` CONCURRENTLY por el puerto 5432, ANALYZE y caché.
-3. Desplegar la web.
-4. Avisos de todos los tipos (puede ir después, por separado):
+2. Ejecutar `python3 analisis/tipo/subir.py analisis/tipo/llm_dudosos_2026-12-05.jsonl.gz --probar` (solo EXPLAIN). Después, sin `--probar`, la carga hace por este orden:
+   1. las decisiones del LLM;
+   2. `radar_tipificar` de todo el índice;
+   3. UPDATE de `radar_indice`, solo de las filas que cambian y sin avisos;
+   4. el índice `(tipo, hito_fecha)`, CONCURRENTLY por el puerto 5432;
+   5. `VACUUM (ANALYZE)` y la caché.
+3. Desplegar la web. Habrá un conflicto trivial en `web/lib/radar-live.ts` con la rama integrada: rebasar sobre `main` cuando esté fusionada.
+4. Avisos de todos los tipos, por separado:
    1. `python3 analisis/tipo/sembrar_estado.py --probar`;
-   2. sin `--probar`;
+   2. el mismo script sin `--probar`;
    3. aplicar `20261209070000_radar_avisos_por_tipo.sql`.
 
 ## Reproducir

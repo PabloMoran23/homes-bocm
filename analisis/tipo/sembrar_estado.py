@@ -7,7 +7,7 @@ ANTES de aplicar esa migración (que repite la siembra para lo que entre entre m
 
     python3 analisis/tipo/sembrar_estado.py [--probar]
 
-Requiere 20261209060000 aplicada y analisis/tipo/subir.py hecho (usa radar_indice.expediente).
+No depende de la carga del tipo: lee radar_ficha (una pasada, solo ids) y escribe por tandas.
 Solo SET LOCAL en el pooler de transacciones; evita los minutos :38-:50.
 """
 import os
@@ -24,9 +24,9 @@ c = psycopg2.connect(url)
 cur = c.cursor()
 
 cur.execute("SET LOCAL transaction_read_only = on")
-cur.execute("SET LOCAL statement_timeout = '60s'")
-cur.execute("""SELECT i.id FROM homes.radar_indice i
-  WHERE i.expediente AND NOT EXISTS (SELECT 1 FROM homes.radar_estado s WHERE s.proyecto_id = i.id) ORDER BY i.id""")
+cur.execute("SET LOCAL statement_timeout = '110s'")
+cur.execute("""SELECT f.id FROM homes.radar_ficha f
+  WHERE f.clase = 'operacion' AND f.principal AND NOT EXISTS (SELECT 1 FROM homes.radar_estado s WHERE s.proyecto_id = f.id) ORDER BY f.id""")
 ids = [r[0] for r in cur.fetchall()]
 c.rollback()
 print(len(ids), 'expedientes sin estado', flush=True)

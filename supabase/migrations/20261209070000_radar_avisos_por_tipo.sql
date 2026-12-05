@@ -10,9 +10,8 @@ SET LOCAL statement_timeout = '110s';
 -- es_urbanismo). Lo normal es que analisis/tipo/sembrar_estado.py ya lo haya hecho por tandas.
 INSERT INTO homes.radar_estado (proyecto_id, reglas, etapa, hito, hito_fecha, viviendas, superficie_m2, tiene_promotor)
 SELECT f.id, f.reglas, f.etapa, f.hito, f.hito_fecha, f.viviendas, GREATEST(f.superficie_m2, f.edificabilidad_m2), f.tiene_promotor
-FROM homes.radar_indice i
-JOIN homes.radar_ficha f ON f.id = i.id
-WHERE i.expediente AND NOT EXISTS (SELECT 1 FROM homes.radar_estado s WHERE s.proyecto_id = i.id)
+FROM homes.radar_ficha f
+WHERE f.clase = 'operacion' AND f.principal AND NOT EXISTS (SELECT 1 FROM homes.radar_estado s WHERE s.proyecto_id = f.id)
 ON CONFLICT (proyecto_id) DO NOTHING;
 
 CREATE OR REPLACE FUNCTION homes.radar_eventos(p_ids text[])

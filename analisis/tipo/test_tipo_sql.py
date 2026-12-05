@@ -188,6 +188,18 @@ def main():
     b = buscar({'alcance': 'todas', 'tipos': ['urbanistica'], 'soloIds': True})
     print('avisos (soloIds) con tipos:', 'ok' if b['ids'] == ['p1'] else f'FALLO {b}')
     fallos += b['ids'] != ['p1']
+    # Avisos: los ids son las fichas con eventos; con soloIds manda la búsqueda guardada (tipos u operación).
+    b = buscar({'alcance': 'todas', 'ids': ['p1', 'p2', 'p4'], 'soloIds': True})
+    ok = sorted(b['ids']) == ['p1']
+    b = buscar({'alcance': 'todas', 'ids': ['p1', 'p2', 'p4'], 'soloIds': True, 'tipos': ['patrimonio']})
+    ok = ok and b['ids'] == ['p4']
+    print('avisos con ids filtran por tipo:', 'ok' if ok else f'FALLO {b}')
+    fallos += not ok
+    b = buscar({'alcance': 'todas', 'ids': ['p1', 'p2', 'p4']})
+    ids = sorted(x['id'] for x in b['filas'])
+    print('cartera con ids sin filtrar:', 'ok' if ids == ['p1', 'p2', 'p4'] else f'FALLO {ids}')
+    fallos += ids != ['p1', 'p2', 'p4']
+
     # 5. Avisos de todos los tipos: siembra sin eventos y, después, eventos también sin es_urbanismo.
     cur.execute("INSERT INTO homes.radar_estado (proyecto_id, reglas, etapa, tiene_promotor) SELECT id, 1, etapa, false FROM homes.radar_ficha WHERE es_urbanismo")
     cur.execute("UPDATE homes.radar_ficha SET tiene_promotor = false WHERE tiene_promotor IS NULL")

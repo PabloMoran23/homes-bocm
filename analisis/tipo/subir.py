@@ -93,14 +93,18 @@ total = 0
 for i in range(0, len(ids), 2000):
     total += tx("""
         UPDATE homes.radar_indice i SET
-          tipo = t.tipo,
-          expediente = (f.clase = 'operacion' AND f.principal) IS TRUE,
-          operacion = (f.clase = 'operacion' AND f.principal AND t.tipo IN ('urbanistica', 'obra')) IS TRUE,
-          etapa = CASE WHEN t.tipo = 'urbanistica' OR f.fuente = 'licencia' THEN f.etapa END,
-          instrumento = CASE WHEN homes.radar_tipo_instrumento(f.instrumento) IS NULL
-            OR homes.radar_tipo_instrumento(f.instrumento) = t.tipo THEN f.instrumento END
-        FROM homes.radar_tipo t, homes.radar_ficha f
-        WHERE t.id = i.id AND f.id = i.id AND i.id = ANY (%s)""", (ids[i:i + 2000],))
+          tipo = n.tipo, expediente = n.expediente, operacion = n.operacion,
+          etapa = n.etapa, instrumento = n.instrumento
+        FROM (SELECT f.id, t.tipo, (f.clase = 'operacion' AND f.principal) IS TRUE AS expediente,
+                (f.clase = 'operacion' AND f.principal AND t.tipo IN ('urbanistica', 'obra')) IS TRUE AS operacion,
+                CASE WHEN t.tipo IN ('urbanistica', 'obra') THEN f.etapa END AS etapa,
+                CASE WHEN homes.radar_tipo_instrumento(f.instrumento) IS NULL
+                  OR homes.radar_tipo_instrumento(f.instrumento) = t.tipo THEN f.instrumento END AS instrumento
+              FROM homes.radar_tipo t JOIN homes.radar_ficha f ON f.id = t.id WHERE t.id = ANY (%s)) n
+        WHERE n.id = i.id
+          -- Solo las filas que cambian (evita reescribir las 105.000).
+          AND (i.tipo, i.expediente, i.operacion, i.etapa, i.instrumento)
+              IS DISTINCT FROM (n.tipo, n.expediente, n.operacion, n.etapa, n.instrumento)""", (ids[i:i + 2000],))
     if PROBAR:
         break
 print('radar_indice', total, round(time.time() - t), 's', flush=True)
@@ -114,7 +118,8 @@ sc = s.cursor()
 try:
     sc.execute("SET statement_timeout = '15min'")
     sc.execute('CREATE INDEX CONCURRENTLY IF NOT EXISTS radar_indice_tipo ON homes.radar_indice (tipo, hito_fecha DESC)')
-    sc.execute('ANALYZE homes.radar_indice')
+    # Las tandas dejan tuplas muertas en radar_indice: VACUUM además de ANALYZE.
+    sc.execute('VACUUM (ANALYZE) homes.radar_indice')
     sc.execute('ANALYZE homes.radar_tipo')
 finally:
     sc.execute('RESET statement_timeout')
