@@ -112,7 +112,8 @@ LOTE = [
     SELECT f.id, f.reglas, f.etapa, f.hito, f.hito_fecha, f.viviendas, GREATEST(f.superficie_m2, f.edificabilidad_m2), f.tiene_promotor
     FROM homes.radar_ficha f
     WHERE f.id IN (SELECT id FROM bf_grupo)
-      AND f.es_urbanismo AND f.clase = 'operacion' AND f.principal
+      -- Desde 20261209070000 radar_eventos sigue todos los expedientes principales, no solo es_urbanismo.
+      AND f.clase = 'operacion' AND f.principal
     ON CONFLICT (proyecto_id) DO UPDATE SET
       etapa = EXCLUDED.etapa, hito = EXCLUDED.hito, hito_fecha = EXCLUDED.hito_fecha,
       viviendas = EXCLUDED.viviendas, superficie_m2 = EXCLUDED.superficie_m2,
