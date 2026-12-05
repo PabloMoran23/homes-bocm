@@ -67,14 +67,25 @@ class Cedulas(unittest.TestCase):
                  cee(p + '0002YR', '2026-05-16', 'Lloguer', 'Edificis existents', '1963', normativa='Abans de 1979')]
         self.assertIsNone(una({p: ceds}, {p: certs}))
 
-    def test_solicitudes_individuales_sin_certificado_de_obra_fuera(self):
+    def test_bloque_que_entra_en_uso_con_solicitudes_separadas(self):
         """Sentmenat: 21 cédulas en dos días, cada una con su expediente (sufijo 001),
-        bloque ya vendido entero en 2023 (CTE 2006): no es una promoción que entra en uso."""
+        bloque CTE 2006 vendido entero en 2023: se publica como entrada en uso, sin hablar de obra."""
         p = '8470417DG2087S'
         ceds = [ced(p + f'{i:04d}XX', '2026-01-14' if i < 7 else '2026-01-15', '2026-02-12', f'CHB00{1970 + i:04d}26001')
                 for i in range(21)]
         certs = [cee(p, '2023-07-07', 'Compravenda', 'Edificis existents', us="Bloc d'habitatges plurifamiliar", normativa='CTE 2006')]
-        self.assertIsNone(una({p: ceds}, {p: certs}))
+        f = una({p: ceds}, {p: certs})
+        self.assertEqual(f['tipo'], 'Primera ocupación')
+        self.assertEqual(f['viviendas'], 21)
+        self.assertEqual(f['fecha_concesion'], date(2026, 2, 12))
+        self.assertIn('entra en uso de golpe', f['resumen'])
+        self.assertNotIn('edificio nuevo', f['resumen'].lower())
+
+    def test_pocas_solicitudes_separadas_fuera(self):
+        """Seis pisos con solicitudes separadas el mismo día: no basta para un bloque."""
+        p = '0051628DG7045S'
+        ceds = [ced(p + f'{i:04d}XX', '2024-04-16', '2024-06-11', f'CHG0048{60 + i}24001') for i in range(6)]
+        self.assertIsNone(una({p: ceds}))
 
     def test_solicitud_conjunta_edificio_nuevo(self):
         p = '0343809DG4104S'

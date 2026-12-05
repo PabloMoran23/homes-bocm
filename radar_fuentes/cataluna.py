@@ -35,6 +35,8 @@ VENTANA = timedelta(days=180)
 SIN_ACTIVIDAD = timedelta(days=730)
 PROPORCION = 0.7
 RAFAGA = timedelta(days=30)            # solicitudes aún sin número: casi todas en un mes
+BLOQUE_VIVIENDAS = 10                  # bloque que entra en uso de golpe con solicitudes separadas
+BLOQUE_DIAS = timedelta(days=7)
 HISTORIAL_EXISTENTE = timedelta(days=5 * 365)
 ANTIGUEDAD = 10                        # años: «año de construcción» anterior = edificio existente
 ESTADOS_FALLIDOS = {'Denegada', 'Arxivada', 'Fora de termini', 'Revocada'}
@@ -183,6 +185,7 @@ def primera_ocupacion(cedulas):
     exp, conjunta = max(((e, len(v)) for e, v in por_exp.items()), key=lambda t: t[1], default=(None, 0))
     sin_numero = len(rcs - {rc for v in por_exp.values() for rc in v})
     rafaga = sum(1 for x in sel if fecha(x['data_solicitud']) <= ini + RAFAGA)
+    rafaga_semana = sum(1 for x in sel if fecha(x['data_solicitud']) <= ini + BLOQUE_DIAS)
     otorgada = {}
     for x in suyas:
         if x.get('estat_cedula') in (None, '', 'Atorgada', 'Caducada') and (d := fecha(x.get('data_resolucio'))):
@@ -190,7 +193,7 @@ def primera_ocupacion(cedulas):
     resol = list(otorgada.values())
     return {'inicio': ini, 'fin': max(fecha(x['data_solicitud']) for x in sel), 'filas': sel,
             'previas': [d for d in todas if d < ini], 'expediente': exp, 'conjunta': conjunta,
-            'sin_numero': sin_numero, 'rafaga': rafaga / len(sel),
+            'sin_numero': sin_numero, 'rafaga': rafaga / len(sel), 'rafaga_semana': rafaga_semana,
             'otorgadas': len(resol), 'concesion': max(resol) if resol else None}
 
 
@@ -209,7 +212,7 @@ def indicios_existente(po, cee_parcela):
     anyos = [a for x in cee_parcela if (a := _anyo(x))]
     if anyos and max(anyos) < ini.year - ANTIGUEDAD:
         motivos.append(f'año de construcción declarado {max(anyos)}')
-    elif any((x.get('normativa_construcci') or '') in ('Abans de 1979', 'Antes de 1979', 'NBE-CT-79') for x in cee_parcela) \
+    elif any((x.get('normativa_construcci') or '') in ('Abans de 1979', 'Antes de 1979', 'NBE-CT-79', 'NRE-AT-87') for x in cee_parcela) \
             and not any(x.get('tipus_tramit') == 'Edificis acabats' for x in cee_parcela):
         motivos.append('edificio anterior al CTE según sus certificados energéticos')
     return motivos, (max(anyos) if anyos else None)
@@ -227,10 +230,15 @@ def decidir_cedulas(po, cee_parcela):
     conjunta = po['conjunta'] >= MIN_VIVIENDAS
     # Solicitudes aún sin número (en tramitación): se aceptan solo si llegan juntas y nada dice que el edificio ya existía.
     pendiente = po['sin_numero'] >= MIN_VIVIENDAS and po['rafaga'] >= 0.8 and not motivos
-    if not (conjunta or pendiente or (terminado and po['rafaga'] >= 0.8)):
+    # Bloque terminado hace tiempo (o que cambia de manos) que entra en uso de golpe: muchas
+    # viviendas en una semana, cada una con su solicitud, sin indicios de edificio antiguo.
+    bloque = po['rafaga_semana'] >= BLOQUE_VIVIENDAS and po['rafaga_semana'] >= 0.8 * len(po['filas']) and not motivos
+    if not (conjunta or pendiente or bloque or (terminado and po['rafaga'] >= 0.8)):
         return None
     if motivos and not conjunta:
         return None
+    if bloque and not conjunta and not terminado:
+        return {'terminado': [], 'motivos': [], 'anyo': anyo, 'lectura': 'entrada en uso'}
     nuevo = bool(terminado) and not motivos and not any(_motivo_rehab(x) and (_anyo(x) or 9999) < ini.year - 3 for x in terminado)
     return {'terminado': terminado, 'motivos': motivos, 'anyo': anyo,
             'lectura': 'nuevo' if nuevo else 'rehabilitado' if motivos else 'nuevo o rehabilitado'}
@@ -356,6 +364,9 @@ def construir(ced_por_parcela, cee_por_parcela, munis, desde):
             elif lectura['lectura'] == 'rehabilitado':
                 texto += (f' Edificio existente ({"; ".join(lectura["motivos"])}): viviendas que salen de una rehabilitación, '
                           f'división o cambio de uso del edificio.')
+            elif lectura['lectura'] == 'entrada en uso':
+                texto += (' Cada vivienda con su propia solicitud y sin certificado energético de obra terminada: '
+                          'bloque que entra en uso de golpe (terminado antes o que cambia de titular), sin obra reciente acreditada.')
             else:
                 texto += ' Edificio nuevo o rehabilitado que entra en uso.'
         else:
