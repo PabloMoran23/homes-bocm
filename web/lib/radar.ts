@@ -26,6 +26,8 @@ export type RadarOpportunity = {
   designation: string | null;
   hypothesis: string | null;
   lastEvent: string | null;
+  /** Rótulo del último hito de la ficha (homes.radar_ficha.hito), el mismo que fecha lastEvent. */
+  lastEventLabel?: string | null;
   summary: string;
   gaps: string[];
   actors: RadarFact[];
