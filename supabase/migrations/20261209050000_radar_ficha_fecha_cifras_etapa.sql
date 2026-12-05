@@ -1,4 +1,4 @@
--- Radar: ficha integrada (fecha del hito + cifras válidas).
+-- Radar: ficha integrada (fecha del hito + cifras válidas + ubicación genérica + etapa por trámite).
 --
 -- Sustituye a las migraciones sueltas de las ramas fecha-hito (20261209010000_radar_fecha_hito.sql)
 -- y radar-cifras (20261209030000_radar_cifras_validas.sql), que partían de main y, aplicadas,
@@ -21,7 +21,9 @@
 --   4. Ubicación: no es exacta si el punto está en homes.radar_punto_generico (centroide de portal
 --      compartido por 15 o más ámbitos). El resto de la ubicación es la de prod.
 --   3. radar_detalle: cada dato de la investigación lleva fechaHecho (la web ordena la cronología por ella).
---   (Etapa: pendiente de la regla SQL de la sesión de etapa.)
+--   5. Etapa = la del último trámite por fecha del hecho (radar_tramite_de, radar_tramite_etapa,
+--      radar_etapa_tramite, radar_tramite_prioridad, radar_plan_etapa; sesión de etapa, rama etapa-sql
+--      b5b34f1c). Sustituye al CASE sobre el rótulo del hito; respaldo: fase_normalizada. Informe: sesiones/etapa.md
 --
 -- Después: un único recálculo por lotes con db/radar_ficha_backfill.py (no regenera avisos).
 
@@ -279,7 +281,165 @@ LEFT JOIN coherencia c ON c.investigacion_id = r.investigacion_id
 $f$;
 REVOKE ALL ON FUNCTION homes.radar_plan_cifras(bigint[]) FROM PUBLIC, anon, authenticated;
 
--- radar_plan_calcular: base de prod + cambios 1 y 2.
+-- Trámite de un texto (rótulo + valor). IMMUTABLE: patrones fijos.
+CREATE OR REPLACE FUNCTION homes.radar_tramite_de(p_rotulo text, p_valor text)
+RETURNS text
+LANGUAGE plpgsql
+IMMUTABLE
+PARALLEL SAFE
+SET search_path = pg_catalog
+AS $$
+DECLARE
+  -- Orden = prioridad: si un texto encaja en varios, gana el primero.
+  codigos constant text[] := ARRAY['anulacion', 'licencia_obra', 'obras_urb', 'proy_urb', 'gestion',
+    'ap_definitiva', 'ap_provisional', 'ap_inicial', 'ambiental', 'inicio'];
+  patrones constant text[] := ARRAY[
+    'anula(cion|da|do)|\yanulo\y|sentencia .*anul|deja(r)? sin efecto|caducidad|archivo del expediente|desistimiento',
+    'licencia (de|municipal de) obras?|licencia urbanistica|obra mayor|primera ocupacion|inicio de (las )?obras de edificacion|edificacion ejecutada|construccion de (las )?viviendas|viviendas entregadas|llave',
+    'obras de urbanizacion|recepcion de (las )?obras|recepcion de la urbanizacion|urbanizacion ejecutada|ejecucion de las obras',
+    'proyecto de urbanizacion|projecte d.urbanitzacio',
+    'reparcel|compensacion|equidistribucion|estatutos y bases|junta de compensacion|programa de actuacion|\ypai\y|agente urbanizador|normalizacion de fincas|sustitucion del sistema|incumplimiento de (los )?deberes|expropiacion|operacion juridica complementaria|delimitacion de (la )?unidad',
+    'aprobacion definitiva|aprobado definitivamente|aprobada definitivamente|aprobo definitivamente|aprovacio definitiva|entrada en vigor|publicacion (de la|de las) normas?|publicacion de la normativa|texto refundido',
+    'aprobacion provisional|aprobada provisionalmente|aprobo provisionalmente',
+    'aprobacion inicial|aprobada inicialmente|aprobo inicialmente|aprovacio inicial|informacion publica|informacio publica|exposicion publica|alegacion|avance|consulta publica|admision a tramite|participacion publica',
+    'evaluacion ambiental|informe ambiental|declaracion ambiental|documento de alcance|impacto ambiental|\yiate\y',
+    'inicio del procedimiento|incoacion|formulacion|encargo de redaccion|redaccion del'];
+  neg constant text := '(continuacion|continuar|hacia la|pendiente|propuesta|para (su |la )?|a efectos de|previ[ao] a|en fase de|solicitud de|remision|sin efecto|anulad|suspendid|caducad|desistimiento|archivo|no acredita|no consta|sin que conste|no se ha|no ha sido|todavia no|aun no|ni la)';
+  fiscal constant text := 'ordenanza fiscal|\ytasas?\y|precio publico|(suplementos?|modificacion(es)?|creditos? extraordinarios?) de credito|presupuest';
+  t text;
+  i int;
+BEGIN
+  IF homes.radar_plano(concat_ws(' ', p_rotulo, p_valor)) ~ fiscal THEN RETURN NULL; END IF;
+  -- Revocar un acuerdo concreto (p. ej. la aprobación inicial de un proyecto) es un paso atrás,
+  -- no una etapa: la fila no cuenta y manda el trámite anterior (Dueñas).
+  IF homes.radar_plano(p_rotulo) ~ 'revoca' OR left(homes.radar_plano(p_valor), 120) ~ '\yrevoc' THEN RETURN NULL; END IF;
+  FOREACH t IN ARRAY ARRAY[homes.radar_plano(p_rotulo), left(homes.radar_plano(p_valor), 400)] LOOP
+    CONTINUE WHEN t = '';
+    FOR i IN 1 .. array_length(codigos, 1) LOOP
+      IF t ~ patrones[i] THEN
+        IF codigos[i] = 'ap_definitiva' AND t ~ (neg || '.{0,40}(?:' || patrones[i] || ')') THEN
+          RETURN 'ap_en_curso';
+        END IF;
+        RETURN codigos[i];
+      END IF;
+    END LOOP;
+  END LOOP;
+  RETURN NULL;
+END;
+$$;
+
+-- Etapa de un trámite, según el instrumento (título de la ficha).
+CREATE OR REPLACE FUNCTION homes.radar_tramite_etapa(p_tramite text, p_instrumento text)
+RETURNS text
+LANGUAGE sql
+IMMUTABLE
+PARALLEL SAFE
+SET search_path = pg_catalog
+AS $$
+  SELECT CASE
+    -- Una ficha que ES un proyecto de urbanización no queda por debajo de Urbanización (El Ejido).
+    WHEN e IN ('Aprobado', 'En tramitación', 'Gestión') AND i ~ '^\s*(proyecto de urbanizacion|projecte d.urbanitzacio)'
+      THEN 'Urbanización'
+    WHEN e IN ('Aprobado', 'En tramitación') AND i ~ 'reparcel|compensacion|equidistribucion|estatutos y bases|junta de compensacion|programa de actuacion|\ypai\y|agente urbanizador|normalizacion de fincas|sustitucion del sistema|expropiacion|operacion juridica complementaria|delimitacion de (la )?unidad'
+      THEN 'Gestión'
+    WHEN e IN ('Aprobado', 'En tramitación') AND i ~ 'proyecto de urbanizacion|projecte d.urbanitzacio'
+      THEN 'Urbanización'
+    ELSE e
+  END
+  FROM (SELECT
+    CASE p_tramite
+      WHEN 'anulacion' THEN 'Otros trámites'
+      WHEN 'licencia_obra' THEN 'Edificación'
+      WHEN 'obras_urb' THEN 'Urbanización'
+      WHEN 'proy_urb' THEN 'Urbanización'
+      WHEN 'gestion' THEN 'Gestión'
+      WHEN 'ap_definitiva' THEN 'Aprobado'
+      WHEN 'ap_provisional' THEN 'En tramitación'
+      WHEN 'ap_en_curso' THEN 'En tramitación'
+      WHEN 'ap_inicial' THEN 'En tramitación'
+      WHEN 'ambiental' THEN 'En tramitación'
+      WHEN 'inicio' THEN 'En tramitación'
+    END AS e,
+    translate(lower(COALESCE(p_instrumento, '')), 'áéíóúàèìòùäëïöüâêîôûñç·', 'aeiouaeiouaeiouaeiounc.') AS i) x;
+$$;
+
+-- Lo que se pidió: etapa de UNA fila (rótulo, valor) para una ficha con ese instrumento.
+CREATE OR REPLACE FUNCTION homes.radar_etapa_tramite(p_rotulo text, p_valor text, p_instrumento text)
+RETURNS text
+LANGUAGE sql
+IMMUTABLE
+PARALLEL SAFE
+SET search_path = pg_catalog
+AS $$ SELECT homes.radar_tramite_etapa(homes.radar_tramite_de(p_rotulo, p_valor), p_instrumento); $$;
+
+-- Prioridad para desempatar a igual fecha (menor = más avanzado).
+CREATE OR REPLACE FUNCTION homes.radar_tramite_prioridad(p_tramite text)
+RETURNS integer
+LANGUAGE sql
+IMMUTABLE
+PARALLEL SAFE
+AS $$ SELECT COALESCE(array_position(ARRAY['anulacion', 'licencia_obra', 'obras_urb', 'proy_urb', 'gestion',
+  'ap_definitiva', 'ap_provisional', 'ap_inicial', 'ambiental', 'inicio', 'ap_en_curso'], p_tramite), 99); $$;
+
+-- Etapa por proyecto: último trámite clasificado por fecha del hecho.
+CREATE OR REPLACE FUNCTION homes.radar_plan_etapa(p_ids text[])
+RETURNS TABLE (proyecto_id text, etapa text, tramite text, tramite_fecha date)
+LANGUAGE sql
+STABLE
+SET search_path = homes, pg_catalog
+AS $$
+WITH inv AS (
+  SELECT a.proyecto_id, a.investigacion_id AS inv_id, i.asunto_id
+  FROM homes.proyecto_investigacion_actual a
+  JOIN homes.proyecto_investigacion i ON i.id = a.investigacion_id
+  WHERE a.proyecto_id = ANY (p_ids)
+),
+cand AS (
+  -- Investigación: el trámite del LLM si es un código válido; si no, la regla.
+  SELECT i.proyecto_id,
+    CASE WHEN homes.radar_tramite_prioridad(d.raw_json->>'tramite') < 99 THEN d.raw_json->>'tramite'
+         ELSE homes.radar_tramite_de(d.etiqueta, d.valor) END AS tramite,
+    COALESCE(homes.radar_fecha(d.raw_json->>'hecho_fecha'), homes.radar_fecha_hecho(d.valor, d.fuente_fecha)) AS fecha,
+    2 AS origen,
+    ((d.confianza = 'alta')::int * 2 + (d.fuente_tipo = 'oficial')::int) AS peso,
+    d.orden
+  FROM inv i
+  JOIN homes.proyecto_dato_extra d ON d.investigacion_id = i.inv_id
+  WHERE d.publicable AND d.bloque IN ('cronologia', 'situacion')
+  UNION ALL
+  -- Trámites del extractor (boletín, visor municipal).
+  SELECT x.proyecto_id, homes.radar_tramite_de(x.tramite, NULL), homes.radar_fecha(x.fecha), 1, 0, x.orden
+  FROM homes.proyecto_tramite x
+  WHERE x.proyecto_id = ANY (p_ids)
+  UNION ALL
+  -- Título del anuncio del boletín.
+  SELECT p.id, homes.radar_tramite_de(p.bocm_title, NULL), p.bocm_pub_date, 0, 0, 0
+  FROM homes.proyecto p
+  WHERE p.id = ANY (p_ids) AND p.bocm_title IS NOT NULL
+),
+ultimo AS (
+  SELECT DISTINCT ON (c.proyecto_id) c.proyecto_id, c.tramite, c.fecha
+  FROM cand c
+  WHERE c.tramite IS NOT NULL AND c.fecha IS NOT NULL AND c.fecha <= current_date
+  -- A igual fecha (un documento que narra varios pasos), gana el trámite más avanzado.
+  ORDER BY c.proyecto_id, c.fecha DESC, homes.radar_tramite_prioridad(c.tramite), c.origen DESC, c.peso DESC, c.orden DESC
+)
+SELECT u.proyecto_id,
+  homes.radar_tramite_etapa(u.tramite, concat_ws(' ', a.titulo, p.denominacion, p.bocm_title)),
+  u.tramite, u.fecha
+FROM ultimo u
+JOIN homes.proyecto p ON p.id = u.proyecto_id
+LEFT JOIN inv i ON i.proyecto_id = u.proyecto_id
+LEFT JOIN homes.asunto a ON a.id = i.asunto_id;
+$$;
+
+REVOKE ALL ON FUNCTION homes.radar_tramite_de(text, text) FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION homes.radar_tramite_etapa(text, text) FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION homes.radar_etapa_tramite(text, text, text) FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION homes.radar_tramite_prioridad(text) FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION homes.radar_plan_etapa(text[]) FROM PUBLIC, anon, authenticated;
+
+-- radar_plan_calcular: base de prod + cambios 1, 2, 4 y 5.
 CREATE OR REPLACE FUNCTION homes.radar_plan_calcular(p_ids text[])
  RETURNS SETOF homes.radar_ficha_plan
  LANGUAGE sql
@@ -359,6 +519,7 @@ base AS (
     COALESCE(c.promotor, NULLIF(btrim(p.bocm_promotor), '')) AS promotor,
     CASE WHEN c.promotor IS NOT NULL THEN c.promotor_rol WHEN NULLIF(btrim(p.bocm_promotor), '') IS NOT NULL THEN 'Promotor' END AS promotor_rol,
     c.constructor, c.programa, COALESCE(c.datos, 0) AS datos,
+    et.etapa AS etapa_tramite,
     hito.fecha AS hito_fecha,
     hito.etiqueta AS hito
   FROM homes.proyecto p
@@ -371,6 +532,7 @@ base AS (
   LEFT JOIN cifras c ON c.investigacion_id = i.inv_id
   LEFT JOIN hitos hc ON hc.investigacion_id = i.inv_id
   LEFT JOIN tramite t ON t.proyecto_id = p.id
+  LEFT JOIN homes.radar_plan_etapa(p_ids) et ON et.proyecto_id = p.id
   LEFT JOIN LATERAL (
     -- prioridad: la fecha más reciente; a igual fecha, el dato estructurado del expediente
     -- (trámite, aprobación, boletín) antes que la investigación. La fecha del portal
@@ -427,14 +589,9 @@ SELECT
   -- (homes.radar_punto_generico, migración de la sesión de ubicación, aplicada antes que esta).
   (t.lat_ambito IS NOT NULL AND t.ubicacion_precisa
     AND NOT EXISTS (SELECT 1 FROM homes.radar_punto_generico g WHERE g.lat = t.lat_ambito AND g.lng = t.lng_ambito)) AS ubicacion_exacta,
+  -- Etapa del último trámite por fecha del hecho (homes.radar_plan_etapa); respaldo: fase del boletín.
   COALESCE(
-    CASE
-      WHEN t.t_hito ~ 'licencia|obras? de edificacion|construccion|primera ocupacion|inicio de (las )?obras|ejecucion de (las )?obras' THEN 'Edificación'
-      WHEN t.t_hito ~ 'urbanitzacio|urbanizacion|recepcion de (las )?obras' THEN 'Urbanización'
-      WHEN t.t_hito ~ 'reparcel|compensacio|estatutos|equidistribucion|programa de actuacion|expropiacio' THEN 'Gestión'
-      WHEN t.t_hito ~ 'aprobacion definitiva|aprovacio definitiva|entrada en vigor|aprobado definitivamente' THEN 'Aprobado'
-      WHEN t.t_hito ~ 'aprobacion (inicial|provisional)|aprovacio inicial|informacion publica|informacio publica|exposicion publica|avance|evaluacion ambiental|admision a tramite|consulta publica|alegaciones' THEN 'En tramitación'
-    END,
+    t.etapa_tramite,
     CASE
       WHEN t.fase_normalizada = 'urbanizacion' THEN 'Urbanización'
       WHEN t.fase_normalizada = 'gestion' THEN 'Gestión'
