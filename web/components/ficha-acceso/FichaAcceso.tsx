@@ -118,10 +118,15 @@ export function FichaAccesoProvider({
     })
       .then((response) => response.ok ? response.json() as Promise<FichaAccesoRespuesta> : Promise.reject(new Error(String(response.status))))
       .then((body) => aplicar(body, userId))
-      .catch(() => {})
+      .catch((failure) => {
+        // Si falla (red, base saturada…), no se queda «cargando»: nivel de cuenta y aviso;
+        // los botones siguen activos y al pulsarlos se vuelve a preguntar al servidor.
+        if (controller.signal.aborted || (failure instanceof Error && failure.name === "AbortError")) return;
+        setRemoto({ user: userId, estado: { ...publico, nivel: "cuenta", error: "No hemos podido comprobar tu acceso. Vuelve a probar en un momento." } });
+      })
       .finally(() => { if (!controller.signal.aborted) setCargando(false); });
     return () => controller.abort();
-  }, [ready, userId, projectId, aplicar]);
+  }, [ready, userId, projectId, aplicar, publico]);
 
   const desbloquear = useCallback(async (lugar: string) => {
     if (!userId) return;
