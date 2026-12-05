@@ -98,15 +98,16 @@ def validate(data: dict[str, Any]) -> None:
 
 
 def save(data: dict[str, Any], *, owner: str, token: str,
-         request_id: str | None = None, source_hash: str | None = None) -> int:
+         request_id: str | None = None, source_hash: str | None = None,
+         explorer: bool = False) -> int:
     import psycopg2
 
-    if request_id is not None or "tipo_entrada" in data:
+    if explorer or request_id is not None or "tipo_entrada" in data:
         if not request_id:
             raise ValueError("El contrato ampliado requiere request_id")
         from research_asunto import save as save_regional
         return save_regional(data, request_id=request_id, source_hash=source_hash,
-                             owner=owner, token=token)
+                             owner=owner, token=token, explorer=explorer)
     validate(data)
     if not owner or not token:
         raise ValueError("Se requiere owner y token de reserva")
@@ -226,9 +227,10 @@ def main() -> None:
     parser.add_argument("--token", required=True, help="Token de fencing de la reserva")
     parser.add_argument("--request-id", help="UUID de investigación del contrato ampliado")
     parser.add_argument("--source-hash", help="Versión del contexto investigado")
+    parser.add_argument("--explorer", action="store_true", help="Completa la revisión en la cola de Cursor Explorer")
     args = parser.parse_args()
     inv_id = save(_load(args.file), owner=args.owner, token=args.token,
-                  request_id=args.request_id, source_hash=args.source_hash)
+                  request_id=args.request_id, source_hash=args.source_hash, explorer=args.explorer)
     print(inv_id)
 
 

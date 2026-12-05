@@ -1,8 +1,7 @@
 name: Investigar entrada territorial
 description: >
-  Investiga una entrada territorial, incluyendo planeamiento, normativa,
-  documentos y subastas; clasifica su asunto, relaciona padres y conserva
-  también las investigaciones parciales o pendientes de identificar.
+  Explorer de Cursor. Investiga altas y cambios de evidencia territorial,
+  con guardados confirmados y medibles en Supabase.
 
 trigger:
   - type: cron
@@ -20,7 +19,8 @@ model: default
 
 # El prompt operativo está en .cursor/prompts/investigar-proyecto.md
 # Hay que pegarlo en Instructions de la UI. La UI no lee este path sola.
-# Requiere 20261017140000 + 20261017160000; reserva con research_asunto.py y guarda con save_proyecto_info_extra.py.
+# Mantener el horario que tenga el Explorer activo al sustituir sus Instructions.
+# Requiere la migración 20261209110000 y checkout de main actualizado.
 instructions_file: .cursor/prompts/investigar-proyecto.md
 
 sandbox:
