@@ -17,6 +17,7 @@ from typing import Any
 
 from municipio.geometry import geometry_centroid, record_geometry
 from municipio.manifest import MunicipioManifest
+from sector_geometry.madrid_viso_figura import tramitacion_completa, tramites_figuras
 
 POC_ROOT = Path(__file__).resolve().parents[1]
 DB_DIR = POC_ROOT / "db"
@@ -219,10 +220,12 @@ def _apply_visor(row: dict[str, Any], rec: dict[str, Any], *, catalog: dict[str,
     if not isinstance(nti_total, int) and nti and isinstance(nti.get("documentosTotal"), int):
         nti_total = nti.get("documentosTotal")
     pdfs = _pdf_urls(rec, nti_docs)
-    tramitacion = rec.get("tramitacion") if isinstance(rec.get("tramitacion"), list) else []
+    # Ficha exp= + fichas por figura (urbanización y gestión): mismo proyecto, una cronología.
+    tramitacion = tramitacion_completa(rec)
+    con_figuras = bool(tramites_figuras(rec))
     row.update(
         {
-            "sin_datos_visor": bool(rec.get("sinDatosVisor")),
+            "sin_datos_visor": bool(rec.get("sinDatosVisor")) and not con_figuras,
             "visor_url": visor_url or row.get("url"),
             "visor_cabecera": rec.get("visorCabecera") if isinstance(rec.get("visorCabecera"), dict) else None,
             "visor_ficha": visor_ficha,
@@ -241,7 +244,9 @@ def _apply_visor(row: dict[str, Any], rec: dict[str, Any], *, catalog: dict[str,
             "nti_documentos_total": nti_total if isinstance(nti_total, int) else (len(nti_docs) or None),
             "nti_documentos_muestra": nti_docs[:80],
             "visor_fetched_at": rec.get("generatedAt"),
-            "visor_raw": rec,
+            # Sin `figuras`: su fetchedAt cambia en cada vuelta y reescribiría visor_raw_json
+            # de todos los proyectos. Sus trámites ya van en `tramitacion`.
+            "visor_raw": {k: v for k, v in rec.items() if k != "figuras"},
             "pdf_urls": pdfs,
         }
     )

@@ -38,6 +38,9 @@ class MadridAyuntamientoAdapter(AyuntamientoAdapter):
         self.visor_since_year = int(
             self.config.get("visor_since_year") or (datetime.now(UTC).year - 2)
         )
+        # Fichas por figura en rotación por ejecución (además de las de expedientes activos).
+        self.figura_budget = int(self.config.get("visor_figura_budget", 200))
+        self.figura_max_activas = int(self.config.get("visor_figura_max_activas", 300))
         self._proyectos_scraped = False
         self._licencias_scraped = False
 
@@ -81,6 +84,10 @@ class MadridAyuntamientoAdapter(AyuntamientoAdapter):
                 VISOR_MODULE,
                 ["--fetch-missing-index", "--merge-existing", "--skip-nti", "--delay", delay],
             )
+            # Fichas por figura (urbanización/gestión): activas + rotación acotada. Va antes
+            # del refresco por año para que un expediente reactivado entre ya en él.
+            self._run(VISOR_MODULE, self._figuras_args(
+                year, delay, budget=self.figura_budget, max_activas=self.figura_max_activas))
             self._run(
                 VISOR_MODULE,
                 [
@@ -105,10 +112,16 @@ class MadridAyuntamientoAdapter(AyuntamientoAdapter):
             )
             return
         self._run(VISOR_MODULE, ["--all-index", "--merge-existing", "--skip-nti", "--delay", delay])
+        self._run(VISOR_MODULE, self._figuras_args(year, delay, budget=-1, max_activas=-1))
         self._run(
             VISOR_MODULE,
             ["--enrich-ficha", "--fetch-missing-html", "--delay", delay],
         )
+
+    @staticmethod
+    def _figuras_args(year: str, delay: str, *, budget: int, max_activas: int = 300) -> list[str]:
+        return ["--refresh-figuras", "--figura-since-year", year, "--figura-budget", str(budget),
+                "--figura-max-activas", str(max_activas), "--delay", delay]
 
     def _sync_licencias(self, *, years: str | None, merge: bool) -> dict[str, Any]:
         if not self._refresh_licencias():

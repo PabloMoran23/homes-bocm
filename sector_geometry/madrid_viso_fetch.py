@@ -38,6 +38,12 @@ from pathlib import Path
 from typing import Any
 
 from sector_geometry.madrid_viso_ficha_parse import parse_visor_ficha
+from sector_geometry.madrid_viso_figura import (
+    aplicar_figura,
+    figuras_por_grupo,
+    parse_visor_figura,
+    plan_refresco,
+)
 from sector_geometry.madrid_viso_filters import expediente_is_recent
 
 POC_ROOT = Path(__file__).resolve().parents[1]
@@ -842,7 +848,13 @@ def run_fetch(
 
     if merge_existing and existing_by_g:
         merged = dict(existing_by_g)
-        merged.update(by_grupo_out)
+        for g, rec in by_grupo_out.items():
+            prev = existing_by_g.get(g) or {}
+            # Las fichas por figura se refrescan aparte (run_refresh_figuras): no perderlas
+            # al rehacer el registro con la ficha exp=.
+            if isinstance(prev, dict) and prev.get("figuras") and "figuras" not in rec:
+                rec["figuras"] = prev["figuras"]
+            merged[g] = rec
         by_grupo_out = merged
 
     return {
@@ -854,6 +866,97 @@ def run_fetch(
         "byGrupoExpediente": by_grupo_out,
         "erroresMuestra": errors[:30],
     }
+
+
+FIGURA_MAX_ERRORES_SEGUIDOS = 5
+FIGURA_GUARDAR_CADA = 50
+
+
+def _http_get_figura(url: str) -> tuple[int, bytes]:
+    # Corte corto: si servpub no responde, mejor parar y seguir en la próxima ejecución.
+    return _http_get(url, timeout=20.0, retries=1)
+
+
+def run_refresh_figuras(
+    *,
+    since_year: int,
+    budget: int,
+    delay_s: float,
+    limit: int = 0,
+    grupos: list[str] | None = None,
+    http_get=None,
+    max_activas: int = 300,
+    max_errores_seguidos: int = FIGURA_MAX_ERRORES_SEGUIDOS,
+    guardar_cada: int = FIGURA_GUARDAR_CADA,
+) -> dict[str, Any]:
+    """Lee las fichas por figura (expUrbanizacion/expGestion ?figura=) y guarda sus
+    trámites en byGrupoExpediente[grupo]["figuras"]. Incremental: expedientes activos
+    (algún trámite >= since_year; como mucho `max_activas`, las leídas hace más tiempo
+    primero) + `budget` fichas en rotación. Ver madrid_viso_figura.
+
+    Si servpub falla `max_errores_seguidos` veces seguidas, se para la vuelta (lo
+    leído se guarda). El JSON se guarda cada `guardar_cada` fichas."""
+    http_get = http_get or _http_get_figura
+    bundle = json.loads(OUT_JSON.read_text(encoding="utf-8")) if OUT_JSON.is_file() else {}
+    by_g: dict[str, Any] = bundle.get("byGrupoExpediente") or {}
+    raw = json.loads(INDEX_PATH.read_text(encoding="utf-8")) if INDEX_PATH.is_file() else {}
+    figuras = figuras_por_grupo(raw.get("expedientes") or [], _grupo_expediente)
+    if grupos:
+        figuras = {g: u for g, u in figuras.items() if g in set(grupos)}
+        plan = [(g, u) for g in sorted(figuras) for u in figuras[g]]
+        cuentas = {"activas": 0, "activasAplazadas": 0, "rotacion": 0, "pendientes": 0}
+    else:
+        plan, cuentas = plan_refresco(
+            figuras,
+            by_g,
+            activo=lambda g, rec: expediente_is_recent(rec, g, since_year=since_year),
+            presupuesto=budget,
+            max_activas=max_activas,
+        )
+    if limit > 0:
+        plan = plan[:limit]
+    estado = {"peticiones": 0, "errores": 0, "conTramites": 0, "abortado": False}
+
+    def guardar() -> None:
+        bundle["byGrupoExpediente"] = by_g
+        bundle["figurasRefresco"] = {
+            "at": datetime.now(timezone.utc).isoformat(),
+            "figurasIndice": sum(len(v) for v in figuras.values()),
+            **cuentas,
+            **estado,
+        }
+        bundle["generatedAt"] = datetime.now(timezone.utc).isoformat()
+        OUT_JSON.write_text(json.dumps(bundle, ensure_ascii=False, indent=2), encoding="utf-8")
+
+    seguidos = 0
+    for i, (g, url) in enumerate(plan):
+        time.sleep(delay_s)
+        estado["peticiones"] += 1
+        try:
+            code, body = http_get(url)
+        except Exception as ex:  # red: se reintenta en la próxima vuelta
+            print(f"  [figura] {g} {url}: {ex}", flush=True)
+            code, body = 0, b""
+        rec = by_g.setdefault(g, {"expedienteGrupo": g})
+        parsed = parse_visor_figura(body, url) if code == 200 and body else None
+        if parsed is None or not parsed.get("fichaValida"):
+            estado["errores"] += 1
+            seguidos += 1
+            aplicar_figura(rec, url, None)
+            if seguidos >= max_errores_seguidos:
+                estado["abortado"] = True
+                print(f"  [figura] {seguidos} errores seguidos (último {url}, HTTP {code}): se para la vuelta", flush=True)
+                break
+            continue
+        seguidos = 0
+        if parsed.get("tramitacion"):
+            estado["conTramites"] += 1
+        aplicar_figura(rec, url, parsed)
+        if guardar_cada > 0 and (i + 1) % guardar_cada == 0:
+            guardar()
+            print(f"  [figura] {i + 1}/{len(plan)}", flush=True)
+    guardar()
+    return bundle["figurasRefresco"]
 
 
 def main() -> None:
@@ -910,8 +1013,44 @@ def main() -> None:
         action="store_true",
         help="Con --enrich-ficha: descargar HTML si no hay caché local.",
     )
+    ap.add_argument(
+        "--refresh-figuras",
+        action="store_true",
+        help="Leer fichas por figura (expUrbanizacion/expGestion ?figura=): activas + rotación.",
+    )
+    ap.add_argument(
+        "--figura-since-year",
+        type=int,
+        default=0,
+        help="Con --refresh-figuras: expediente activo si tiene algún trámite >= este año (0 = año actual - 2).",
+    )
+    ap.add_argument(
+        "--figura-budget",
+        type=int,
+        default=200,
+        help="Con --refresh-figuras: fichas en rotación por ejecución, además de las activas (-1 = todas).",
+    )
+    ap.add_argument(
+        "--figura-max-activas",
+        type=int,
+        default=300,
+        help="Con --refresh-figuras: tope de fichas de expedientes activos por ejecución (-1 = sin tope).",
+    )
     args = ap.parse_args()
     since_year = args.since_year if args.since_year > 0 else None
+
+    if args.refresh_figuras:
+        OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
+        res = run_refresh_figuras(
+            since_year=args.figura_since_year or (datetime.now(timezone.utc).year - 2),
+            budget=args.figura_budget,
+            delay_s=args.delay,
+            limit=args.limit,
+            grupos=[_grupo_expediente(x) for x in args.extra] or None,
+            max_activas=args.figura_max_activas,
+        )
+        print(f"Fichas por figura: {json.dumps(res, ensure_ascii=False)}", flush=True)
+        return
 
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
     if args.enrich_ficha:
