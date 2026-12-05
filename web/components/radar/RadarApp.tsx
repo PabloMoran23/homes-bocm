@@ -333,7 +333,7 @@ function Results({opportunities, items, selected, onSelect, onOpen, onUnlock, se
                 <span className={styles.lockCta} aria-hidden>Cifras, promotor y fuentes <b>· Desbloquear</b></span>
               </button>}
               <dl className={styles.cardFooter}>
-                {o.events[0] && <div><dt>Último hito</dt><dd>{o.events[0].label}{o.lastEvent && <> · {formatDate(o.lastEvent)}</>}</dd></div>}
+                {o.events[0] && <div><dt>Último hito</dt><dd>{o.lastEventLabel ?? o.events[0].label}{o.lastEvent && <> · {formatDate(o.lastEvent)}</>}</dd></div>}
                 {o.promoter && <div><dt>{o.promoter.role}</dt><dd title={o.promoter.name}>{o.promoter.name}</dd></div>}
                 {quality && <div className={styles.quality} data-level={quality.level}><dt className={styles.sr}>Calidad de la ficha</dt>
                   <dd><span aria-hidden>{[0, 1, 2].map(i => <i key={i} data-on={i < quality.level} />)}</span>{quality.label}</dd></div>}

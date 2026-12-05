@@ -52,6 +52,12 @@ export function RadarDialog({title, onClose, children, drawer = false, kicker, a
 }
 
 /** Convierte los enlaces Markdown del resumen en enlaces seguros. */
+/** Enlace del hito que se muestra (rótulo y fecha de la ficha), no del primero de la cronología. */
+function lastEventUrl(o: RadarOpportunity): string | null {
+  const same = o.events.find(event => event.date === o.lastEvent && (!o.lastEventLabel || event.label === o.lastEventLabel));
+  return same?.url || o.link || o.events[0]?.url || null;
+}
+
 function RichText({text}: {text: string}) {
   const parts: ReactNode[] = [];
   const pattern = /\[([^\]]+)\]\(([^)\s]+)\)/g;
@@ -152,7 +158,7 @@ export function RadarDetails({opportunity, query, item, onSave, onRemove, onClos
               <div className={styles.lockedFigure}><dt>Promotor</dt><dd aria-label="Con un plan de pago">████████</dd></div></>
             : <div data-empty><dt>Cifras</dt><dd>Sin cifras documentadas</dd></div>}
           <div><dt>Último hito{opportunity.lastEvent && ` · ${relativeDate(opportunity.lastEvent)}`}</dt>
-            <dd className={styles.figureText}>{opportunity.events[0]?.label || 'Sin hito fechado'}{opportunity.lastEvent && <small>{formatDate(opportunity.lastEvent)}</small>}</dd></div>
+            <dd className={styles.figureText}>{(opportunity.lastEventLabel ?? opportunity.events[0]?.label) || 'Sin hito fechado'}{opportunity.lastEvent && <small>{formatDate(opportunity.lastEvent)}</small>}</dd></div>
         </dl>
         {opportunity.homesText && <p className={styles.figureNote}>{opportunity.homesText}</p>}
         {(opportunity.promoter || opportunity.builder) && <dl className={styles.people}>
@@ -259,7 +265,7 @@ export function RadarComparison({opportunities, onClose}: {opportunities: RadarO
     ['Etapa', o => o.phase],
     ['Viviendas totales', o => metric(o.homes)],
     ['Edificabilidad total', o => metric(o.buildable) + (o.buildable.value !== null ? ' m²' : '')],
-    ['Último hito', o => o.events[0] ? <>{o.events[0].label}<br />{formatDate(o.lastEvent)} · <Source url={o.events[0].url}>Fuente</Source></> : 'Sin hito fechado'],
+    ['Último hito', o => o.events[0] ? <>{o.lastEventLabel ?? o.events[0].label}<br />{formatDate(o.lastEvent)} · <Source url={lastEventUrl(o)}>Fuente</Source></> : 'Sin hito fechado'],
     ['Actor documentado', o => o.actors[0]?.value || 'Sin dato'],
     ['Por comprobar', o => o.hypothesis || o.gaps[0] || 'Sin revisión editorial'],
   ];
