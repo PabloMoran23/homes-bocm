@@ -34,37 +34,54 @@
 -- Después: un único recálculo por lotes con db/radar_ficha_backfill.py (no regenera avisos).
 
 -- Fecha del hecho narrado en un dato de investigación.
---  * Si el texto cita la propia fuente_fecha (±1 día) -> fuente_fecha.
---  * Si cita fechas completas (o «Decreto 1639/2020, de 7 de julio») -> la más reciente que
---    no sea posterior a la fuente; si la fuente es como mucho 120 días posterior, se toma la
---    fuente (es la publicación del acuerdo); si es más, el hecho es antiguo: fecha del texto.
---  * Solo mes y año: igual, con el día 1.
---  * Solo años, todos anteriores al de la fuente -> NULL (cita retrospectiva, no es hito).
+--  p_valor: texto del dato; p_fuente: fuente_fecha (fecha del DOCUMENTO); p_etiqueta: rótulo del dato;
+--  p_fuente_txt: nombre y URL de la fuente (para saber si es un boletín o un anuncio).
+--  * Se normaliza el apóstrofo tipográfico (8 d’octubre).
+--  * Fechas de normas citadas («Ley 9/2001, de 17 de julio», «Real Decreto…») no son el hecho, salvo
+--    que el rótulo trate de la propia norma (p. ej. «Declaración de interés general»), no narre un
+--    trámite y no haya otra fecha.
+--  * Si el texto cita la propia fuente (±1 día) -> fuente_fecha.
+--  * Si cita fechas completas (o «Decreto 1639/2020, de 7 de julio») -> la más reciente que no sea
+--    posterior a la fuente. Se queda la fuente solo si es una publicación del acuerdo (boletín,
+--    anuncio, tablón o el texto habla de publicación) y como mucho 120 días posterior; si no, la del texto.
+--  * Solo mes y año: la fuente si es de ese mes o del siguiente; si no, igual que arriba con el día 1.
+--  * Solo años (sin contar números de expediente o norma: 2023/836, IA/38/2005, Ley 9/2001), todos
+--    anteriores al de la fuente -> NULL (cita retrospectiva, no es hito).
 --  * Sin fecha en el texto -> fuente_fecha.
-CREATE OR REPLACE FUNCTION homes.radar_fecha_hecho(p_valor text, p_fuente date)
+--  STABLE: usa current_date.
+CREATE OR REPLACE FUNCTION homes.radar_fecha_hecho(p_valor text, p_fuente date, p_etiqueta text DEFAULT NULL, p_fuente_txt text DEFAULT NULL)
 RETURNS date
 LANGUAGE plpgsql
-IMMUTABLE
+STABLE
 SET search_path = pg_catalog
 AS $$
 DECLARE
   meses constant text := 'enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|setiembre|octubre|noviembre|diciembre|gener|febrer|març|marc|maig|juny|juliol|agost|setembre|novembre|desembre|xaneiro|febreiro|maio|xuño|xullo|setembro|outubro|novembro|decembro';
-  t text := lower(coalesce(p_valor, ''));
+  norma constant text := '(?:ley(?: org[aá]nica| foral)?|real decreto(?:-ley| legislativo)?|decreto(?:-ley| legislativo)|r\.? ?d\.?)\s+\d+/(\d{4}),?(?: de (\d{1,2}) de (' || 'enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|setiembre|octubre|noviembre|diciembre|gener|febrer|març|marc|maig|juny|juliol|agost|setembre|novembre|desembre|xaneiro|febreiro|maio|xuño|xullo|setembro|outubro|novembro|decembro' || '))?';
+  t text := lower(translate(coalesce(p_valor, ''), '’‘´`', ''''''''''));
   resto text;
   lim date := least(current_date, coalesce(p_fuente + 7, current_date));
   m text[];
   f date;
   mejor date;
   mejor_mes date;
+  mejor_norma date;
   max_anio int;
   coincide boolean := false;
+  publicacion boolean;
 BEGIN
+  -- Normas citadas: se apartan del texto y se guardan como último recurso.
+  FOR m IN SELECT regexp_matches(t, norma, 'g') LOOP
+    f := CASE WHEN m[2] IS NOT NULL THEN homes.radar_fecha_dmy(m[2], m[3], m[1]) END;  -- solo citas con día y mes
+    IF f IS NOT NULL AND f <= lim THEN mejor_norma := greatest(mejor_norma, f); END IF;
+  END LOOP;
+  t := regexp_replace(t, norma, ' ', 'g');
   -- 12 de marzo de 2026 / 12 d'abril del 2026
   FOR m IN SELECT regexp_matches(t, '(\d{1,2})(?:º|\.º)? d[e''] ?(?:l )?(' || meses || ') (?:de|del|d'') ?(\d{4})', 'g') LOOP
     f := homes.radar_fecha_dmy(m[1], m[2], m[3]);
     IF f IS NOT NULL AND f <= lim THEN mejor := greatest(mejor, f); coincide := coincide OR abs(f - p_fuente) <= 1; END IF;
   END LOOP;
-  -- Decreto 1639/2020, de 7 de julio
+  -- Decreto 1639/2020, de 7 de julio (decreto o resolución del propio expediente)
   FOR m IN SELECT regexp_matches(t, '/(\d{4}),? de (\d{1,2}) de (' || meses || ')\M', 'g') LOOP
     f := homes.radar_fecha_dmy(m[2], m[3], m[1]);
     IF f IS NOT NULL AND f <= lim THEN mejor := greatest(mejor, f); coincide := coincide OR abs(f - p_fuente) <= 1; END IF;
@@ -78,15 +95,24 @@ BEGIN
   IF p_fuente IS NOT NULL THEN
     resto := regexp_replace(regexp_replace(t, '(\d{1,2})(?:º|\.º)? d[e''] ?(?:l )?(' || meses || ') (?:de|del|d'') ?(\d{4})', ' ', 'g'),
                             '/(\d{4}),? de (\d{1,2}) de (' || meses || ')\M', ' ', 'g');
-    FOR m IN SELECT regexp_matches(resto, '\m(\d{1,2}) de (' || meses || ')\M', 'g') LOOP
+    FOR m IN SELECT regexp_matches(resto, '\m(\d{1,2}) d[e''] ?(' || meses || ')\M', 'g') LOOP
       f := homes.radar_fecha_dmy(m[1], m[2], extract(year FROM p_fuente)::text);
       IF f > p_fuente + 7 THEN f := homes.radar_fecha_dmy(m[1], m[2], (extract(year FROM p_fuente)::int - 1)::text); END IF;
       IF f IS NOT NULL AND f <= lim THEN mejor := greatest(mejor, f); coincide := coincide OR abs(f - p_fuente) <= 1; END IF;
     END LOOP;
   END IF;
+  -- Fecha de la norma: solo si el dato trata de la propia norma (el rótulo la nombra o es una
+  -- declaración de interés general), no narra un trámite y no hay ninguna otra fecha.
+  IF mejor IS NULL AND mejor_norma IS NOT NULL
+     AND coalesce(p_etiqueta, '') ~* '\mley\M|decreto|declaraci[oó]n de inter[eé]s|norma'
+     AND coalesce(p_etiqueta, '') !~* 'aprob|aprov|public|informaci|licenc|adjudic|inicio|recepci|reparcel|exposici|entrada en vigor|alegaci|sometid|tramit' THEN
+    mejor := mejor_norma;
+  END IF;
+  publicacion := coalesce(p_fuente_txt, '') ~* 'bolet[ií]n|butllet|diari[oa]? oficial|\m(boe|bocm|bocyl|boja|borm|bopa|bopb|bop|boc|bon|bor|boa|bog|dogv?|dogc|docm|doe|bib)\M|bocm\.es|boe\.es|/bop|tabl[oó]n|edict|anunci|sede'
+              OR t ~* 'publica|anunci|bolet[ií]n|butllet|diari[oa]? oficial|edicto|tabl[oó]n|\m(boe|bocm|bocyl|boja|borm|bopa|bop|dogv?|dogc)\M';
   IF mejor IS NOT NULL THEN
     IF p_fuente IS NULL THEN RETURN mejor; END IF;
-    IF coincide OR p_fuente - mejor <= 120 THEN RETURN p_fuente; END IF;
+    IF coincide OR p_fuente <= mejor OR (publicacion AND p_fuente - mejor <= 120) THEN RETURN p_fuente; END IF;
     RETURN mejor;
   END IF;
   -- en abril de 2016
@@ -96,11 +122,14 @@ BEGIN
   END LOOP;
   IF mejor_mes IS NOT NULL THEN
     IF p_fuente IS NULL THEN RETURN mejor_mes; END IF;
-    IF p_fuente - mejor_mes <= 120 THEN RETURN p_fuente; END IF;
+    -- «en abril de 2026» con fuente de abril o mayo: la fuente (no inventar el día 1).
+    IF p_fuente < (mejor_mes + interval '2 months')::date OR (publicacion AND p_fuente - mejor_mes <= 120) THEN RETURN p_fuente; END IF;
     RETURN mejor_mes;
   END IF;
   IF p_fuente IS NULL THEN RETURN NULL; END IF;
-  SELECT max(y[1]::int) INTO max_anio FROM regexp_matches(coalesce(p_valor, ''), '\m(19[5-9]\d|20[0-3]\d)\M', 'g') y
+  -- Solo años: sin números de expediente o norma (con barra, o tras exp./n.º).
+  resto := regexp_replace(regexp_replace(t, '\S*\d+/\d+\S*', ' ', 'g'), '(?:exp(?:ediente|te)?\.?|n\.?\s?º)\s*\S+', ' ', 'g');
+  SELECT max(y[1]::int) INTO max_anio FROM regexp_matches(resto, '\m(19[5-9]\d|20[0-3]\d)\M', 'g') y
    WHERE y[1]::int <= extract(year FROM lim);
   IF max_anio IS NOT NULL AND max_anio < extract(year FROM p_fuente) THEN RETURN NULL; END IF;
   RETURN p_fuente;
@@ -133,7 +162,7 @@ BEGIN
 EXCEPTION WHEN others THEN RETURN NULL;
 END;
 $$;
-REVOKE ALL ON FUNCTION homes.radar_fecha_hecho(text, date) FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION homes.radar_fecha_hecho(text, date, text, text) FROM PUBLIC, anon, authenticated;
 REVOKE ALL ON FUNCTION homes.radar_fecha_dmy(text, text, text) FROM PUBLIC, anon, authenticated;
 
 -- 1. Validación de un dato -----------------------------------------------------
@@ -405,7 +434,7 @@ cand AS (
   SELECT i.proyecto_id,
     CASE WHEN homes.radar_tramite_prioridad(d.raw_json->>'tramite') < 99 THEN d.raw_json->>'tramite'
          ELSE homes.radar_tramite_de(d.etiqueta, d.valor) END AS tramite,
-    COALESCE(homes.radar_fecha(d.raw_json->>'hecho_fecha'), homes.radar_fecha_hecho(d.valor, d.fuente_fecha)) AS fecha,
+    COALESCE(homes.radar_fecha(d.raw_json->>'hecho_fecha'), homes.radar_fecha_hecho(d.valor, d.fuente_fecha, d.etiqueta, concat_ws(' ', d.fuente_nombre, d.fuente_url))) AS fecha,
     2 AS origen,
     ((d.confianza = 'alta')::int * 2 + (d.fuente_tipo = 'oficial')::int) AS peso,
     d.orden
@@ -467,7 +496,7 @@ dato AS (
 hito_valido AS (
   -- Fecha del HECHO, no del documento que lo cita (fuente_fecha). Ver radar_fecha_hecho.
   SELECT d.investigacion_id, d.etiqueta, d.peso, d.orden,
-    homes.radar_fecha_hecho(d.valor, d.fuente_fecha) AS fecha,
+    homes.radar_fecha_hecho(d.valor, d.fuente_fecha, d.etiqueta, concat_ws(' ', d.fuente_nombre, d.fuente_url)) AS fecha,
     (d.etiqueta ~* 'aprob|aprov|public|informaci|licenc|adjudic|inicio de (las )?obras|recepci|reparcel|exposici|entrada en vigor|alegaci|sometid')::int AS es_tramite
   FROM dato d
   JOIN inv i ON i.inv_id = d.investigacion_id
@@ -477,7 +506,7 @@ hito_valido AS (
       -- situación con nombre genérico ("Estado de tramitación") pero con un trámite fechado al día en el texto
       OR (d.bloque = 'situacion'
           AND d.valor ~* 'aprob|aprov|public|informaci|licenc|adjudic|inicio de (las )?obras|recepci|reparcel|exposici|entrada en vigor|alegaci|sometid'
-          AND d.valor ~* '\m\d{1,2} d[e''] ?(enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|setiembre|octubre|noviembre|diciembre|gener|febrer|març|maig|juny|juliol|agost|setembre|novembre|desembre|xaneiro|febreiro|maio|xuño|xullo|setembro|outubro|novembro|decembro)'))
+          AND translate(d.valor, '’‘', '''''''') ~* '\m\d{1,2} d[e''] ?(enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|setiembre|octubre|noviembre|diciembre|gener|febrer|març|maig|juny|juliol|agost|setembre|novembre|desembre|xaneiro|febreiro|maio|xuño|xullo|setembro|outubro|novembro|decembro)'))
     AND d.etiqueta !~* 'estado actual|situaci[oó]n actual|revisi[oó]n de la p[aá]gina|consulta (de|en|a)|fuente|documento|previsi|previst|prev[eé]'
     -- prensa y webs solo cuentan si narran un trámite u obra, no noticias de contexto
     AND NOT (d.fuente_tipo IN ('prensa', 'web')
@@ -487,7 +516,7 @@ hito_valido AS (
       AND concat_ws(' ', pp.denominacion, pp.bocm_title) !~* 'revisi[oó]n (del|de las) (pgou|pgmo|plan general|normas)|plan general|pgou|pgmo|normas subsidiarias')
 ),
 hitos AS (
-  SELECT DISTINCT ON (h.investigacion_id) h.investigacion_id, left(h.etiqueta, 120) AS hito, h.fecha AS hito_fecha
+  SELECT DISTINCT ON (h.investigacion_id) h.investigacion_id, left(h.etiqueta, 120) AS hito, h.fecha AS hito_fecha, h.es_tramite
   FROM hito_valido h
   WHERE h.fecha IS NOT NULL AND h.fecha <= current_date
   -- desempate determinista: a igual fecha, el trámite antes que el contexto
@@ -540,18 +569,19 @@ base AS (
   LEFT JOIN tramite t ON t.proyecto_id = p.id
   LEFT JOIN homes.radar_plan_etapa(p_ids) et ON et.proyecto_id = p.id
   LEFT JOIN LATERAL (
-    -- prioridad: la fecha más reciente; a igual fecha, el dato estructurado del expediente
-    -- (trámite, aprobación, boletín) antes que la investigación. La fecha del portal
-    -- municipal solo entra como respaldo, cuando no hay ninguna otra, y lo dice la etiqueta.
+    -- prioridad: la fecha más reciente; a igual fecha, el trámite que narra la investigación
+    -- (como hacía prod, donde ganaba la investigación), luego el dato estructurado del expediente
+    -- (trámite, aprobación, boletín) y al final el contexto de la investigación. La fecha del
+    -- portal municipal solo entra como respaldo, cuando no hay ninguna otra.
     SELECT x.fecha, x.etiqueta FROM (VALUES
-      (t.fecha, t.tramite, 1, 1),
-      (CASE WHEN homes.radar_fecha(p.fecha_aprob) <= current_date THEN homes.radar_fecha(p.fecha_aprob) END, 'Aprobación', 2, 1),
-      (CASE WHEN p.bocm_pub_date <= current_date THEN p.bocm_pub_date END, 'Publicación en boletín oficial', 3, 1),
-      (hc.hito_fecha, hc.hito, 4, 1),
+      (hc.hito_fecha, hc.hito, CASE WHEN hc.es_tramite = 1 THEN 1 ELSE 5 END, 1),
+      (t.fecha, t.tramite, 2, 1),
+      (CASE WHEN homes.radar_fecha(p.fecha_aprob) <= current_date THEN homes.radar_fecha(p.fecha_aprob) END, 'Aprobación', 3, 1),
+      (CASE WHEN p.bocm_pub_date <= current_date THEN p.bocm_pub_date END, 'Publicación en boletín oficial', 4, 1),
       (CASE WHEN homes.radar_fecha(p.raw_features_json::jsonb->>'fecha') <= current_date
              AND (p.raw_features_json::jsonb->>'fecha') !~ '-01-01$'
             THEN homes.radar_fecha(p.raw_features_json::jsonb->>'fecha') END,
-       'Publicado en el portal municipal', 9, 0)
+       'Fecha en el portal municipal', 9, 0)
     ) AS x(fecha, etiqueta, prioridad, principal)
     WHERE x.fecha IS NOT NULL
     ORDER BY x.principal DESC, x.fecha DESC, x.prioridad
@@ -694,7 +724,7 @@ AS $function$
     'investigacion', (
       SELECT x.inv || jsonb_build_object('datos', COALESCE((
         SELECT jsonb_agg(e || jsonb_build_object('fechaHecho',
-                 homes.radar_fecha_hecho(e->>'valor', homes.radar_fecha(e->>'fuenteFecha'))) ORDER BY o)
+                 homes.radar_fecha_hecho(e->>'valor', homes.radar_fecha(e->>'fuenteFecha'), e->>'etiqueta', concat_ws(' ', e->>'fuenteNombre', e->>'fuenteUrl'))) ORDER BY o)
         FROM jsonb_array_elements(x.inv->'datos') WITH ORDINALITY AS d(e, o)), '[]'::jsonb))
       FROM (SELECT homes.get_proyecto_info_extra(f.id) AS inv) x
       WHERE x.inv IS NOT NULL
