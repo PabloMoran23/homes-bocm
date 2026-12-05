@@ -77,18 +77,22 @@ def maintain(project_id, owner, token, ttl=600, release=False, skip_reason=None)
 
 def context(project_id):
     """Complete related rows; avoid truncation of the research starting material."""
-    from psycopg2 import sql
     with connection() as conn, conn.cursor(cursor_factory=RealDictCursor) as cur:
-        cur.execute('''SELECT table_name FROM information_schema.columns
-                       WHERE table_schema='homes' AND column_name='proyecto_id'
-                         AND table_name IN ('proyecto_tramite','proyecto_documento','proyecto_bocm_publicacion','proyecto_pdf_metric')''')
-        tables = [r['table_name'] for r in cur.fetchall()]
-        result = {}
-        for table in tables:
-            cur.execute(sql.SQL('SELECT * FROM homes.{} WHERE proyecto_id=%s').format(sql.Identifier(table)),
-                        (project_id,))
-            result[table] = [dict(r) for r in cur.fetchall()]
-        return result
+        return related_rows(cur, project_id)
+
+
+def related_rows(cur, project_id):
+    from psycopg2 import sql
+    cur.execute('''SELECT table_name FROM information_schema.columns
+                   WHERE table_schema='homes' AND column_name='proyecto_id'
+                     AND table_name IN ('proyecto_tramite','proyecto_documento','proyecto_bocm_publicacion','proyecto_pdf_metric')''')
+    tables = [r['table_name'] for r in cur.fetchall()]
+    result = {}
+    for table in tables:
+        cur.execute(sql.SQL('SELECT * FROM homes.{} WHERE proyecto_id=%s').format(sql.Identifier(table)),
+                    (project_id,))
+        result[table] = [dict(r) for r in cur.fetchall()]
+    return result
 
 
 def main():
