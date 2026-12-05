@@ -64,7 +64,8 @@ AS $$
 $$;
 REVOKE ALL ON FUNCTION homes.radar_punto_proyectos(double precision, double precision) FROM PUBLIC, anon, authenticated;
 
--- Recalcula los puntos dados. Con p_encolar, si un punto entra o sale de la
+-- Recalcula los puntos dados y devuelve cuántos entraron o salieron de la
+-- tabla. Con p_encolar, si un punto entra o sale de la
 -- tabla, encola los proyectos que están en él (salvo p_excluir, que ya se van
 -- a recalcular).
 CREATE OR REPLACE FUNCTION homes.radar_punto_generico_puntos(p_lat double precision[], p_lng double precision[], p_excluir text[] DEFAULT '{}', p_encolar boolean DEFAULT true)
@@ -91,12 +92,14 @@ BEGIN
     ELSIF v_era THEN
       DELETE FROM homes.radar_punto_generico g WHERE g.lat = r.lat AND g.lng = r.lng;
     END IF;
-    IF p_encolar AND v_era IS DISTINCT FROM (v_n >= homes.radar_punto_generico_umbral()) THEN
+    IF v_era IS DISTINCT FROM (v_n >= homes.radar_punto_generico_umbral()) THEN
       v_cambios := v_cambios + 1;
-      INSERT INTO homes.radar_cola (proyecto_id)
-      SELECT q.id FROM homes.radar_punto_proyectos(r.lat, r.lng) q
-      WHERE NOT (q.id = ANY (COALESCE(p_excluir, '{}')))
-      ON CONFLICT DO NOTHING;
+      IF p_encolar THEN
+        INSERT INTO homes.radar_cola (proyecto_id)
+        SELECT q.id FROM homes.radar_punto_proyectos(r.lat, r.lng) q
+        WHERE NOT (q.id = ANY (COALESCE(p_excluir, '{}')))
+        ON CONFLICT DO NOTHING;
+      END IF;
     END IF;
   END LOOP;
   RETURN v_cambios;
@@ -211,5 +214,6 @@ BEGIN
 END;
 $function$;
 
--- Carga inicial (no encola nada).
-SELECT homes.radar_punto_generico_todo();
+-- Carga inicial (no encola nada). Esperado el 5-dic-2026: 5 puntos.
+SELECT homes.radar_punto_generico_todo() AS puntos_que_entran;
+SELECT count(*) AS puntos_genericos, sum(ambitos) AS ambitos FROM homes.radar_punto_generico;
