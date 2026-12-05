@@ -20,6 +20,12 @@
 --                    WHERE g.lat = t.lat_ambito AND g.lng = t.lng_ambito)) AS ubicacion_exacta
 -- Tras aplicar esa condición, ejecutar SELECT homes.radar_punto_generico_encolar();
 -- y el refresco horario recalcula esas fichas.
+--
+-- Antes de aplicar: radar_refrescar y radar_refrescar_todo se redefinen sobre
+-- la versión de prod del 5-dic-2026. Comprobar que no han cambiado:
+--   md5(pg_get_functiondef('homes.radar_refrescar'::regproc))      = 56ba701a0305077974c279d14abab83c
+--   md5(pg_get_functiondef('homes.radar_refrescar_todo'::regproc)) = 3b01b3830d7e1dbfb1ef9d433f602b0b
+-- Si difieren, rehacer sobre la versión de prod (solo se añade la primera línea PERFORM).
 
 CREATE TABLE IF NOT EXISTS homes.radar_punto_generico (
   lat double precision NOT NULL,

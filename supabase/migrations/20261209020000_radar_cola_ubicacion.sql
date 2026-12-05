@@ -9,6 +9,8 @@
 --     índice idx_homes_proyecto_municipio_slug).
 --   * Disparador por sentencia en homes.municipio (UPDATE).
 -- No recalcula nada por sí sola.
+-- Antes de aplicar, comprobar la base (versión de prod del 5-dic-2026):
+--   md5(pg_get_functiondef('homes.radar_cola_encolar'::regproc)) = 0eac58209842987c681d326588c4490c
 
 CREATE OR REPLACE FUNCTION homes.radar_cola_encolar()
  RETURNS trigger
