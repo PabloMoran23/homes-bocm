@@ -57,17 +57,18 @@ Efecto en «operación» (lo que se ve y avisa por defecto):
 
 ### Avisos (propuesta)
 
-Cada búsqueda guardada decide qué tipos avisan: los avisos leen los ids con `radar_buscar` y los filtros guardados (`radarMatchingIds`). Por defecto, sin tocar el filtro, avisan las operaciones urbanísticas y las licencias u obras. Falta una pieza, en manos de la sesión de la ficha integrada: `homes.radar_eventos` solo genera eventos para `es_urbanismo AND clase='operacion' AND principal`. Para que avisen los demás tipos, debe usar `clase='operacion' AND principal`, sin `es_urbanismo`.
+Cada búsqueda guardada decide qué tipos avisan: los avisos leen los ids con `radar_buscar` y los filtros guardados (`radarMatchingIds`). Por defecto, sin tocar el filtro, avisan las operaciones urbanísticas y las licencias u obras.
 
-### Lo que no toca esta rama (coordinado con la migración integrada de fecha-hito/etapa)
+**Decisión de producto pendiente.** Hoy `homes.radar_eventos` solo genera eventos para `es_urbanismo AND clase='operacion' AND principal`. Mientras sea así, una búsqueda guardada que marque otros tipos los **encuentra**, pero **no recibe avisos** de las fichas con `es_urbanismo=false`. Para que avisen, `radar_eventos` debería filtrar por `clase='operacion' AND principal`. Ese cambio necesita su propia migración, posterior a la integrada (20261209050000), y un relleno previo de `homes.radar_estado` para esas fichas, sin avisar. Si no, la primera vez lanzaría «nueva operación» de forma masiva.
 
-`homes.radar_plan_calcular`, `radar_detalle`, `radar_tarjeta` y `radar_eventos`. He pedido a esa sesión:
+### Lo que no toca esta rama
 
-1. Que la etapa sea NULL cuando el tipo de `homes.radar_tipo` no es `urbanistica`.
-2. Que el instrumento sea NULL cuando `homes.radar_tipo_instrumento(instrumento)` es distinto del tipo.
-3. El cambio de `radar_eventos` descrito arriba.
+`homes.radar_plan_calcular`, `radar_detalle`, `radar_tarjeta` y `radar_eventos` (redefinidos en la migración integrada de fecha-hito/etapa, 20261209050000). Lo acordado con esa sesión el 5-dic:
 
-Hasta entonces, el vaciado de etapa e instrumento solo se ve en el índice, el buscador, las tarjetas y el mapa. La ficha abierta toma etapa, instrumento y tipo del índice (`radarDetail`).
+- La etapa y el instrumento se vacían **en la capa de presentación** (`radar_indice`, y por tanto el buscador, las tarjetas, el mapa y la ficha abierta, que los toma del índice en `radarDetail`). No se hace en `radar_plan_calcular`, por dos motivos:
+  - Orden de migraciones: esa función es `LANGUAGE sql` y no puede leer una tabla que nace en una migración posterior.
+  - Circularidad: en el refresco, `radar_plan_actualizar` corre antes que `radar_etiquetar`/`radar_tipificar`. `radar_indice_sincronizar` corre después de las dos, así que el índice siempre tiene el tipo al día.
+- Si algún día se quiere en `radar_plan_calcular`, habrá que partir de la definición de la 050000, migrar después y calcular el tipo antes de `radar_plan_actualizar`.
 
 ## Aplicar (con OK del usuario)
 
