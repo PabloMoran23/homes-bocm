@@ -148,6 +148,23 @@ export function workLabels(tags: string[] | undefined): string[] {
   return (tags || []).filter(tag => tag.startsWith('hace:') && tag !== 'hace:no_urbanistico').map(tag => tagLabel('work', tag.slice(5)));
 }
 
+/**
+ * Enlace a la fuente que se enseña al cliente, o null.
+ * - Las vistas previas de los tablones Gestiona (`*.sedelectronica.es/preview-document/<uuid>`)
+ *   responden 200 con «Página deshabilitada» en cuanto el documento sale del tablón
+ *   (auditoría del 5-dic-2026: 409 de 1.074 rotas). No se enseñan nunca.
+ * - El visor de Madrid en www-s.madrid.es redirige a «servicio no disponible»; la misma
+ *   ficha carga en servpub.madrid.es. Ahí `%26` (un & codificado) da error: se decodifica.
+ */
+export function sourceUrl(value: string | null | undefined) {
+  const url = typeof value === 'string' ? value.trim() : '';
+  if (!url || /\/preview-document\//i.test(url)) return null;
+  if (/^https?:\/\/(www-s|servpub)\.madrid\.es\/VSURB_WBVISOR\//i.test(url)) {
+    return url.replace(/^https?:\/\/(www-s|servpub)\.madrid\.es\//i, 'https://servpub.madrid.es/').replaceAll('%26', '&');
+  }
+  return url;
+}
+
 export function safeUrl(url: string | null | undefined) {
   try {
     const value = new URL(url || '');

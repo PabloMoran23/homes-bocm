@@ -4,6 +4,7 @@ import {createClient, type SupabaseClient} from '@supabase/supabase-js';
 import type {
   RadarCatalogInfo, RadarChange, RadarFact, RadarFilters, RadarLicensePage, RadarNear, RadarOpportunity, RadarPoint, RadarSearchPage, RadarSort,
 } from '@/lib/radar';
+import {sourceUrl} from '@/lib/radar';
 
 /** Forma de homes.radar_tarjeta(): una ficha resumida de homes.radar_ficha. */
 type Card = {
@@ -93,22 +94,6 @@ function clean(value: string | null | undefined) {
   return typeof value === 'string' && value.trim() ? value.trim() : null;
 }
 
-/**
- * Enlace a la fuente que se enseña al cliente, o null.
- * - Las vistas previas de los tablones Gestiona (`*.sedelectronica.es/preview-document/<uuid>`)
- *   responden 200 con «Página deshabilitada» en cuanto el documento sale del tablón
- *   (auditoría del 5-dic-2026: 409 de 1.074 rotas). No se enseñan nunca.
- * - El visor de Madrid en www-s.madrid.es redirige a «servicio no disponible»; la misma
- *   ficha carga en servpub.madrid.es. Ahí `%26` (un & codificado) da error: se decodifica.
- */
-function sourceUrl(value: string | null | undefined) {
-  const url = clean(value);
-  if (!url || /\/preview-document\//i.test(url)) return null;
-  if (/^https?:\/\/(www-s|servpub)\.madrid\.es\/VSURB_WBVISOR\//i.test(url)) {
-    return url.replace(/^https?:\/\/(www-s|servpub)\.madrid\.es\//i, 'https://servpub.madrid.es/').replaceAll('%26', '&');
-  }
-  return url;
-}
 
 /** Datos de la licencia como hechos de la ficha (tipo, expediente, fechas, obra). */
 function licenseFacts(card: Card): RadarFact[] {
