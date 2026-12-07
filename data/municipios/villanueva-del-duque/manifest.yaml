@@ -1,0 +1,27 @@
+slug: villanueva-del-duque
+nombre: Villanueva del Duque
+provincia: Córdoba
+comunidad_autonoma: andalucia
+codigo_ine: '14070'
+portal:
+  base_url: https://www.villanuevadelduque.com/
+  adapter: municipio.adapters.villanueva_del_duque:VillanuevaDelDuqueAyuntamientoAdapter
+  config: {}
+  notes: >-
+    Captura de avisos de la publicación municipal BandoMovil. El tablón oficial de
+    EPRINSA entrega actualmente solo la carcasa de la aplicación sin contenido;
+    véase RESEARCH.md. Sin feed público verificable de planeamiento.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://sede.eprinsa.es/vnuevadq/tablon-de-edictos
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se ha verificado un inventario o feed público oficial de planeamiento.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

@@ -1,0 +1,34 @@
+slug: puigverd-de-lleida
+nombre: Puigverd de Lleida
+provincia: Lleida
+comunidad_autonoma: catalunya
+codigo_ine: '25182'
+portal:
+  base_url: https://puigverdlleida.eadministracio.cat
+  adapter: municipio.adapters.puigverd_de_lleida:PuigverdDeLleidaAyuntamientoAdapter
+  config:
+    user_agent: homes-municipio-puigverd-de-lleida/1.0
+  notes: >-
+    Captura de anuncios en el tablón Gestiona y el archivo municipal dedicado
+    de e-TAULER. Planeamiento vigente consultado en el Registro de
+    Planeamiento Urbanístico de Cataluña (RPUC), enlazado desde el ayuntamiento.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://puigverdlleida.eadministracio.cat/board/
+  notes: >-
+    El lector combina el tablón Gestiona vigente con todos los registros
+    actuales e históricos de e-TAULER del municipio (Consorci AOC).
+licencias:
+  enabled: false
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Registro oficial RPUC de la Generalitat, consultado por el código INE
+    municipal. Se capturan los expedientes que la consulta atribuye a Puigverd
+    de Lleida y están marcados vigentes.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

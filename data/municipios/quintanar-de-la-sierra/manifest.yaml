@@ -1,0 +1,29 @@
+slug: quintanar-de-la-sierra
+nombre: Quintanar de la Sierra
+provincia: Burgos
+comunidad_autonoma: castilla-y-leon
+codigo_ine: '09289'
+portal:
+  base_url: https://quintanardelasierra.sedelectronica.es
+  adapter: municipio.adapters.quintanar_de_la_sierra:QuintanarDeLaSierraAdapter
+  config:
+    user_agent: homes-municipio-quintanar-de-la-sierra/1.0
+  notes: >-
+    Tablón municipal oficial Gestiona. Inventario de planeamiento oficial PLAU
+    de Castilla y León para el término municipal.
+anuncios:
+  enabled: true
+  board_url: https://quintanardelasierra.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se verificó un registro público de licencias concedidas.
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Inventario oficial de publicaciones de planeamiento municipal en PLAU, Junta
+    de Castilla y León. Sin geometría de proyectos verificada.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

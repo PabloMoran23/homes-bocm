@@ -1,0 +1,30 @@
+slug: belvis-de-la-jara
+nombre: Belvís de la Jara
+provincia: Toledo
+comunidad_autonoma: castilla-la-mancha
+codigo_ine: '45020'
+portal:
+  base_url: https://belvisdelajara.sedelectronica.es
+  adapter: municipio.adapters.belvis_de_la_jara:BelvisDeLaJaraAdapter
+  config:
+    board_url: https://belvisdelajara.sedelectronica.es/board/
+  notes: >-
+    Tablón oficial de la sede electrónica Gestiona. No se verificó un inventario
+    público municipal de instrumentos de planeamiento.
+anuncios:
+  enabled: true
+  board_url: https://belvisdelajara.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se verificó un registro público y fiable de licencias concedidas.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    La sede solo expone trámites de Urbanismo y Actividades, no un inventario
+    verificable de planes o proyectos urbanísticos publicados; no se infieren
+    registros desde esos trámites.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

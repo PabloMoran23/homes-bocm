@@ -1,0 +1,29 @@
+slug: anchuelo
+nombre: Anchuelo
+provincia: Madrid
+comunidad_autonoma: comunidad-madrid
+codigo_ine: '28012'
+portal:
+  base_url: https://anchuelo.sedelectronica.es
+  adapter: municipio.adapters.anchuelo:AnchueloAyuntamientoAdapter
+  config: {}
+  notes: >-
+    Gestiona municipal. Los anuncios se capturan con el lector compartido desde
+    el tablón oficial.
+anuncios:
+  enabled: true
+  board_url: https://anchuelo.sedelectronica.es/board/
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No hay inventario oficial de planeamiento actualizable verificado. La web
+    municipal conserva páginas informativas del Avance PGOU y de la aprobación
+    inicial de 2021, pero no acreditan el estado actual del expediente.
+licencias:
+  enabled: false
+  notes: No se verificó un registro público fiable de licencias concedidas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

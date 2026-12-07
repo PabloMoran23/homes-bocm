@@ -1,0 +1,24 @@
+slug: alcantera-de-xuquer
+nombre: "Alcàntera de Xúquer"
+provincia: Valencia
+comunidad_autonoma: comunidad-valenciana
+codigo_ine: '46016'
+portal:
+  base_url: https://alcanteradexuquer.sede.dival.es
+  adapter: municipio.adapters.alcantera_de_xuquer:AlcanteraDeXuquerAdapter
+  config: {}
+  notes: "Tablón municipal Sedipualb@ alojado por Diputació de València."
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://alcanteradexuquer.sede.dival.es/tablondeanuncios/default.aspx
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: "No se verificó un inventario municipal de planeamiento accesible como feed público; el DOGV publica expedientes aislados, no un registro municipal completo."
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

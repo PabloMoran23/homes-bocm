@@ -1,0 +1,25 @@
+slug: llucena
+nombre: Llucena / Lucena del Cid
+provincia: Castellón
+comunidad_autonoma: comunidad-valenciana
+codigo_ine: '12072'
+portal:
+  base_url: https://www.lucenadelcid.es
+  adapter: municipio.adapters.llucena:LlucenaAyuntamientoAdapter
+  config: {}
+anuncios:
+  enabled: true
+  board_url: https://lucenadelcid.sedelectronica.es/board/
+licencias:
+  enabled: false
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No se ha verificado un inventario municipal o autonómico de expedientes de
+    planeamiento vigente; la web municipal ofrece información y noticias, no un
+    feed fiable de instrumentos/proyectos urbanísticos.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

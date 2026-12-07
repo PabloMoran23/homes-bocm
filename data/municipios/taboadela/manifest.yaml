@@ -1,0 +1,31 @@
+slug: taboadela
+nombre: Taboadela
+provincia: Ourense
+comunidad_autonoma: galicia
+codigo_ine: '32079'
+portal:
+  base_url: https://taboadela.sedelectronica.gal
+  adapter: municipio.adapters.taboadela:TaboadelaAyuntamientoAdapter
+  config:
+    board_url: https://taboadela.sedelectronica.gal/board/
+    user_agent: homes-municipio-taboadela/1.0
+  notes: >-
+    Avisos en sede electrónica esPublico Gestiona; lectura con el lector común.
+anuncios:
+  enabled: true
+  board_url: https://taboadela.sedelectronica.gal/board/
+licencias:
+  enabled: false
+  notes: No se verificó un registro público fiable de licencias concedidas.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No se encontró un inventario fiable de expedientes de planeamiento/proyectos
+    con anuncios vigentes. La web municipal enlaza el PXOM y el inventario SIOTUGA;
+    ambos son documentos/instrumentos de planeamiento, no un feed de proyectos
+    municipales activos verificable para la ingesta normal.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

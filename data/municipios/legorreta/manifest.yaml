@@ -1,0 +1,28 @@
+slug: legorreta
+nombre: Legorreta
+provincia: Gipuzkoa
+comunidad_autonoma: pais-vasco
+codigo_ine: '20052'
+portal:
+  base_url: https://www.legorreta.eus
+  adapter: municipio.adapters.legorreta:LegorretaAyuntamientoAdapter
+  config: {}
+  notes: >-
+    El lector de anuncios combina el tablón municipal y el archivo público de
+    Edictos municipales y Bandos de la sede electrónica de Gipuzkoa.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://www.legorreta.eus/es/ayuntamiento/tablon-de-anuncios
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Inventario oficial de iniciativas de planeamiento (PGOU y modificaciones
+    puntuales) con documentación municipal enlazada; sin geometrías verificadas.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

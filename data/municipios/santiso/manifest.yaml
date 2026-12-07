@@ -1,0 +1,30 @@
+slug: santiso
+nombre: Santiso
+provincia: A Coruña
+comunidad_autonoma: galicia
+codigo_ine: '15079'
+portal:
+  base_url: https://santiso.gal
+  adapter: municipio.adapters.santiso:SantisoAyuntamientoAdapter
+  config:
+    planning_url: https://santiso.gal/xestion-administracion/pxom/
+  notes: >-
+    Publicaciones oficiales en el tablón de la sede Gestiona. Planeamiento vigente
+    enlazado desde la página municipal del PXOM al inventario SIOTUGA de la Xunta.
+anuncios:
+  enabled: true
+  board_url: https://santiso.sedelectronica.gal/board/
+licencias:
+  enabled: false
+  notes: No se verificó un registro público de licencias concedidas.
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    La página municipal del PXOM enlaza el inventario oficial SIOTUGA de la Xunta.
+    Se registra el instrumento vigente enlazado; no se infieren proyectos, fechas
+    ni geometrías a partir de cartografía.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

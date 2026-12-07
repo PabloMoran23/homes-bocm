@@ -1,0 +1,31 @@
+slug: soto-de-la-vega
+nombre: Soto de la Vega
+provincia: León
+comunidad_autonoma: castilla-y-leon
+codigo_ine: '24166'
+portal:
+  base_url: https://www.aytosotodelavega.org
+  adapter: municipio.adapters.soto_de_la_vega:SotoDeLaVegaAdapter
+  config: {}
+  notes: >-
+    El tablón oficial está en la sede electrónica Gestiona. El Ayuntamiento
+    publica la revisión de las Normas Urbanísticas y enlaza el archivo de
+    planeamiento vigente de Castilla y León.
+anuncios:
+  enabled: true
+  board_url: https://aytosotodelavega.sedelectronica.es/board/
+  lector: adapter
+licencias:
+  enabled: false
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Inventario oficial de la revisión de las Normas Urbanísticas Municipales,
+    expediente 266/2023, con documentos publicados por el Ayuntamiento y enlace
+    al archivo oficial de planeamiento vigente de Castilla y León. Sin geometría
+    de proyecto verificada.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

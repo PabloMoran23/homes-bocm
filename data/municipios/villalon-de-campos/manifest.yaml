@@ -1,0 +1,27 @@
+slug: villalon-de-campos
+nombre: Villalón de Campos
+provincia: Valladolid
+comunidad_autonoma: castilla-y-leon
+codigo_ine: '47214'
+portal:
+  base_url: https://villalondecampos.sedelectronica.es
+  adapter: municipio.adapters.villalon_de_campos:VillalonDeCamposAyuntamientoAdapter
+  config: {}
+  notes: >-
+    Tablón municipal oficial Gestiona. El registro autonómico PLAU es fuente
+    verificada para instrumentos urbanísticos municipales y archivo histórico.
+anuncios:
+  enabled: true
+  board_url: https://villalondecampos.sedelectronica.es/board/
+licencias:
+  enabled: false
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Adaptador consulta el registro oficial PLAU de Castilla y León, listado
+    municipal y registros históricos incluidos.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

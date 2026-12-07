@@ -1,0 +1,32 @@
+slug: banos-de-molgas
+nombre: "Baños de Molgas"
+provincia: Ourense
+comunidad_autonoma: galicia
+codigo_ine: '32007'
+portal:
+  base_url: https://concellodemolgas.sedelectronica.gal
+  adapter: municipio.adapters.banos_de_molgas:BanosDeMolgasAyuntamientoAdapter
+  config: {}
+  notes: >-
+    Captura de avisos de la sede municipal y de los listados oficiales Bandos y
+    Emprego público de concellodemolgas.gal. No se verificó un inventario
+    municipal fiable de planeamiento.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://concellodemolgas.sedelectronica.gal/board
+licencias:
+  enabled: false
+  notes: No se verificó un registro público fiable de licencias.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    La sede ofrece el catálogo de trámites Urbanismo e Vivenda, incluidas
+    solicitudes de informes y licencias, pero no un feed de publicaciones o
+    expedientes de planeamiento. No se encontró un inventario municipal
+    verificable en la web del Concello.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

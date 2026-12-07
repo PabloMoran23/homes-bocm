@@ -1,0 +1,24 @@
+slug: cardenadijo
+nombre: Cardeñadijo
+provincia: Burgos
+comunidad_autonoma: castilla-y-leon
+codigo_ine: '09073'
+portal:
+  base_url: https://cardenadijo.sedelectronica.es
+  adapter: municipio.adapters.cardenadijo:CardenadijoAyuntamientoAdapter
+  config: {}
+  notes: Sede electrónica oficial Gestiona. No se verificó un feed municipal de planeamiento estructurado; el archivo provincial de planeamiento sirve como referencia documental.
+anuncios:
+  enabled: true
+  board_url: https://cardenadijo.sedelectronica.es/board/
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se encontró una fuente oficial municipal fiable y consultable como inventario de proyectos de planeamiento. La Diputación de Burgos enlaza un archivo de planeamiento, pero no se verificó un feed municipal estructurado.
+licencias:
+  enabled: false
+  notes: No se verificó un registro público fiable de licencias.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

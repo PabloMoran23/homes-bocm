@@ -1,0 +1,35 @@
+slug: piornal
+nombre: Piornal
+provincia: Cáceres
+comunidad_autonoma: extremadura
+codigo_ine: '10147'
+portal:
+  base_url: https://piornal.sedelectronica.es
+  adapter: municipio.adapters.piornal:PiornalAyuntamientoAdapter
+  config:
+    ine_code: '10147'
+  notes: >-
+    El tablón oficial usa Gestiona y se captura con el lector compartido.
+    No se verificó un inventario municipal de proyectos urbanísticos. La Junta
+    indica que Piornal no tiene instrumento municipal de planeamiento; SITEX
+    permite consultar el Plan Territorial del Valle del Jerte, que no es un
+    feed de proyectos municipales.
+anuncios:
+  enabled: true
+  board_url: https://piornal.sedelectronica.es/board/
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    Sin feed fiable de expedientes o proyectos urbanísticos municipales. SITEX
+    es la consulta oficial de planeamiento territorial y municipal, pero no
+    publica un inventario municipal de proyectos de Piornal. El DOE documenta
+    que Piornal carece de instrumento municipal y está afectado por el Plan
+    Territorial del Valle del Jerte.
+licencias:
+  enabled: false
+  notes: No se verificó un registro público de licencias concedidas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

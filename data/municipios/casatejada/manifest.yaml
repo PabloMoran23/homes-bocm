@@ -1,0 +1,32 @@
+slug: casatejada
+nombre: Casatejada
+provincia: Cáceres
+comunidad_autonoma: extremadura
+codigo_ine: '10058'
+portal:
+  base_url: https://casatejada.sedelectronica.es/
+  adapter: municipio.adapters.casatejada:CasatejadaAyuntamientoAdapter
+  config:
+    ine_code: '10058'
+    board_url: https://casatejada.sedelectronica.es/board/
+  notes: >-
+    El tablón oficial usa Gestiona y se lee con municipio.gestiona_board. Los boletines
+    provinciales y autonómicos son publicaciones oficiales separadas, no un espejo
+    municipal completo.
+anuncios:
+  enabled: true
+  board_url: https://casatejada.sedelectronica.es/board/
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Inventario oficial SITEX de la Junta de Extremadura: ficha del Plan General
+    Municipal de Casatejada (registro 37054), actualmente en trámite y sin pasos
+    registrados. Es un expediente de planeamiento regional asociado al municipio;
+    no aporta geometría ni fechas de trámite.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

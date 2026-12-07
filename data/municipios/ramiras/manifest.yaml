@@ -1,0 +1,31 @@
+slug: ramiras
+nombre: Ramirás
+provincia: Ourense
+comunidad_autonoma: galicia
+codigo_ine: '32068'
+portal:
+  base_url: https://www.concelloderamiras.gal
+  adapter: municipio.adapters.ramiras:RamirasAyuntamientoAdapter
+  config:
+    user_agent: homes-municipio-ramiras/1.0
+  notes: >-
+    Captura de anuncios en la sede electrónica pública y en el archivo municipal
+    Bandos e anuncios. No hay un inventario municipal fiable de planeamiento.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://ramiras.sedelectronica.gal/board/
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No se verificó un feed municipal completo y vigente de expedientes de
+    planeamiento. Los anuncios urbanísticos que aparezcan en los tablones se
+    capturan en anuncios, sin convertirlos en un inventario de proyectos.
+licencias:
+  enabled: false
+  notes: No se verificó un registro público fiable de licencias concedidas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

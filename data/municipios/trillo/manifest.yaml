@@ -1,0 +1,32 @@
+slug: trillo
+nombre: Trillo
+provincia: Guadalajara
+comunidad_autonoma: castilla-la-mancha
+codigo_ine: '19291'
+portal:
+  base_url: https://trillo.sedelectronica.es
+  adapter: municipio.adapters.trillo:TrilloAyuntamientoAdapter
+  config:
+    ine_code: '19291'
+    user_agent: homes-municipio-trillo/1.0
+  notes: >-
+    Urbanismo municipal remite a la información general de las Normas Subsidiarias,
+    pero no se verificó un inventario público de expedientes de planeamiento con
+    cobertura actual e incremental.
+anuncios:
+  enabled: true
+  board_url: https://trillo.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se verificó un registro público municipal fiable de licencias.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    Sin feed fiable de proyectos de planeamiento. La página municipal de Vías y
+    Obras describe competencias y enlaza información general de las NN.SS.; el
+    BOP provincial es un boletín general, no un archivo municipal dedicado.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

@@ -1,0 +1,30 @@
+slug: algar
+nombre: Algar
+provincia: Cádiz
+comunidad_autonoma: andalucia
+codigo_ine: '11003'
+portal:
+  base_url: https://ayuntamientodealgar.sedelectronica.es
+  adapter: municipio.adapters.algar:AlgarAyuntamientoAdapter
+  config:
+    board_url: https://ayuntamientodealgar.sedelectronica.es/board/
+    request_delay_s: 0.4
+  notes: >-
+    Tablón municipal oficial alojado en la sede electrónica Gestiona. Planeamiento
+    consultado en el portal PBOM de Algar publicado por la Diputación de Cádiz.
+anuncios:
+  enabled: true
+  board_url: https://ayuntamientodealgar.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público fiable de licencias.
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Inventario público de planeamiento: NN.SS. de 1995 vigentes y PBOM en fase
+    preparatoria, con documentación en el espacio de la Diputación de Cádiz.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

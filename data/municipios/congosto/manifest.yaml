@@ -1,0 +1,28 @@
+slug: congosto
+nombre: Congosto
+provincia: León
+comunidad_autonoma: castilla-y-leon
+codigo_ine: '24057'
+portal:
+  base_url: https://congosto.sedelectronica.es
+  adapter: municipio.adapters.congosto:CongostoAyuntamientoAdapter
+  config:
+    user_agent: homes-municipio-congosto/1.0
+  notes: >-
+    El tablón oficial de la sede Gestiona es la fuente de anuncios. No se verificó
+    un inventario oficial fiable de expedientes de planeamiento; la cobertura de
+    proyectos se deja desactivada.
+anuncios:
+  enabled: true
+  board_url: https://congosto.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se verificó un registro público fiable de licencias concedidas.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se verificó un feed oficial de planeamiento/proyectos con registros explotables.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

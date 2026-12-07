@@ -1,0 +1,28 @@
+slug: peraleda-de-la-mata
+nombre: Peraleda de la Mata
+provincia: Cáceres
+comunidad_autonoma: extremadura
+codigo_ine: '10140'
+portal:
+  base_url: https://peraledadelamata.sedelectronica.es
+  adapter: municipio.adapters.peraleda_de_la_mata:PeraledaDeLaMataAyuntamientoAdapter
+  config:
+    request_delay_s: 0.4
+  notes: >-
+    Captura de anuncios en la sede Gestiona y el archivo oficial municipal del
+    Tablón de Anuncios. No se verificó un inventario municipal de planeamiento.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://peraledadelamata.sedelectronica.es/board/
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se encontró un feed municipal de planeamiento fiable; los anuncios de urbanismo quedan capturados en el tablón general.
+licencias:
+  enabled: false
+  notes: No se verificó un registro público de licencias concedidas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

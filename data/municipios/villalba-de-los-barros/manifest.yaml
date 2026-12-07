@@ -1,0 +1,32 @@
+slug: villalba-de-los-barros
+nombre: Villalba de los Barros
+provincia: Badajoz
+comunidad_autonoma: extremadura
+codigo_ine: '06152'
+portal:
+  base_url: https://villalbadelosbarros.sedelectronica.es
+  adapter: municipio.adapters.villalba_de_los_barros:VillalbaDeLosBarrosAyuntamientoAdapter
+  config:
+    board_url: https://villalbadelosbarros.sedelectronica.es/board/
+    request_delay_s: 0.4
+  notes: >-
+    Tablón oficial Gestiona más el archivo público BandoMovil enlazado desde
+    la web municipal. No se verificó un inventario municipal de planeamiento.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://villalbadelosbarros.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se verificó un registro público fiable de licencias.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    Sin feed o inventario municipal de planeamiento con expedientes verificables.
+    Se ha localizado la sede y el perfil del contratante, pero no constituyen un
+    feed de planeamiento.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

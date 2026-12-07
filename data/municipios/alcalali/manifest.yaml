@@ -1,0 +1,24 @@
+slug: alcalali
+nombre: Alcalalí
+provincia: Alicante
+comunidad_autonoma: comunidad-valenciana
+codigo_ine: '03006'
+portal:
+  base_url: https://alcalali.sedelectronica.es
+  adapter: municipio.adapters.alcalali:AlcalaliAyuntamientoAdapter
+  config: {}
+  notes: El tablón oficial de la sede utiliza Gestiona; se captura con el lector compartido.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://alcalali.sedelectronica.es/board/
+licencias:
+  enabled: false
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se ha verificado un inventario o feed público fiable de proyectos de planeamiento; la página de transparencia ofrece enlaces de consulta documental y la sede enlaza planes vigentes, sin un listado capturable de expedientes publicados.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

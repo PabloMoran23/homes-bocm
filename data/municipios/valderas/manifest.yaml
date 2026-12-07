@@ -1,0 +1,26 @@
+slug: valderas
+nombre: Valderas
+provincia: León
+comunidad_autonoma: castilla-y-leon
+codigo_ine: '24181'
+portal:
+  base_url: https://aytovalderas.sedelectronica.es
+  adapter: municipio.adapters.valderas:ValderasAyuntamientoAdapter
+  config:
+    board_url: https://aytovalderas.sedelectronica.es/board/
+    request_delay_s: 0.4
+  notes: Tablón público oficial Gestiona. No se verificó un inventario municipal independiente de planeamiento.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://aytovalderas.sedelectronica.es/board/
+licencias:
+  enabled: false
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se encontró un feed municipal fiable de proyectos o planeamiento vigente; el BOP general y BOCyL son publicaciones oficiales separadas, no un inventario municipal.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

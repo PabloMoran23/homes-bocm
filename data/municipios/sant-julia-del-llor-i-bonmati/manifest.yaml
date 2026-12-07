@@ -1,0 +1,28 @@
+slug: sant-julia-del-llor-i-bonmati
+nombre: Sant Julià del Llor i Bonmatí
+provincia: Girona
+comunidad_autonoma: catalunya
+codigo_ine: '17903'
+portal:
+  base_url: https://stjuliabonmati.cat
+  adapter: municipio.adapters.sant_julia_del_llor_i_bonmati:SantJuliaDelLlorIBonmatiAdapter
+  config:
+    board_id: '1790320002'
+    user_agent: homes-municipio-sant-julia-del-llor-i-bonmati/1.0
+  notes: >-
+    Avisos: eTauler oficial AOC, incluidos vigentes e históricos, mediante API pública.
+    Planeamiento: consulta municipal dedicada del RPUC de Catalunya.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://tauler.seu.cat/inici.do?idens=1790320002
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: Consulta municipal oficial del RPUC; el inventario es de instrumentos de planeamiento y no aporta geometría ni fechas en la página de referencia.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

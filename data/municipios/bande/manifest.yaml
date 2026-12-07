@@ -1,0 +1,31 @@
+slug: bande
+nombre: Bande
+provincia: Ourense
+comunidad_autonoma: galicia
+codigo_ine: '32006'
+portal:
+  base_url: https://concellobande.sedelectronica.gal/
+  adapter: municipio.adapters.bande:BandeAyuntamientoAdapter
+  config:
+    user_agent: homes-municipio-bande/1.0
+  notes: >-
+    Sede electrónica Gestiona. Se captura el tablón público completo mediante
+    municipio.gestiona_board; no se ha verificado un inventario oficial de
+    planeamiento urbanístico con expedientes publicables.
+anuncios:
+  enabled: true
+  board_url: https://concellobande.sedelectronica.gal/board/
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público fiable de licencias.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    Sin un feed municipal o registro oficial verificable de proyectos de
+    planeamiento; la actualidad del sitio municipal no constituye un inventario
+    de expedientes de planeamiento.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

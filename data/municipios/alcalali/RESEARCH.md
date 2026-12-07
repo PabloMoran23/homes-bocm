@@ -1,0 +1,17 @@
+# Alcalalí: fuentes municipales
+
+## Anuncios
+
+Fuente primaria: [tablón oficial de la sede electrónica](https://alcalali.sedelectronica.es/board/), servido por Gestiona. La [página del tablón en el portal de transparencia de la Diputación](https://transparenciaalcalali.diputacionalicante.es/informacion-general/tablon-de-anuncios/) enlaza a esta misma sede. Se leyó el tablón con el lector Gestiona compartido: una petición inicial y dos continuaciones Wicket. Captura del 2026-12-06: 40 avisos, lectura completa, sin límite ni error intermedio.
+
+También se incluye el archivo municipal dedicado [Documentos expuestos a información pública](https://transparenciaalcalali.diputacionalicante.es/informacion-de-relevancia-juridica/documentos-expuestos-a-informacion-publica/), alojado en la transparencia municipal de la Diputación de Alicante. La página se carga en una petición, no presenta paginación y enlaza tres anuncios PDF; el enlace «Ver documentación» se conserva como adjunto del anuncio correspondiente, no como anuncio separado. Se deduplican enlaces iguales y se devuelve la unión del tablón y este archivo. Esta página contiene documentos de exposición pública municipales, incluso cuando citan el BOP; no se consulta el BOP provincial general ni una plataforma de contratación separada.
+
+La captura viva produjo 43 avisos: 40 del tablón y 3 del archivo de exposición pública. No quedó ningún aviso pendiente de páginas accesibles. El archivo informa fechas BOP en el título de los tres anuncios: 2026-09-24, 2026-10-23 y 2026-11-03. El tablón acredita fecha de publicación en 40/40 avisos, de 2025-02-17 a 2026-12-04; fecha fin no aparece en los 40. Para esos avisos se conservaron expediente, procedimiento original, categoría original, descripción, UUID de documento y URL oficial. Categorías originales: «Anuncios» (37), «Ayudas y Subvenciones» (3) y «Documentos expuestos a información pública» (3). Los tres anuncios del archivo también conservan su URL de listado, PDF y enlaces adjuntos. La captura queda pendiente de clasificación por el proceso compartido.
+
+Evidencia local: `evidence/anuncios.jsonl` y `evidence/anuncios_state.json` (43 filas; `complete: true`, 2 continuaciones del tablón). `python -m unittest municipio.test_alcalali` pasó con 4 pruebas, incluyendo aviso no urbanístico, preservación de adjuntos y señal de truncamiento/paginación.
+
+## Planeamiento y proyectos
+
+La sede enlaza [Planes vigentes del Ayuntamiento](https://alcalali.sedelectronica.es/transparency/26450a32-ad6c-4cc2-8dff-7221226d7916/), una página de transparencia con documentos estáticos de varios planes. La sección de transparencia [Urbanismo y medio ambiente](https://transparenciaalcalali.diputacionalicante.es/informacion-de-relevancia-juridica/urbanismo-y-medio-ambiente/) remite a la página municipal de normativa. Son documentos y referencias de planes aprobados, no un registro verificable de expedientes de planeamiento/proyectos que permita una captura normal y actualizable. Por ello `proyectos.enabled: false`; no se generan proyectos a partir de menciones o documentos sin feed de publicaciones fiable.
+
+El portal de transparencia y la web municipal son enlaces útiles para consultar los planes publicados. No se halló un archivo adicional de anuncios municipal distinto del tablón Gestiona y del archivo de exposición pública descrito arriba. Licencias y agenda quedan desactivadas; no se añadió geocodificación ni coordenadas.

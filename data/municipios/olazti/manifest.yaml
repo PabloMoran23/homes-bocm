@@ -1,0 +1,26 @@
+slug: olazti
+nombre: Olazti / Olazagutía
+provincia: Navarra
+comunidad_autonoma: navarra
+codigo_ine: '31189'
+portal:
+  base_url: https://sedeelectronica.olazti.es
+  adapter: municipio.adapters.olazti:OlaztiAyuntamientoAdapter
+  config: {}
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://sedeelectronica.olazti.es/tablondeanuncios/default.aspx
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público de licencias concedidas.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No se ha verificado un feed fiable de planeamiento/proyectos municipales.
+    Los anuncios de planeamiento publicados se capturan desde el tablón oficial.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

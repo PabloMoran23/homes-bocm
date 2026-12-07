@@ -1,0 +1,24 @@
+slug: iza
+nombre: Iza / Itza
+provincia: Navarra
+comunidad_autonoma: navarra
+codigo_ine: '31131'
+portal:
+  base_url: https://www.municipiodeiza.es
+  adapter: municipio.adapters.iza:IzaAyuntamientoAdapter
+  config: {}
+  notes: El tablón oficial de la sede electrónica Sedipualba es la fuente de anuncios. No se verificó un feed fiable de planificación.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://sedeelectronica.municipiodeiza.es/tablondeanuncios/default.aspx
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se identificó un inventario/feed municipal fiable y estructurado de planeamiento; la página de noticias no acredita cobertura completa del planeamiento.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

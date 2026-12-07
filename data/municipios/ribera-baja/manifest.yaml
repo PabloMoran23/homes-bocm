@@ -1,0 +1,34 @@
+slug: ribera-baja
+nombre: Ribera Baja / Erriberabeitia
+provincia: Álava
+comunidad_autonoma: pais-vasco
+codigo_ine: '01047'
+portal:
+  base_url: https://www.riberabaja.eus
+  adapter: municipio.adapters.ribera_baja:RiberaBajaAyuntamientoAdapter
+  config:
+    ine_code: '01047'
+    user_agent: homes-municipio-ribera-baja/1.0
+  notes: >-
+    Planeamiento municipal verificado en la página oficial de Urbanismo; la ficha
+    no aporta geometría de actuación validada.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://udalenegoitza.araba.eus/erriberabeitia/web/tablonEdictos.do?opcion=0&entidad=RBAJA&idioma=1
+  notes: >-
+    Lee el tablón público eXperta, el archivo BOTHA municipal y todas las páginas
+    de Noticias, sin filtros por tema ni fecha.
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Página municipal del PGOU y de la modificación aprobada inicialmente. No se
+    asigna geometría sin una geometría de actuación verificada.
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público de licencias concedidas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

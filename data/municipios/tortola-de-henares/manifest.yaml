@@ -1,0 +1,32 @@
+slug: tortola-de-henares
+nombre: Tórtola de Henares
+provincia: Guadalajara
+comunidad_autonoma: castilla-la-mancha
+codigo_ine: '19286'
+
+portal:
+  base_url: https://tortoladehenares.sedelectronica.es
+  adapter: municipio.adapters.tortola_de_henares:TortolaDeHenaresAyuntamientoAdapter
+  config:
+    user_agent: homes-municipio-tortola-de-henares/1.0
+  notes: >-
+    Tablón oficial en Gestiona; se captura con el lector compartido.
+    El Ayuntamiento publica el Plan de Ordenación Municipal en su página de Urbanismo.
+
+anuncios:
+  enabled: true
+  board_url: https://tortoladehenares.sedelectronica.es/board/
+
+proyectos:
+  enabled: true
+  source: ayuntamiento
+
+licencias:
+  enabled: false
+  notes: No se ha verificado un inventario público de licencias concedidas.
+
+schedule:
+  enabled: false
+
+geocode:
+  jitter_missing: false
