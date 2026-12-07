@@ -1,0 +1,33 @@
+slug: torrenueva-costa
+nombre: Torrenueva Costa
+provincia: Granada
+comunidad_autonoma: andalucia
+codigo_ine: '18916'
+portal:
+  base_url: https://www.torrenuevacosta.org
+  adapter: municipio.adapters.torrenueva_costa:TorrenuevaCostaAyuntamientoAdapter
+  config:
+    user_agent: homes-municipio-torrenueva-costa/1.0
+  notes: >-
+    Captura municipal de avisos en la página Tablón de anuncios y archivo público
+    WordPress de su categoría. El G·TABLÓN MOAD alojado por
+    Diputación responde con una interfaz de búsqueda JSF sin filas consultables;
+    esa cobertura queda marcada incompleta.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://www.torrenuevacosta.org/tablon-de-anuncios/
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    La sección Urbanismo publica instrumentos y normativa estática, pero no ofrece
+    un inventario o feed fiable de proyectos actuales. Los anuncios de planeamiento
+    del tablón municipal se capturan como avisos.
+licencias:
+  enabled: false
+  notes: No se verificó un registro público fiable de licencias concedidas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false
