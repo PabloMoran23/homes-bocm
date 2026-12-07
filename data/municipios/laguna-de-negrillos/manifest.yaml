@@ -1,0 +1,29 @@
+slug: laguna-de-negrillos
+nombre: Laguna de Negrillos
+provincia: León
+comunidad_autonoma: castilla-y-leon
+codigo_ine: '24088'
+portal:
+  base_url: https://www.aytolagunadenegrillos.es
+  adapter: municipio.adapters.laguna_de_negrillos:LagunaDeNegrillosAdapter
+  config:
+    user_agent: homes-municipio-laguna-de-negrillos/1.0
+  notes: >-
+    Planeamiento capturado del Archivo de Planeamiento Urbanístico y Ordenación
+    del Territorio de Castilla y León; tablón municipal oficial alojado en
+    Gestiona.
+anuncios:
+  enabled: true
+  board_url: https://lagunadenegrillos.sedelectronica.es/board/
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Feed oficial PLAU de Castilla y León para el municipio; incluye NN.SS.
+    vigentes y modificación puntual A. No representa geometrías parcelarias.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

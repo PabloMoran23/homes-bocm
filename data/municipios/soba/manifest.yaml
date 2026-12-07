@@ -1,0 +1,34 @@
+slug: soba
+nombre: Soba
+provincia: Cantabria
+comunidad_autonoma: cantabria
+codigo_ine: '39083'
+portal:
+  base_url: https://soba.sedelectronica.es
+  adapter: municipio.adapters.soba:SobaAyuntamientoAdapter
+  config:
+    board_url: https://soba.sedelectronica.es/board/
+    municipal_board_url: https://www.soba.es/ayuntamiento/bandos
+    planning_feed_url: https://geoservicios.cantabria.es/inspire/rest/services/Urbanismo/MapServer/7/query
+  notes: >-
+    Avisos: tablón Gestiona de la sede electrónica y archivo público del tablón
+    del sitio municipal. Planeamiento vigente: capa Figura de Planeamiento
+    Vigente del SIUCAN de Cantabria; la fuente advierte que es informativa y
+    replica originales custodiados por las administraciones competentes.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://soba.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se verificó un registro público de licencias concedidas.
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Captura de la figura de planeamiento vigente en la capa oficial SIUCAN;
+    es un inventario informativo, no un registro de expedientes en tramitación.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

@@ -1,0 +1,29 @@
+slug: campezo
+nombre: Campezo / Kanpezu
+provincia: Álava
+comunidad_autonoma: pais-vasco
+codigo_ine: '01017'
+portal:
+  base_url: https://www.kanpezu.eus
+  adapter: municipio.adapters.campezo:CampezoAyuntamientoAdapter
+  config:
+    timeout: 40
+  notes: >-
+    El lector captura los archivos completos de los dos tablones oficiales.
+    El micrositio municipal del PGOU publica fase 4 y documentación pública;
+    no se verificó geometría asociada.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://www.kanpezu.eus/ayuntamiento/tablon-de-anuncios-ayuntamiento-campezo/
+licencias:
+  enabled: false
+  notes: No se encontró un registro público verificable de licencias concedidas.
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: Feed municipal verificable del PGOU en fase 4 de aprobación inicial, con 31 documentos públicos enlazados; sin fecha ni geometría publicadas verificables.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

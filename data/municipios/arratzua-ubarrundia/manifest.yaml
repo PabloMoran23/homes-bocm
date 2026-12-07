@@ -1,0 +1,31 @@
+slug: arratzua-ubarrundia
+nombre: Arratzua-Ubarrundia
+provincia: Álava
+comunidad_autonoma: pais-vasco
+codigo_ine: '01008'
+portal:
+  base_url: https://arratzua-ubarrundia.eus
+  adapter: municipio.adapters.arratzua_ubarrundia:ArratzuaUbarrundiaAyuntamientoAdapter
+  config: {}
+  notes: >-
+    Avisos en el tablón público eXperta de la Diputación Foral de Álava. El PGOU
+    se enlaza desde la página municipal de normativa urbanística al índice oficial
+    de planeamiento de Álava; sin geometría vinculada verificada.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://udalenegoitza.araba.eus/arratzua-ubarrundia/web/tablonEdictos.do?opcion=0&entidad=ARRAZUA&idioma=1
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Salida del PGOU municipal y sus modificaciones enlazado desde la normativa
+    urbanística; el destino es el índice de consulta de planeamiento de Álava.
+    Sin geometría municipal vinculada ni metadatos de fase verificados.
+licencias:
+  enabled: false
+  notes: No se verificó un registro público municipal de licencias concedidas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

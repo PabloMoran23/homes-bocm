@@ -1,0 +1,32 @@
+slug: san-vicente-de-la-sonsierra
+nombre: San Vicente de la Sonsierra
+provincia: La Rioja
+comunidad_autonoma: la-rioja
+codigo_ine: '26142'
+portal:
+  base_url: https://aytosanvicentedelasonsierra.larioja.org
+  adapter: municipio.adapters.san_vicente_de_la_sonsierra:SanVicenteDeLaSonsierraAdapter
+  config:
+    board_url: https://sanvicentedelasonsierra.sedelectronica.es/board/
+  notes: >-
+    Avisos en exposición leídos por el lector compartido Gestiona. No se verificó
+    un inventario municipal de actuaciones de planeamiento; la página de normativa
+    enlaza al SIU regional, que no es un feed de proyectos municipales.
+anuncios:
+  enabled: true
+  board_url: https://sanvicentedelasonsierra.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se verificó un registro público de licencias concedidas.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    La página municipal de Normativa Urbanística identifica el Plan General Municipal
+    aprobado definitivamente el 2007-12-21 y enlaza al SIU de La Rioja, pero no ofrece
+    una lista verificable de proyectos o modificaciones en trámite; no se fabrican
+    expedientes a partir de normas o avisos del tablón.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

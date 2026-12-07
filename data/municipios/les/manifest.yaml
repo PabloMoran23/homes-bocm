@@ -1,0 +1,30 @@
+slug: les
+nombre: Les
+provincia: Lleida
+comunidad_autonoma: catalunya
+codigo_ine: '25121'
+portal:
+  base_url: https://les.es
+  adapter: municipio.adapters.les:LesAyuntamientoAdapter
+  config:
+    ine_code: '25121'
+  notes: >-
+    Official municipal notice capture uses the Ayuntamiento Tablero Anuncios and
+    its dedicated e-TAULER mirror. No reliable project inventory is exposed by
+    the separate Urbanisme page.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://tauler.seu.cat/inici.do?idens=2512140003
+licencias:
+  enabled: false
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    The municipal Urbanisme page has no planning inventory. Urbanism notices
+    published on the official boards remain captured in anuncios.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

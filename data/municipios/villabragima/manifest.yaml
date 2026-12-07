@@ -1,0 +1,23 @@
+slug: villabragima
+nombre: Villabrágima
+provincia: Valladolid
+comunidad_autonoma: castilla-y-leon
+codigo_ine: '47197'
+portal:
+  base_url: https://villabragima.sedelectronica.es
+  adapter: municipio.adapters.villabragima:VillabragimaAyuntamientoAdapter
+  config: {}
+  notes: El tablón oficial usa Gestiona; el planeamiento se lee del archivo PLAU de Castilla y León.
+anuncios:
+  enabled: true
+  board_url: https://villabragima.sedelectronica.es/board/
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: Inventario completo, con históricos, de documentos municipales del archivo oficial PLAU; sin geometría vinculada ni estado de ejecución.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

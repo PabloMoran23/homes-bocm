@@ -1,0 +1,30 @@
+slug: cenlle
+nombre: Cenlle
+provincia: Ourense
+comunidad_autonoma: galicia
+codigo_ine: '32025'
+portal:
+  base_url: https://cenlle.sedelectronica.gal
+  adapter: municipio.adapters.cenlle:CenlleAyuntamientoAdapter
+  config:
+    board_url: https://cenlle.sedelectronica.gal/board
+    home_url: https://cenlle.sedelectronica.gal/info.0
+  notes: >-
+    Captura el tablón público esPublico y las publicaciones adicionales que expone
+    la página de inicio. No se ha encontrado un inventario municipal fiable de
+    planeamiento.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://cenlle.sedelectronica.gal/board
+proyectos:
+  enabled: false
+  notes: >-
+    La página municipal de Urbanismo solo describe servicios; no ofrece un feed
+    verificable de instrumentos de planeamiento ni expedientes publicados.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

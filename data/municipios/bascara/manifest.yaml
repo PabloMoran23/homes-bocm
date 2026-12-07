@@ -1,0 +1,32 @@
+slug: bascara
+nombre: "Bàscara"
+provincia: Girona
+comunidad_autonoma: catalunya
+codigo_ine: '17016'
+portal:
+  base_url: https://bascara.cat
+  adapter: municipio.adapters.bascara:BascaraAyuntamientoAdapter
+  config: {}
+  notes: >-
+    Web oficial: edictes municipals dedicats i inventari municipal de planejament.
+    El lector de projectes desa documents vigents publicats a la pàgina d'Urbanisme;
+    les entrades es marquen sense geometria verificada.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://bascara.cat/seu-electronica/edictes/
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Alimentat per l'inventari oficial de planejament i projectes urbanístics de
+    https://bascara.cat/urbanisme-i-medi-ambient/. Registre oficial complementari:
+    RPUC de la Generalitat, consulta per municipi; no s'ha verificat un endpoint
+    municipal d'exportació. Les captures documenten instruments/projectes, no
+    geometria ni estat de publicació de cada expedient.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

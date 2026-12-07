@@ -1,0 +1,28 @@
+slug: sastago
+nombre: Sástago
+provincia: Zaragoza
+comunidad_autonoma: aragon
+codigo_ine: '50240'
+portal:
+  base_url: https://sastago.sedelectronica.es
+  adapter: municipio.adapters.sastago:SastagoAyuntamientoAdapter
+  config:
+    ine_code: '50240'
+    insecure_ssl: true
+    request_delay_s: 0.4
+  notes: >-
+    Sede electrónica municipal Gestiona; anuncios leídos por el lector compartido.
+    No se ha verificado un inventario oficial vigente de proyectos de planeamiento.
+anuncios:
+  enabled: true
+  board_url: https://sastago.sedelectronica.es/board/
+licencias:
+  enabled: false
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se encontró un feed municipal fiable de proyectos urbanísticos con registros verificables.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

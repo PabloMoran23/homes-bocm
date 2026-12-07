@@ -1,0 +1,32 @@
+slug: llanera-de-ranes
+nombre: Llanera de Ranes
+provincia: Valencia
+comunidad_autonoma: comunidad-valenciana
+codigo_ine: '46154'
+portal:
+  base_url: https://llaneraderanes.sede.dival.es
+  adapter: municipio.adapters.llanera_de_ranes:LlaneraDeRanesAdapter
+  config:
+    request_delay_s: 0.1
+    timeout: 35
+  notes: >-
+    Tablón oficial Sedipualba de la Diputación de Valencia. La captura incluye
+    el listado público de anuncios y su archivo accesible; no es el BOP provincial
+    ni la Plataforma de Contratación del Sector Público.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://llaneraderanes.sede.dival.es/tablondeanuncios/default.aspx?pub=false
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Inventario oficial SU/SUZ del Institut Cartogràfic Valencià, publicado por
+    Generalitat Valenciana. Registra unidades de ejecución y sectores con
+    geometría y estado informativo de ejecución.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

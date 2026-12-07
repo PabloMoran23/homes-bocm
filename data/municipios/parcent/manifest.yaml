@@ -1,0 +1,29 @@
+slug: parcent
+nombre: Parcent
+provincia: Alicante
+comunidad_autonoma: comunidad-valenciana
+codigo_ine: '03100'
+portal:
+  base_url: https://www.parcent.es
+  adapter: municipio.adapters.parcent:ParcentAyuntamientoAdapter
+  config: {}
+  notes: >-
+    El lector de anuncios usa el archivo municipal oficial de edictos. La sede
+    Gestiona pública verificada responde como sede indeterminada.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://www.parcent.es/category/edicto/
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    Las páginas oficiales de planeamiento publican documentos e instrumentos,
+    pero no se verificó un feed fiable de proyectos urbanísticos con registros
+    enlazados a expedientes; no se generan proyectos desde listados documentales.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

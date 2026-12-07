@@ -1,0 +1,32 @@
+slug: toques
+nombre: Toques
+provincia: A Coruña
+comunidad_autonoma: galicia
+codigo_ine: '15083'
+portal:
+  base_url: https://sede.toques.es/sxc/gl/
+  adapter: municipio.adapters.toques:ToquesAyuntamientoAdapter
+  config:
+    board_url: https://sede.toques.es/sxc/gl/informacion/tablon/index.html
+    user_agent: homes-municipio-toques/1.0
+  notes: >-
+    Avisos en el tablón oficial de la sede de Toques. El inventario municipal
+    de planeamiento se verifica en SIOTUGA/Xunta; registro incorporado al
+    output normal de proyectos.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://sede.toques.es/sxc/gl/informacion/tablon/index.html
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Planeamiento general verificado en SIOTUGA (Xunta): PXOM de Toques,
+    aprobado el 2007-12-21. El feed cubre el instrumento vigente, no nuevos
+    expedientes de modificaciones puntuales.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

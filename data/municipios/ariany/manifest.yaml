@@ -1,0 +1,30 @@
+slug: ariany
+nombre: Ariany
+provincia: Illes Balears
+comunidad_autonoma: illes-balears
+codigo_ine: '07901'
+portal:
+  base_url: https://ajariany.sedelectronica.es
+  adapter: municipio.adapters.ariany:ArianyAyuntamientoAdapter
+  config:
+    board_url: https://ajariany.sedelectronica.es/board/
+  notes: >-
+    Captura municipal del tauler Gestiona y del archivo oficial Anuncis del sitio
+    municipal. No se verificó un inventario estructurado de expedientes de planeamiento.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://ajariany.sedelectronica.es/board/
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No se encontró un feed municipal fiable y estructurado de proyectos o planeamiento.
+    El SITMUN enlazado desde la web sirve como guía urbana, no como inventario verificable
+    de expedientes publicados; cobertura de proyectos desactivada.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

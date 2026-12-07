@@ -1,0 +1,27 @@
+slug: astudillo
+nombre: Astudillo
+provincia: Palencia
+comunidad_autonoma: castilla-y-leon
+codigo_ine: '34017'
+portal:
+  base_url: https://astudillo.sedelectronica.es
+  adapter: municipio.adapters.astudillo:AstudilloAyuntamientoAdapter
+  config:
+    board_url: https://astudillo.sedelectronica.es/board/
+    request_delay_s: 0.4
+    user_agent: homes-municipio-astudillo/1.0
+  notes: Tablón oficial Gestiona. No se verificó un registro municipal de planeamiento público.
+anuncios:
+  enabled: true
+  board_url: https://astudillo.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se verificó un registro público y fiable de licencias.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se encontró un feed municipal fiable de planeamiento. La sede expone el catálogo de trámites Urbanismo y Vivienda, pero no un archivo público de planes o expedientes; no se infieren proyectos desde anuncios.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

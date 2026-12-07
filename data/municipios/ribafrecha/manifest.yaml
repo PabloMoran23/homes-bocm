@@ -1,0 +1,31 @@
+slug: ribafrecha
+nombre: Ribafrecha
+provincia: La Rioja
+comunidad_autonoma: la-rioja
+codigo_ine: '26124'
+portal:
+  base_url: https://ribafrecha.sedelectronica.es
+  adapter: municipio.adapters.ribafrecha:RibafrechaAyuntamientoAdapter
+  config:
+    ine_code: '26124'
+    user_agent: homes-municipio-ribafrecha/1.0
+  notes: >-
+    Sede electrónica oficial Gestiona. La web municipal enlaza el tablón de la
+    sede; no se verificó un inventario público de planeamiento con expedientes.
+anuncios:
+  enabled: true
+  board_url: https://ribafrecha.sedelectronica.es/board/
+  lector: adapter
+licencias:
+  enabled: false
+  notes: No se verificó un registro público fiable de licencias.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    Sin feed o inventario municipal fiable de planeamiento verificado. El tablón
+    de anuncios se captura por separado y no se usa como sustituto del feed de proyectos.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

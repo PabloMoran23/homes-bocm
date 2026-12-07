@@ -1,0 +1,32 @@
+slug: feria
+nombre: Feria
+provincia: Badajoz
+comunidad_autonoma: extremadura
+codigo_ine: '06049'
+portal:
+  base_url: https://feria.es
+  adapter: municipio.adapters.feria:FeriaAyuntamientoAdapter
+  config:
+    user_agent: homes-municipio-feria/1.0
+    planning_register_url: https://sitex.juntaex.es/SITEX/ptofiguras/ripu
+  notes: >-
+    Avisos en tablón municipal y sede Gestiona; planeamiento en el registro
+    SITEX de la Junta de Extremadura.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://feria.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público municipal completo de licencias.
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Registro oficial SITEX con instrumentos de planeamiento de Feria. Captura
+    el instrumento municipal verificado Mod. nº 2 NNSS; no se ha verificado una
+    fuente municipal abierta de licencias.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

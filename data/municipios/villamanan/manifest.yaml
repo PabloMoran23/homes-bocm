@@ -1,0 +1,27 @@
+slug: villamanan
+nombre: Villamañán
+provincia: León
+comunidad_autonoma: castilla-y-leon
+codigo_ine: '24212'
+portal:
+  base_url: https://www.aytovillamanan.es
+  adapter: municipio.adapters.villamanan:VillamananAyuntamientoAdapter
+  config: {}
+  notes: >-
+    Planeamiento general documentado mediante el archivo oficial PLAU de Castilla y León.
+    Sin geometría de proyectos verificada; los registros sirven como inventario documental.
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: Archivo PLAU oficial por municipio, con documentos, fechas publicadas y fechas de acuerdo.
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público y fiable de licencias concedidas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://villamanan.sedelectronica.es/board/

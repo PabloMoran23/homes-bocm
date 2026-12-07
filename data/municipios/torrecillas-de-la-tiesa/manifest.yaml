@@ -1,0 +1,24 @@
+slug: torrecillas-de-la-tiesa
+nombre: Torrecillas de la Tiesa
+provincia: Cáceres
+comunidad_autonoma: extremadura
+codigo_ine: '10186'
+portal:
+  base_url: https://torrecillasdelatiesa.sedelectronica.es/
+  adapter: municipio.adapters.torrecillas_de_la_tiesa:TorrecillasDeLaTiesaAdapter
+  config: {}
+  notes: Sede electrónica municipal oficial gestionada con esPublico Gestiona.
+anuncios:
+  enabled: true
+  board_url: https://torrecillasdelatiesa.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se verificó un registro público fiable de licencias.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se verificó un inventario o feed público fiable de planeamiento; la sede expone el catálogo de trámites y tablón, no un registro de proyectos urbanísticos.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

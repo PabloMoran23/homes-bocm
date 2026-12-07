@@ -1,0 +1,24 @@
+slug: as-somozas
+nombre: As Somozas
+provincia: A Coruña
+comunidad_autonoma: galicia
+codigo_ine: '15081'
+portal:
+  base_url: https://assomozas.es/plan-urbanismo/
+  adapter: municipio.adapters.as_somozas:AsSomozasAyuntamientoAdapter
+  config: {}
+  notes: Inventario oficial de planeamiento municipal en SIOTUGA (Xunta de Galicia).
+anuncios:
+  enabled: true
+  board_url: https://assomozas.sedelectronica.gal/board
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público municipal de licencias concedidas.
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: Captura el planeamiento general municipal consultado en el inventario oficial SIOTUGA.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

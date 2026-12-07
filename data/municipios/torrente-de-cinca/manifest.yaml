@@ -1,0 +1,30 @@
+slug: torrente-de-cinca
+nombre: Torrente de Cinca
+provincia: Huesca
+comunidad_autonoma: aragon
+codigo_ine: '22234'
+portal:
+  base_url: https://torrentedecinca.sedelectronica.es
+  adapter: municipio.adapters.torrente_de_cinca:TorrenteDeCincaAdapter
+  config:
+    ine_code: '22234'
+  notes: >-
+    Tablón municipal oficial Gestiona. Se captura mediante el lector compartido.
+    El planeamiento se documenta en el archivo oficial SIUa del Gobierno de Aragón.
+anuncios:
+  enabled: true
+  board_url: https://torrentedecinca.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público y fiable de licencias.
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Proyecto de planeamiento municipal identificado en el archivo oficial SIUa:
+    PGOU de Torrente de Cinca, texto refundido aprobado en 2012. Se conserva esta
+    referencia oficial; el BOP provincial general queda fuera de anuncios.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

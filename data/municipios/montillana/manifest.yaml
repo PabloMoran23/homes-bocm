@@ -1,0 +1,28 @@
+slug: montillana
+nombre: Montillana
+provincia: Granada
+comunidad_autonoma: andalucia
+codigo_ine: '18137'
+portal:
+  base_url: https://montillana.sedelectronica.es
+  adapter: municipio.adapters.montillana:MontillanaAyuntamientoAdapter
+  config:
+    ine_code: '18137'
+    user_agent: homes-municipio-montillana/1.0
+    request_delay_s: 0.4
+  notes: Tablón oficial Gestiona. Planeamiento vigente documentado en el portal municipal.
+anuncios:
+  enabled: true
+  board_url: https://montillana.sedelectronica.es/board/
+  lector: adapter
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público fiable de licencias concedidas.
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: Inventario municipal del instrumento de Normas Subsidiarias publicado en la web municipal; sin expedientes de proyectos individuales ni geometría.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

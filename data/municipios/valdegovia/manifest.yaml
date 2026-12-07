@@ -1,0 +1,27 @@
+slug: valdegovia
+nombre: Valdegovía / Gaubea
+provincia: Álava
+comunidad_autonoma: pais-vasco
+codigo_ine: '01055'
+portal:
+  base_url: https://valdegovia.eus
+  adapter: municipio.adapters.valdegovia:ValdegoviaAyuntamientoAdapter
+  config: {}
+  notes: >-
+    Tablón oficial municipal Joomla en /es/anuncios. La cobertura de proyectos
+    no se activa: no se verificó un feed municipal de planeamiento.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://valdegovia.eus/es/anuncios
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se verificó un feed público fiable de planeamiento municipal.
+licencias:
+  enabled: false
+  notes: No se verificó un registro público municipal fiable de licencias.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false
