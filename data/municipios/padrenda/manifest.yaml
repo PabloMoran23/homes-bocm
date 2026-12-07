@@ -1,0 +1,31 @@
+slug: padrenda
+nombre: Padrenda
+provincia: Ourense
+comunidad_autonoma: galicia
+codigo_ine: '32056'
+portal:
+  base_url: https://padrenda.sedelectronica.es/
+  adapter: municipio.adapters.padrenda:PadrendaAyuntamientoAdapter
+  config:
+    ine_code: '32056'
+    user_agent: homes-municipio-padrenda/1.0
+  notes: >-
+    Tablón oficial Gestiona. El inventario de planeamiento recoge el expediente
+    público del Plan básico municipal en el portal oficial de la Xunta.
+anuncios:
+  enabled: true
+  board_url: https://padrenda.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se verificó un registro público fiable de licencias concedidas.
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Expediente del Plan básico municipal de Padrenda en el archivo oficial de
+    información pública de la Xunta; SIOTUGA indica que no hay planeamiento
+    general municipal aprobado.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

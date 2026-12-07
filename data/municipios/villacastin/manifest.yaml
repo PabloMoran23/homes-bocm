@@ -1,0 +1,33 @@
+slug: villacastin
+nombre: Villacastín
+provincia: Segovia
+comunidad_autonoma: castilla-y-leon
+codigo_ine: '40225'
+portal:
+  base_url: https://villacastin.sedelectronica.es
+  adapter: municipio.adapters.villacastin:VillacastinAyuntamientoAdapter
+  config:
+    ine_code: '40225'
+    board_url: https://villacastin.sedelectronica.es/board/
+    user_agent: homes-municipio-villacastin/1.0
+  notes: >-
+    Tablón oficial Gestiona capturado por el lector compartido. El archivo de
+    Urbanismo del sitio municipal ofrece documentos de planeamiento, no un
+    inventario de proyectos con expedientes y fechas completos.
+anuncios:
+  enabled: true
+  board_url: https://villacastin.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se verificó un registro público fiable de licencias concedidas.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    La página municipal de Urbanismo expone documentos y formularios, pero no
+    una fuente verificable de proyectos con expedientes, estado y fechas; no se
+    usa el tablón de anuncios como sustituto del flujo de proyectos.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

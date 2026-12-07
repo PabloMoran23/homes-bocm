@@ -1,0 +1,29 @@
+slug: cantimpalos
+nombre: Cantimpalos
+provincia: Segovia
+comunidad_autonoma: castilla-y-leon
+codigo_ine: '40041'
+portal:
+  base_url: https://cantimpalos.sedelectronica.es
+  adapter: municipio.adapters.cantimpalos:CantimpalosAyuntamientoAdapter
+  config:
+    user_agent: homes-municipio-cantimpalos/1.0
+  notes: >-
+    Tablón oficial esPublico Gestiona; planeamiento general y modificaciones
+    consultados en el archivo oficial PLAU de Castilla y León.
+anuncios:
+  enabled: true
+  board_url: https://cantimpalos.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público completo de licencias concedidas.
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Archivo oficial de Planeamiento Urbanístico y Ordenación del Territorio
+    (PLAU) de Castilla y León; incluye documentos publicados y sus páginas de archivo.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

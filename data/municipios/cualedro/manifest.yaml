@@ -1,0 +1,28 @@
+slug: cualedro
+nombre: Cualedro
+provincia: Ourense
+comunidad_autonoma: galicia
+codigo_ine: '32028'
+portal:
+  base_url: https://cualedro.sedelectronica.es
+  adapter: municipio.adapters.cualedro:CualedroAyuntamientoAdapter
+  config:
+    user_agent: homes-municipio-cualedro/1.0
+  notes: >-
+    Tablón oficial Gestiona. Planeamiento xeral verificado no inventario SIOTUGA.
+anuncios:
+  enabled: true
+  board_url: https://cualedro.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: Non se verificou un rexistro público fiable de licenzas concedidas.
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Inventario oficial SIOTUGA do PXOM vixente e documentos anexos; non é un
+    feed de avisos de licenzas nin doutros expedientes individuais.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

@@ -1,0 +1,30 @@
+slug: el-castillo-de-las-guardas
+nombre: El Castillo de las Guardas
+provincia: Sevilla
+comunidad_autonoma: andalucia
+codigo_ine: '41031'
+portal:
+  base_url: https://elcastillodelasguardas.sedelectronica.es
+  adapter: municipio.adapters.el_castillo_de_las_guardas:ElCastilloDeLasGuardasAdapter
+  config:
+    board_url: https://elcastillodelasguardas.sedelectronica.es/board/
+  notes: Sede electrónica oficial Gestiona; captura mediante el lector compartido.
+anuncios:
+  enabled: true
+  board_url: https://elcastillodelasguardas.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público municipal de licencias.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No se ha verificado un inventario o feed municipal fiable de expedientes de
+    planeamiento. La sección municipal Infraestructura y Urbanismo publica
+    noticias y referencias puntuales, pero no ofrece un registro estable de
+    instrumentos/proyectos de planeamiento; no se activa la extracción de
+    proyectos.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

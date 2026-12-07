@@ -1,0 +1,21 @@
+# Alcaracejos: fuentes y captura
+
+## Tablón municipal
+
+- **Fuente oficial consultada:** [Tablón de anuncios de la sede electrónica](https://alcaracejos.sedelectronica.es/board/), alojado en `alcaracejos.sedelectronica.es` (Gestiona). La [portada de la sede](https://alcaracejos.sedelectronica.es/info.0) enlaza este tablón en su sección de publicidad. El [acuerdo publicado el 2018-02-22 en el BOP de Córdoba](https://bop.dipucordoba.es/visor-pdf/22-02-2018/BOP-A-2018-571.pdf?_rsc=7ohkz#page=1) identifica esta sede como dirección del tablón del Ayuntamiento.
+- **Lector:** lector compartido `municipio.gestiona_board.read_board`; el manifest fija `anuncios.enabled: true` y `anuncios.board_url` a la URL oficial anterior.
+- **Captura en vivo:** 2026-12-06, mediante `municipio.anuncios_runner.update`, con `_output_dir` en `evidence/`. Resultado `ok`: 32 avisos, 1 clic AJAX después de la página inicial (2 páginas/listados de resultados visitados), `truncated: false`, `complete: true`. Evidencia local: `evidence/anuncios.jsonl` y `evidence/anuncios_state.json`.
+- **Metadatos observados:** título, UUID/documento, URL oficial `preview-document`, expediente, procedimiento, categoría, descripción y fecha de publicación constan en los registros. Se encontraron 24 fechas de publicación distintas, desde `2025-01-22` hasta `2026-11-24`. Las fechas de fin no aparecen en los registros capturados. Los visores oficiales de cada documento, enlazados desde los registros, exponen una copia PDF cuando está disponible; el lector compartido conserva la URL oficial de vista previa del documento.
+- **Categorías originales:** Empleo Público 23, Anuncios 7, Ordenanzas y reglamentos 1, Ayudas y Subvenciones 1. **Procedimientos originales:** Subvenciones Solicitadas a Otra Administración 25, Disposiciones Normativas 3, Convocatoria de La Junta de Gobierno Local 1, Convocatoria de El Pleno 1, EDICTOS 1, Elecciones 1. No se aplicó ningún filtro por materia, categoría ni fecha; las 32 nuevas filas quedaron con `clase: pendiente`.
+- La navegación pública de la sede no ofreció una lista o paginador de archivo de avisos. El enlace denominado «Archivo» conduce a una sección que pide identificación electrónica, no a un archivo público de anuncios. El servicio [Portal de transparencia](https://alcaracejos.sedelectronica.es/transparency) es otro servicio de la sede, no una réplica ni un archivo de avisos. Por tanto no se consideró que hubiera un archivo público adicional accesible. El [BOP de Córdoba](https://bop.dipucordoba.es/) es un boletín provincial general y queda fuera de esta captura; no se reporta su omisión como una carencia del tablón municipal. La sede también enlaza el [Perfil del Contratante](https://contrataciondelestado.es/), que es un servicio de contratación separado, no se incorporó.
+
+## Planeamiento y proyectos
+
+- Se verificó el **PGOU de Alcaracejos** en el [BOJA de 2009-11-13](https://www.juntadeandalucia.es/boja/2009/222/59) (anuncio fechado 2009-10-09) y una innovación del PGOU en el [BOJA de 2017-10-16](https://www.juntadeandalucia.es/boja/2017/198/123) (anuncio fechado 2017-10-09; acuerdo de 2017-09-20). Son publicaciones oficiales útiles para consulta de planeamiento; no forman un feed actual de proyectos municipales.
+- La Junta mantiene consulta urbanística en [SITUA](https://ws132.juntadeandalucia.es/situadifusion/pages/search.jsf) y el visor [VITUA](https://www.juntadeandalucia.es/institutodeestadisticaycartografia/visores/VITUA/). La consulta SITUA comprobada requiere seleccionar municipio y tipo de búsqueda; no se verificó un inventario incremental público de expedientes municipales con registros y documentos que pudiera usarse como feed fiable. Por ello `proyectos.enabled: false`. Esta decisión no afecta a la captura integral del tablón.
+- `licencias.enabled: false`: no se verificó un registro público de licencias concedidas. `schedule.enabled: false`; `geocode.jitter_missing: false`.
+
+## Validación
+
+- `python -m unittest municipio.test_alcaracejos`: correcto (1 prueba).
+- La prueba sintética recorre dos páginas, mantiene un bando no urbanístico junto a un aviso de planeamiento y comprueba la fecha ISO, categoría y URL de documento. El recorrido en vivo anterior confirmó avisos reales y completó la paginación expuesta.

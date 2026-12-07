@@ -1,0 +1,31 @@
+slug: las-valeras
+nombre: Las Valeras
+provincia: Cuenca
+comunidad_autonoma: castilla-la-mancha
+codigo_ine: '16903'
+portal:
+  base_url: https://ayuntamientolasvaleras.sedelectronica.es
+  adapter: municipio.adapters.las_valeras:LasValerasAyuntamientoAdapter
+  config: {}
+  notes: >-
+    Tablón municipal oficial alojado en Gestiona; lectura con el lector compartido.
+    La web municipal de Diputación enlaza al mismo tablón. No se verificó un feed
+    público municipal de planeamiento; la ficha regional/nacional solo identifica
+    las Normas Subsidiarias vigentes, no un registro actualizado de expedientes.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://ayuntamientolasvaleras.sedelectronica.es/board/
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    Sin feed fiable de expedientes urbanísticos municipales. El SIU oficial
+    identifica Normas Subsidiarias de 1993, pero no ofrece un feed municipal
+    verificable de actuaciones/proyectos actuales.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

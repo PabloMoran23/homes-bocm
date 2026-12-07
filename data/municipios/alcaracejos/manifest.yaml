@@ -1,0 +1,34 @@
+slug: alcaracejos
+nombre: Alcaracejos
+provincia: Córdoba
+comunidad_autonoma: andalucia
+codigo_ine: '14003'
+portal:
+  base_url: https://alcaracejos.sedelectronica.es
+  adapter: municipio.adapters.alcaracejos:AlcaracejosAyuntamientoAdapter
+  config:
+    board_url: https://alcaracejos.sedelectronica.es/board/
+    request_delay_s: 0.1
+  notes: >-
+    Tablón municipal oficial alojado en la sede Gestiona. La búsqueda de un
+    inventario vigente de planeamiento no identificó un feed público descargable;
+    el visor y registro urbanístico de la Junta sirven para consulta, pero no se
+    configuran como captura incremental de proyectos.
+anuncios:
+  enabled: true
+  board_url: https://alcaracejos.sedelectronica.es/board/
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No se ha verificado un feed público actual de expedientes de planeamiento para
+    captura automática. La Junta publica el PGOU y modificaciones en BOJA y ofrece
+    consulta en SITUA/VITUA; esas fuentes son referencias para consulta y no un
+    inventario incremental fiable de proyectos municipales.
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público de licencias concedidas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

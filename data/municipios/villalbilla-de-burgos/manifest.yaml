@@ -1,0 +1,25 @@
+slug: villalbilla-de-burgos
+nombre: Villalbilla de Burgos
+provincia: Burgos
+comunidad_autonoma: castilla-y-leon
+codigo_ine: '09439'
+portal:
+  base_url: https://villalbilladeburgos.sedelectronica.es
+  adapter: municipio.adapters.villalbilla_de_burgos:VillalbillaDeBurgosAyuntamientoAdapter
+  config:
+    board_url: https://villalbilladeburgos.sedelectronica.es/board/
+  notes: El tablón oficial de la sede Gestiona es la fuente municipal de avisos.
+anuncios:
+  enabled: true
+  board_url: https://villalbilladeburgos.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se verificó un registro público municipal de licencias.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se verificó un inventario o feed municipal fiable y actualizable de planeamiento; el tablón de anuncios sí conserva los avisos urbanísticos publicados allí.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

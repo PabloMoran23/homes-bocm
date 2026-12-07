@@ -1,0 +1,28 @@
+slug: l-alqueria-de-la-comtessa
+nombre: "l'Alqueria de la Comtessa"
+provincia: Valencia
+comunidad_autonoma: comunidad-valenciana
+codigo_ine: '46037'
+portal:
+  base_url: https://lalqueriadelacomtessa.sedelectronica.es
+  adapter: municipio.adapters.l_alqueria_de_la_comtessa:LAlqueriaDeLaComtessaAdapter
+  config:
+    board_url: https://lalqueriadelacomtessa.sedelectronica.es/board/
+    user_agent: homes-municipio-l-alqueria-de-la-comtessa/1.0
+  notes: >-
+    Official municipal e-office on Gestiona. Planning coverage is disabled because
+    no reliable public planning inventory was verified.
+anuncios:
+  enabled: true
+  board_url: https://lalqueriadelacomtessa.sedelectronica.es/board/
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se verificó un inventario o feed municipal fiable de planeamiento; la búsqueda se limitó al sitio municipal y su sede electrónica.
+licencias:
+  enabled: false
+  notes: No se verificó un registro público de licencias concedidas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

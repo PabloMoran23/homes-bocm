@@ -1,0 +1,31 @@
+slug: zegama
+nombre: Zegama
+provincia: Gipuzkoa
+comunidad_autonoma: pais-vasco
+codigo_ine: '20025'
+portal:
+  base_url: https://www.zegama.eus
+  adapter: municipio.adapters.zegama:ZegamaAyuntamientoAdapter
+  config: {}
+  notes: >-
+    Tablón municipal en la web oficial y exposición pública municipal en la sede
+    electrónica de Gipuzkoa. No se verificó un inventario fiable de proyectos
+    urbanísticos independiente del tablón de anuncios; sí existe una lista oficial
+    de instrumentos de planeamiento municipal, que alimenta proyectos.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://www.zegama.eus/es/tabl%C3%B3n-de-anuncios
+licencias:
+  enabled: false
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Lista oficial de instrumentos de planeamiento: Arau subsidiarioak eta beste
+    hirigintza tresna batzuk. Se conserva separada de los anuncios; sin geometría
+    de proyecto verificada.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

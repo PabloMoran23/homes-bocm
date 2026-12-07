@@ -1,0 +1,29 @@
+slug: sallent-de-gallego
+nombre: Sallent de Gállego
+provincia: Huesca
+comunidad_autonoma: aragon
+codigo_ine: '22204'
+portal:
+  base_url: https://sallentdegallego.sedelectronica.es
+  adapter: municipio.adapters.sallent_de_gallego:SallentDeGallegoAdapter
+  config:
+    board_url: https://sallentdegallego.sedelectronica.es/board/
+  notes: >-
+    Anuncios oficiales capturados del tablón Gestiona mediante el lector compartido.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No se ha verificado un inventario municipal oficial de instrumentos de
+    planeamiento o proyectos urbanísticos. La sede ofrece trámites y anuncios,
+    pero no un feed específico fiable de planeamiento.
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público fiable de licencias concedidas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false
+anuncios:
+  enabled: true
+  board_url: https://sallentdegallego.sedelectronica.es/board/

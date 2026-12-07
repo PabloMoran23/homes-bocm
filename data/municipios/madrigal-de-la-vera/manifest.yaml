@@ -1,0 +1,28 @@
+slug: madrigal-de-la-vera
+nombre: Madrigal de la Vera
+provincia: Cáceres
+comunidad_autonoma: extremadura
+codigo_ine: '10111'
+portal:
+  base_url: https://www.madrigaldelavera.es
+  adapter: municipio.adapters.madrigal_de_la_vera:MadrigalDeLaVeraAyuntamientoAdapter
+  config:
+    urbanismo_url: https://www.madrigaldelavera.es/%C3%A1reas-y-servicios/urbanismo/
+    user_agent: homes-municipio-madrigal-de-la-vera/1.0
+  notes: >-
+    El tablón oficial usa Gestiona en madrigaldelavera.sedelectronica.es. La web
+    municipal publica el inventario de documentos de planeamiento.
+anuncios:
+  enabled: true
+  board_url: https://madrigaldelavera.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se verificó un registro público fiable de licencias.
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: Documentos de planeamiento publicados en el índice oficial municipal de Urbanismo.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

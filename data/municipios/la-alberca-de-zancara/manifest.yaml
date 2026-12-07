@@ -1,0 +1,30 @@
+slug: la-alberca-de-zancara
+nombre: La Alberca de Záncara
+provincia: Cuenca
+comunidad_autonoma: castilla-la-mancha
+codigo_ine: '16007'
+portal:
+  base_url: https://albercadezancara.sedelectronica.es
+  adapter: municipio.adapters.la_alberca_de_zancara:LaAlbercaDeZancaraAyuntamientoAdapter
+  config:
+    request_delay_s: 0.4
+    bandomovil_max_pages: 500
+  notes: >-
+    Tablón oficial Gestiona y archivo municipal de BandoMóvil. Sin inventario
+    municipal independiente de planeamiento ni registro público verificado de
+    licencias concedidas.
+anuncios:
+  enabled: true
+  board_url: https://albercadezancara.sedelectronica.es/board/
+  lector: adapter
+licencias:
+  enabled: false
+  notes: No se verificó un registro público de licencias concedidas.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se verificó un inventario municipal independiente de planeamiento; los anuncios urbanísticos se capturan desde los tablones.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

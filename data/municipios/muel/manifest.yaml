@@ -1,0 +1,34 @@
+slug: muel
+nombre: Muel
+provincia: Zaragoza
+comunidad_autonoma: aragon
+codigo_ine: '50181'
+portal:
+  base_url: https://muel.sedelectronica.es
+  adapter: municipio.adapters.muel:MuelAyuntamientoAdapter
+  config:
+    board_url: https://muel.sedelectronica.es/board/
+    bando_archive_url: https://muel.es/category/bando/
+    user_agent: homes-municipio-muel/1.0
+  notes: >-
+    Avisos en la sede electrónica Gestiona y archivo municipal Bando. No se
+    habilita una exportación de proyectos: el inventario oficial de planeamiento
+    consultado describe el PGOU vigente, no expedientes municipales de proyectos.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://muel.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se verificó un registro público completo de licencias concedidas.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No se verificó un feed abierto de proyectos o expedientes urbanísticos. El
+    archivo de planeamiento de Aragón expone el PGOU vigente y cartografía, no
+    un inventario municipal de proyectos.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

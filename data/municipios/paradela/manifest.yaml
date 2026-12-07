@@ -1,0 +1,32 @@
+slug: paradela
+nombre: Paradela
+provincia: Lugo
+comunidad_autonoma: galicia
+codigo_ine: '27042'
+portal:
+  base_url: https://paradela.sedelectronica.es
+  adapter: municipio.adapters.paradela:ParadelaAyuntamientoAdapter
+  config:
+    user_agent: homes-municipio-paradela/1.0
+  notes: >-
+    Captura de anuncios en la sede Gestiona y del archivo municipal público de
+    procesos de selección. No se ha verificado un inventario municipal fiable
+    de proyectos urbanísticos en tramitación.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://paradela.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público fiable de licencias concedidas.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    La página municipal de urbanismo enlaza al PXOM aprobado y al plan de
+    sectorización industrial aprobado en 2013, pero no ofrece un feed fiable de
+    proyectos urbanísticos en tramitación para captura incremental.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

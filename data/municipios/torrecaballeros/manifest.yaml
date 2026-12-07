@@ -1,0 +1,33 @@
+slug: torrecaballeros
+nombre: Torrecaballeros
+provincia: Segovia
+comunidad_autonoma: castilla-y-leon
+codigo_ine: '40203'
+portal:
+  base_url: https://torrecaballeros.sedelectronica.es
+  adapter: municipio.adapters.torrecaballeros:TorrecaballerosAyuntamientoAdapter
+  config: {}
+  notes: >-
+    Sede electrónica oficial alojada en Gestiona. Captura anuncios mediante el
+    lector compartido del tablón. No se ha verificado un inventario municipal
+    actualizado y estructurado de expedientes de planeamiento.
+anuncios:
+  enabled: true
+  board_url: https://torrecaballeros.sedelectronica.es/board/
+  lector: adapter
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público y completo de licencias.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    Sin feed municipal fiable de proyectos o planeamiento con expedientes
+    actuales verificables. El ayuntamiento enlaza ordenanzas y las Normas
+    Urbanísticas Municipales, y el BOCYL publica anuncios urbanísticos
+    individuales; esos documentos estáticos y el boletín general no conforman
+    un inventario municipal actual de proyectos.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

@@ -1,0 +1,28 @@
+slug: salvatierra-de-los-barros
+nombre: Salvatierra de los Barros
+provincia: Badajoz
+comunidad_autonoma: extremadura
+codigo_ine: '06117'
+portal:
+  base_url: https://salvatierradelosbarros.sedelectronica.es
+  adapter: municipio.adapters.salvatierra_de_los_barros:SalvatierraDeLosBarrosAdapter
+  config:
+    user_agent: homes-municipio-salvatierra/1.0
+  notes: >-
+    Gestiona sede electrónica oficial. Planeamiento con registro público SITEX.
+anuncios:
+  enabled: true
+  board_url: https://salvatierradelosbarros.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público fiable de licencias concedidas.
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Registro oficial SITEX de Extremadura; cobertura de instrumentos registrados,
+    sin geometría incorporada por este adaptador.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

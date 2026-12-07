@@ -1,0 +1,26 @@
+slug: alborache
+nombre: Alborache
+provincia: Valencia
+comunidad_autonoma: comunidad-valenciana
+codigo_ine: '46012'
+portal:
+  base_url: https://alborache.sedelectronica.es
+  adapter: municipio.adapters.alborache:AlboracheAyuntamientoAdapter
+  config:
+    board_url: https://alborache.sedelectronica.es/board/
+    request_delay_s: 0.4
+  notes: Tablón oficial Gestiona. No se verificó un inventario municipal independiente de expedientes de planeamiento.
+anuncios:
+  enabled: true
+  board_url: https://alborache.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se verificó un registro público y completo de licencias.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se verificó un feed municipal confiable de proyectos o expedientes urbanísticos. La sede ofrece su tablón general y la Generalitat mantiene registros de planeamiento, pero estos no se verificaron como feed de proyectos municipales.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

@@ -1,0 +1,31 @@
+slug: soneja
+nombre: Soneja
+provincia: Castellón
+comunidad_autonoma: comunitat-valenciana
+codigo_ine: '12106'
+portal:
+  base_url: https://soneja.sedelectronica.es
+  adapter: municipio.adapters.soneja:SonejaAyuntamientoAdapter
+  config:
+    board_url: https://soneja.sedelectronica.es/board/
+    request_delay_s: 0.4
+  notes: >-
+    Tablón oficial Gestiona. No se ha verificado un inventario municipal
+    estructurado de proyectos de planeamiento; la biblioteca de transparencia
+    es documental y no un feed fiable de expedientes de planeamiento.
+anuncios:
+  enabled: true
+  board_url: https://soneja.sedelectronica.es/board/
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    Sin feed municipal fiable de proyectos de planeamiento verificado. La sede
+    ofrece una biblioteca general de transparencia, no un registro estructurado
+    de proyectos; el tablón de anuncios sí se captura por separado.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

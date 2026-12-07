@@ -1,0 +1,35 @@
+slug: rabade
+nombre: Rábade
+provincia: Lugo
+comunidad_autonoma: galicia
+codigo_ine: '27056'
+
+portal:
+  base_url: https://rabade.sedelectronica.gal
+  adapter: municipio.adapters.rabade:RabadeAyuntamientoAdapter
+  config:
+    user_agent: homes-municipio-rabade/1.0
+  notes: >-
+    Captura de todos los avisos visibles del taboleiro municipal oficial.
+    El PXOM en tramitación se recoge aparte del registro oficial de planeamiento de la Xunta.
+
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://rabade.sedelectronica.gal/board
+
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Registro oficial de la Xunta de Galicia: plan general de ordenación municipal de Rábade
+    en tramitación, expediente 2568/2023. Se conserva sin fechas ni geometría no publicadas.
+
+licencias:
+  enabled: false
+
+schedule:
+  enabled: false
+
+geocode:
+  jitter_missing: false
