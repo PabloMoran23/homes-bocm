@@ -1,0 +1,26 @@
+slug: caniles
+nombre: Caniles
+provincia: Granada
+comunidad_autonoma: andalucia
+codigo_ine: '18039'
+portal:
+  base_url: https://caniles.sedelectronica.es
+  adapter: municipio.adapters.caniles:CanilesAyuntamientoAdapter
+  config:
+    ine_code: '18039'
+    insecure_ssl: true
+    request_delay_s: 0.4
+  notes: Sede electrónica municipal Gestiona; avisos leídos mediante el lector compartido.
+anuncios:
+  enabled: true
+  board_url: https://caniles.sedelectronica.es/board/
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se verificó un inventario o feed municipal fiable de planeamiento; la cobertura de proyectos urbanísticos queda desactivada.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

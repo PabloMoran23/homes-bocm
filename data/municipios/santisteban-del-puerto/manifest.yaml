@@ -1,0 +1,25 @@
+slug: santisteban-del-puerto
+nombre: Santisteban del Puerto
+provincia: Jaén
+comunidad_autonoma: andalucia
+codigo_ine: '23079'
+portal:
+  base_url: https://www.santistebandelpuerto.es/
+  adapter: municipio.adapters.santisteban_del_puerto:SantistebanDelPuertoAdapter
+  config:
+    request_delay_s: 0.4
+  notes: El portal municipal enlaza el tablón de edictos oficial de la sede Gestiona.
+anuncios:
+  enabled: true
+  board_url: https://santistebandelpuerto.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público municipal de licencias.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: La página municipal de Urbanismo indica que no hay publicaciones; no se ha localizado otro inventario oficial y fiable de planeamiento.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

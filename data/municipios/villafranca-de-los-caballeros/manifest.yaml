@@ -1,0 +1,37 @@
+slug: villafranca-de-los-caballeros
+nombre: Villafranca de los Caballeros
+provincia: Toledo
+comunidad_autonoma: castilla-la-mancha
+codigo_ine: '45187'
+portal:
+  base_url: https://www.villafrancadeloscaballeros.es
+  adapter: municipio.adapters.villafranca_de_los_caballeros:VillafrancaDeLosCaballerosAdapter
+  config:
+    board_url: https://villafrancadeloscaballeros.sedelectronica.es/board/
+    municipal_board_url: https://www.villafrancadeloscaballeros.es/ayuntamiento/tabl%C3%B3n-de-anuncios
+    source_evidence_dir: /home/pablo/.local/state/homes-luna-municipios/jobs/villafranca-de-los-caballeros/1/workspace/evidence/source_pages
+    user_agent: homes-municipio-villafranca/1.0
+  notes: >-
+    Lectura de la sede electrónica Gestiona mediante el lector compartido y del
+    archivo paginado del tablón municipal. El archivo municipal aporta anuncios
+    publicados en la web; la sede aporta los avisos vigentes que muestra el
+    tablón oficial.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://villafrancadeloscaballeros.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público de licencias concedidas.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No se ha verificado un registro municipal fiable de proyectos urbanísticos
+    activos. La documentación de planeamiento vigente de la Junta y la
+    publicación de anuncios urbanísticos no constituyen un inventario de
+    proyectos en curso. El BOP provincial no se usa como feed general.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

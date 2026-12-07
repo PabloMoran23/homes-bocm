@@ -1,0 +1,27 @@
+slug: la-puebla-de-almoradiel
+nombre: La Puebla de Almoradiel
+codigo_ine: '45135'
+provincia: Toledo
+comunidad_autonoma: castilla-la-mancha
+portal:
+  base_url: https://lapuebladealmoradiel.es/
+  adapter: municipio.adapters.la_puebla_de_almoradiel:LaPueblaDeAlmoradielAdapter
+  config:
+    board_url: https://lapuebladealmoradiel.sedelectronica.es/board/
+  notes: >-
+    Anuncios: tablón oficial Gestiona más archivos municipales oficiales de Bandos
+    y Documentos Municipales. No se verificó un inventario independiente de planeamiento.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://lapuebladealmoradiel.sedelectronica.es/board/
+licencias:
+  enabled: false
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se encontró un feed municipal fiable de proyectos o planeamiento; la captura de avisos de urbanismo continúa en anuncios.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

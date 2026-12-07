@@ -1,0 +1,31 @@
+slug: villatorres
+nombre: Villatorres
+provincia: Jaén
+comunidad_autonoma: andalucia
+codigo_ine: '23903'
+portal:
+  base_url: https://villatorres.sedelectronica.es
+  adapter: municipio.adapters.villatorres:VillatorresAyuntamientoAdapter
+  config:
+    board_url: https://villatorres.sedelectronica.es/board/
+    request_delay_s: 0.4
+  notes: >-
+    Tablón municipal oficial Gestiona. Se captura mediante el lector compartido;
+    el antiguo tablón MOAD se conserva como enlace histórico de consulta, pero no
+    constituye un archivo indexado verificable en esta captura.
+anuncios:
+  enabled: true
+  board_url: https://villatorres.sedelectronica.es/board/
+licencias:
+  enabled: false
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No se ha verificado un inventario municipal independiente y mantenido de
+    proyectos urbanísticos. Los anuncios de exposición urbanística aparecen en
+    el tablón general y sí se capturan allí.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

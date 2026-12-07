@@ -1,0 +1,34 @@
+slug: creixell
+nombre: Creixell
+provincia: Tarragona
+comunidad_autonoma: catalunya
+codigo_ine: '43050'
+portal:
+  base_url: https://www.creixell.cat
+  adapter: municipio.adapters.creixell:CreixellAyuntamientoAdapter
+  config:
+    user_agent: homes-municipio-creixell/1.0
+    request_delay_s: 0.4
+  notes: >-
+    Planeamiento municipal contrastado con el avance del POUM publicado por el
+    Ayuntamiento. Captura anuncios en el tablón Gestiona y el archivo municipal.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://creixell.eadministracio.cat/board/
+  notes: >-
+    El lector propio combina el lector Gestiona compartido con el archivo oficial
+    Anuncis i Publicacions del Ayuntamiento.
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público de licencias concedidas.
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Avanç del POUM y documentos oficiales en las páginas municipales de Urbanisme;
+    no se exporta geometría de proyectos.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

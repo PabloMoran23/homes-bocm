@@ -1,0 +1,24 @@
+slug: vegadeo
+nombre: Vegadeo
+provincia: Asturias
+comunidad_autonoma: asturias
+codigo_ine: '33074'
+portal:
+  base_url: https://vegadeo.sedelectronica.e-ayuntamiento.es/
+  adapter: municipio.adapters.vegadeo:VegadeoAyuntamientoAdapter
+  config: {}
+  notes: Captura de avisos del área municipal del tablón electrónico Sedipualb@.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://vegadeo.sedelectronica.e-ayuntamiento.es/tablondeanuncios/
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se identificó un feed municipal fiable de publicaciones de planeamiento; la página de planeamiento enlaza normativa de referencia, no un registro de expedientes en publicación.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

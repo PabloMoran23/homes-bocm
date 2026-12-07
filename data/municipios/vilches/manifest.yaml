@@ -1,0 +1,31 @@
+slug: vilches
+nombre: Vilches
+codigo_ine: '23094'
+provincia: Jaén
+comunidad_autonoma: andalucia
+portal:
+  base_url: https://vilches.sedelectronica.es
+  adapter: municipio.adapters.vilches:VilchesAyuntamientoAdapter
+  config:
+    board_url: https://vilches.sedelectronica.es/board/
+    user_agent: homes-municipio-vilches/1.0
+  notes: >-
+    Tablón oficial en sede electrónica Gestiona. No se ha verificado un inventario
+    municipal fiable de proyectos de planeamiento.
+anuncios:
+  enabled: true
+  board_url: https://vilches.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público fiable de licencias concedidas.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    Sin feed municipal fiable de proyectos o planeamiento verificable para la
+    captura; el registro autonómico ofrece documentos de planeamiento histórico,
+    no un feed de publicaciones municipales actuales.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

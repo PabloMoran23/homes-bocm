@@ -1,0 +1,29 @@
+slug: escalona
+nombre: Escalona
+provincia: Toledo
+comunidad_autonoma: castilla-la-mancha
+codigo_ine: '45061'
+portal:
+  base_url: https://sede.escalona.es
+  adapter: municipio.adapters.escalona:EscalonaAyuntamientoAdapter
+  config: {}
+  notes: >-
+    El lector municipal recorre el tablón oficial de la sede, incluidos los
+    detalles de cada anuncio y sus adjuntos públicos.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://sede.escalona.es/eAdmin/Tablon.do?action=verAnuncios
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público de licencias concedidas.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    El portal municipal de transparencia muestra secciones de planeamiento,
+    pero las páginas inspeccionadas no exponen documentos ni registros concretos.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

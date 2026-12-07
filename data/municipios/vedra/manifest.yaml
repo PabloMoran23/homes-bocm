@@ -1,0 +1,31 @@
+slug: vedra
+nombre: Vedra
+provincia: A Coruña
+comunidad_autonoma: galicia
+codigo_ine: '15089'
+portal:
+  base_url: https://www.concellodevedra.es
+  adapter: municipio.adapters.vedra:VedraAyuntamientoAdapter
+  config:
+    user_agent: homes-municipio-vedra/1.0
+  notes: >-
+    Taboleiro oficial da sede electrónica (plataforma SXC da Deputación da Coruña),
+    incluída a procura pública por datas do arquivo. O PXOM municipal de 2007 ten
+    documentos publicados; non se extrae xeometría.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://sede.vedra.es/sxc/gl/informacion/tablon/index.html
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Rexistro do PXOM municipal publicado en seis volumes PDF; sen xeometría de
+    ámbito. Modificacións en tramitación tamén aparecen no buscador oficial da Xunta.
+licencias:
+  enabled: false
+  notes: Non se verificou un rexistro público fiable de licenzas concedidas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

@@ -1,0 +1,29 @@
+slug: tabernas
+nombre: Tabernas
+provincia: Almería
+comunidad_autonoma: andalucia
+codigo_ine: '04088'
+portal:
+  base_url: https://tabernas.sedelectronica.es
+  adapter: municipio.adapters.tabernas:TabernasAyuntamientoAdapter
+  config:
+    board_url: https://tabernas.sedelectronica.es/board/
+  notes: >-
+    La sede actual usa Gestiona. Se captura el tablón vigente completo con el lector
+    compartido; el archivo histórico del portal municipal heredado está documentado
+    pero su página devuelve un desafío anti automatización en la consulta pública.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://tabernas.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se verificó un registro público fiable de licencias concedidas.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se verificó un feed municipal fiable y consultable de planeamiento; la página de planeamiento y régimen de suelo debe investigarse por separado.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

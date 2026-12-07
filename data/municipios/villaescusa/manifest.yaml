@@ -1,0 +1,33 @@
+slug: villaescusa
+nombre: Villaescusa
+provincia: Cantabria
+comunidad_autonoma: cantabria
+codigo_ine: '39099'
+portal:
+  base_url: https://villaescusa.es
+  adapter: municipio.adapters.villaescusa:VillaescusaAyuntamientoAdapter
+  config:
+    ine_code: '39099'
+    user_agent: homes-municipio-villaescusa/1.0
+  notes: >-
+    El tablón oficial de la sede Gestiona se lee con el lector compartido.
+    No se ha verificado un registro municipal independiente de proyectos
+    urbanísticos con expedientes completos y actualización fiable.
+anuncios:
+  enabled: true
+  board_url: https://aytovillaescusa.sedelectronica.es/board/
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No hay un feed municipal fiable de proyectos urbanísticos. AUCAN y SIUCAN
+    son útiles para consultar el planeamiento vigente, y la sede captura sus
+    anuncios de exposición pública, pero no se verificó un registro de proyectos
+    con cobertura y actualización suficiente para la salida normal de proyectos.
+licencias:
+  enabled: false
+  notes: No se verificó un registro público y fiable de licencias concedidas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

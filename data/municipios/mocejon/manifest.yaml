@@ -1,0 +1,32 @@
+slug: mocejon
+nombre: Mocejón
+provincia: Toledo
+comunidad_autonoma: castilla-la-mancha
+codigo_ine: '45102'
+portal:
+  base_url: https://mocejon.sedelectronica.es
+  adapter: municipio.adapters.mocejon:MocejonAyuntamientoAdapter
+  config:
+    board_url: https://mocejon.sedelectronica.es/board/
+    request_delay_s: 0.4
+  notes: >-
+    El tablón oficial usa Gestiona; la lectura completa se realiza con el lector
+    compartido. No se verificó un inventario municipal fiable de proyectos de
+    planeamiento para captura como proyectos.
+anuncios:
+  enabled: true
+  board_url: https://mocejon.sedelectronica.es/board/
+licencias:
+  enabled: false
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    La sede y el apartado municipal de Urbanismo no exponen un inventario público
+    consultable de expedientes de planeamiento. La ficha de planeamiento del
+    MIVAU identifica Normas Subsidiarias de 1993, pero no es un feed municipal
+    de proyectos o publicaciones actuales.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

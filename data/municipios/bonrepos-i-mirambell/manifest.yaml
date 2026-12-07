@@ -1,0 +1,24 @@
+slug: bonrepos-i-mirambell
+nombre: Bonrepòs i Mirambell
+provincia: Valencia
+comunidad_autonoma: comunidad-valenciana
+codigo_ine: '46074'
+portal:
+  base_url: https://bonreposimirambell.sedelectronica.es
+  adapter: municipio.adapters.bonrepos_i_mirambell:BonreposIMirambellAdapter
+  config: {}
+  notes: Tablón oficial Gestiona leído por el lector compartido.
+anuncios:
+  enabled: true
+  board_url: https://bonreposimirambell.sedelectronica.es/board/
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se ha verificado un inventario municipal fiable de expedientes/proyectos urbanísticos; los datos cartográficos autonómicos consultados representan clasificación/zonificación del planeamiento, no un registro municipal de proyectos.
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público fiable de licencias concedidas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

@@ -1,0 +1,28 @@
+slug: alosno
+nombre: Alosno
+provincia: Huelva
+comunidad_autonoma: andalucia
+codigo_ine: '21006'
+portal:
+  base_url: https://alosno.sedelectronica.es
+  adapter: municipio.adapters.alosno:AlosnoAyuntamientoAdapter
+  config:
+    board_url: https://alosno.sedelectronica.es/board/
+    request_delay_s: 0.4
+  notes: >-
+    El tablón oficial usa Gestiona y se lee mediante el lector compartido.
+    La página municipal publica el inventario documental del PGOU vigente.
+anuncios:
+  enabled: true
+  board_url: https://alosno.sedelectronica.es/board/
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: Inventario oficial de documentos del PGOU municipal; no se infieren geometrías.
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público de licencias concedidas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

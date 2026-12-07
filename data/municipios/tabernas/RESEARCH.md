@@ -1,0 +1,23 @@
+# Tabernas municipal portal research
+
+## Notice sources and capture
+
+The official site identifies its current online notice board at the [Tabernas Gestiona sede](https://tabernas.sedelectronica.es/board/). The home page also exposes the “Tablón de anuncios” menu and the current list. The board is not topic-filtered. The shared Gestiona reader followed all three “Mostrar más” requests: 32 notices across four listing pages.
+
+The Ayuntamiento’s [official website and Diputación-managed portal](https://www.tabernas.es/Servicios/cmsdipro/index.nsf/index.xsp?p=SedeTabernas) advertises latest notices, notices by topic and a public historical board. The Diputación’s [documented municipal notice database](https://www.dipalme.org/Servicios/cmsdipro/index.nsf/informacion.xsp?documentId=5B4D5ACCE8847FA4C1256CEC002F04FB&p=dipalme) says its entity view includes all active notices and describes a corresponding archived-entity view. The municipal active feed used here is the expanded, unfiltered entity view: [Tabernas active notices](https://www.dipalme.org/Servicios/Tablon/Tablon.nsf/VporEntidadCategoria?OpenView&Count=5000&ExpandView&RestrictToCategory=Ayuntamiento+de+Tabernas). Categories are expanded so announcements under every topic are included. Two listing URLs were visited; the second returned no additional document rows and repeated its next-page cursor. The capture marks this repeated cursor as a pagination gap.
+
+The union capture contains 85 records: 32 Gestiona notices and 53 notices from the Diputación-hosted Tabernas active entity view. IDs are stable and distinct across the two sources. No exact title and publication-date duplicates were found between the sources in this capture. All 85 records have a documented publication date, converted to ISO format. The overall date range is 2007-11-12 through 2026-11-20. The Gestiona records span 2025-05-29 through 2026-11-20 and provide source document URLs, title, expediente, procedure, original category, description and publication date. The legacy notices span 2007-11-12 through 2024-03-01 and provide title, document URL, publication date, procedure/category path and 150 attachment links across the 53 notices. The legacy view did not expose expediente or a separate description field. Both sources include non-urbanism matters, including employment notices; all newly captured rows remain pending classification.
+
+The public historical archive is offered by the official site, but its dedicated URL is rejected by the host. Requests to both the Diputación host ([archive view](https://www.dipalme.org/Servicios/Tablon/tablonarchivado.nsf/VporEntidadCategoria?OpenView&Count=5000&ExpandView&RestrictToCategory=Ayuntamiento+de+Tabernas)) and the municipal host ([municipal archive view](https://www.tabernas.es/Servicios/Tablon/tablonarchivado.nsf/VporEntidadCategoria?OpenView&Count=5000&ExpandView&RestrictToCategory=Ayuntamiento+de+Tabernas)) returned HTTP 200 with a “Request Rejected” page and support ID, rather than notice data. The active current feed remains readable. This archive denial and the active-view repeated cursor make the capture partial (`truncated: true`); the 85 retrieved notices are retained.
+
+### Live capture evidence
+
+Ran `municipio.anuncios_runner.update` with the loaded manifest’s `_output_dir` set to this directory. The capture wrote [anuncios.jsonl](../../../evidence/anuncios.jsonl) and [anuncios_state.json](../../../evidence/anuncios_state.json). State reports 85 rows, four pagination requests in total (three Gestiona and one legacy transition), and `complete: false`. The listing-page visits were four Gestiona pages and two legacy entity-view pages, plus 53 legacy document detail pages. The two archive-host requests were rejected as described above. No dates were inferred for any record.
+
+## Planning and other feeds
+
+No reliable, queryable municipal planning feed was verified in this research. The site’s “planeamiento y régimen de uso del suelo” information is a general duty/reference, not a verifiable planning inventory. The manifest therefore sets `proyectos.enabled: false`. Licences, schedules and geocoding are also disabled as requested. The provincial BOP and separate procurement platform are outside this municipal capture; the dedicated Tabernas board’s own contracting notices remain included.
+
+## Validation
+
+`/home/pablo/homes/artifacts/municipio-local-batches-20261107/venv/bin/python -m unittest municipio.test_tabernas` passes four deterministic tests, including a non-urbanism notice, multi-page Gestiona pagination, and legacy metadata/attachment parsing.

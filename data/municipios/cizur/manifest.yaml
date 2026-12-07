@@ -1,0 +1,31 @@
+slug: cizur
+nombre: Cizur
+provincia: Navarra
+comunidad_autonoma: navarra
+codigo_ine: '31076'
+portal:
+  base_url: https://cendeadecizur.sedelectronica.es
+  adapter: municipio.adapters.cizur:CizurAyuntamientoAdapter
+  config:
+    board_url: https://cendeadecizur.sedelectronica.es/board/
+    request_delay_s: 0.4
+  notes: >-
+    Tablón oficial de la Sede Electrónica de la Cendea de Cizur (Gestiona).
+    No se ha verificado un inventario municipal fiable de proyectos de
+    planeamiento; la captura de anuncios cubre el tablón público.
+anuncios:
+  enabled: true
+  board_url: https://cendeadecizur.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público fiable de licencias concedidas.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No se ha verificado un feed municipal fiable de expedientes de planeamiento.
+    Los anuncios de urbanismo que sí publica la sede quedan incluidos en anuncios.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

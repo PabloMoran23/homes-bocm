@@ -1,0 +1,22 @@
+slug: chozas-de-canales
+nombre: Chozas de Canales
+provincia: Toledo
+comunidad_autonoma: castilla-la-mancha
+codigo_ine: '45056'
+portal:
+  base_url: https://aytochozasdecanales.es
+  adapter: municipio.adapters.chozas_de_canales:ChozasDeCanalesAyuntamientoAdapter
+  config: {}
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://chozasdecanales.sedelectronica.es/board/
+proyectos:
+  enabled: true
+  source: ayuntamiento
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

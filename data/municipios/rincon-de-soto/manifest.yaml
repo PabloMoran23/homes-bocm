@@ -1,0 +1,34 @@
+slug: rincon-de-soto
+nombre: Rincón de Soto
+provincia: La Rioja
+comunidad_autonoma: la-rioja
+codigo_ine: '26125'
+portal:
+  base_url: https://rincondesoto.sedelectronica.es
+  adapter: municipio.adapters.rincon_de_soto:RinconDeSotoAyuntamientoAdapter
+  config:
+    board_url: https://rincondesoto.sedelectronica.es/board/
+    user_agent: homes-municipio-rincon-de-soto/1.0
+  notes: >-
+    Tablón oficial en Gestiona, capturado por el lector compartido.
+    El enlace municipal al Plan General Municipal apunta al SIU regional, que
+    devolvió HTTP 403 en el acceso público comprobado; no hay feed de proyectos
+    verificable para la ingesta.
+anuncios:
+  enabled: true
+  board_url: https://rincondesoto.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público de licencias concedidas.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    Sin feed municipal de proyectos verificable. La página municipal de
+    información cartográfica enlaza el Plan General Municipal en
+    http://siu.larioja.org/mapa_municipio.php?cod_ine=125, cuyo acceso anónimo
+    devuelve HTTP 403.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false
