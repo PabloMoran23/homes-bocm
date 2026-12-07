@@ -1,0 +1,33 @@
+slug: yeste
+nombre: Yeste
+provincia: Albacete
+comunidad_autonoma: castilla-la-mancha
+codigo_ine: '02086'
+portal:
+  base_url: https://www.yeste.es
+  adapter: municipio.adapters.yeste:YesteAyuntamientoAdapter
+  config: {}
+  notes: >-
+    Avisos en Sedipualba y archivo municipal de categoría Anuncio; no se ha
+    verificado un inventario municipal completo de planeamiento; sí existe un
+    registro regional fiable de PAU.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://yeste.sedipualba.es/tablondeanuncios/
+  notes: >-
+    Tablón electrónico Sedipualba (listado vigente y publicaciones expiradas)
+    más todas las páginas accesibles del archivo municipal Anuncio.
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Cobertura fiable del registro oficial regional de Programas de Actuación
+    Urbanizadora (PAU), pero no constituye un inventario completo de todo el
+    planeamiento municipal vigente ni aporta geometría parcelaria.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

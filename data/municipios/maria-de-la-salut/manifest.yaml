@@ -1,0 +1,31 @@
+slug: maria-de-la-salut
+nombre: Maria de la Salut
+provincia: Illes Balears
+comunidad_autonoma: illes-balears
+codigo_ine: '07035'
+portal:
+  base_url: https://www.ajmariadelasalut.net/
+  adapter: municipio.adapters.maria_de_la_salut:MariaDeLaSalutAyuntamientoAdapter
+  config: {}
+  notes: >-
+    The municipal site's verified current planning materials are informational
+    documents, not a maintained feed of planning proceedings. No project feed
+    is configured.
+anuncios:
+  enabled: true
+  board_url: https://mariadelasalut.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público de licencias concedidas.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No reliable maintained planning feed was verified. The municipal website
+    provides static initial planning documentation, and the Consell de Mallorca
+    reported delivery of a draft for initial approval; these do not constitute
+    a dependable project register.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

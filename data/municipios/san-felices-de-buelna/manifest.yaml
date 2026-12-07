@@ -1,0 +1,30 @@
+slug: san-felices-de-buelna
+nombre: San Felices de Buelna
+provincia: Cantabria
+comunidad_autonoma: cantabria
+codigo_ine: '39069'
+portal:
+  base_url: https://sanfelicesdebuelna.es/
+  adapter: municipio.adapters.san_felices_de_buelna:SanFelicesDeBuelnaAyuntamientoAdapter
+  config: {}
+  notes: >-
+    Tablón municipal oficial en la sede electrónica Gestiona. No se verificó un inventario
+    municipal independiente de planeamiento; la captura general de anuncios incluye los
+    avisos de urbanismo que publique la sede.
+anuncios:
+  enabled: true
+  board_url: https://sanfelicesdebuelna.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se verificó un registro público completo de licencias concedidas.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No se encontró un inventario oficial municipal fiable y separado de proyectos o
+    planeamiento. Los anuncios y exposiciones urbanísticas se capturan desde el tablón
+    Gestiona; esto no constituye un feed de proyectos.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

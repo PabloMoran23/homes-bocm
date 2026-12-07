@@ -1,0 +1,31 @@
+slug: galar
+nombre: Galar
+provincia: Navarra
+comunidad_autonoma: navarra
+codigo_ine: '31109'
+portal:
+  base_url: https://sedeelectronica.cendeadegalar.es
+  adapter: municipio.adapters.galar:GalarAyuntamientoAdapter
+  config: {}
+  notes: >-
+    Tablón municipal oficial en Sedipualb@ con listado vigente, RSS y archivo público.
+    El archivo de planeamiento del Gobierno de Navarra (SIUN) ofrece el instrumento
+    vigente, pero no se verificó un feed fiable de proyectos urbanísticos publicados.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://sedeelectronica.cendeadegalar.es/tablondeanuncios/default.aspx
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No se verificó un feed fiable de nuevos proyectos urbanísticos. La web municipal
+    enlaza el plan vigente en SIUN, que es un inventario/documentación de planeamiento,
+    no un feed de expedientes; los anuncios urbanísticos se capturan desde el tablón.
+licencias:
+  enabled: false
+  notes: No se encontró un registro público fiable de licencias concedidas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

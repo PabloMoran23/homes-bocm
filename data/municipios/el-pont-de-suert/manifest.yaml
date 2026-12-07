@@ -1,0 +1,31 @@
+slug: el-pont-de-suert
+nombre: El Pont de Suert
+provincia: Lleida
+comunidad_autonoma: catalunya
+codigo_ine: '25173'
+portal:
+  base_url: https://www.elpontdesuert.cat
+  adapter: municipio.adapters.el_pont_de_suert:ElPontDeSuertAyuntamientoAdapter
+  config:
+    ine_code: '25173'
+  notes: >-
+    El planejament municipal referencia les Normes subsidiàries al RPUC de la
+    Generalitat; la captura conserva el dossier sense inventar dates ni geometria.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://tauler.seu-e.cat/inici?idEns=2517340003
+  notes: >-
+    e-TAULER oficial i tauler separat de la seu Gestiona; els històrics e-TAULER
+    estan temporalment incomplets perquè l'API pública GET no aplica el filtre HISTORIC.
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: Captura de les Normes subsidiàries referenciades pel web municipal i el RPUC.
+licencias:
+  enabled: false
+  notes: No s'ha verificat un registre públic de llicències atorgades.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

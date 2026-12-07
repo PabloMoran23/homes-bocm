@@ -1,0 +1,25 @@
+slug: amoeiro
+nombre: Amoeiro
+provincia: Ourense
+comunidad_autonoma: galicia
+codigo_ine: '32002'
+portal:
+  base_url: https://amoeiro.sedelectronica.es
+  adapter: municipio.adapters.amoeiro:AmoeiroAyuntamientoAdapter
+  config:
+    board_url: https://amoeiro.sedelectronica.es/board/
+    user_agent: homes-municipio-amoeiro/1.0
+  notes: Tablón oficial en sede electrónica Gestiona; planeamiento consultado en SIOTUGA.
+anuncios:
+  enabled: true
+  board_url: https://amoeiro.sedelectronica.es/board/
+licencias:
+  enabled: false
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: Inventario oficial de planeamiento vigente en SIOTUGA; cobertura de instrumentos publicados, sin geometría de proyectos individuales.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

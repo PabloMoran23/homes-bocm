@@ -1,0 +1,28 @@
+slug: el-pla-de-santa-maria
+nombre: El Pla de Santa Maria
+provincia: Tarragona
+comunidad_autonoma: catalunya
+codigo_ine: '43108'
+portal:
+  base_url: https://seu-e.cat/ca/web/pladesantamaria
+  adapter: municipio.adapters.el_pla_de_santa_maria:ElPlaDeSantaMariaAdapter
+  config:
+    user_agent: homes-municipio-el-pla-de-santa-maria/1.0
+  notes: >-
+    Avisos públicos del e-TAULER de AOC, incluidos vigentes e históricos. No se
+    verificó un feed municipal fiable de proyectos urbanísticos.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://tauler.seu-e.cat/inici?idEns=4310800000
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se verificó un feed municipal fiable y estructurado de proyectos urbanísticos.
+licencias:
+  enabled: false
+  notes: No se verificó un registro público de licencias municipales concedidas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

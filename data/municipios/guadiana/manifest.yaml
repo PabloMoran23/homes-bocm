@@ -1,0 +1,28 @@
+slug: guadiana
+nombre: Guadiana
+provincia: Badajoz
+comunidad_autonoma: extremadura
+codigo_ine: '06903'
+portal:
+  base_url: https://www.ayuntamientoguadiana.es
+  adapter: municipio.adapters.guadiana:GuadianaAyuntamientoAdapter
+  config:
+    user_agent: homes-municipio-guadiana/1.0
+  notes: >-
+    Plan General Municipal documentado en la página oficial del ayuntamiento;
+    sin geometría verificada.
+anuncios:
+  enabled: true
+  board_url: https://guadiana.sedelectronica.es/board/
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Una ficha del Plan General Municipal en aprobación inicial, con documentos
+    enlazados por el ayuntamiento; no es un inventario de actuaciones con geometría.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

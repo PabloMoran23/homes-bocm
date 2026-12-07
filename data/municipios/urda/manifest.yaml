@@ -1,0 +1,24 @@
+slug: urda
+nombre: Urda
+codigo_ine: '45177'
+provincia: Toledo
+comunidad_autonoma: castilla-la-mancha
+portal:
+  base_url: https://urda.sedelectronica.es
+  adapter: municipio.adapters.urda:UrdaAyuntamientoAdapter
+  config:
+    board_url: https://urda.sedelectronica.es/board/
+  notes: El tablón oficial de la sede Gestiona es la fuente de anuncios municipales.
+anuncios:
+  enabled: true
+  board_url: https://urda.sedelectronica.es/board/
+licencias:
+  enabled: false
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se verificó un inventario municipal fiable de proyectos de planeamiento; la cobertura de anuncios urbanísticos está en el tablón general.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

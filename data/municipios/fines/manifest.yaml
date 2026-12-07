@@ -1,0 +1,31 @@
+slug: fines
+nombre: Fines
+provincia: Almería
+comunidad_autonoma: andalucia
+codigo_ine: '04044'
+portal:
+  base_url: https://www.fines.es
+  adapter: municipio.adapters.fines:FinesAyuntamientoAdapter
+  config: {}
+  notes: One limited official Junta planning-register record is verified.
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    One official Junta de Andalucía environmental-evaluation record is available
+    for the Fines partial urban plan. This is a narrow planning-register capture,
+    not a complete inventory of municipal planning projects.
+licencias:
+  enabled: false
+  notes: No verified public register of granted licences was found.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://fines.sedelectronica.es/board/
+  notes: >-
+    Reads the complete Gestiona board with the shared reader and unions the
+    official Fines CMSDIP board hosted by Diputación de Almería.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

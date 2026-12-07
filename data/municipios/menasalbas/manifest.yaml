@@ -1,0 +1,30 @@
+slug: menasalbas
+nombre: Menasalbas
+provincia: Toledo
+comunidad_autonoma: castilla-la-mancha
+codigo_ine: '45098'
+
+portal:
+  base_url: https://menasalbas.sedelectronica.es
+  adapter: municipio.adapters.menasalbas:MenasalbasAyuntamientoAdapter
+  config: {}
+  notes: >-
+    El tablón oficial usa Gestiona; anuncios se capturan con el lector compartido.
+    No se ha verificado un inventario municipal de planeamiento.
+
+anuncios:
+  enabled: true
+  board_url: https://menasalbas.sedelectronica.es/board/
+  lector: adapter
+
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se encontró un feed municipal fiable de proyectos o planeamiento.
+
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

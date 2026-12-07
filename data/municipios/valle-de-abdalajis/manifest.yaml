@@ -1,0 +1,29 @@
+slug: valle-de-abdalajis
+nombre: Valle de Abdalajís
+provincia: Málaga
+comunidad_autonoma: andalucia
+codigo_ine: '29093'
+
+portal:
+  base_url: https://valledeabdalajis.sedelectronica.es
+  adapter: municipio.adapters.valle_de_abdalajis:ValleDeAbdalajisAdapter
+  config:
+    board_url: https://valledeabdalajis.sedelectronica.es/board/
+    planning_url: https://idemap.es/pbom/php/municipio/municipio.php?cod_mun=29093
+  notes: El tablón público es Gestiona. El portal PBOM dedicado de IDEMAP es una fuente separada de planeamiento.
+
+anuncios:
+  enabled: true
+  board_url: https://valledeabdalajis.sedelectronica.es/board/
+
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: Registro del PBOM publicado en el portal IDEMAP de la Diputación de Málaga.
+
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

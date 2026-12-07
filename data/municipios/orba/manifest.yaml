@@ -1,0 +1,33 @@
+slug: orba
+nombre: Orba
+provincia: Alicante
+comunidad_autonoma: comunitat-valenciana
+codigo_ine: '03097'
+portal:
+  base_url: https://orba.es
+  adapter: municipio.adapters.orba:OrbaAyuntamientoAdapter
+  config: {}
+  notes: >-
+    Tablón oficial servido por la sede Gestiona en
+    https://orba.sedelectronica.es/board/; usa el lector compartido.
+    La sede anuncia un archivo de planeamiento en el portal de transparencia,
+    pero no se verificó un inventario público de expedientes de planeamiento
+    con documentos y metadatos de proyecto legibles como feed.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No se ha verificado un feed fiable de proyectos urbanísticos. La sede enlaza
+    un índice de transparencia de planeamiento con 125 documentos, pero su
+    navegación depende de una llamada Wicket que no entregó contenido legible
+    en la consulta pública; no se presenta como inventario de proyectos.
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público de licencias concedidas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false
+anuncios:
+  enabled: true
+  board_url: https://orba.sedelectronica.es/board/

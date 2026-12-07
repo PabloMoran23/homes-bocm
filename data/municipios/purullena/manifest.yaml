@@ -1,0 +1,30 @@
+slug: purullena
+nombre: Purullena
+provincia: Granada
+comunidad_autonoma: andalucia
+codigo_ine: '18167'
+portal:
+  base_url: https://purullena.sedelectronica.es
+  adapter: municipio.adapters.purullena:PurullenaAyuntamientoAdapter
+  config: {}
+  notes: >-
+    Tablón oficial servido por Gestiona; se captura con el lector compartido.
+    No se ha verificado una fuente pública fiable de expedientes de planeamiento
+    o proyectos urbanísticos actuales.
+anuncios:
+  enabled: true
+  board_url: https://purullena.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público de licencias concedidas.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    La página municipal de Plan de ordenación urbana solo ofrece información
+    genérica y un BOP de 2021 sobre la creación del Registro Municipal de
+    Instrumentos Urbanísticos, no un inventario fiable de proyectos vigentes.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

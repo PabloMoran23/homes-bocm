@@ -1,0 +1,32 @@
+slug: xeresa
+nombre: Xeresa
+provincia: Valencia
+comunidad_autonoma: comunidad-valenciana
+codigo_ine: '46146'
+portal:
+  base_url: https://ajuntamentxeresa.org
+  adapter: municipio.adapters.xeresa:XeresaAyuntamientoAdapter
+  config:
+    user_agent: homes-municipio-xeresa/1.0
+  notes: >-
+    Tablón oficial en la sede electrónica Gestiona. No se ha verificado un inventario
+    municipal de expedientes de planeamiento; la página de Urbanisme enlaza solo
+    trámites de solicitud.
+anuncios:
+  enabled: true
+  board_url: https://xeresa.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público de licencias concedidas.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No se ha localizado un feed municipal fiable de proyectos urbanísticos. La web
+    municipal Urbanisme publica información del departamento y enlaces a trámites,
+    pero no un inventario de planes o expedientes. El PGOU y sus publicaciones
+    puntuales en DOGV/BOP no constituyen por sí solos un feed municipal consultable.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

@@ -1,0 +1,27 @@
+slug: rafelguaraf
+nombre: Rafelguaraf
+provincia: Valencia
+comunidad_autonoma: comunitat-valenciana
+codigo_ine: '46209'
+portal:
+  base_url: https://rafelguaraf.sedelectronica.es
+  adapter: municipio.adapters.rafelguaraf:RafelguarafAdapter
+  config:
+    board_url: https://rafelguaraf.sedelectronica.es/board/
+  notes: >-
+    Tablón oficial Gestiona. No se verificó un inventario municipal fiable de
+    planeamiento o proyectos urbanísticos.
+anuncios:
+  enabled: true
+  board_url: https://rafelguaraf.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se verificó un registro público fiable de licencias.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se encontró un feed municipal oficial verificable de planeamiento; la cobertura de proyectos queda desactivada.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

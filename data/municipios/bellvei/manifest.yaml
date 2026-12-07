@@ -1,0 +1,28 @@
+slug: bellvei
+nombre: Bellvei
+codigo_ine: '43024'
+provincia: Tarragona
+comunidad_autonoma: catalunya
+portal:
+  base_url: https://bellvei.eadministracio.cat
+  adapter: municipio.adapters.bellvei:BellveiAyuntamientoAdapter
+  config: {}
+  notes: >-
+    Seu electrònica municipal sobre Gestiona. El tauler oficial i el mirall de
+    l'espai municipal d'exposició pública són accessibles en línia.
+anuncios:
+  enabled: true
+  board_url: https://bellvei.eadministracio.cat/board/
+licencias:
+  enabled: false
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Inventari de planejament del Registre de Planejament Urbanístic de Catalunya
+    (RPUC), registre oficial de la Generalitat que permet consultar el
+    planejament dels municipis catalans.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

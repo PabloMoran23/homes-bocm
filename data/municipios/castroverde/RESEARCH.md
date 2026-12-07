@@ -1,0 +1,21 @@
+# Investigación de fuentes: Castroverde (27011)
+
+## Anuncios oficiales
+
+- **Taboleiro de anuncios de la sede electrónica (Gestiona):** <https://concellocastroverde.sedelectronica.es/board/>. Fuente principal y oficial. La web municipal enlaza a la misma sede desde <https://concellodecastroverde.gal/sede-electronica/>.
+- **Captura verificada:** 2026-12-06. `municipio.anuncios_runner.update` escribió en `evidence/` y devolvió `status=ok`, 15 anuncios, 1 clic de «Máis publicacións», `truncated=false` y `complete=true`. Se visitaron la página inicial y la respuesta AJAX de paginación (`board_page_01.html`, `board_page_02.html`). La captura JSONL está en `evidence/anuncios.jsonl` y el estado en `evidence/anuncios_state.json`.
+- **Cobertura del listado visible:** 15 filas. El tablero conserva categoría, procedimiento, expediente, descripción y URL de previsualización para las 15; ofrece fecha de publicación para las 15 y no ofrece fecha de fin en las filas. Categorías originales: Anuncios (11), Bandos (3), Emprego Público (1). Fechas de publicación observadas: 2025-06-04 a 2026-12-01. No se aplican filtros temáticos ni temporales. Las URL de previsualización usan el identificador público de cada documento, conservado por el lector compartido.
+- La primera y segunda página son las únicas páginas que el botón de paginación expuso en esta captura. La sede presenta los anuncios en exposición; no se encontró un archivo histórico o filtro de anuncios retirados en el tablero. Por ello, la completitud describe el listado público que expuso el tablero, no un histórico de anuncios ya retirados.
+- El portal también enlaza el **Perfil do contratante** a <https://www.contratosdegalicia.gal/consultaOrganismo.jsp?N=101>. Es una plataforma de contratación separada, no un tablero municipal ni un archivo oficial municipal dedicado, por lo que queda fuera de esta captura. El BOP general de Lugo también queda fuera; los anuncios que el Concello publica en su tablero, incluidos los que hacen referencia al BOP, sí quedan capturados desde el tablero.
+
+## Planeamiento municipal
+
+- La página oficial de Urbanismo <https://concellodecastroverde.gal/servicios-municipais/urbanismo/> enlaza «Planeamento urbanístico» con el inventario oficial de la Xunta. El host enlazado antiguamente, <http://www.planeamentourbanistico.xunta.es/siotuga/inventario.php>, redirige al feed público <http://siotuga.xunta.gal/siotuga/inventario.php>. La consulta pública por INE `27011` respondió sin autenticación; el adaptador consulta las clases 14 (general), 13 (desarrollo), 16 (histórico) y 18 (delimitación de núcleos rurales), sin filtrar los resultados.
+- **Captura verificada:** 5 registros: un Plan Xeral, dos instrumentos de desarrollo y dos registros históricos; la clase 18 no devolvió registros. Captura JSONL: `evidence/proyectos.jsonl`; página inicial y respuestas originales: `evidence/siotuga_inventory_page.html` y `evidence/siotuga_class_13.json`, `siotuga_class_14.json`, `siotuga_class_16.json`, `siotuga_class_18.json`.
+- Fechas explícitas en SIOTUGA (aprobación / BOP / DOG): Plan Xeral, 2008-03-14 / 2008-04-29 / 2008-04-07; SURD-2, 2009-01-16 / no indicada / 2009-02-19; Plan Especial de Protección do Barrio da Fortaleza, 2012-01-26 / 2012-02-25 / 2012-02-23; normas subsidiarias históricas, 1984-07-10 / no indicada / no indicada; modificación histórica de las NSP para la rúa Alcalde Xetas y el pabellón deportivo, 2001-05-16 / 2001-06-13 / 2001-06-14. Las fechas ausentes se conservan como nulas.
+- La ficha de inventario no expone geometría ni enlaces directos a documentos en la respuesta consultada. El `url` apunta al inventario oficial y cada registro conserva su ID SIOTUGA estable. Los registros no se marcan listos para publicación porque la fuente no aporta geometría.
+- La página municipal de Urbanismo no publica una lista propia de licencias concedidas. Por eso `licencias.enabled=false`; la sede de anuncios sigue incluyendo los avisos urbanísticos que publica el Concello. No se generan fechas ni coordenadas inferidas.
+
+## Validación
+
+`/home/pablo/homes/artifacts/municipio-local-batches-20261107/venv/bin/python -m unittest municipio.test_castroverde` pasó 4 pruebas, incluida una notificación no urbanística y una paginación de dos páginas. La lectura en vivo usó `manifest._output_dir = evidence/`.

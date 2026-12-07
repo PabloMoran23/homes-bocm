@@ -1,0 +1,30 @@
+slug: covelo
+nombre: Covelo
+provincia: Pontevedra
+comunidad_autonoma: galicia
+codigo_ine: '36013'
+portal:
+  base_url: https://covelo.sedelectronica.es
+  adapter: municipio.adapters.covelo:CoveloAyuntamientoAdapter
+  config:
+    ine_code: '36013'
+    user_agent: homes-municipio-covelo/1.0
+  notes: >-
+    Sede electrónica oficial Gestiona. El tablón se captura con el lector compartido.
+anuncios:
+  enabled: true
+  board_url: https://covelo.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público y completo de licencias concedidas.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    La sede enlaza un apartado de transparencia de planeamiento que presenta 63 elementos,
+    pero no es un inventario estructurado y verificable de expedientes/proyectos vigentes.
+    No se genera un feed de proyectos a partir de documentos sin clasificación comprobada.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

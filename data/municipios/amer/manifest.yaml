@@ -1,0 +1,29 @@
+slug: amer
+nombre: Amer
+provincia: Girona
+comunidad_autonoma: catalunya
+codigo_ine: '17007'
+portal:
+  base_url: https://amer.cat
+  adapter: municipio.adapters.amer:AmerAyuntamientoAdapter
+  config:
+    ine_code: '17007'
+    evidence_dir: /home/pablo/.local/state/homes-luna-municipios/jobs/amer/1/workspace/evidence
+    user_agent: homes-municipio-amer/1.0
+  notes: El portal municipal enlaza el eTauler oficial AOC, entidad 1700780001.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://tauler.seu-e.cat/inici?idEns=1700780001
+  notes: Incluye lista activa y archivo público ofrecido por eTauler; lectura API oficial sin filtros.
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: Lista oficial de proyectos aprobados definitivamente en la transparencia municipal; geometría no vinculada, publication_ready false.
+licencias:
+  enabled: false
+  notes: No se verificó un registro público fiable de licencias concedidas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

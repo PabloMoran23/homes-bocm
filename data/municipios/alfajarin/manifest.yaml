@@ -1,0 +1,32 @@
+slug: alfajarin
+nombre: Alfajarín
+codigo_ine: '50017'
+provincia: Zaragoza
+comunidad_autonoma: aragon
+portal:
+  base_url: https://alfajarin.sedelectronica.es
+  adapter: municipio.adapters.alfajarin:AlfajarinAyuntamientoAdapter
+  config:
+    board_url: https://alfajarin.sedelectronica.es/board/
+  notes: >-
+    Tablón oficial Gestiona leído por el lector compartido. La página principal del
+    portal de transparencia expone documentos, pero no se verificó un inventario
+    público y completo de planeamiento; la captura de anuncios es independiente.
+anuncios:
+  enabled: true
+  board_url: https://alfajarin.sedelectronica.es/board/
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No se verificó un feed municipal fiable y completo de planeamiento y proyectos.
+    El portal de transparencia tiene enlaces documentales, pero no un inventario
+    que permita asegurar cobertura. El BOPZ es una gaceta provincial general y no
+    se incorpora como feed municipal de proyectos.
+licencias:
+  enabled: false
+  notes: No se verificó un registro público fiable de licencias concedidas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false
