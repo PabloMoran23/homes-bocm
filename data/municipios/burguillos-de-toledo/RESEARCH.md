@@ -1,0 +1,20 @@
+# Burguillos de Toledo — INE 45023
+
+## Cobertura municipal de anuncios
+
+- **Sede electrónica oficial, tablón Gestiona:** https://burguillosdetoledo.sedelectronica.es/board/ — listado leído íntegramente en vivo el 2026-12-07. El lector abrió la página inicial y realizó 3 peticiones «Mostrar más»; obtuvo 30 anuncios con `complete: true`. Se preservan las URL oficiales `preview-document`, títulos, fecha de publicación y fin cuando las filas los muestran, expediente, procedimiento, categoría y descripción. En esta lectura las fechas explícitas de la sede van de 2022-09-13 a 2026-12-04; abundan publicaciones de 2026. No se aplica filtro por tema o fecha.
+- **Archivo oficial municipal de bandos:** https://www.burguillosdetoledo.org/bandos/ — el archivo anuncia una relación completa y permite filtrar por años (2023 y 2024) y buscar; su página pública mostró 3 bandos: “Campaña de limpieza de parcelas”, “Las votaciones del 23J serán en la Casa de la Cultura” y “Bonificación IBI para familias numerosas”. Se visitaron el índice y las 3 fichas individuales; se extrajeron las fichas y los PDF asociados. La lista no publica una fecha inequívoca asociada a cada bando; por eso esas fechas se dejan vacías. La ficha de limpieza refiere “2024” en título/documento y sus PDF son de abril de 2024, pero no se infiere esa fecha como publicación. No se detectaron páginas adicionales de paginación en el archivo actual. La descarga de alguna ficha fallaría como captura parcial (`truncated`), sin descartar los registros de la sede.
+- **Unión/deduplicación:** el adaptador combina el tablón de la sede con las fichas del archivo municipal, manteniendo IDs basados en UUID Gestiona o URL estable del bando. En la lectura del 2026-12-07 resultaron 33 registros totales: 30 sede + 3 archivo. Los 3 bandos actuales no aparecieron duplicados en la sede. Todas las filas quedan `pendiente` para clasificación posterior.
+
+## Fuentes próximas que no son este tablón
+
+- La web municipal expone bandos y documentos de Urbanismo. La categoría de Urbanismo verificada, https://www.burguillosdetoledo.org/download-category/urbanismo/, contiene modelos y formularios de solicitud de licencias (actualizados el 2024-04-23), no expedientes concedidos ni un feed fiable de instrumentos o proyectos de planeamiento. Por eso `proyectos.enabled: false` y `licencias.enabled: false`.
+- En el portal del Ayuntamiento de Toledo aparece un “Nuevo Plan Básico de Ordenación Municipal de Burguillos”; se requiere localizar un registro municipal de publicaciones aprobadas y verificables antes de habilitar un feed de planeamiento. No se inventan fases, fechas ni geometrías a partir de ese enlace.
+- El Boletín Oficial de la Provincia de Toledo (https://bop.diputoledo.es/webEbop/) es un boletín general provincial, y el perfil de contratante es un servicio separado. No se capturan aquí ni se consideran carencias del tablón municipal. Los anuncios que el Ayuntamiento incorpora al tablón sí quedan dentro de la sede.
+- Sede pública de referencia: https://burguillosdetoledo.sedelectronica.es/info.0. No se usaron sesiones autenticadas ni se intentó eludir controles.
+
+## Validación y evidencia
+
+- Pruebas deterministas: `/home/pablo/homes/artifacts/municipio-local-batches-20261107/venv/bin/python -m unittest municipio.test_burguillos_de_toledo` — 2 pruebas pasan, con un anuncio no urbanístico y continuación de paginación.
+- Captura local en vivo: `municipio.anuncios_runner.update` con `manifest._output_dir` apuntando a `evidence/`; estado `ok`, 33 filas, `complete: true`, cero errores de lectura. Evidencia: `evidence/anuncios.jsonl` y `evidence/anuncios_state.json`.
+- La sede devolvió 30 anuncios en 4 páginas efectivas (primera + 3 AJAX). El índice municipal y sus 3 fichas se visitaron en la captura complementaria. Los campos específicos del archivo de bandos incluyen título, categoría descriptiva, URL y adjuntos; sin fecha documentada inequívoca. Captura total actual completa respecto de las listas municipales verificadas; no incluye feeds provinciales generales ni servicios independientes.

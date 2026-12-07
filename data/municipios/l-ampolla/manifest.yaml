@@ -1,0 +1,33 @@
+slug: l-ampolla
+nombre: "L'Ampolla"
+provincia: Tarragona
+comunidad_autonoma: catalunya
+codigo_ine: '43906'
+portal:
+  base_url: https://www.lampolla.cat
+  adapter: municipio.adapters.l_ampolla:LAmpollaAyuntamientoAdapter
+  config:
+    board_url: https://ampolla.eadministracio.cat/board/
+    user_agent: homes-municipio-lampolla/1.0
+  notes: >-
+    Tablón municipal oficial eSPublico Gestiona, leído con el paginador común
+    y un adaptador de formato para la tabla actual. Fuente de planeamiento:
+    página municipal del POUM enlazada al RPUC y al Mapa Urbanístic de Catalunya.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://ampolla.eadministracio.cat/board/
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público de licencias.
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Se conserva una ficha del POUM municipal con sus enlaces oficiales al RPUC
+    y a los documentos municipales. No hay geometría ni fechas de publicación
+    acreditadas por la página capturada.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

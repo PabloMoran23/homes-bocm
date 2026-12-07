@@ -1,0 +1,32 @@
+slug: biar
+nombre: Biar
+provincia: Alicante
+comunidad_autonoma: comunidad-valenciana
+codigo_ine: '03043'
+portal:
+  base_url: https://www.biar.es
+  adapter: municipio.adapters.biar:BiarAyuntamientoAdapter
+  config:
+    user_agent: homes-municipio-biar/1.0
+  notes: >-
+    Publicaciones municipales consultadas en la sede electrónica y en el archivo
+    oficial de la categoría Ajuntament/Ayuntamiento de la web municipal.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://biar.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se ha verificado un inventario público de licencias concedidas.
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    El archivo oficial Ajuntament/Ayuntamiento contiene avisos públicos de estudios
+    de integración paisajística y modificaciones del PGOU. Se capturan esos
+    expedientes publicados como proyectos, separados del tablón general. No es un
+    inventario exhaustivo de planeamiento vigente ni proporciona geometrías.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

@@ -1,0 +1,25 @@
+slug: altura
+nombre: Altura
+provincia: Castellón
+comunidad_autonoma: comunidad-valenciana
+codigo_ine: '12012'
+portal:
+  base_url: https://altura.sedelectronica.es
+  adapter: municipio.adapters.altura:AlturaAyuntamientoAdapter
+  config:
+    board_url: https://altura.sedelectronica.es/board/
+    request_delay_s: 0.4
+    user_agent: homes-municipio-altura/1.0
+  notes: Sede electrónica oficial Gestiona. Planeamiento vigente documentado en Normas Subsidiarias, pero no se verificó un feed público fiable de expedientes de planeamiento.
+anuncios:
+  enabled: true
+  board_url: https://altura.sedelectronica.es/board/
+proyectos:
+  enabled: false
+  source: ayuntamiento
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

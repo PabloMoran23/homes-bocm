@@ -1,0 +1,30 @@
+slug: soraluze-placencia-de-las-armas
+nombre: Soraluze-Placencia de las Armas
+provincia: Gipuzkoa
+comunidad_autonoma: pais-vasco
+codigo_ine: '20065'
+portal:
+  base_url: https://www.soraluze.eus
+  adapter: municipio.adapters.soraluze_placencia_de_las_armas:SoraluzePlacenciaDeLasArmasAdapter
+  config:
+    user_agent: homes-municipio-soraluze/1.0
+  notes: >-
+    Captura avisos emitidos por el Ayuntamiento en el archivo oficial del BOG
+    filtrado por emisor. El sitio municipal no muestra un tablón público unificado.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://egoitza.gipuzkoa.eus/es/bog?p_p_id=BoletinOficial_WAR_LEEboletinOficialportlet&p_p_lifecycle=0&p_p_state=normal&p_p_mode=view&_BoletinOficial_WAR_LEEboletinOficialportlet_myaction=boletinBusqueda
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    El portal municipal publica documentos del PGOU, pero no se verificó un feed
+    fiable y completo de proyectos o expedientes urbanísticos municipales.
+licencias:
+  enabled: false
+  notes: No se verificó un registro público de licencias concedidas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

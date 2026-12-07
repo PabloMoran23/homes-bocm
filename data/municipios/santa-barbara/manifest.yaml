@@ -1,0 +1,23 @@
+slug: santa-barbara
+nombre: Santa Bàrbara
+provincia: Tarragona
+comunidad_autonoma: catalunya
+codigo_ine: '43138'
+portal:
+  base_url: https://www.santabarbara.cat
+  adapter: municipio.adapters.santa_barbara:SantaBarbaraAdapter
+  config: {}
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://tauler.seu-e.cat/inici?idEns=4313840003
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se ha verificado un inventario municipal completo de expedientes de planeamiento; la página de transparencia enlaza documentos temáticos, no un feed fiable de publicaciones.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

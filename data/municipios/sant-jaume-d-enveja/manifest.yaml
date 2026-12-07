@@ -1,0 +1,31 @@
+slug: sant-jaume-d-enveja
+nombre: Sant Jaume d'Enveja
+provincia: Tarragona
+comunidad_autonoma: catalunya
+codigo_ine: '43902'
+portal:
+  base_url: https://santjaume.eadministracio.cat/board/
+  adapter: municipio.adapters.sant_jaume_d_enveja:SantJaumeEnvejaAyuntamientoAdapter
+  config:
+    request_delay_s: 0.4
+  notes: >-
+    Tauler municipal Gestiona en la seu electrònica. El planeamiento general
+    del portal de transparencia enlaza con el registro oficial RPUC; el adaptador
+    conserva sus expedientes municipales como salida de proyectos.
+anuncios:
+  enabled: true
+  board_url: https://santjaume.eadministracio.cat/board/
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público de licencias concedidas.
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Captura de expedientes del municipio desde la búsqueda pública del RPUC.
+    El RPUC no proporciona geometría de proyectos; MUC es visor/cartografía de
+    planeamiento y se conserva como referencia oficial complementaria.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

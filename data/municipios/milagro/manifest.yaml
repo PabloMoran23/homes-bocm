@@ -1,0 +1,32 @@
+slug: milagro
+nombre: Milagro
+provincia: Navarra
+comunidad_autonoma: navarra
+codigo_ine: '31169'
+portal:
+  base_url: https://milagro.es
+  adapter: municipio.adapters.milagro:MilagroAyuntamientoAdapter
+  config:
+    board_url: https://milagro.sedelectronica.es/board/
+    request_delay_s: 0.1
+  notes: >-
+    Anuncios: tablero Gestiona y archivo paginado de la categoría oficial municipal
+    del tablón. Planeamiento: registro oficial SIUN del Gobierno de Navarra.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://milagro.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se verificó un registro público fiable de licencias concedidas.
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Feed oficial SIUN: Plan General Municipal vigente y documentos asociados.
+    Es una captura de instrumentos publicados, no un registro de licencias ni
+    de proyectos con geometría individual; publication_ready false.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

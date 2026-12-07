@@ -1,0 +1,25 @@
+slug: hervas
+nombre: Hervás
+provincia: Cáceres
+comunidad_autonoma: extremadura
+codigo_ine: '10096'
+portal:
+  base_url: https://hervas.sedelectronica.es
+  adapter: municipio.adapters.hervas:HervasAyuntamientoAdapter
+  config:
+    board_url: https://hervas.sedelectronica.es/board/
+  notes: Sede electrónica municipal Gestiona; tablón compartido con paginación.
+anuncios:
+  enabled: true
+  board_url: https://hervas.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público municipal de licencias concedidas.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se ha verificado un inventario o feed municipal fiable de proyectos de planeamiento; los avisos de urbanismo del tablón se capturan en anuncios.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

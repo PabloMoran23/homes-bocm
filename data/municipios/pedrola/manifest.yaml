@@ -1,0 +1,36 @@
+slug: pedrola
+nombre: Pedrola
+provincia: Zaragoza
+comunidad_autonoma: aragon
+codigo_ine: '50204'
+
+portal:
+  base_url: https://pedrola.sedelectronica.es
+  adapter: municipio.adapters.pedrola:PedrolaAyuntamientoAdapter
+  config:
+    board_url: https://pedrola.sedelectronica.es/board/
+    pgou_url: https://www.pedrola.es/areas/urbanismo-vivienda-y-obras/pgou/
+    user_agent: homes-municipio-pedrola/1.0
+  notes: >-
+    Avisos en la sede electrónica municipal de Gestiona. Planeamiento vigente y
+    documentos oficiales en la página municipal del PGOU; BOPZ general y perfil
+    estatal de contratación son fuentes separadas, no espejos dedicados del tablón.
+
+anuncios:
+  enabled: true
+  board_url: https://pedrola.sedelectronica.es/board/
+
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Captura del instrumento municipal PGOU y de los documentos enlazados en la
+    página oficial de planeamiento. La página acredita aprobación definitiva el
+    2022-06-10 y publicación de normas el 2022-07-09.
+
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

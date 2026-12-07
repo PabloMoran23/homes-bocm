@@ -1,0 +1,32 @@
+slug: mazaricos
+nombre: Mazaricos
+provincia: A Coruña
+comunidad_autonoma: galicia
+codigo_ine: '15045'
+portal:
+  base_url: https://sede.mazaricos.gal/sxc/es/
+  adapter: municipio.adapters.mazaricos:MazaricosAyuntamientoAdapter
+  config: {}
+  notes: >-
+    Tablón oficial municipal en la sede electrónica SXC de la Diputación de A Coruña.
+    El inventario municipal de planeamiento procede del mismo tablón; se conserva
+    aparte del flujo completo de anuncios.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://sede.mazaricos.gal/sxc/es/informacion/tablon/
+licencias:
+  enabled: false
+  notes: No se verificó un registro público y fiable de licencias concedidas.
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Inventario de proyectos de planeamiento publicados por el Ayuntamiento en el
+    tablón oficial. El feed contiene un Plan Especial identificado en la captura;
+    no aporta una relación municipal actualizada de otros instrumentos ni geometrías.
+schedule:
+  enabled: false
+  notes: No se identificó un calendario público fiable de ejecución de proyectos.
+geocode:
+  jitter_missing: false

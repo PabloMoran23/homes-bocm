@@ -1,0 +1,31 @@
+slug: odena
+nombre: Òdena
+provincia: Barcelona
+comunidad_autonoma: catalunya
+codigo_ine: '08143'
+portal:
+  base_url: https://odena.sedelectronica.es
+  adapter: municipio.adapters.odena:OdenaAyuntamientoAdapter
+  config:
+    ine_code: '08143'
+    user_agent: homes-municipio-odena/1.0
+  notes: >-
+    Tablón completo de la sede electrónica Gestiona. No hay un inventario municipal
+    verificable de proyectos en curso separado de los anuncios publicados.
+anuncios:
+  enabled: true
+  board_url: https://odena.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público de licencias concedidas.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    La sede enlaza al RPUC y al MUC para planeamiento vigente, pero no se verificó
+    un feed municipal fiable de proyectos urbanísticos en curso. Los anuncios de
+    información pública y actuaciones urbanísticas sí quedan en anuncios.jsonl.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

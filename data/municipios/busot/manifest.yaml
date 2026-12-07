@@ -1,0 +1,29 @@
+slug: busot
+nombre: Busot
+provincia: Alicante
+comunidad_autonoma: comunitat-valenciana
+codigo_ine: '03046'
+portal:
+  base_url: https://busot.sedelectronica.es
+  adapter: municipio.adapters.busot:BusotAyuntamientoAdapter
+  config:
+    board_url: https://busot.sedelectronica.es/board/
+  notes: >-
+    El tablón oficial usa Gestiona; anuncios.enabled mantiene la captura pendiente
+    de clasificación mediante el lector compartido.
+anuncios:
+  enabled: true
+  board_url: https://busot.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público completo de licencias.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    La página municipal de Urbanismo consultada ofrece trámites e información,
+    pero no un feed fiable de expedientes o publicaciones de planeamiento.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

@@ -1,0 +1,30 @@
+slug: santa-oliva
+nombre: Santa Oliva
+provincia: Tarragona
+comunidad_autonoma: catalunya
+codigo_ine: '43140'
+portal:
+  base_url: https://santaoliva.eadministracio.cat
+  adapter: municipio.adapters.santa_oliva:SantaOlivaAyuntamientoAdapter
+  config:
+    user_agent: homes-municipio-santa-oliva/1.0
+  notes: >-
+    Tablón municipal oficial Gestiona. El portal AOC seu-e.cat remite al mismo tablón.
+    Planeamiento general consultable mediante POUM y Registro de Planejament Urbanístic de Catalunya.
+anuncios:
+  enabled: true
+  board_url: https://santaoliva.eadministracio.cat/board/
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Mantiene el POUM municipal enlazado desde la página oficial de Obres i Urbanisme
+    y el enlace al Registro de Planejament Urbanístic de Catalunya. Sin geometría de
+    proyecto acreditada en la fuente municipal.
+licencias:
+  enabled: false
+  notes: No se verificó un registro público fiable de licencias concedidas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

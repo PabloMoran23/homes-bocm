@@ -1,0 +1,27 @@
+slug: calanda
+nombre: Calanda
+provincia: Teruel
+comunidad_autonoma: aragon
+codigo_ine: '44051'
+portal:
+  base_url: https://calanda.sedelectronica.es
+  adapter: municipio.adapters.calanda:CalandaAyuntamientoAdapter
+  config:
+    board_url: https://calanda.sedelectronica.es/board/
+  notes: >-
+    Official municipal e-office notice board, read with the shared Gestiona reader.
+    No reliable municipal planning/project feed was verified.
+anuncios:
+  enabled: true
+  board_url: https://calanda.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No verified public municipal licence register.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No reliable public municipal planning/project feed was verified.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

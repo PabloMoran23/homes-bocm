@@ -1,0 +1,32 @@
+slug: sabiote
+nombre: Sabiote
+provincia: Jaén
+comunidad_autonoma: andalucia
+codigo_ine: '23075'
+portal:
+  base_url: https://sabiote.sedelectronica.es
+  adapter: municipio.adapters.sabiote:SabioteAyuntamientoAdapter
+  config:
+    board_url: https://sabiote.sedelectronica.es/board/
+    web_archive_url: https://sabiote.com/categoria/tablon-de-anuncios/
+  notes: >-
+    Captura municipal de anuncios en la sede Gestiona y archivo dedicado del tablón en sabiote.com.
+    No se ha verificado un inventario/feed oficial actual de expedientes de planeamiento; la documentación
+    de NNSS disponible en registros documentales no constituye un feed de proyectos.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://sabiote.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se verificó un registro público y fiable de licencias concedidas.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    Sin feed municipal verificado de expedientes de planeamiento. La referencia municipal identifica las
+    Normas Subsidiarias de 1985 y enlaza documentación, pero no ofrece un inventario dinámico de proyectos.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

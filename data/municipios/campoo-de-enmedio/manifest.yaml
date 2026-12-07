@@ -1,0 +1,33 @@
+slug: campoo-de-enmedio
+nombre: Campoo de Enmedio
+provincia: Cantabria
+comunidad_autonoma: cantabria
+codigo_ine: '39027'
+portal:
+  base_url: https://campoodeenmedio.sedelectronica.es
+  adapter: municipio.adapters.campoo_de_enmedio:CampooDeEnmedioAdapter
+  config:
+    board_url: https://campoodeenmedio.sedelectronica.es/board/
+    evidence_dir: /home/pablo/.local/state/homes-luna-municipios/jobs/campoo-de-enmedio/1/workspace/evidence
+    request_delay_s: 0.4
+  notes: >-
+    Captura de anuncios de la sede Gestiona y archivo municipal Bandos; planeamiento
+    vigente y modificación puntual se extraen del listado oficial de Urbanismo.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://campoodeenmedio.sedelectronica.es/board/
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Listado oficial de Urbanismo: PGOU 2019, Plan Parcial SEC SUR 8 Matamorosa 2021
+    y aprobación inicial de modificación puntual 1 del PGOU. La fuente no aporta
+    geometría verificada ni fechas ISO para cada expediente.
+licencias:
+  enabled: false
+  notes: No se verificó un registro público municipal de licencias concedidas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

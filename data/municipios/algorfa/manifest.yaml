@@ -1,0 +1,30 @@
+slug: algorfa
+nombre: Algorfa
+provincia: Alicante
+comunidad_autonoma: comunidad-valenciana
+codigo_ine: '03012'
+portal:
+  base_url: https://algorfa.sedelectronica.es
+  adapter: municipio.adapters.algorfa:AlgorfaAyuntamientoAdapter
+  config: {}
+  notes: >-
+    Tablón oficial servido por Gestiona; anuncios capturados por el lector compartido.
+    No se ha verificado un inventario municipal fiable de proyectos de planeamiento.
+anuncios:
+  enabled: true
+  board_url: https://algorfa.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público y estructurado de licencias concedidas.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No se ha encontrado un feed oficial municipal verificable para la captura de expedientes
+    o proyectos urbanísticos. El MIVAU publica una ficha estadística de las Normas
+    Subsidiarias (2002), pero no un inventario de proyectos; la ficha no se transforma
+    en un expediente. Véase RESEARCH.md.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

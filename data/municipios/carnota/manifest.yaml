@@ -1,0 +1,31 @@
+slug: carnota
+nombre: Carnota
+provincia: A Coruña
+comunidad_autonoma: galicia
+codigo_ine: '15020'
+portal:
+  base_url: https://www.carnota.gal
+  adapter: municipio.adapters.carnota:CarnotaAyuntamientoAdapter
+  config: {}
+  notes: >-
+    Avisos en la sede electrónica de Carnota (alojada por la Diputación de A Coruña)
+    y en el archivo municipal dedicado Taboleiro de Anuncios. El lector propio combina
+    ambas fuentes y consulta el archivo por fechas.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://sede.carnota.gal/sxc/es/informacion/tablon/
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público y completo de licencias concedidas.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No se ha verificado un feed municipal fiable de proyectos de planeamiento activos.
+    La sede anuncia expedientes públicos, pero no ofrece un inventario temático completo;
+    la normativa urbanística vigente se conserva como documentación, no como feed de proyectos.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false
