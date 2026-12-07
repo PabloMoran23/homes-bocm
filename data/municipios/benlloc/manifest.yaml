@@ -1,0 +1,28 @@
+slug: benlloc
+nombre: Benlloc
+provincia: Castellón
+comunidad_autonoma: comunidad-valenciana
+codigo_ine: '12029'
+portal:
+  base_url: https://benlloch.sedelectronica.es
+  adapter: municipio.adapters.benlloc:BenllocAyuntamientoAdapter
+  config:
+    board_url: https://benlloch.sedelectronica.es/board/
+    user_agent: homes-municipio-benlloc/1.0
+  notes: >-
+    La sede electrónica municipal publica el tablón oficial de anuncios y edictos.
+    No se ha verificado un inventario municipal independiente y fiable de proyectos
+    o planeamiento; la cobertura de anuncios se conserva íntegra en el tablón.
+anuncios:
+  enabled: true
+  board_url: https://benlloch.sedelectronica.es/board/
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se localizó un feed municipal fiable y separado de planeamiento/proyectos.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

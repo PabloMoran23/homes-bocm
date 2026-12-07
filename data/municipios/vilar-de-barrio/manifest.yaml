@@ -1,0 +1,28 @@
+slug: vilar-de-barrio
+nombre: Vilar de Barrio
+provincia: Ourense
+comunidad_autonoma: galicia
+codigo_ine: '32089'
+portal:
+  base_url: https://vilardebarrio.sedelectronica.gal
+  adapter: municipio.adapters.vilar_de_barrio:VilarDeBarrioAyuntamientoAdapter
+  config:
+    board_url: https://vilardebarrio.sedelectronica.gal/board
+    planning_url: https://siotuga.xunta.gal/siotuga/inventario?inv=1&idconcello=32089
+  notes: >-
+    Tablón municipal oficial servido por esPublico Gestiona; planeamiento en el
+    inventario municipal SIOTUGA de la Xunta de Galicia.
+anuncios:
+  enabled: true
+  board_url: https://vilardebarrio.sedelectronica.gal/board
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público de licencias concedidas.
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: Inventario oficial de planeamiento municipal SIOTUGA; geometría no incluida en esta captura.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

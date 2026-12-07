@@ -1,0 +1,30 @@
+slug: masdenverge
+nombre: Masdenverge
+provincia: Tarragona
+comunidad_autonoma: catalunya
+codigo_ine: '43078'
+portal:
+  base_url: https://www.masdenverge.cat
+  adapter: municipio.adapters.masdenverge:MasdenvergeAyuntamientoAdapter
+  config: {}
+  notes: >-
+    Avisos en e-TAULER oficial (incluye histórico) y archivo paginado de
+    publicaciones municipales; planeamiento vigente en el apartado oficial de
+    normativa d'urbanisme.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://tauler.seu-e.cat/inici?idEns=4307860009
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Inventario del instrumento vigente Normes Subsidiàries enlazado desde la
+    página municipal de normativa de urbanismo. Sin geometría de proyectos.
+licencias:
+  enabled: false
+  notes: No se verificó un registro público fiable de licencias concedidas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

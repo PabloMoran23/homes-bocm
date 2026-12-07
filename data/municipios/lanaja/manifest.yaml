@@ -1,0 +1,31 @@
+slug: lanaja
+nombre: Lanaja
+provincia: Huesca
+comunidad_autonoma: aragon
+codigo_ine: '22137'
+portal:
+  base_url: https://lanaja.sedipualba.es
+  adapter: municipio.adapters.lanaja:LanajaAyuntamientoAdapter
+  config:
+    board_url: https://lanaja.sedipualba.es/tablondeanuncios/
+    evidence_dir: /home/pablo/.local/state/homes-luna-municipios/jobs/lanaja/1/workspace/evidence
+  notes: >-
+    Captura el tablón público Sedipualba (archivo, RSS y fichas con adjuntos) y la
+    sección municipal oficial “Tablón de anuncios”. No se verificó un feed público
+    de planeamiento; la contratación usa un perfil independiente.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://lanaja.sedipualba.es/tablondeanuncios/
+licencias:
+  enabled: false
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    Sin un inventario municipal fiable y consultable de actuaciones o planeamiento.
+    La sede enlaza trámites urbanísticos, no un registro de expedientes publicados.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

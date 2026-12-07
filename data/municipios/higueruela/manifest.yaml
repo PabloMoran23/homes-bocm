@@ -1,0 +1,27 @@
+slug: higueruela
+nombre: Higueruela
+provincia: Albacete
+comunidad_autonoma: castilla-la-mancha
+codigo_ine: '02039'
+portal:
+  base_url: https://higueruela.sedipualba.es
+  adapter: municipio.adapters.higueruela:HigueruelaAyuntamientoAdapter
+  config:
+    board_url: https://higueruela.sedipualba.es/tablondeanuncios/default.aspx
+    user_agent: homes-municipio-higueruela/1.0
+  notes: Tablón oficial Sedipualba y su histórico público de anuncios retirados.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://higueruela.sedipualba.es/tablondeanuncios/default.aspx
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público y fiable de licencias.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se verificó un feed municipal fiable y separado de planeamiento; el tablón general captura los anuncios urbanísticos publicados ahí.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

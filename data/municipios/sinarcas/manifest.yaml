@@ -1,0 +1,32 @@
+slug: sinarcas
+nombre: Sinarcas
+provincia: Valencia
+comunidad_autonoma: comunidad-valenciana
+codigo_ine: '46232'
+portal:
+  base_url: https://sinarcas.sedelectronica.es
+  adapter: municipio.adapters.sinarcas:SinarcasAyuntamientoAdapter
+  config:
+    board_url: https://sinarcas.sedelectronica.es/board/
+    user_agent: homes-municipio-sinarcas/1.0
+  notes: >-
+    Tablón oficial Gestiona. Se captura el listado público completo mediante
+    municipio.gestiona_board; la sede no enlaza un archivo histórico desde el
+    tablón consultado.
+anuncios:
+  enabled: true
+  board_url: https://sinarcas.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se verificó un registro público fiable de licencias concedidas.
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Inventario oficial de planeamiento general municipal de MIVAU. La ficha de
+    Sinarcas informa Normas Subsidiarias (2001); el inventario se actualizó el
+    31 de mayo de 2025. No incluye geometría ni los expedientes de modificaciones.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

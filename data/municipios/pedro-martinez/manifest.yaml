@@ -1,0 +1,28 @@
+slug: pedro-martinez
+nombre: Pedro Martínez
+provincia: Granada
+comunidad_autonoma: andalucia
+codigo_ine: '18152'
+portal:
+  base_url: https://pedromartinez.es
+  adapter: municipio.adapters.pedro_martinez:PedroMartinezAyuntamientoAdapter
+  config:
+    board_url: https://pedromartinez.sedelectronica.es/board/
+    evidence_dir: /home/pablo/.local/state/homes-luna-municipios/jobs/pedro-martinez/1/workspace/evidence
+    user_agent: homes-municipio-pedro-martinez/1.0
+  notes: Captura la sede Gestiona y el archivo municipal oficial de anuncios.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://pedromartinez.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se verificó un registro público de licencias.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se verificó un feed fiable de expedientes de planeamiento; la página municipal Plan de ordenación urbana requiere investigación separada y no acredita un inventario publicable.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

@@ -1,0 +1,27 @@
+slug: quiros
+nombre: Quirós
+provincia: Asturias
+comunidad_autonoma: asturias
+codigo_ine: '33053'
+portal:
+  base_url: https://www.quiros.es
+  adapter: municipio.adapters.quiros:QuirosAyuntamientoAdapter
+  config: {}
+  notes: >-
+    Captura ambos tablones oficiales públicos: el tablón SEDIPUALB@ actual y el
+    archivo del tablón anterior enlazado desde la sede municipal. El registro
+    público RPGUR se consulta aparte para instrumentos urbanísticos; su listado
+    no aporta geometría.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://quiros.sedelectronica.e-ayuntamiento.es/tablondeanuncios/default.aspx
+proyectos:
+  enabled: true
+  source: ayuntamiento
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

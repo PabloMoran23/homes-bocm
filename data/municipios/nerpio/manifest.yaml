@@ -1,0 +1,34 @@
+slug: nerpio
+nombre: Nerpio
+provincia: Albacete
+comunidad_autonoma: castilla-la-mancha
+codigo_ine: '02055'
+portal:
+  base_url: https://www.ayuntamientonerpio.es
+  adapter: municipio.adapters.nerpio:NerpioAyuntamientoAdapter
+  config:
+    user_agent: homes-municipio-nerpio/1.0
+    evidence_dir: /home/pablo/.local/state/homes-luna-municipios/jobs/nerpio/1/workspace/evidence/source-pages
+  notes: >-
+    Captura municipal desde el tablón de la sede Sedipualba y los archivos
+    públicos del tablón municipal. El índice urbanístico oficial enumera
+    instrumentos municipales sin datos geográficos verificables.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://nerpio.sedipualba.es/tablondeanuncios/default.aspx
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Inventario oficial de planeamiento: Normas Subsidiarias, Catálogo de
+    Caminos Públicos, PERI de calles Escuelas, Partidor y Caños, y POM.
+    No se publican geometrías o coordenadas verificables en estas páginas;
+    los registros no están listos para publicación cartográfica.
+licencias:
+  enabled: false
+  notes: No se encontró un registro público fiable de licencias concedidas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

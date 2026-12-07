@@ -1,0 +1,29 @@
+slug: riba-roja-d-ebre
+nombre: "Riba-roja d'Ebre"
+provincia: Tarragona
+comunidad_autonoma: catalunya
+codigo_ine: '43125'
+portal:
+  base_url: https://seu-e.cat/ca/web/riba-rojadebre
+  adapter: municipio.adapters.riba_roja_d_ebre:RibaRojaDEbreAyuntamientoAdapter
+  config: {}
+  notes: >-
+    e-TAULER AOC municipal with full current and historic public notices. RPUC is the
+    verified Generalitat planning inventory; project records are retained without inferred geometry.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://tauler.seu-e.cat/inici?idEns=4312510007
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Official Generalitat RPUC inventory by municipality code; includes current planning records.
+    Geometry is not inferred and records remain publication_ready=false.
+licencias:
+  enabled: false
+  notes: No verified public municipal licence register.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

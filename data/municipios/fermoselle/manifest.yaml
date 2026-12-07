@@ -1,0 +1,29 @@
+slug: fermoselle
+nombre: Fermoselle
+provincia: Zamora
+comunidad_autonoma: castilla-y-leon
+codigo_ine: '49065'
+portal:
+  base_url: https://fermoselle.sedelectronica.es
+  adapter: municipio.adapters.fermoselle:FermoselleAyuntamientoAdapter
+  config:
+    board_url: https://fermoselle.sedelectronica.es/board/
+  notes: >-
+    Tablón completo de la sede electrónica Gestiona. Planeamiento municipal
+    consultado en el Archivo de Planeamiento Urbanístico PLAU de Castilla y León.
+anuncios:
+  enabled: true
+  board_url: https://fermoselle.sedelectronica.es/board/
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Registro oficial PLAU; se capturan los registros urbanísticos atribuidos a
+    Fermoselle. Sin coordenadas ni geometría vinculada verificada.
+licencias:
+  enabled: false
+  notes: No se verificó un registro público de licencias concedidas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

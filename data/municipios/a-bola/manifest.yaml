@@ -1,0 +1,30 @@
+slug: a-bola
+nombre: A Bola
+provincia: Ourense
+comunidad_autonoma: galicia
+codigo_ine: '32014'
+portal:
+  base_url: https://concelloabola.gal
+  adapter: municipio.adapters.a_bola:ABolaAyuntamientoAdapter
+  config:
+    board_url: https://abola.sedelectronica.gal/board/
+    request_delay_s: 0.4
+  notes: >-
+    Tablón electrónico oficial de la sede Gestiona. No se verificó un inventario
+    público municipal de planeamiento; la captura de anuncios es independiente.
+anuncios:
+  enabled: true
+  board_url: https://abola.sedelectronica.gal/board/
+licencias:
+  enabled: false
+  notes: No se verificó un registro público y completo de licencias.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No se encontró un inventario o feed municipal fiable de expedientes de
+    planeamiento vigente. No se infieren proyectos desde noticias sueltas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

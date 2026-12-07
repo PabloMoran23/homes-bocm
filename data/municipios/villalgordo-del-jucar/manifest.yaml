@@ -1,0 +1,36 @@
+slug: villalgordo-del-jucar
+nombre: Villalgordo del Júcar
+provincia: Albacete
+comunidad_autonoma: castilla-la-mancha
+codigo_ine: '02078'
+
+portal:
+  base_url: https://villalgordodeljucar.sedipualba.es
+  adapter: municipio.adapters.villalgordo_del_jucar:VillalgordoDelJucarAdapter
+  config:
+    board_url: https://villalgordodeljucar.sedipualba.es/tablondeanuncios/default.aspx
+    evidence_dir: /home/pablo/.local/state/homes-luna-municipios/jobs/villalgordo-del-jucar/1/workspace/evidence
+    request_delay_s: 0.05
+  notes: >-
+    Sede Sedipualba oficial; se capturan el tablón vigente y el archivo público
+    de anuncios publicados con paginación.
+
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://villalgordodeljucar.sedipualba.es/tablondeanuncios/default.aspx
+
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se encontró un inventario municipal público y fiable de expedientes de planeamiento; la cobertura de proyectos es incompleta.
+
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público de licencias municipales.
+
+schedule:
+  enabled: false
+
+geocode:
+  jitter_missing: false

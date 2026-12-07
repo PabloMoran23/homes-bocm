@@ -1,0 +1,37 @@
+slug: xerta
+nombre: Xerta
+provincia: Tarragona
+comunidad_autonoma: catalunya
+codigo_ine: '43052'
+
+portal:
+  base_url: https://seu-e.cat/ca/web/xerta
+  adapter: municipio.adapters.xerta:XertaAyuntamientoAdapter
+  config:
+    user_agent: homes-municipio-xerta/1.0
+  notes: >-
+    Tablón municipal oficial servido mediante e-TAULER de AOC; el RSS institucional
+    expone todos los anuncios vigentes. Planeamiento desde inventario público de
+    transparencia de la Seu-e. Geometría no verificada.
+
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://tauler.seu-e.cat/api/rss?ens=4305210007&locale=ca
+
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Inventario oficial de planeamiento urbanístico de la Seu-e de Xerta; captura
+    los expedientes publicados en esa página, sin fechas ni geometría cuando no
+    constan en la fuente.
+
+licencias:
+  enabled: false
+
+schedule:
+  enabled: false
+
+geocode:
+  jitter_missing: false

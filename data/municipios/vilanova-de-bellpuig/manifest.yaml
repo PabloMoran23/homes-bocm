@@ -1,0 +1,30 @@
+slug: vilanova-de-bellpuig
+nombre: Vilanova de Bellpuig
+provincia: Lleida
+comunidad_autonoma: catalunya
+codigo_ine: '25248'
+portal:
+  base_url: https://www.vilanovadebellpuig.cat
+  adapter: municipio.adapters.vilanova_de_bellpuig:VilanovaDeBellpuigAdapter
+  config:
+    ine_code: '25248'
+  notes: >-
+    Captura de todos los estados del e-TAULER AOC municipal, incluido el archivo.
+    POUM enlazado desde la información urbanística municipal al registro RPUC.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://tauler.seu-e.cat/inici?idEns=2524830008
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público de licencias concedidas.
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    El ayuntamiento enlaza el POUM al expediente 261282 del RPUC oficial. Se conserva
+    el registro del instrumento vigente sin inferir fechas ni geometría.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

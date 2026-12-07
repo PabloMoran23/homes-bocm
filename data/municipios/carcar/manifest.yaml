@@ -1,0 +1,26 @@
+slug: carcar
+nombre: Cárcar
+provincia: Navarra
+comunidad_autonoma: navarra
+codigo_ine: '31066'
+portal:
+  base_url: https://www.carcar.es
+  adapter: municipio.adapters.carcar:CarcarAyuntamientoAdapter
+  config: {}
+  notes: >-
+    Tablón municipal oficial Sedipualba: lista de anuncios actuales y archivo
+    público de certificados. PGM oficial verificado como feed de planeamiento;
+    sin geometría vinculada. No se verificó un registro público de licencias.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://sedeelectronica.carcar.es/tablondeanuncios/default.aspx
+proyectos:
+  enabled: true
+  source: ayuntamiento
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

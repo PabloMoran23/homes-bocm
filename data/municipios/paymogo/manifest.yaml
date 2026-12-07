@@ -1,0 +1,29 @@
+slug: paymogo
+nombre: Paymogo
+provincia: Huelva
+comunidad_autonoma: andalucia
+codigo_ine: '21057'
+portal:
+  base_url: https://paymogo.sedelectronica.es
+  adapter: municipio.adapters.paymogo:PaymogoAyuntamientoAdapter
+  config:
+    ine_code: '21057'
+    request_delay_s: 0.4
+  notes: >-
+    Captura del tablón público Gestiona mediante el lector compartido.
+    No se verificó un feed municipal de planeamiento; la existencia de documentos
+    normativos o avisos urbanísticos no constituye un inventario de proyectos.
+anuncios:
+  enabled: true
+  board_url: https://paymogo.sedelectronica.es/board/
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se encontró un feed fiable de publicaciones de proyectos de planeamiento.
+licencias:
+  enabled: false
+  notes: No se verificó un registro público municipal de licencias concedidas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

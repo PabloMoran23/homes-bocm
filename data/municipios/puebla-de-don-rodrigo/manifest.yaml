@@ -1,0 +1,28 @@
+slug: puebla-de-don-rodrigo
+nombre: Puebla de Don Rodrigo
+provincia: Ciudad Real
+comunidad_autonoma: castilla-la-mancha
+codigo_ine: '13068'
+portal:
+  base_url: https://puebladedonrodrigo.sedelectronica.es/
+  adapter: municipio.adapters.puebla_de_don_rodrigo:PueblaDeDonRodrigoAdapter
+  config: {}
+  notes: >-
+    Tablón municipal oficial servido por Gestiona; anuncios capturados con el lector
+    compartido. No se ha verificado un inventario municipal fiable de planeamiento.
+anuncios:
+  enabled: true
+  board_url: https://puebladedonrodrigo.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público de licencias concedidas.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No se ha verificado una fuente municipal fiable de inventario o feed de
+    planeamiento para la salida ordinaria de proyectos.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

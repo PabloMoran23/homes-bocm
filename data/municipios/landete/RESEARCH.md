@@ -1,0 +1,17 @@
+# Landete municipal sources
+
+## Notice board
+
+The official [Landete Electronic Office](https://landete.sedelectronica.es/) links to its [Tablón de anuncios](https://landete.sedelectronica.es/board/). The municipal website hosted by the Diputación de Cuenca also links to that same sede board from its [Tablón de Anuncios entry](https://landete.dipucuenca.es/index.php/k2/contact/219-pagina-web-ayuntamiento-de-landete). This is one Gestiona board, not a second list, so it is read once with the shared `municipio.gestiona_board` reader. The Diputación's [general public notice board](https://sede.dipucuenca.es/) and independent procurement service are not included as municipal feeds.
+
+The board page exposes a `Mostrar más` control. There is no separate closed-notice archive link on the board page; the reader follows the public Wicket pagination until the control disappears. The live capture visited the first board page and made one AJAX pagination request (two pages total). On 2026-12-06, `municipio.anuncios_runner.update` returned `status=ok`, 12 notices, `clicks=1`, `truncated=false`; `evidence/anuncios_state.json` records `complete=true`. The JSONL capture is in `evidence/anuncios.jsonl`.
+
+All 12 rows had an explicit publication date, expediente, procedure, category, description, and official preview-document URL. Dates ranged from 2024-10-16 through 2026-11-23. No end dates were supplied. All rows retained the source category `Anuncios`; procedures included `Relaciones de Cobros e Ingresos`, `Elecciones`, `Planificación y Ordenación de Personal`, `Procedimiento Genérico`, and `Recursos Administrativos`. The capture includes employment notices, juror lists, fiscal notices, and other exposed rows without subject, category, or date filtering. The preview URLs are the available attachment/document links in the board listing.
+
+The public [Landete Informa archive](https://www.bandomovil.com/web.php?municipio=landete&pag=1) is a broad municipal communications feed (events, lost property, service notices, and general information); the Ayuntamiento's published notice directs users to the sede for formal documents. It is not presented as a duplicate or archive of the official board, so it is recorded as a useful link rather than merged into the legal notice-board capture. The [municipal website's notice-board link](https://landete.dipucuenca.es/index.php/k2/contact/219-pagina-web-ayuntamiento-de-landete) confirms the sede as the official board entry point. No other dedicated official board mirror was found.
+
+## Planning and project feed
+
+No reliable Landete-specific planning/project inventory was found on the municipal website or sede, so `proyectos.enabled` is false and no project records are inferred from notices. The official [Castilla-La Mancha urbanism information page](https://urbanismo.castillalamancha.es/planeamiento) links to regional planning information. A 2026 regional [Provincial Commission of Urbanism act](https://urbanismo.castillalamancha.es/sites/default/files/expedientes/Acta%201-2026.pdf) describes Landete as a municipality without its own planning instrument and states that provincial subsidiary rules apply. This is a regional status reference, not a verified municipal project feed; it does not justify inventing a Landete project inventory. The provincial subsidiary planning rules and case-specific regional acts are not captured as projects.
+
+Licences and schedule capture remain disabled. No coordinates or dates have been inferred.

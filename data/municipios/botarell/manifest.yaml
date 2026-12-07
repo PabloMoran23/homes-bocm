@@ -1,0 +1,33 @@
+slug: botarell
+nombre: Botarell
+provincia: Tarragona
+comunidad_autonoma: catalunya
+codigo_ine: '43033'
+portal:
+  base_url: https://www.botarell.cat
+  adapter: municipio.adapters.botarell:BotarellAyuntamientoAdapter
+  config:
+    ine_code: '43033'
+    user_agent: homes-municipio-botarell/1.0
+    timeout: 35
+  notes: >-
+    Captura de anuncios en el e-TAULER oficial AOC y en el archivo municipal
+    Edictes i anuncis. No se verificó un feed operativo de planeamiento.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://tauler.seu.cat/inici.do?idens=4303320002
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público fiable de licencias concedidas.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No se ha identificado un feed público fiable de expedientes de planeamiento;
+    el POUM y el resto de normativa enlazados son documentación estática, no un
+    registro de proyectos. La cobertura de proyectos queda desactivada.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

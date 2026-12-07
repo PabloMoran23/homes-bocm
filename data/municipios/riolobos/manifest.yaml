@@ -1,0 +1,30 @@
+slug: riolobos
+nombre: Riolobos
+provincia: Cáceres
+comunidad_autonoma: extremadura
+codigo_ine: '10155'
+portal:
+  base_url: https://riolobos.sedelectronica.es
+  adapter: municipio.adapters.riolobos:RiolobosAyuntamientoAdapter
+  config:
+    board_url: https://riolobos.sedelectronica.es/board/
+    planning_url: https://sitex.juntaex.es/SITEX/ptofiguras/viewsigcat/36457
+    request_delay_s: 0.4
+  notes: >-
+    Tablón municipal oficial Gestiona. Planeamiento vigente contrastado en el
+    registro SITEX de la Junta de Extremadura; geometría no vinculada al registro.
+anuncios:
+  enabled: true
+  board_url: https://riolobos.sedelectronica.es/board/
+licencias:
+  enabled: false
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Registro SITEX: Proyecto de Delimitación de Suelo Urbano vigente. Sin
+    geometría atribuible extraída; no se inventan coordenadas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

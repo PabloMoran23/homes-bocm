@@ -1,0 +1,22 @@
+slug: rotgla-i-corbera
+nombre: Rotglà i Corberà
+provincia: Valencia
+comunidad_autonoma: comunidad-valenciana
+codigo_ine: '46217'
+portal:
+  base_url: https://rotglaicorbera.sede.dival.es
+  adapter: municipio.adapters.rotgla_i_corbera:RotglaICorberaAyuntamientoAdapter
+  config: {}
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://rotglaicorbera.sede.dival.es/tablondeanuncios/
+proyectos:
+  enabled: false
+  notes: No se verificó un feed municipal o autonómico oficial fiable de expedientes de planeamiento; la sede publica anuncios, pero no es un registro de proyectos.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

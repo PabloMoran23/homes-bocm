@@ -1,0 +1,31 @@
+slug: santa-barbara-de-casa
+nombre: Santa Bárbara de Casa
+provincia: Huelva
+comunidad_autonoma: andalucia
+codigo_ine: '21068'
+portal:
+  base_url: https://santabarbaradecasa.sedelectronica.es
+  adapter: municipio.adapters.santa_barbara_de_casa:SantaBarbaraDeCasaAdapter
+  config:
+    board_url: https://santabarbaradecasa.sedelectronica.es/board/
+    insecure_ssl: true
+    request_delay_s: 0.4
+  notes: >-
+    El tablón oficial de la sede Gestiona se captura con el lector compartido.
+    La página municipal de PGOU y la publicación normativa están enlazadas en RESEARCH.md.
+anuncios:
+  enabled: true
+  board_url: https://santabarbaradecasa.sedelectronica.es/board/
+licencias:
+  enabled: false
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Registro del PGOU publicado en el portal municipal y en BOJA. No se halló un
+    inventario actualizado de modificaciones o expedientes de planeamiento; la cobertura
+    se limita al instrumento general verificable. Sin geometría de proyectos verificada.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false
