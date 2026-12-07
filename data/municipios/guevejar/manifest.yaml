@@ -1,0 +1,27 @@
+slug: guevejar
+nombre: Güevéjar
+provincia: Granada
+comunidad_autonoma: andalucia
+codigo_ine: '18095'
+portal:
+  base_url: https://guevejar.sedelectronica.es
+  adapter: municipio.adapters.guevejar:GuevejarAyuntamientoAdapter
+  config:
+    board_url: https://guevejar.sedelectronica.es/board/
+  notes: >-
+    Tablón oficial Gestiona y archivo complementario del tablón público municipal.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://guevejar.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se verificó un registro público fiable de licencias.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se verificó un inventario municipal fiable y específico de planeamiento vigente.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

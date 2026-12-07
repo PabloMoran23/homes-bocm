@@ -1,0 +1,30 @@
+slug: lobon
+nombre: Lobón
+provincia: Badajoz
+comunidad_autonoma: extremadura
+codigo_ine: '06072'
+portal:
+  base_url: https://lobon.es
+  adapter: municipio.adapters.lobon:LobonAyuntamientoAdapter
+  config:
+    user_agent: homes-municipio-lobon/1.0
+  notes: >-
+    Captura de anuncios en el tablón web municipal, su archivo Atom y el tablón
+    público virtual de la Diputación de Badajoz. El índice BOP municipal se captura
+    como espejo municipal dedicado. No se verificó un inventario municipal fiable
+    de proyectos urbanísticos.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://lobon.es/tablon.php
+licencias:
+  enabled: false
+  notes: No se verificó un registro público fiable de licencias concedidas.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se verificó un feed municipal fiable de proyectos o planeamiento; la captura de anuncios es independiente.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

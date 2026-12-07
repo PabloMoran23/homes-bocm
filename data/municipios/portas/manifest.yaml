@@ -1,0 +1,31 @@
+slug: portas
+nombre: Portas
+provincia: Pontevedra
+comunidad_autonoma: galicia
+codigo_ine: '36040'
+portal:
+  base_url: https://portas.sedelectronica.gal
+  adapter: municipio.adapters.portas:PortasAyuntamientoAdapter
+  config:
+    board_url: https://portas.sedelectronica.gal/board/
+    user_agent: homes-municipio-portas/1.0
+  notes: >-
+    Tablón oficial Gestiona en la sede electrónica municipal. Planeamiento general
+    vigente confirmado en SIOTUGA; cobertura de proyectos limitada al inventario
+    oficial de planeamiento general consultado.
+anuncios:
+  enabled: true
+  board_url: https://portas.sedelectronica.gal/board/
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    SIOTUGA publica el inventario oficial de planeamiento de Portas. Se consultan
+    los listados general, desarrollo, histórico y delimitaciones; en esta revisión
+    solo devolvió registros el listado general.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

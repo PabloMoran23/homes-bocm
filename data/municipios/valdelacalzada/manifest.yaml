@@ -1,0 +1,33 @@
+slug: valdelacalzada
+nombre: Valdelacalzada
+provincia: Badajoz
+comunidad_autonoma: extremadura
+codigo_ine: '06901'
+portal:
+  base_url: https://valdelacalzada.sedelectronica.es
+  adapter: municipio.adapters.valdelacalzada:ValdelacalzadaAyuntamientoAdapter
+  config:
+    board_url: https://valdelacalzada.sedelectronica.es/board/
+    user_agent: homes-municipio-valdelacalzada/1.0
+  notes: >-
+    Tablón municipal oficial alojado en Gestiona; se captura íntegramente con el
+    lector Gestiona compartido. No se verificó un inventario municipal fiable
+    de proyectos o planeamiento con registros individualizados.
+anuncios:
+  enabled: true
+  board_url: https://valdelacalzada.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se verificó un registro público de licencias concedidas.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    La sede ofrece documentos de transparencia y referencias urbanísticas, pero
+    no se verificó un feed público completo de proyectos/planeamiento con
+    expedientes individualizados; los anuncios urbanísticos se capturan en el
+    tablón oficial.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

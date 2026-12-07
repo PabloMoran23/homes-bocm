@@ -1,0 +1,30 @@
+slug: el-genoves
+nombre: el Genovés
+provincia: Valencia
+comunidad_autonoma: comunitat-valenciana
+codigo_ine: '46132'
+portal:
+  base_url: https://genoves.sedelectronica.es/
+  adapter: municipio.adapters.el_genoves:ElGenovesAyuntamientoAdapter
+  config:
+    ine_code: '46132'
+  notes: >-
+    Seu electrònica oficial Gestiona. No s'ha verificat un inventari públic
+    independent de planejament urbanístic.
+anuncios:
+  enabled: true
+  board_url: https://genoves.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público fiable de licencias.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No se ha verificado un inventario o feed municipal fiable de proyectos de
+    planeamiento. El tablón oficial se captura íntegro por separado; la web
+    municipal contiene noticias generales, no un registro de planeamiento.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

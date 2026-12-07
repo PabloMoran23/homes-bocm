@@ -1,0 +1,25 @@
+slug: yunquera
+nombre: Yunquera
+provincia: Málaga
+comunidad_autonoma: andalucia
+codigo_ine: '29100'
+portal:
+  base_url: https://yunquera.sedelectronica.es
+  adapter: municipio.adapters.yunquera:YunqueraAyuntamientoAdapter
+  config:
+    board_url: https://yunquera.sedelectronica.es/board/
+    request_delay_s: 0.1
+  notes: Sede electrónica Gestiona del Ayuntamiento de Yunquera.
+anuncios:
+  enabled: true
+  board_url: https://yunquera.sedelectronica.es/board/
+licencias:
+  enabled: false
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se verificó un inventario municipal fiable de expedientes de planeamiento; la sede publica anuncios, pero no es un feed de planificación estructurado.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

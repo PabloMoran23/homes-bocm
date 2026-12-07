@@ -1,0 +1,30 @@
+slug: vallromanes
+nombre: Vallromanes
+provincia: Barcelona
+comunidad_autonoma: catalunya
+codigo_ine: '08296'
+portal:
+  base_url: https://vallromanes.eadministracio.cat/
+  adapter: municipio.adapters.vallromanes:VallromanesAyuntamientoAdapter
+  config: {}
+  notes: >-
+    El tauler municipal es el listado oficial de la sede electrónica y usa la
+    plataforma esPublico Gestiona; se captura mediante municipio.gestiona_board.
+    El ayuntamiento publica documentos urbanísticos, pero no se verificó un
+    registro fiable de proyectos urbanísticos.
+anuncios:
+  enabled: true
+  board_url: https://vallromanes.eadministracio.cat/board/
+licencias:
+  enabled: false
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No se encontró un registro oficial fiable de proyectos urbanísticos.
+    La página de urbanismo municipal publica normativa y documentos de planes,
+    no un inventario verificable de expedientes de proyectos.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

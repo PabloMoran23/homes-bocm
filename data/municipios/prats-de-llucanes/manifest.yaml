@@ -1,0 +1,30 @@
+slug: prats-de-llucanes
+nombre: Prats de Lluçanès
+provincia: Barcelona
+comunidad_autonoma: catalunya
+codigo_ine: '08171'
+portal:
+  base_url: https://pratsdellucanes.cat
+  adapter: municipio.adapters.prats_de_llucanes:PratsDeLlucanesAyuntamientoAdapter
+  config:
+    user_agent: homes-municipio-prats-de-llucanes/1.0
+    evidence_dir: /home/pablo/.local/state/homes-luna-municipios/jobs/prats-de-llucanes/1/workspace/evidence
+  notes: >-
+    El e-TAULER AOC es el tablón oficial municipal y su archivo público; incluye todos los temas.
+    Planeamiento municipal: índice dedicado de urbanismo del CIDO de la Diputació de Barcelona.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://tauler.seu-e.cat/inici?idEns=817120002
+licencias:
+  enabled: false
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Índice oficial CIDO dedicado al planeamiento urbanístico de Prats de Lluçanès. No incluye obras o licencias;
+    esas publicaciones se capturan en el e-TAULER. El BOP general no se ingiere como tablón municipal.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

@@ -1,0 +1,30 @@
+slug: favara
+nombre: Favara
+provincia: Valencia
+comunidad_autonoma: comunidad-valenciana
+codigo_ine: '46123'
+portal:
+  base_url: https://favara.sedelectronica.es
+  adapter: municipio.adapters.favara:FavaraAyuntamientoAdapter
+  config:
+    board_url: https://favara.sedelectronica.es/board/
+    user_agent: homes-municipio-anuncios/1.0
+  notes: >-
+    Captura de anuncios con el lector Gestiona compartido. No se verificó un
+    inventario municipal de expedientes de planeamiento para la salida proyectos.
+anuncios:
+  enabled: true
+  board_url: https://favara.sedelectronica.es/board/
+licencias:
+  enabled: false
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No se encontró un feed municipal fiable de proyectos urbanísticos. La sede
+    electrónica y la web municipal no exponen un inventario de planeamiento;
+    los anuncios del BOP/DOGV siguen disponibles en sus fuentes oficiales.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

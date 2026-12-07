@@ -1,0 +1,30 @@
+slug: albinyana
+nombre: Albinyana
+provincia: Tarragona
+comunidad_autonoma: catalunya
+codigo_ine: '43002'
+portal:
+  base_url: https://albinyana.eadministracio.cat
+  adapter: municipio.adapters.albinyana:AlbinyanaAyuntamientoAdapter
+  config: {}
+  notes: >-
+    Seu electrònica municipal esPublico Gestiona. El tauler oficial és el llistat
+    de publicacions en exposició. El feed de projectes consulta el registre
+    municipal d'expedients del RPUC de la Generalitat.
+anuncios:
+  enabled: true
+  board_url: https://albinyana.eadministracio.cat/board/
+licencias:
+  enabled: false
+  notes: No s'ha verificat un registre públic de llicències concedides.
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Inventari municipal d'instruments i expedients del Registre de planejament
+    urbanístic de Catalunya (RPUC), filtrat pel municipi Albinyana. És una font
+    de planejament distinta del tauler d'anuncis.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

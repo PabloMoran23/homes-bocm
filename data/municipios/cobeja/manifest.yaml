@@ -1,0 +1,34 @@
+slug: cobeja
+nombre: Cobeja
+provincia: Toledo
+comunidad_autonoma: castilla-la-mancha
+codigo_ine: '45051'
+portal:
+  base_url: https://cobeja.sedelectronica.es
+  adapter: municipio.adapters.cobeja:CobejaAyuntamientoAdapter
+  config:
+    ine_code: '45051'
+    user_agent: homes-municipio-cobeja/1.0
+  notes: >-
+    Anuncios combinan el tablón vigente de Gestiona con las páginas oficiales de
+    Bandos Municipales y Ofertas de Empleo. La página de urbanismo municipal solo
+    ofrece Normas Subsidiarias históricas, no un inventario verificable de
+    publicaciones o expedientes de planeamiento; no se habilita el feed proyectos.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://cobeja.sedelectronica.es/board/
+licencias:
+  enabled: false
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No hay un feed oficial y actual de instrumentos o expedientes de planeamiento.
+    La sección Urbanismo enlaza las Normas Subsidiarias históricas (memoria y
+    planos) sin inventario actual ni avisos verificables. Cobertura de proyectos
+    de planeamiento desactivada por falta de una fuente fiable.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

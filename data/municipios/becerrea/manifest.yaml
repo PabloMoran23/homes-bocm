@@ -1,0 +1,27 @@
+slug: becerrea
+nombre: Becerreá
+provincia: Lugo
+comunidad_autonoma: galicia
+codigo_ine: '27006'
+portal:
+  base_url: https://concellodebecerrea.sedelectronica.gal
+  adapter: municipio.adapters.becerrea:BecerreaAyuntamientoAdapter
+  config:
+    board_url: https://concellodebecerrea.sedelectronica.gal/board/
+  notes: Sede Gestiona oficial para anuncios; feed de planeamento xeral en SIOTUGA.
+anuncios:
+  enabled: true
+  board_url: https://concellodebecerrea.sedelectronica.gal/board/
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  municipio_aliases:
+    - Becerreá
+  notes: Inventario oficial SIOTUGA; Normas subsidiarias de planeamento (1995-04-28).
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público y fiable de licencias concedidas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

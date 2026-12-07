@@ -1,0 +1,31 @@
+slug: massalfassar
+nombre: Massalfassar
+provincia: Valencia
+comunidad_autonoma: comunitat-valenciana
+codigo_ine: '46163'
+portal:
+  base_url: https://massalfassar.sedelectronica.es
+  adapter: municipio.adapters.massalfassar:MassalfassarAyuntamientoAdapter
+  config:
+    ine_code: '46163'
+    user_agent: homes-municipio-massalfassar/1.0
+  notes: >-
+    Captura de anuncios mediante el lector Gestiona compartido desde el tablón oficial.
+    No se ha verificado un feed municipal fiable de proyectos urbanísticos.
+anuncios:
+  enabled: true
+  board_url: https://massalfassar.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público de licencias concedidas.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    La sede y el portal municipal consultados no ofrecen un feed fiable de expedientes
+    o proyectos urbanísticos. El PUAM publicado es un documento estratégico, no una
+    relación de proyectos municipales con expedientes individuales.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

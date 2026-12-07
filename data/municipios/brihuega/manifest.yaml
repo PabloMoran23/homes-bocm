@@ -1,0 +1,27 @@
+slug: brihuega
+nombre: Brihuega
+provincia: Guadalajara
+comunidad_autonoma: castilla-la-mancha
+codigo_ine: '19053'
+portal:
+  base_url: https://brihuega.sedelectronica.es
+  adapter: municipio.adapters.brihuega:BrihuegaAyuntamientoAdapter
+  config:
+    board_url: https://brihuega.sedelectronica.es/board/
+  notes: >-
+    El tablón oficial de la sede electrónica Gestiona es la fuente de anuncios.
+    No se ha verificado un inventario municipal completo de planeamiento; la
+    información publicada en DOCM/BOP son publicaciones de boletines generales.
+anuncios:
+  enabled: true
+  board_url: https://brihuega.sedelectronica.es/board/
+licencias:
+  enabled: false
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se ha verificado un feed municipal fiable y completo de planeamiento.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

@@ -1,0 +1,34 @@
+slug: riogordo
+nombre: Riogordo
+provincia: Málaga
+comunidad_autonoma: andalucia
+codigo_ine: '29083'
+portal:
+  base_url: https://sede.malaga.es/riogordo
+  adapter: municipio.adapters.riogordo:RiogordoAyuntamientoAdapter
+  config:
+    user_agent: homes-municipio-riogordo/1.0
+  notes: >-
+    Tablón municipal oficial alojado en la sede electrónica de Diputación de Málaga.
+    La sede enlaza al perfil del contratante independiente y a boletines oficiales
+    generales; no son fuentes del tablón municipal. No se verificó un inventario
+    público municipal de planeamiento.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://sede.malaga.es/riogordo/tablon-de-anuncios/
+proyectos:
+  enabled: false
+  notes: >-
+    No se encontró un inventario fiable y accesible de planeamiento o proyectos
+    urbanísticos publicado por el Ayuntamiento. La sede ofrece una herramienta
+    LOU para descargar archivos mediante códigos de expediente, no un registro
+    público navegable. El Portal de Transparencia de Diputación respondió HTTP
+    202 al acceso automatizado verificado y no se pudo validar una fuente allí.
+licencias:
+  enabled: false
+  notes: No se verificó un registro público municipal de licencias.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

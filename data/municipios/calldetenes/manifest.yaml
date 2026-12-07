@@ -1,0 +1,32 @@
+slug: calldetenes
+nombre: Calldetenes
+provincia: Barcelona
+comunidad_autonoma: catalunya
+codigo_ine: '08037'
+portal:
+  base_url: https://www.calldetenes.cat
+  adapter: municipio.adapters.calldetenes:CalldetenesAyuntamientoAdapter
+  config:
+    user_agent: homes-municipio-calldetenes/1.0
+  notes: >-
+    Captura municipal desde el e-Tauler oficial AOC y su archivo municipal de
+    documentos complementarios. POUM en aprobación inicial identificado en el
+    inventario urbanístico municipal; sin geometría verificada.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://tauler.seu-e.cat/inici?idEns=803700000
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Feed municipal del POUM en aprobación inicial y sus documentos oficiales.
+    La página permite verificar estado documental, pero no aporta geometría
+    vinculada a proyectos individuales.
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público municipal de licencias concedidas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

@@ -1,0 +1,32 @@
+slug: maceda
+nombre: Maceda
+provincia: Ourense
+comunidad_autonoma: galicia
+codigo_ine: '32043'
+portal:
+  base_url: https://www.concellodemaceda.org/
+  adapter: municipio.adapters.maceda:MacedaAyuntamientoAdapter
+  config: {}
+  notes: >-
+    The official municipal website points to the Xunta SIOTUGA inventory. Its
+    current inventory page exposes the municipality selector but did not return
+    plan records through the publicly available request; projects remain
+    disabled pending a verifiable record feed.
+anuncios:
+  enabled: true
+  board_url: https://concellodemaceda.sedelectronica.gal/board/
+  lector: adapter
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No verifiable planning record list was available during research. The
+    municipality points to SIOTUGA, but its current public inventory response
+    contains only a municipality selector and no records for Maceda.
+licencias:
+  enabled: false
+  notes: No verified public register of granted licences.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

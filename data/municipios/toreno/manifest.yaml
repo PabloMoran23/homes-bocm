@@ -1,0 +1,32 @@
+slug: toreno
+nombre: Toreno
+provincia: León
+comunidad_autonoma: castilla-y-leon
+codigo_ine: '24169'
+portal:
+  base_url: https://toreno.net
+  adapter: municipio.adapters.toreno:TorenoAyuntamientoAdapter
+  config:
+    user_agent: homes-municipio-toreno/1.0
+  notes: >-
+    El tablón oficial de anuncios está en la sede Gestiona. El portal municipal
+    mantiene un inventario oficial del plan urbanístico aprobado, sin geometría
+    de proyectos verificada.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://toreno.sedelectronica.es/board/
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Inventario oficial del Plan de Urbanismo municipal; registro vigente
+    verificable, pero sin geometría. No se infieren actuaciones urbanísticas
+    adicionales.
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público fiable de licencias concedidas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

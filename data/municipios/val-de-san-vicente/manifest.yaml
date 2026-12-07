@@ -1,0 +1,26 @@
+slug: val-de-san-vicente
+nombre: Val de San Vicente
+provincia: Cantabria
+comunidad_autonoma: cantabria
+codigo_ine: '39095'
+portal:
+  base_url: https://aytovaldesanvicente.sedelectronica.es
+  adapter: municipio.adapters.val_de_san_vicente:ValDeSanVicenteAyuntamientoAdapter
+  config: {}
+  notes: >-
+    Tablón oficial Gestiona y archivo municipal separado «Bandos y Anuncios».
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://aytovaldesanvicente.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se verificó un registro público de licencias concedidas.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se verificó un feed municipal fiable de proyectos de planeamiento; la página de normativa ofrece documentos estáticos, no un registro de actuaciones actualizable.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

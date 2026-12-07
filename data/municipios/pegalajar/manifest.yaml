@@ -1,0 +1,29 @@
+slug: pegalajar
+nombre: Pegalajar
+provincia: Jaén
+comunidad_autonoma: andalucia
+codigo_ine: '23067'
+portal:
+  base_url: https://pegalajar.sedelectronica.es
+  adapter: municipio.adapters.pegalajar:PegalajarAyuntamientoAdapter
+  config:
+    board_url: https://pegalajar.sedelectronica.es/board/
+  notes: >-
+    Anuncios de Gestiona; planeamiento del registro municipal de la Diputación
+    Provincial de Jaén. El BOP provincial general queda fuera de este tablón.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://pegalajar.sedelectronica.es/board/
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Registro provincial de desarrollo urbanístico, sección Pegalajar. Se publican
+    los expedientes y documentos de planeamiento; la fecha del registro es 2026-04-08.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

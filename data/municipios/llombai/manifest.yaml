@@ -1,0 +1,31 @@
+slug: llombai
+nombre: Llombai
+provincia: Valencia
+comunidad_autonoma: comunidad-valenciana
+codigo_ine: '46156'
+portal:
+  base_url: https://llombai.sedelectronica.es
+  adapter: municipio.adapters.llombai:LlombaiAyuntamientoAdapter
+  config: {}
+  notes: >-
+    Avisos en el tablón oficial Gestiona. Se utiliza municipio.gestiona_board;
+    el board_url se fija explícitamente.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No se configura una captura de proyectos separada. El portal municipal
+    enlaza las Normas Subsidiarias de Llombai como planeamiento vigente, pero
+    no se verificó un inventario oficial municipal o autonómico consultable
+    como feed de expedientes/proyectos. Referencia oficial informativa:
+    https://llombai.es/wp-content/uploads/2020/10/consulta_publica_previa.pdf
+licencias:
+  enabled: false
+  notes: No se verificó un registro público fiable de licencias concedidas.
+anuncios:
+  enabled: true
+  board_url: https://llombai.sedelectronica.es/board/
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

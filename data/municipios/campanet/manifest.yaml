@@ -1,0 +1,28 @@
+slug: campanet
+nombre: Campanet
+provincia: Illes Balears
+comunidad_autonoma: illes-balears
+codigo_ine: '07012'
+portal:
+  base_url: https://campanet.sedelectronica.es
+  adapter: municipio.adapters.campanet:CampanetAyuntamientoAdapter
+  config:
+    user_agent: homes-municipio-campanet/1.0
+  notes: >-
+    Les publicacions municipals s'ingereixen del tauler oficial Gestiona. La
+    secció municipal d'Urbanisme ofereix un inventari documental de planejament,
+    que es captura separadament com a projectes sense geometria verificada.
+anuncios:
+  enabled: true
+  board_url: https://campanet.sedelectronica.es/board/
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: Inventari públic de documents de planejament de la secció municipal d'Urbanisme; no implica geometria de projectes.
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público de licencias concedidas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

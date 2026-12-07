@@ -1,0 +1,31 @@
+slug: san-sadurnino
+nombre: San Sadurniño
+provincia: A Coruña
+comunidad_autonoma: galicia
+codigo_ine: '15076'
+portal:
+  base_url: https://sansadurnino.sedelectronica.gal
+  adapter: municipio.adapters.san_sadurnino:SanSadurninoAdapter
+  config:
+    board_url: https://sansadurnino.sedelectronica.gal/board/
+  notes: >-
+    Tablón oficial Gestiona. La web municipal mantiene una ficha de planeamiento
+    con el PXOM en tramitación y enlaza la normativa vigente en SIOTUGA.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://sansadurnino.sedelectronica.gal/board/
+licencias:
+  enabled: false
+  notes: No se verificó un registro público fiable de licencias concedidas.
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Feed municipal de planeamiento: ficha del PXOM en tramitación. El
+    planeamiento vigente son las Normas Subsidiarias aprobadas el 1992-03-23.
+    Sin geometría de proyectos verificada.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

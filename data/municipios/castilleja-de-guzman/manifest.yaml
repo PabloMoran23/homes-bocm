@@ -1,0 +1,24 @@
+slug: castilleja-de-guzman
+nombre: Castilleja de Guzmán
+codigo_ine: '41028'
+provincia: Sevilla
+comunidad_autonoma: andalucia
+portal:
+  base_url: https://www.castillejadeguzman.es
+  adapter: municipio.adapters.castilleja_de_guzman:CastillejaDeGuzmanAdapter
+  config: {}
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://sedecastillejadeguzman.dipusevilla.es/tablon-1.0/do/entradaPublica?ine=41028
+  notes: Tablón electrónico municipal alojado por Diputación de Sevilla, más archivos municipales de Anuncios y Bandos.
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: Inventario de documentación del PGOM publicado por el Ayuntamiento; sin geometría vinculada.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

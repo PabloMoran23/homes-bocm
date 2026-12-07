@@ -1,0 +1,25 @@
+slug: cistierna
+nombre: Cistierna
+provincia: León
+comunidad_autonoma: castilla-y-leon
+codigo_ine: '24056'
+portal:
+  base_url: https://cistierna.sedelectronica.es
+  adapter: municipio.adapters.cistierna:CistiernaAyuntamientoAdapter
+  config: {}
+  notes: El lector municipal agrega el tablón Gestiona y el archivo histórico municipal de edictos.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://cistierna.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se verificó un registro público municipal de licencias concedidas.
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: Registro oficial de planeamiento PLAU de Castilla y León para Cistierna.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false
