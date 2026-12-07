@@ -1,0 +1,33 @@
+slug: aldeadavila-de-la-ribera
+nombre: Aldeadávila de la Ribera
+provincia: Salamanca
+comunidad_autonoma: castilla_y_leon
+codigo_ine: '37014'
+portal:
+  base_url: https://aldeadaviladelaribera.sedelectronica.es
+  adapter: municipio.adapters.aldeadavila_de_la_ribera:AldeadavilaDeLaRiberaAdapter
+  config:
+    ine_code: '37014'
+    user_agent: homes-municipio-aldeadavila/1.0
+  notes: >-
+    El tablón Gestiona se captura con el lector compartido y se une con el espejo
+    municipal dedicado de la Diputación de Salamanca. Planeamiento separado desde
+    el registro SiuCyL de la Junta de Castilla y León.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://aldeadaviladelaribera.sedelectronica.es/board/
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Registro oficial SiuCyL para instrumentos urbanísticos del municipio. La
+    captura conserva fechas y documentos publicados por la Junta; no dispone de
+    geometría verificada en esta fuente.
+licencias:
+  enabled: false
+  notes: No se verificó un registro público de licencias concedidas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

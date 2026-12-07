@@ -1,0 +1,27 @@
+slug: valle-de-santa-ana
+nombre: Valle de Santa Ana
+provincia: Badajoz
+comunidad_autonoma: extremadura
+codigo_ine: '06148'
+portal:
+  base_url: https://valledesantaana.es/
+  adapter: municipio.adapters.valle_de_santa_ana:ValleDeSantaAnaAdapter
+  config: {}
+  notes: >-
+    Archivo municipal completo enlazado desde el módulo Tablón de anuncios, más
+    el tablón, Atom y archivo municipal del BOP en la web alojada por Diputación
+    de Badajoz. No se verificó un inventario municipal de planeamiento.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://valledesantaana.es/tablon.php
+licencias:
+  enabled: false
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se encontró un inventario municipal fiable de proyectos o planeamiento; no se generan proyectos a partir de avisos.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

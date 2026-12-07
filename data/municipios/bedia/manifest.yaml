@@ -1,0 +1,31 @@
+slug: bedia
+nombre: Bedia
+provincia: Bizkaia
+comunidad_autonoma: pais-vasco
+codigo_ine: '48092'
+portal:
+  base_url: https://www.bedia.biz
+  adapter: municipio.adapters.bedia:BediaAyuntamientoAdapter
+  config: {}
+  notes: >-
+    Tablón municipal oficial, listas departamentales y archivos públicos del
+    sitio municipal. El inventario municipal publica fases del PGOU, sin
+    geometrías verificadas.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://www.bedia.biz/es-ES/Tramites/tablonanuncios/ayuntamiento/Paginas/default.aspx
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Se capturan las fases municipalmente publicadas de aprobación inicial y
+    provisional del PGOU. La fuente es un inventario de documentos y fases,
+    no aporta geometrías ni un inventario de expedientes con cartografía.
+licencias:
+  enabled: false
+  notes: No se verificó un registro público municipal de licencias concedidas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

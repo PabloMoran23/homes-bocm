@@ -1,0 +1,29 @@
+slug: ibias
+nombre: Ibias
+provincia: Asturias
+comunidad_autonoma: asturias
+codigo_ine: '33028'
+portal:
+  base_url: https://www.ibias.es
+  adapter: municipio.adapters.ibias:IbiasAyuntamientoAdapter
+  config:
+    ine_code: '33028'
+    board_url: https://ibias.sedelectronica.es/board/
+  notes: Sede electrónica municipal Gestiona.
+anuncios:
+  enabled: true
+  board_url: https://ibias.sedelectronica.es/board/
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Mantiene el registro oficial de las Normas Subsidiarias municipales publicadas
+    en BOPA en 1999; el visor oficial del Principado expone planeamiento vigente
+    y en tramitación. El registro no es un inventario de licencias.
+licencias:
+  enabled: false
+  notes: No se verificó un registro público municipal de licencias concedidas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

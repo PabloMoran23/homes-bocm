@@ -1,0 +1,25 @@
+slug: casalarreina
+nombre: Casalarreina
+provincia: La Rioja
+comunidad_autonoma: la-rioja
+codigo_ine: '26042'
+portal:
+  base_url: https://casalarreina.sedelectronica.es
+  adapter: municipio.adapters.casalarreina:CasalarreinaAyuntamientoAdapter
+  config:
+    board_url: https://casalarreina.sedelectronica.es/board/
+  notes: Sede electrónica oficial; el tablón de anuncios Gestiona es la fuente municipal de avisos.
+anuncios:
+  enabled: true
+  board_url: https://casalarreina.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público fiable de licencias.
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: Inventario oficial de planeamiento del SIU de La Rioja. Consulta informativa, sin validez jurídica y cobertura documental parcial; la aprobación definitiva debe verificarse con el Ayuntamiento.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

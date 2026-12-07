@@ -1,0 +1,30 @@
+slug: rueda
+nombre: Rueda
+provincia: Valladolid
+comunidad_autonoma: castilla-y-leon
+codigo_ine: '47139'
+portal:
+  base_url: https://rueda.sedelectronica.es
+  adapter: municipio.adapters.rueda:RuedaAyuntamientoAdapter
+  config:
+    board_url: https://rueda.sedelectronica.es/board/
+  notes: >-
+    El tablón oficial usa Gestiona; anuncios se leen con el lector compartido.
+    El Ayuntamiento enlaza su normativa urbanística al archivo oficial PLAU de
+    Castilla y León, consultado por provincia 47 y municipio 139.
+anuncios:
+  enabled: true
+  board_url: https://rueda.sedelectronica.es/board/
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Archivo oficial de Planeamiento Urbanístico y Ordenación del Territorio
+    (PLAU) de Castilla y León, enlazado desde la web municipal; alcance de
+    captura limitado a los registros indexados por PLAU para Rueda.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

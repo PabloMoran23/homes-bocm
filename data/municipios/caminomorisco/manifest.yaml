@@ -1,0 +1,31 @@
+slug: caminomorisco
+nombre: Caminomorisco
+codigo_ine: '10041'
+provincia: Cáceres
+comunidad_autonoma: extremadura
+portal:
+  base_url: https://caminomorisco.sedelectronica.es
+  adapter: municipio.adapters.caminomorisco:CaminomoriscoAyuntamientoAdapter
+  config:
+    board_url: https://caminomorisco.sedelectronica.es/board/
+  notes: >-
+    Tablón municipal oficial Gestiona. Planeamiento vigente documentado en el
+    registro SITEX de la Junta de Extremadura.
+anuncios:
+  enabled: true
+  board_url: https://caminomorisco.sedelectronica.es/board/
+  lector: adapter
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Se captura el instrumento de planeamiento vigente identificado por SITEX.
+    La fuente no ofrece un feed municipal de proyectos urbanísticos en trámite
+    ni geometrías del expediente.
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público fiable de licencias concedidas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

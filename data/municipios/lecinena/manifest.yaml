@@ -1,0 +1,31 @@
+slug: lecinena
+nombre: Leciñena
+provincia: Zaragoza
+comunidad_autonoma: aragon
+codigo_ine: '50137'
+portal:
+  base_url: https://lecinena.sedelectronica.es
+  adapter: municipio.adapters.lecinena:LecinenaAdapter
+  config:
+    ine_code: '50137'
+    user_agent: homes-municipio-lecinena/1.0
+  notes: >-
+    Tablón municipal oficial en la sede electrónica Gestiona. Se utiliza el lector
+    compartido de Gestiona; no se filtran categorías ni fechas.
+anuncios:
+  enabled: true
+  board_url: https://lecinena.sedelectronica.es/board/
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No se ha verificado un feed oficial legible que exponga publicaciones de
+    planeamiento como registros. El PGOU vigente y el visor SIUa son fuentes
+    oficiales útiles, pero no se integran como feed de proyectos.
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público de licencias concedidas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

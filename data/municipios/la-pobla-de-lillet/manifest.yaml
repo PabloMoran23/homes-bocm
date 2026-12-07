@@ -1,0 +1,35 @@
+slug: la-pobla-de-lillet
+nombre: La Pobla de Lillet
+provincia: Barcelona
+comunidad_autonoma: catalunya
+codigo_ine: '08166'
+portal:
+  base_url: https://www.poblalillet.cat
+  adapter: municipio.adapters.la_pobla_de_lillet:LaPoblaDeLilletAdapter
+  config:
+    user_agent: homes-municipio-la-pobla-de-lillet/1.0
+    request_delay_s: 0.4
+  notes: >-
+    Captura el tablón vigente Gestiona y los archivos oficiales municipales de
+    anuncios 2015–2017 y anteriores a noviembre de 2015, además del tablón del
+    Organismo Autónomo Fundació Residència d'Avis. POUM municipal con referencia
+    enlazada al RPUC; sin geometría verificada.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://lapobladelillet.eadministracio.cat/board/
+  notes: >-
+    El adaptador usa municipio.gestiona_board para el tablón actual e incorpora
+    los archivos municipales paginados enlazados desde el e-Tauler y el tablón
+    de la residencia municipal.
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: POUM municipal enlazado al RPUC; sin geometría validada.
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público de licencias concedidas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

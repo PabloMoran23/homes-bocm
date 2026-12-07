@@ -1,0 +1,24 @@
+slug: san-lorenzo-de-la-parrilla
+nombre: San Lorenzo de la Parrilla
+provincia: Cuenca
+comunidad_autonoma: castilla-la-mancha
+codigo_ine: '16191'
+portal:
+  base_url: https://sanlorenzodelaparrilla.sedelectronica.es
+  adapter: municipio.adapters.san_lorenzo_de_la_parrilla:SanLorenzoDeLaParrillaAdapter
+  config:
+    board_url: https://sanlorenzodelaparrilla.sedelectronica.es/board/
+  notes: Tablón municipal oficial en sede Gestiona; planeamiento publicado en la web municipal.
+anuncios:
+  enabled: true
+  board_url: https://sanlorenzodelaparrilla.sedelectronica.es/board/
+licencias:
+  enabled: false
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: Inventario oficial municipal de DSUO y cinco modificaciones puntuales; sin geometrías ni fechas semánticas inferidas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

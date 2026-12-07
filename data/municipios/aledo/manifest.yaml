@@ -1,0 +1,32 @@
+slug: aledo
+nombre: Aledo
+provincia: Murcia
+comunidad_autonoma: murcia
+codigo_ine: '30006'
+portal:
+  base_url: https://www.aledo.es/urbanismo.html
+  adapter: municipio.adapters.aledo:AledoAyuntamientoAdapter
+  config:
+    board_url: https://sede.aledo.regiondemurcia.es/web/tablonEdictos.do?entidad=30006&idioma=1&opcion=0
+    archive_url: https://www.aledo.es/tablon_anuncios.php
+    planning_url: https://www.aledo.es/urbanismo.html
+    user_agent: homes-municipio-aledo/1.0
+    max_archive_pages: 100
+  notes: >-
+    Captura municipal desde el tablón eXperta y el archivo oficial de anuncios web.
+    Planeamiento de Aledo con cartografía oficial provisional; sin geometría vinculada
+    a expedientes de proyecto. Sin registro público fiable de licencias concedidas.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://sede.aledo.regiondemurcia.es/web/tablonEdictos.do?entidad=30006&idioma=1&opcion=0
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: Plan General Municipal de Ordenación en aprobación provisional con dos mapas oficiales; no es un inventario de actuaciones individuales.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

@@ -1,0 +1,27 @@
+slug: pinor
+nombre: Piñor
+provincia: Ourense
+comunidad_autonoma: galicia
+codigo_ine: '32061'
+portal:
+  base_url: https://pinor.sedelectronica.gal
+  adapter: municipio.adapters.pinor:PinorAyuntamientoAdapter
+  config:
+    board_url: https://pinor.sedelectronica.gal/board/
+    user_agent: homes-municipio-pinor/1.0
+  notes: >-
+    Tablón municipal verificado en la sede electrónica esPublico Gestiona.
+    No se ha verificado un inventario municipal fiable de proyectos de urbanismo.
+anuncios:
+  enabled: true
+  board_url: https://pinor.sedelectronica.gal/board/
+licencias:
+  enabled: false
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se encontró una fuente oficial fiable de proyectos o planeamiento municipal para captura.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

@@ -1,0 +1,30 @@
+slug: santa-maria-d-olo
+nombre: "Santa Maria d'Oló"
+provincia: Barcelona
+comunidad_autonoma: catalunya
+codigo_ine: '08258'
+portal:
+  base_url: https://www.olo.cat
+  adapter: municipio.adapters.santa_maria_d_olo:SantaMariaDOloAyuntamientoAdapter
+  config:
+    board_url: https://tauler.seu-e.cat/inici?idEns=825890004
+  notes: >-
+    Publicacions generals del tauler municipal AOC e-Tauler amb històric.
+    No s'ha verificat un inventari fiable i estructurat de projectes urbanístics.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://tauler.seu-e.cat/inici?idEns=825890004
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Registre de Planejament Urbanístic de Catalunya (RPUC), consulta municipal
+    per codi INE 08258. Inclou només expedients assignats explícitament a Santa
+    Maria d'Oló; sense geometria en la consulta pública.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

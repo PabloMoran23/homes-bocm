@@ -1,0 +1,30 @@
+slug: morata-de-jalon
+nombre: Morata de Jalón
+provincia: Zaragoza
+comunidad_autonoma: aragon
+codigo_ine: '50175'
+portal:
+  base_url: https://moratadejalon.sedelectronica.es
+  adapter: municipio.adapters.morata_de_jalon:MorataDeJalonAyuntamientoAdapter
+  config:
+    ine_code: '50175'
+    user_agent: homes-municipio-morata-de-jalon/1.0
+  notes: >-
+    Avisos en la sede electrónica municipal Gestiona; se leen mediante el lector
+    compartido y sin filtrar por materia.
+anuncios:
+  enabled: true
+  board_url: https://moratadejalon.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público de licencias concedidas.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No se ha verificado un inventario municipal fiable de proyectos o expedientes
+    urbanísticos que pueda alimentar la captura normal de proyectos.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

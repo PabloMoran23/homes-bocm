@@ -1,0 +1,31 @@
+slug: el-pedernoso
+nombre: El Pedernoso
+provincia: Cuenca
+comunidad_autonoma: castilla-la-mancha
+codigo_ine: '16153'
+
+portal:
+  base_url: https://elpedernoso.sedelectronica.es
+  adapter: municipio.adapters.el_pedernoso:ElPedernosoAyuntamientoAdapter
+  config:
+    board_url: https://elpedernoso.sedelectronica.es/board/
+  notes: Tablón oficial servido por esPublico Gestiona; usa el lector compartido.
+
+anuncios:
+  enabled: true
+  board_url: https://elpedernoso.sedelectronica.es/board/
+
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público fiable de licencias.
+
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se ha verificado un inventario municipal fiable de proyectos de planeamiento; la documentación autonómica consultada describe la aplicación de normas provinciales a un municipio sin planeamiento municipal.
+
+schedule:
+  enabled: false
+
+geocode:
+  jitter_missing: false

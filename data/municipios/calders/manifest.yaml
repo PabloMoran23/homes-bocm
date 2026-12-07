@@ -1,0 +1,27 @@
+slug: calders
+nombre: Calders
+provincia: Barcelona
+comunidad_autonoma: catalunya
+codigo_ine: '08034'
+portal:
+  base_url: https://www.calders.cat
+  adapter: municipio.adapters.calders:CaldersAyuntamientoAdapter
+  config:
+    user_agent: homes-municipio-calders/1.0
+  notes: >-
+    The municipal e-Tauler and the separate official electronic-seu notice board
+    are read as a deduplicated union; the current POUM remains a separate project
+    output. No reliable public licence register was verified.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://tauler.seu.cat/inici.do?idens=803480001
+proyectos:
+  enabled: true
+  source: ayuntamiento
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

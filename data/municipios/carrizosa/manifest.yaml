@@ -1,0 +1,30 @@
+slug: carrizosa
+nombre: Carrizosa
+provincia: Ciudad Real
+comunidad_autonoma: castilla-la-mancha
+codigo_ine: '13032'
+portal:
+  base_url: https://carrizosa.es
+  adapter: municipio.adapters.carrizosa:CarrizosaAyuntamientoAdapter
+  config:
+    sede_base: https://carrizosa.sedelectronica.es
+    board_url: https://carrizosa.sedelectronica.es/board/
+    archive_url: https://carrizosa.es/etablon/
+    request_delay_s: 0.4
+  notes: >-
+    Captura el tablón vigente Gestiona y el e-tablón municipal con su archivo
+    enlazado. Sin feed público fiable de planeamiento verificado.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://carrizosa.sedelectronica.es/board/
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se verificó un feed fiable de planeamiento; la página Planeamiento General ofrece documentos, no inventario estructurado.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

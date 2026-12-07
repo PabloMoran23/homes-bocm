@@ -1,0 +1,25 @@
+slug: magallon
+nombre: Magallón
+provincia: Zaragoza
+comunidad_autonoma: aragon
+codigo_ine: '50153'
+portal:
+  base_url: https://magallon.sedelectronica.es
+  adapter: municipio.adapters.magallon:MagallonAdapter
+  config:
+    board_url: https://magallon.sedelectronica.es/board/
+    request_delay_s: 0.4
+  notes: Sede electrónica Gestiona. No se verificó un feed municipal de planeamiento.
+anuncios:
+  enabled: true
+  board_url: https://magallon.sedelectronica.es/board/
+licencias:
+  enabled: false
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: Inventario oficial de PGOU y Plan Parcial Montecillo publicado en la web municipal; sin fechas ni geometría publicadas en el índice.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

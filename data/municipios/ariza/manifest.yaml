@@ -1,0 +1,31 @@
+slug: ariza
+nombre: Ariza
+provincia: Zaragoza
+comunidad_autonoma: aragon
+codigo_ine: '50034'
+portal:
+  base_url: https://ariza.sedelectronica.es
+  adapter: municipio.adapters.ariza:ArizaAyuntamientoAdapter
+  config:
+    board_url: https://ariza.sedelectronica.es/board/
+    urbanismo_url: https://ariza.es/areas/urbanismo/
+    user_agent: homes-municipio-ariza/1.0
+  notes: >-
+    Tablón municipal oficial Gestiona. Planeamiento vigente documentado en el área
+    municipal de Urbanismo. No se verificó un registro público de licencias.
+anuncios:
+  enabled: true
+  board_url: https://ariza.sedelectronica.es/board/
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Captura del PGOU municipal y sus documentos publicados en el área oficial de
+    Urbanismo. Es inventario de planeamiento; no se encontró un registro de
+    expedientes de desarrollo urbanístico recientes.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

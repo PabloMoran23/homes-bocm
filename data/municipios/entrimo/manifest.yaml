@@ -1,0 +1,33 @@
+slug: entrimo
+nombre: Entrimo
+provincia: Ourense
+comunidad_autonoma: galicia
+codigo_ine: '32030'
+
+portal:
+  base_url: https://entrimo.sedelectronica.es
+  adapter: municipio.adapters.entrimo:EntrimoAyuntamientoAdapter
+  config: {}
+  notes: >-
+    Tablón oficial Gestiona. Planeamiento vigente documentado en SIOTUGA; sin
+    feed municipal verificado de licencias.
+
+anuncios:
+  enabled: true
+  board_url: https://entrimo.sedelectronica.es/board/
+
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Incluye el PXOM de Entrimo, confirmado en el inventario oficial SIOTUGA y
+    con aprobación definitiva publicada en el DOG.
+
+licencias:
+  enabled: false
+
+schedule:
+  enabled: false
+
+geocode:
+  jitter_missing: false

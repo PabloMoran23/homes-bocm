@@ -1,0 +1,27 @@
+slug: sandias
+nombre: Sandiás
+provincia: Ourense
+comunidad_autonoma: galicia
+codigo_ine: '32077'
+portal:
+  base_url: https://www.sandias.es
+  adapter: municipio.adapters.sandias:SandiasAyuntamientoAdapter
+  config:
+    request_delay_s: 0.4
+  notes: >-
+    Taboleiro oficial Gestiona en sandias.sedelectronica.gal. SIOTUGA es el feed
+    oficial de planeamiento; la página municipal de urbanismo enlaza ambos.
+anuncios:
+  enabled: true
+  board_url: https://sandias.sedelectronica.gal/board/
+licencias:
+  enabled: false
+  notes: No se verificó un registro público de licencias concedidas.
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: Captura el PXOM vigente listado en SIOTUGA; geometría vinculada al expediente no verificada.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

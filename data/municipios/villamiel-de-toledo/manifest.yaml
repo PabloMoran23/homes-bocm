@@ -1,0 +1,23 @@
+slug: villamiel-de-toledo
+nombre: Villamiel de Toledo
+provincia: Toledo
+comunidad_autonoma: castilla-la-mancha
+codigo_ine: '45189'
+portal:
+  base_url: https://villamieldetoledo.sedelectronica.es/board/
+  adapter: municipio.adapters.villamiel_de_toledo:VillamielDeToledoAdapter
+  config: {}
+  notes: Tablón municipal oficial alojado en la sede electrónica Gestiona.
+anuncios:
+  enabled: true
+  board_url: https://villamieldetoledo.sedelectronica.es/board/
+licencias:
+  enabled: false
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se encontró un inventario oficial fiable de expedientes de planeamiento; la web municipal ofrece páginas sectoriales, pero no un feed de planeamiento verificable.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

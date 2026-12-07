@@ -1,0 +1,29 @@
+slug: cabranes
+nombre: Cabranes
+provincia: Asturias
+comunidad_autonoma: asturias
+codigo_ine: '33009'
+portal:
+  base_url: https://cabranes.sedelectronica.e-ayuntamiento.es/
+  adapter: municipio.adapters.cabranes:CabranesAyuntamientoAdapter
+  config: {}
+  notes: >-
+    Tablón electrónico Sedipualba, archivo público del tablón anterior y fuente
+    municipal separada de normativa urbanística/planeamiento.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://cabranes.sedelectronica.e-ayuntamiento.es/tablondeanuncios/
+licencias:
+  enabled: false
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Inventario municipal de normativa urbanística: estudio de detalle, PGO,
+    catálogo urbanístico y normas anteriores. Las fichas regionales aportan fechas
+    para PGO y catálogo; el inventario no aporta geometría.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false
