@@ -1,0 +1,31 @@
+slug: espiel
+nombre: Espiel
+provincia: Córdoba
+comunidad_autonoma: andalucia
+codigo_ine: '14026'
+portal:
+  base_url: https://espiel.es
+  adapter: municipio.adapters.espiel:EspielAyuntamientoAdapter
+  config:
+    user_agent: homes-municipio-espiel/1.0
+  notes: >-
+    Tablón municipal oficial alojado en la sede EPRINSA de la Diputación de
+    Córdoba. El lector consulta las listas públicas vigentes y caducadas.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://sede.eprinsa.es/espiel/tablon-de-edictos
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No se ha verificado un inventario o feed municipal vigente de expedientes
+    de planeamiento; la documentación descargable de planeamiento no es un
+    registro de publicaciones. Se conservan las publicaciones urbanísticas en
+    el tablón general de anuncios.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

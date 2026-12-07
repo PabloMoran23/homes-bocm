@@ -1,0 +1,32 @@
+slug: torres-de-segre
+nombre: Torres de Segre
+provincia: Lleida
+comunidad_autonoma: catalunya
+codigo_ine: '25232'
+portal:
+  base_url: https://torressegre.eadministracio.cat
+  adapter: municipio.adapters.torres_de_segre:TorresDeSegreAyuntamientoAdapter
+  config:
+    board_url: https://torressegre.eadministracio.cat/board
+    insecure_ssl: true
+    request_delay_s: 0.4
+  notes: >-
+    Tablón municipal oficial en Gestiona; lector compartido. El RPUC de la Generalitat
+    sirve como registro documental de planeamiento, no como feed municipal de proyectos
+    o actuaciones con expedientes y fechas completos.
+anuncios:
+  enabled: true
+  board_url: https://torressegre.eadministracio.cat/board
+licencias:
+  enabled: false
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No se ha verificado un feed municipal fiable de proyectos/actuaciones para captura
+    incremental. El RPUC es un registro de instrumentos de planeamiento y documentos,
+    no una relación de proyectos municipales con metadatos de ejecución.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

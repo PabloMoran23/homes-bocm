@@ -1,0 +1,32 @@
+slug: benasque
+nombre: Benasque
+provincia: Huesca
+comunidad_autonoma: aragon
+codigo_ine: '22054'
+portal:
+  base_url: https://www.benasque.es
+  adapter: municipio.adapters.benasque:BenasqueAyuntamientoAdapter
+  config:
+    ine_code: '22054'
+    user_agent: homes-municipio-benasque/1.0
+    evidence_dir: /home/pablo/.local/state/homes-luna-municipios/jobs/benasque/1/workspace/evidence
+  notes: >-
+    Avisos en la sede electrónica Sedipualba, incluyendo tablón vigente y archivo
+    público paginado. No se verificó un feed municipal de proyectos urbanísticos.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://benasque.sedipualba.es/tablondeanuncios/default.aspx
+licencias:
+  enabled: false
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    El Ayuntamiento deriva a IDEAragón para consultar su archivo de planeamiento,
+    que es un catálogo documental sin publicaciones municipales con fechas para
+    una captura fiable de proyectos; cobertura de feed de proyectos desactivada.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

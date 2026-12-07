@@ -1,0 +1,31 @@
+slug: bell-lloc-d-urgell
+nombre: Bell-lloc d'Urgell
+codigo_ine: '25048'
+provincia: Lleida
+comunidad_autonoma: catalunya
+portal:
+  base_url: https://www.bell-lloc.cat
+  adapter: municipio.adapters.bell_lloc_d_urgell:BellLlocDUrgellAyuntamientoAdapter
+  config:
+    ine_code: '25048'
+    board_url: https://bell-lloc.eadministracio.cat/board/
+    user_agent: homes-municipio-bell-lloc-d-urgell/1.0
+  notes: >-
+    Tauler municipal oficial allotjat a la seu esPublico Gestiona; lectura completa
+    mitjançant el lector compartit. El POUM municipal enllaça al RPUC de Catalunya.
+anuncios:
+  enabled: true
+  board_url: https://bell-lloc.eadministracio.cat/board/
+licencias:
+  enabled: false
+  notes: No s'ha verificat un registre públic fiable de llicències atorgades.
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Inventari municipal POUM basat en la pàgina oficial que enllaça la consulta
+    municipal del Registre de planejament urbanístic de Catalunya (RPUC).
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

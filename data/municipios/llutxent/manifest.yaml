@@ -1,0 +1,36 @@
+slug: llutxent
+nombre: Llutxent
+provincia: Valencia
+comunidad_autonoma: comunitat-valenciana
+codigo_ine: '46150'
+
+portal:
+  base_url: https://llutxent.sedelectronica.es
+  adapter: municipio.adapters.llutxent:LlutxentAyuntamientoAdapter
+  config:
+    board_url: https://llutxent.sedelectronica.es/board/
+  notes: >-
+    Gestiona electronic office; all exposed current public notices are captured
+    by the shared Gestiona reader.
+
+anuncios:
+  enabled: true
+  board_url: https://llutxent.sedelectronica.es/board/
+
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No reliable municipal planning feed was verified. The Generalitat Valenciana
+    planning register and MIVAU municipal planning inventory are useful references,
+    but no accessible, continuously updated municipal feed was confirmed for capture.
+
+licencias:
+  enabled: false
+  notes: No verified public register of granted licences.
+
+schedule:
+  enabled: false
+
+geocode:
+  jitter_missing: false

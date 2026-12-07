@@ -1,0 +1,32 @@
+slug: bunuel
+nombre: Buñuel
+provincia: Navarra
+comunidad_autonoma: navarra
+codigo_ine: '31057'
+portal:
+  base_url: https://sedeelectronica.bunuel.es
+  adapter: municipio.adapters.bunuel:BunuelAyuntamientoAdapter
+  config:
+    evidence_dir: /home/pablo/.local/state/homes-luna-municipios/jobs/bunuel/1/workspace/evidence
+    request_delay_s: 0.05
+  notes: >-
+    Publicaciones municipales capturadas desde el tablón oficial de la Sede
+    Electrónica de Buñuel y su histórico público de anuncios retirados.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://sedeelectronica.bunuel.es/tablondeanuncios/default.aspx
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Inventario oficial de planeamiento vigente de IDENA/Navarra: conserva el
+    Plan Municipal vigente y enlaza su ficha SIUN y publicación BON. Es una
+    ficha de planeamiento vigente, no un registro de obras o expedientes nuevos.
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público de licencias concedidas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

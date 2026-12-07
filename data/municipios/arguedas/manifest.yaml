@@ -1,0 +1,31 @@
+slug: arguedas
+nombre: Arguedas
+provincia: Navarra
+comunidad_autonoma: navarra
+codigo_ine: '31032'
+portal:
+  base_url: https://sedeelectronica.arguedas.es
+  adapter: municipio.adapters.arguedas:ArguedasAyuntamientoAdapter
+  config:
+    board_url: https://sedeelectronica.arguedas.es/tablondeanuncios/default.aspx
+    evidence_dir: /home/pablo/.local/state/homes-luna-municipios/jobs/arguedas/1/workspace/evidence
+  notes: >-
+    Publicaciones oficiales del tablón Sedipualb@ consultadas desde la lista vigente y
+    el archivo público; los datos adjuntos se enlazan desde la ficha individual.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://sedeelectronica.arguedas.es/tablondeanuncios/default.aspx
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    La página de transparencia describe materias urbanísticas y existe una página
+    histórica del PGM, pero no se verificó un inventario municipal vigente y fiable
+    de proyectos o planeamiento publicable como feed.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

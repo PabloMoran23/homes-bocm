@@ -1,0 +1,25 @@
+slug: irurtzun
+nombre: Irurtzun
+provincia: Navarra
+comunidad_autonoma: navarra
+codigo_ine: '31904'
+portal:
+  base_url: https://www.irurtzun.eus
+  adapter: municipio.adapters.irurtzun:IrurtzunAyuntamientoAdapter
+  config:
+    evidence_dir: /home/pablo/.local/state/homes-luna-municipios/jobs/irurtzun/1/workspace/evidence
+    user_agent: homes-municipio-irurtzun/1.0
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://sedeelectronica.irurtzun.eus/tablondeanuncios/default.aspx
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se verificó un feed fiable de proyectos o planeamiento con geometría; los anuncios de urbanismo se conservan en anuncios.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

@@ -1,0 +1,28 @@
+slug: albatarrec
+nombre: Albatàrrec
+provincia: Lleida
+comunidad_autonoma: catalunya
+codigo_ine: '25007'
+portal:
+  base_url: https://albatarrec.eadministracio.cat
+  adapter: municipio.adapters.albatarrec:AlbatarrecAyuntamientoAdapter
+  config: {}
+  notes: >-
+    Tablón municipal oficial alojado en Gestiona. Planeamiento vigente consultable
+    en el Registre de Planejament Urbanístic de Catalunya (RPUC).
+anuncios:
+  enabled: true
+  board_url: https://albatarrec.eadministracio.cat/board/
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    El RPUC de la Generalitat publica los instrumentos vigentes; las Normes
+    Subsidiàries de planejament de Albatàrrec constan como expediente 2001/000438/L.
+    La captura de proyectos se limita al instrumento verificable y no inventa geometría.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

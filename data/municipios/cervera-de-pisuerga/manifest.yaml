@@ -1,0 +1,24 @@
+slug: cervera-de-pisuerga
+nombre: Cervera de Pisuerga
+provincia: Palencia
+comunidad_autonoma: castilla-y-leon
+codigo_ine: '34056'
+portal:
+  base_url: https://cerveradepisuerga.sedelectronica.es
+  adapter: municipio.adapters.cervera_de_pisuerga:CerveraDePisuergaAdapter
+  config: {}
+  notes: Sede electrónica municipal oficial; anuncios leídos por el lector Gestiona compartido.
+anuncios:
+  enabled: true
+  board_url: https://cerveradepisuerga.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público fiable de licencias.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: La sede enlaza la revisión de las Normas Urbanísticas Municipales y el Plan Especial del Conjunto Histórico, pero no se ha verificado un feed público de expedientes de planeamiento ni un archivo consultable.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

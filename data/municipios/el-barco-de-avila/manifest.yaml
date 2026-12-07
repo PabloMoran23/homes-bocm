@@ -1,0 +1,28 @@
+slug: el-barco-de-avila
+nombre: El Barco de Ávila
+provincia: Ávila
+comunidad_autonoma: castilla-y-leon
+codigo_ine: '05021'
+portal:
+  base_url: https://aytobarcodeavila.net
+  adapter: municipio.adapters.el_barco_de_avila:ElBarcoDeAvilaAdapter
+  config:
+    user_agent: homes-municipio-el-barco-de-avila/1.0
+  notes: >-
+    Tablón oficial en la sede Gestiona. El portal municipal publica además un
+    índice oficial de instrumentos de planeamiento; la captura de proyectos
+    conserva instrumentos y documentos sin geometría ni fechas no acreditadas.
+anuncios:
+  enabled: true
+  board_url: https://elbarcodeavila.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público fiable de licencias concedidas.
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: Índice municipal de planeamiento; no aporta geometría ni fechas de aprobación en la página índice.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

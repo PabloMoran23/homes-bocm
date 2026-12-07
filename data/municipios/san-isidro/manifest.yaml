@@ -1,0 +1,26 @@
+slug: san-isidro
+nombre: San Isidro
+provincia: Alicante
+comunidad_autonoma: comunidad-valenciana
+codigo_ine: '03904'
+portal:
+  base_url: https://sanisidro.es
+  adapter: municipio.adapters.san_isidro:SanIsidroAyuntamientoAdapter
+  config: {}
+  notes: >-
+    Tablón oficial en la sede electrónica municipal Gestiona.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se verificó un inventario municipal fiable de proyectos o planeamiento; la web institucional y los anuncios no constituyen un feed estructurado de proyectos.
+licencias:
+  enabled: false
+  notes: No se verificó un registro público de licencias.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://sanisidro.sedelectronica.es/board/

@@ -1,0 +1,23 @@
+slug: santa-eugenia-de-berga
+nombre: Santa Eugènia de Berga
+provincia: Barcelona
+comunidad_autonoma: catalunya
+codigo_ine: '08246'
+portal:
+  base_url: https://www.santaeugenia.cat
+  adapter: municipio.adapters.santa_eugenia_de_berga:SantaEugeniaDeBergaAyuntamientoAdapter
+  config: {}
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://tauler.seu-e.cat/inici?idEns=824600000
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: Municipal urbanism index; entries have no coordinates or dates unless the source supplies them. Planning notices are separately captured from the all-subject e-Tauler.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

@@ -1,0 +1,28 @@
+slug: algarinejo
+nombre: Algarinejo
+provincia: Granada
+comunidad_autonoma: andalucia
+codigo_ine: '18012'
+portal:
+  base_url: https://algarinejo.sedelectronica.es
+  adapter: municipio.adapters.algarinejo:AlgarinejoAyuntamientoAdapter
+  config: {}
+  notes: >-
+    Tablón municipal oficial en la sede electrónica Gestiona. Se utiliza el lector
+    compartido y se capturan todos los avisos expuestos, sin filtrar por materia.
+licencias:
+  enabled: false
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No se ha verificado un inventario municipal fiable de expedientes de planeamiento.
+    La página municipal de Plan de ordenación urbana solo ofrece un fichero rotulado
+    “de Prueba”; el apartado 7.1 Planeamiento urbanístico de Transparencia indica 0.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false
+anuncios:
+  enabled: true
+  board_url: https://algarinejo.sedelectronica.es/board/

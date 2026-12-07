@@ -1,0 +1,34 @@
+slug: la-garrovilla
+nombre: La Garrovilla
+provincia: Badajoz
+comunidad_autonoma: extremadura
+codigo_ine: '06058'
+portal:
+  base_url: https://lagarrovilla.sedelectronica.es
+  adapter: municipio.adapters.la_garrovilla:LaGarrovillaAyuntamientoAdapter
+  config:
+    board_url: https://lagarrovilla.sedelectronica.es/board/
+    archive_url: https://ayto-lagarrovilla.es/category/anuncios/
+    request_delay_s: 0.4
+    user_agent: homes-municipio-la-garrovilla/1.0
+  notes: >-
+    Captura de anuncios de la sede Gestiona y del archivo oficial municipal
+    dedicado a la categoría Anuncios.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://lagarrovilla.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público fiable de licencias concedidas.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No se ha verificado una fuente municipal estructurada y fiable de proyectos
+    de planeamiento; la página de anuncios sí conserva publicaciones urbanísticas
+    y se captura íntegramente en anuncios.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

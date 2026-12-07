@@ -1,0 +1,31 @@
+slug: viana-de-cega
+nombre: Viana de Cega
+provincia: Valladolid
+comunidad_autonoma: castilla-y-leon
+codigo_ine: '47193'
+portal:
+  base_url: https://vianadecega.sedelectronica.es
+  adapter: municipio.adapters.viana_de_cega:VianaDeCegaAyuntamientoAdapter
+  config:
+    ine_code: '47193'
+  notes: >-
+    El tablón oficial de la sede Gestiona se captura con el lector compartido.
+    No se ha verificado un inventario municipal independiente de expedientes de
+    planeamiento para el flujo de proyectos.
+anuncios:
+  enabled: true
+  board_url: https://vianadecega.sedelectronica.es/board/
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No se ha verificado un feed fiable de expedientes/proyectos urbanísticos
+    municipales. Los anuncios urbanísticos publicados en el tablón oficial sí se
+    capturan en anuncios.
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público de licencias concedidas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false
