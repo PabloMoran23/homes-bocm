@@ -1,0 +1,14 @@
+# Cerdido: fuentes y cobertura
+
+## Tablón municipal
+
+- Fuente oficial y captura: [Tablón de anuncios de la Sede Electrónica del Concello de Cerdido](https://sede.cerdido.es/sxc/es/informacion/tablon/index.html), publicado bajo el dominio de la Diputación da Coruña. El tablón en gallego es [Taboleiro de anuncios](https://sede.cerdido.es/sxc/gl/informacion/tablon/index.html).
+- La portada del tablón lista diez publicaciones por página y expone enlaces numerados `?page=N`; cada publicación abre una ficha HTML con sus documentos y sellos PDF. El lector pagina la lista, sigue todos los números visibles y visita las fichas para extraer adjuntos.
+- Captura en `evidence/anuncios.jsonl` y `evidence/anuncios_state.json`, obtenida con `municipio.anuncios_runner.update` el 2026-12-06 UTC. Se visitaron las páginas de listado 1 a 10 y 100 fichas individuales; se guardaron 100 publicaciones distintas y 213 enlaces a adjuntos. La fecha explícita de publicación cubre 2025-09-10 a 2026-11-20 (75 fechas distintas). El campo de clasificación original disponible en las fichas de lista es el encabezado emisor (por ejemplo, «Alcaldía», «Oficina del Censo Electoral» o «Notaría Cedeira»); no se identificaron campos separados de expediente, procedimiento ni descripción en la estructura pública observada. Los títulos, URLs de ficha, fechas y enlaces PDF se conservan.
+- La lectura de prueba marcó `complete: true`; no hubo fallo ni límite de páginas. Como la fuente cambia, esta evidencia es una instantánea del tablón expuesto durante la captura, no un archivo histórico permanente garantizado. Los anuncios antiguos que ya no estén en el tablón vigente no se recuperan por una fuente de archivo distinta.
+- En la portada de la sede aparecen enlaces al [Perfil del contratante](https://contrataciondelestado.es/wps/poc?uri=deeplink%3AperfilContratante&ubicacionOrganica=d63pfYGPMqk%3D) y a los boletines BOP/DOG/BOE. Se dejan fuera: son servicios generales independientes, no una réplica dedicada del tablón municipal. El propio tablón incluye las publicaciones municipales que indexa, cualquiera que sea su tema.
+
+## Planeamiento y otros datos
+
+- La sede ofrece [trámites de Urbanismo](https://sede.cerdido.es/sxc/es/procedimientosytramites/index.html) y referencias al Plan General, pero no se encontró un inventario municipal fiable de proyectos de planeamiento ni un feed estructurado de expedientes con datos verificables. El tablón incluye anuncios urbanísticos y sus documentos, pero no es un registro de proyectos. Por ello `proyectos.enabled: false`; la cobertura de proyectos no está implementada.
+- `licencias.enabled: false` porque no se encontró un registro público de licencias concedidas. `schedule.enabled: false` porque no se verificó un calendario fiable de actuaciones. No se asignan coordenadas.

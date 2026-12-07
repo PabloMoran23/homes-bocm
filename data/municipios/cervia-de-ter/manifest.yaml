@@ -1,0 +1,29 @@
+slug: cervia-de-ter
+nombre: Cervià de Ter
+provincia: Girona
+comunidad_autonoma: catalunya
+codigo_ine: '17050'
+portal:
+  base_url: https://cerviadeter.cat
+  adapter: municipio.adapters.cervia_de_ter:CerviaDeTerAyuntamientoAdapter
+  config:
+    user_agent: homes-municipio-cervia-de-ter/1.0
+  notes: >-
+    Captura municipal del e-TAULER AOC (listado y archivo público) y de la página
+    municipal dedicada a edictos del BOP de Girona. El catálogo municipal de
+    urbanismo ofrece documentos de planeamiento; sin geometrías verificadas.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://tauler.seu-e.cat/inici?idEns=1705020002
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público fiable de licencias concedidas.
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: Catálogo oficial de urbanismo y planeamiento municipal; sin geometría de expediente verificada.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

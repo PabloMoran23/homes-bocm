@@ -1,0 +1,31 @@
+slug: san-amaro
+nombre: San Amaro
+provincia: Ourense
+comunidad_autonoma: galicia
+codigo_ine: '32074'
+portal:
+  base_url: https://sanamaro.sedelectronica.gal
+  adapter: municipio.adapters.san_amaro:SanAmaroAyuntamientoAdapter
+  config:
+    board_url: https://sanamaro.sedelectronica.gal/board/
+    urbanismo_url: https://vivendaeinfraestruturas.xunta.gal/transparencia/procedementos-informacion-publica/urbanismo-territorio
+    user_agent: homes-municipio-san-amaro/1.0
+  notes: >-
+    Tablón oficial Gestiona. Planeamiento consultado en el inventario oficial
+    de información pública urbanística de la Xunta de Galicia.
+anuncios:
+  enabled: true
+  board_url: https://sanamaro.sedelectronica.gal/board/
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público municipal de licencias concedidas.
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    El inventario oficial de la Xunta ofrece el Plan básico municipal de San Amaro,
+    con anuncio DOG y documentación pública; la ficha registra su información pública.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

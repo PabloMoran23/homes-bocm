@@ -1,0 +1,25 @@
+slug: arenas-de-san-juan
+nombre: Arenas de San Juan
+provincia: Ciudad Real
+comunidad_autonoma: castilla-la-mancha
+codigo_ine: '13018'
+portal:
+  base_url: https://arenasdesanjuan.sedelectronica.es
+  adapter: municipio.adapters.arenas_de_san_juan:ArenasDeSanJuanAyuntamientoAdapter
+  config: {}
+  notes: Sede electrónica municipal oficial en Gestiona; anuncios leídos por el lector compartido.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://arenasdesanjuan.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público específico de licencias.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se ha verificado un feed público fiable de planeamiento/proyectos municipales; el tablón de anuncios sí conserva sus avisos de urbanismo.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

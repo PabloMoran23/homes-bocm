@@ -1,0 +1,26 @@
+slug: sabero
+nombre: Sabero
+provincia: León
+comunidad_autonoma: castilla-y-leon
+codigo_ine: '24137'
+portal:
+  base_url: https://www.aytosabero.es
+  adapter: municipio.adapters.sabero:SaberoAyuntamientoAdapter
+  config: {}
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://www.aytosabero.es/ayuntamiento/tablon-de-anuncios/index1.html
+proyectos:
+  enabled: false
+  notes: >-
+    Sin feed fiable de expedientes de planeamiento verificado. El Ayuntamiento
+    enlaza el Archivo de Planeamiento Urbanístico y Ordenación del Territorio de
+    Castilla y León para documentos normativos; los anuncios urbanísticos se
+    conservan en la captura general del tablón.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

@@ -1,0 +1,29 @@
+slug: hormigos
+nombre: Hormigos
+provincia: Toledo
+comunidad_autonoma: castilla-la-mancha
+codigo_ine: '45076'
+portal:
+  base_url: https://www.ayuntamientohormigos.es/
+  adapter: municipio.adapters.hormigos:HormigosAyuntamientoAdapter
+  config: {}
+  notes: >-
+    El tablón oficial de la sede Gestiona se lee con el lector compartido.
+    No se ha verificado un inventario municipal público de planeamiento.
+anuncios:
+  enabled: true
+  board_url: https://hormigos.sedelectronica.es/board/
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    Sin feed fiable de planeamiento: el sitio municipal no publica inventario de
+    proyectos y los trámites de urbanismo de la sede son solicitudes, no registros
+    de proyectos o planes. El BOP general de Toledo queda fuera de esta captura.
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público de licencias concedidas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

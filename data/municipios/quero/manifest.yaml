@@ -1,0 +1,23 @@
+slug: quero
+nombre: Quero
+provincia: Toledo
+comunidad_autonoma: castilla-la-mancha
+codigo_ine: '45141'
+portal:
+  base_url: https://tuaytoquero.sedelectronica.es/
+  adapter: municipio.adapters.quero:QueroAyuntamientoAdapter
+  config: {}
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://tuaytoquero.sedelectronica.es/board/
+licencias:
+  enabled: false
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se encontró un inventario municipal fiable de expedientes de planeamiento en curso para una captura normalizada. La información territorial autonómica y las publicaciones del BOP no constituyen un feed municipal de proyectos.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

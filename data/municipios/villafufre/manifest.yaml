@@ -1,0 +1,28 @@
+slug: villafufre
+nombre: Villafufre
+provincia: Cantabria
+comunidad_autonoma: cantabria
+codigo_ine: '39100'
+portal:
+  base_url: https://www.villafufre.es
+  adapter: municipio.adapters.villafufre:VillafufreAyuntamientoAdapter
+  config: {}
+  notes: >-
+    Inventario oficial de la Delimitación de Suelo Urbano municipal; no se ha
+    verificado un feed público de expedientes de planeamiento en tramitación.
+anuncios:
+  enabled: true
+  board_url: https://villafufre.sedelectronica.es/board/
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Incluye la documentación municipal publicada sobre la Delimitación de Suelo
+    Urbano. No equivale a un feed de expedientes activos ni aporta geometría.
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público fiable de licencias.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

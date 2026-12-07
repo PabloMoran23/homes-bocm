@@ -1,0 +1,23 @@
+slug: iguena
+nombre: Igüeña
+provincia: León
+comunidad_autonoma: castilla-y-leon
+codigo_ine: '24083'
+portal:
+  base_url: https://iguena.sedelectronica.es
+  adapter: municipio.adapters.iguena:IguenaAyuntamientoAdapter
+  config: {}
+  notes: La sede municipal oficial usa Gestiona; anuncios leídos por el lector compartido.
+anuncios:
+  enabled: true
+  board_url: https://iguena.sedelectronica.es/board/
+licencias:
+  enabled: false
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se verificó un inventario o feed municipal fiable de planeamiento; la cobertura de proyectos no está habilitada.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

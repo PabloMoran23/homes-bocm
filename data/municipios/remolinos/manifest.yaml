@@ -1,0 +1,31 @@
+slug: remolinos
+nombre: Remolinos
+provincia: Zaragoza
+comunidad_autonoma: aragon
+codigo_ine: '50223'
+portal:
+  base_url: https://remolinos.sedelectronica.es
+  adapter: municipio.adapters.remolinos:RemolinosAyuntamientoAdapter
+  config: {}
+  notes: >-
+    Avisos: tablón Gestiona y archivo público del Tablón Municipal del sitio oficial.
+    Planeamiento: archivo SIUa de Aragón enlazado desde la página municipal de urbanismo;
+    el registro histórico consultable por navegador excede el inventario capturable por API pública.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://remolinos.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: Sin registro público fiable verificado; captura desactivada.
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Inventario de planeamiento oficial SIUa; se conserva el documento municipal COT-50/1993/254.
+    El archivo es una aplicación web dinámica y el acceso de lectura directa solo expone su shell,
+    por lo que la serie histórica está incompleta.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

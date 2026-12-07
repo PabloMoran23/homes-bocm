@@ -1,0 +1,32 @@
+slug: montornes-del-valles
+nombre: Montornès del Vallès
+provincia: Barcelona
+comunidad_autonoma: catalunya
+codigo_ine: '08136'
+portal:
+  base_url: https://www.montornes.cat
+  adapter: municipio.adapters.montornes_del_valles:MontornesDelVallesAdapter
+  config:
+    ine_code: '08136'
+    ens_id: '813630008'
+    user_agent: homes-municipio-montornes-del-valles/1.0
+  notes: >-
+    Captura municipal de todos los anuncios públicos del e-Tauler AOC, incluidos
+    los registros históricos expuestos por el archivo.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://tauler.seu-e.cat/inici?idEns=813630008
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Archivo oficial paginado «Projectes municipals» del Ayuntamiento. Se capturan
+    sus fichas públicas; el sitio no ofrece geometría en este índice.
+licencias:
+  enabled: false
+  notes: No se verificó un registro público fiable de licencias concedidas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

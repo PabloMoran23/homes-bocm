@@ -1,0 +1,31 @@
+slug: corbera-d-ebre
+nombre: Corbera d'Ebre
+provincia: Tarragona
+comunidad_autonoma: catalunya
+codigo_ine: '43048'
+portal:
+  base_url: https://www.corberaebre.cat
+  adapter: municipio.adapters.corbera_d_ebre:CorberaDEbreAyuntamientoAdapter
+  config:
+    ine_code: '43048'
+    board_id: '4304830008'
+  notes: >-
+    El tauler oficial és e-TAULER de l'AOC. La pàgina municipal de planejament
+    enllaça els expedients vigents del Registre de Planejament Urbanístic de Catalunya.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://corbera.eadministracio.cat/board
+licencias:
+  enabled: false
+  notes: No s'ha verificat un registre públic de llicències concedides.
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Inventari municipal de planejament vigent, amb enllaços al RPUC. No publica
+    dates d'aprovació ni geometries per a tots els registres.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

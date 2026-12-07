@@ -1,0 +1,22 @@
+slug: tavernes-de-la-valldigna
+nombre: Tavernes de la Valldigna
+provincia: Valencia
+comunidad_autonoma: comunidad-valenciana
+codigo_ine: '46238'
+portal:
+  base_url: https://www.tavernes.es/va/pagina/urbanisme
+  adapter: municipio.adapters.tavernes_de_la_valldigna:TavernesDeLaValldignaAdapter
+  config: {}
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://tavernesdevalldigna.sede.dival.es/tablondeanuncios/default.aspx
+licencias:
+  enabled: false
+proyectos:
+  enabled: false
+  notes: No se ha verificado un inventario oficial exhaustivo de proyectos de planeamiento; la página de modificación PGOU #11 es un documento puntual, no un feed fiable.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

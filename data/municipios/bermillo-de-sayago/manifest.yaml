@@ -1,0 +1,28 @@
+slug: bermillo-de-sayago
+nombre: Bermillo de Sayago
+provincia: Zamora
+comunidad_autonoma: castilla-y-leon
+codigo_ine: '49023'
+portal:
+  base_url: https://aytobermillodesayago.es
+  adapter: municipio.adapters.bermillo_de_sayago:BermilloDeSayagoAyuntamientoAdapter
+  config:
+    board_url: https://bermillodesayago.sedelectronica.es/board/
+    request_delay_s: 0.4
+  notes: >-
+    El tablón oficial usa Gestiona y se lee mediante el lector compartido.
+    El inventario municipal de información urbanística se captura como proyectos;
+    no contiene geometría verificable ni fechas documentadas.
+anuncios:
+  enabled: true
+  board_url: https://bermillodesayago.sedelectronica.es/board/
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: Ficha municipal de información urbanística enlaza el plan y sus documentos; sin geometría ni fechas verificadas.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

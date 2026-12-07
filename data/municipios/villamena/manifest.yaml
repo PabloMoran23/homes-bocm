@@ -1,0 +1,31 @@
+slug: villamena
+nombre: Villamena
+provincia: Granada
+comunidad_autonoma: andalucia
+codigo_ine: '18908'
+portal:
+  base_url: https://villamena.sedelectronica.es
+  adapter: municipio.adapters.villamena:VillamenaAyuntamientoAdapter
+  config:
+    request_delay_s: 0.4
+  notes: >-
+    Tablón activo Gestiona y archivo municipal histórico de anuncios/noticias en Google Sites.
+    No se ha verificado un inventario municipal vigente de planeamiento.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://villamena.sedelectronica.es/board/
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No se encontró un feed municipal vigente y fiable de planeamiento. El archivo municipal
+    conserva una entrada histórica de aprobación provisional del PGOU de 2015, pero no es
+    un inventario de planeamiento actual.
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público de licencias concedidas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

@@ -1,0 +1,30 @@
+slug: balaguer
+nombre: Balaguer
+provincia: Lleida
+comunidad_autonoma: catalunya
+codigo_ine: '25040'
+portal:
+  base_url: https://www.balaguer.cat
+  adapter: municipio.adapters.balaguer:BalaguerAyuntamientoAdapter
+  config:
+    board_url: https://balaguer.eadministracio.cat/board
+    request_delay_s: 0.4
+  notes: >-
+    Avisos en el tauler oficial de la seu eAdministració (lector Gestiona compartit).
+    La Paeria enlaza también el e-TAULER AOC y mantiene páginas de difusión temáticas.
+    Feed municipal de planejament vigente y en trámite; sin geometría verificada.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://balaguer.eadministracio.cat/board
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público completo de licencias concedidas.
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: Páginas municipales de planeamiento vigente y en trámite.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

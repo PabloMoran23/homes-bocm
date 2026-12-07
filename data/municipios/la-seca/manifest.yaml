@@ -1,0 +1,30 @@
+slug: la-seca
+nombre: La Seca
+provincia: Valladolid
+comunidad_autonoma: castilla-y-leon
+codigo_ine: '47158'
+portal:
+  base_url: https://laseca.ayuntamientosdevalladolid.es/
+  adapter: municipio.adapters.la_seca:LaSecaAyuntamientoAdapter
+  config:
+    board_url: https://laseca.sedelectronica.es/board/
+    user_agent: homes-municipio-la-seca/1.0
+  notes: >-
+    Planeamiento de la Junta de Castilla y León (PLAU) y tablón Gestiona
+    municipal. No se verificó un registro público municipal de licencias.
+anuncios:
+  enabled: true
+  board_url: https://laseca.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se verificó un registro público de licencias concedidas.
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Inventario oficial de documentos de planeamiento PLAU para La Seca,
+    incluyendo el archivo histórico público.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

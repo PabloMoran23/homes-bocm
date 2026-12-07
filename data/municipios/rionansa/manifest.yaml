@@ -1,0 +1,33 @@
+slug: rionansa
+nombre: Rionansa
+provincia: Cantabria
+comunidad_autonoma: cantabria
+codigo_ine: '39063'
+portal:
+  base_url: https://aytorionansa.sedelectronica.es/board/
+  adapter: municipio.adapters.rionansa:RionansaAyuntamientoAdapter
+  config:
+    board_url: https://aytorionansa.sedelectronica.es/board/
+    request_delay_s: 0.4
+  notes: >-
+    Gestiona es el tablón vigente; la web municipal mantiene además archivos
+    públicos dedicados de ordenanzas/anuncios y empleo.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://aytorionansa.sedelectronica.es/board/
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Solo se verificó un inventario estático de documentos urbanísticos: PGOU
+    aprobado inicialmente en 2014 y Normas Subsidiarias de 1993. Se capturan
+    como referencias documentales; no acreditan proyectos activos ni estado
+    urbanístico vigente.
+licencias:
+  enabled: false
+  notes: No se encontró un registro municipal público verificable de licencias.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

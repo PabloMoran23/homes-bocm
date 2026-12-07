@@ -1,0 +1,34 @@
+slug: rojales
+nombre: Rojales
+provincia: Alicante
+comunidad_autonoma: comunidad-valenciana
+codigo_ine: '03113'
+portal:
+  base_url: https://www.rojales.es
+  adapter: municipio.adapters.rojales:RojalesAyuntamientoAdapter
+  config:
+    board_url: https://rojales.sedelectronica.es/board/
+    ine_code: '03113'
+    user_agent: homes-municipio-rojales/1.0
+  notes: >-
+    Tablón oficial servido por Gestiona en la sede electrónica; se captura con
+    el lector compartido. El índice público de transparencia enumera material
+    urbanístico, pero sus expedientes expandibles no devolvieron contenido legible
+    en la consulta pública verificada; no se configura como feed de proyectos.
+anuncios:
+  enabled: true
+  board_url: https://rojales.sedelectronica.es/board/
+proyectos:
+  enabled: false
+  notes: >-
+    No se ha verificado un feed público de expedientes de planeamiento que pueda
+    leerse íntegramente. La sede enlaza un índice de transparencia con categorías
+    de planeamiento, modificaciones y proyectos de urbanización, pero los nodos
+    públicos expandibles no entregaron sus documentos en lectura HTTP anónima.
+    Se conservan esos enlaces como referencia; no se fabrican registros.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

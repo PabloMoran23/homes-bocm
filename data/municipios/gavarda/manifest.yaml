@@ -1,0 +1,32 @@
+slug: gavarda
+nombre: Gavarda
+provincia: Valencia
+comunidad_autonoma: comunidad-valenciana
+codigo_ine: '46130'
+portal:
+  base_url: https://gavarda.sedelectronica.es
+  adapter: municipio.adapters.gavarda:GavardaAyuntamientoAdapter
+  config:
+    board_url: https://gavarda.sedelectronica.es/board/
+    planning_url: https://gavarda.sedelectronica.es/transparency/dd48775f-918f-46ff-97df-65545f54b1ac/
+    user_agent: homes-municipio-gavarda/1.0
+  notes: >-
+    Tablón oficial Gestiona capturado por el lector compartido. Se captura por
+    separado el expediente público del Plan Especial del Nucli històric.
+anuncios:
+  enabled: true
+  board_url: https://gavarda.sedelectronica.es/board/
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Cobertura verificada del Plan Especial del Nucli històric en el portal
+    municipal de transparencia; sin geometría disponible. Otros instrumentos
+    no quedan incluidos por esta fuente puntual.
+licencias:
+  enabled: false
+  notes: No se encontró un registro público y fiable de licencias concedidas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

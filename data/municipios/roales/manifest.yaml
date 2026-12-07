@@ -1,0 +1,29 @@
+slug: roales
+nombre: Roales
+provincia: Zamora
+comunidad_autonoma: castilla-y-leon
+codigo_ine: '49178'
+portal:
+  base_url: https://roales.sedelectronica.es/
+  adapter: municipio.adapters.roales:RoalesAyuntamientoAdapter
+  config: {}
+  notes: >-
+    Tablón municipal servido por Gestiona; se captura con el lector compartido.
+    No se ha verificado un inventario municipal fiable de planeamiento vigente.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://roales.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público de licencias concedidas.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    Sin feed municipal verificable de planeamiento. La portada y el tablón de la
+    sede no constituyen un inventario de planeamiento vigente.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

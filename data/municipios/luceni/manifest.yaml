@@ -1,0 +1,30 @@
+slug: luceni
+nombre: Luceni
+provincia: Zaragoza
+comunidad_autonoma: aragon
+codigo_ine: '50147'
+portal:
+  base_url: https://luceni.net
+  adapter: municipio.adapters.luceni:LuceniAyuntamientoAdapter
+  config:
+    board_archive_url: https://luceni.net/categoria/tablon-municipal/
+    user_agent: homes-municipio-luceni/1.0
+  notes: >-
+    Captura el archivo oficial Tablón Municipal de luceni.net y el tablón de la
+    sede Gestiona. No hay un inventario municipal fiable de proyectos urbanísticos.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://luceni.sedelectronica.es/board/
+licencias:
+  enabled: false
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    La página municipal de Urbanismo contiene información de servicios, cita y
+    trámites, pero no ofrece un feed verificado de expedientes de planeamiento.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

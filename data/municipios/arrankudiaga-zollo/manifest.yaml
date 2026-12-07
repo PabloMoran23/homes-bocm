@@ -1,0 +1,31 @@
+slug: arrankudiaga-zollo
+nombre: Arrankudiaga-Zollo
+provincia: Bizkaia
+comunidad_autonoma: pais-vasco
+codigo_ine: '48009'
+portal:
+  base_url: https://www.arrankudiaga-zollo.eus
+  adapter: municipio.adapters.arrankudiaga_zollo:ArrankudiagaZolloAyuntamientoAdapter
+  config: {}
+  notes: >-
+    Tablón municipal público en SharePoint. Se capturan los archivos del
+    tablón y su biblioteca municipal complementaria, sin filtrar por materia.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://www.arrankudiaga-zollo.eus/TablonDocumentos/Forms/AllItems.aspx
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    Bizkaia publica un conjunto municipal de datos globales de planeamiento,
+    expresamente orientativo y acumulado por periodos, pero no ofrece un
+    inventario fiable de expedientes o proyectos urbanísticos publicados.
+    No se genera un feed de proyectos a partir de esos datos agregados.
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público fiable de licencias concedidas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

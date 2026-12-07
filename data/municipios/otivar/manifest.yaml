@@ -1,0 +1,29 @@
+slug: otivar
+nombre: Otívar
+provincia: Granada
+comunidad_autonoma: andalucia
+codigo_ine: '18148'
+portal:
+  base_url: https://otivar.sedelectronica.es
+  adapter: municipio.adapters.otivar:OtivarAyuntamientoAdapter
+  config:
+    board_url: https://otivar.sedelectronica.es/board/
+  notes: >-
+    Tablón municipal oficial Gestiona. No se verificó un inventario fiable de
+    planeamiento o proyectos urbanísticos.
+anuncios:
+  enabled: true
+  board_url: https://otivar.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se verificó un registro público fiable de licencias.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No se encontró un feed municipal fiable de planeamiento; la captura de
+    anuncios incluye cualquier publicación del tablón, también las urbanísticas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

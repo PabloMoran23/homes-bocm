@@ -1,0 +1,29 @@
+slug: poio
+nombre: Poio
+provincia: Pontevedra
+comunidad_autonoma: galicia
+codigo_ine: '36041'
+portal:
+  base_url: https://concellopoio.sedelectronica.gal
+  adapter: municipio.adapters.poio:PoioAyuntamientoAdapter
+  config:
+    board_url: https://concellopoio.sedelectronica.gal/board/
+    request_delay_s: 0.4
+  notes: >-
+    Tablón municipal oficial alojado en la sede electrónica; lector compartido
+    Wicket. No se verificó un inventario público separado de planeamiento.
+anuncios:
+  enabled: true
+  board_url: https://concellopoio.sedelectronica.gal/board/
+licencias:
+  enabled: false
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    El tablón captura avisos urbanísticos, pero no se verificó un feed público
+    independiente y fiable de proyectos o planeamiento.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

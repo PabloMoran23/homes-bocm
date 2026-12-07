@@ -1,0 +1,24 @@
+slug: allo
+nombre: Allo
+provincia: Navarra
+comunidad_autonoma: navarra
+codigo_ine: '31012'
+portal:
+  base_url: https://allo.sedipualba.es/
+  adapter: municipio.adapters.allo:AlloAyuntamientoAdapter
+  config: {}
+  notes: Captura el tablón de la sede electrónica y su archivo público de anuncios retirados.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://allo.sedipualba.es/tablondeanuncios/default.aspx
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: SIUN Navarra expone el inventario oficial de instrumentos urbanísticos municipales vigentes, con detalles, trámites y documentos. Sin geometría de proyectos verificada.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

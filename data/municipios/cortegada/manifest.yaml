@@ -1,0 +1,25 @@
+slug: cortegada
+nombre: Cortegada
+provincia: Ourense
+comunidad_autonoma: galicia
+codigo_ine: '32027'
+portal:
+  base_url: https://cortegada.sedelectronica.es
+  adapter: municipio.adapters.cortegada:CortegadaAyuntamientoAdapter
+  config: {}
+anuncios:
+  enabled: true
+  board_url: https://cortegada.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se ha verificado un inventario público de licencias concedidas.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    A web municipal publica documentación do PXOM aprobado en 2012, pero non se
+    verificou un inventario fiable e actualizado de expedientes de planeamento.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false
