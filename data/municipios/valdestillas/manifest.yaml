@@ -1,0 +1,30 @@
+slug: valdestillas
+nombre: Valdestillas
+provincia: Valladolid
+comunidad_autonoma: castilla-y-leon
+codigo_ine: '47182'
+portal:
+  base_url: https://valdestillas.sedelectronica.es
+  adapter: municipio.adapters.valdestillas:ValdestillasAyuntamientoAdapter
+  config:
+    user_agent: homes-municipio-valdestillas/1.0
+  notes: >-
+    Tablón oficial Gestiona en /board/ y acceso desde el portal municipal. Fuente
+    verificada de planeamiento: Archivo de Planeamiento Urbanístico de la Junta
+    de Castilla y León, filtrado por provincia 47 y municipio 182.
+anuncios:
+  enabled: true
+  board_url: https://valdestillas.sedelectronica.es/board/
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Inventario oficial de planeamiento de la Junta de Castilla y León (incluye
+    histórico), consulta municipal 47182-PU/GU y otros instrumentos.
+licencias:
+  enabled: false
+  notes: No se verificó un registro público fiable de licencias concedidas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

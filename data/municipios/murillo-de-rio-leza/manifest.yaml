@@ -1,0 +1,29 @@
+slug: murillo-de-rio-leza
+nombre: Murillo de Río Leza
+provincia: La Rioja
+comunidad_autonoma: la-rioja
+codigo_ine: '26099'
+portal:
+  base_url: https://murilloderioleza.sedelectronica.es
+  adapter: municipio.adapters.murillo_de_rio_leza:MurilloDeRioLezaAdapter
+  config:
+    board_url: https://murilloderioleza.sedelectronica.es/board/
+    request_delay_s: 0.4
+  notes: Tablón oficial Gestiona. Planeamiento oficial publicado en el SIU del Gobierno de La Rioja.
+anuncios:
+  enabled: true
+  board_url: https://murilloderioleza.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público fiable de licencias concedidas.
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    El Sistema de Información Urbanística de La Rioja publica el Plan General
+    Municipal y dos modificaciones puntuales. Inventario documental sin fechas
+    de publicación ni geometrías asociadas verificadas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

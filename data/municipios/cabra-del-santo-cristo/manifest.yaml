@@ -1,0 +1,32 @@
+slug: cabra-del-santo-cristo
+nombre: Cabra del Santo Cristo
+provincia: Jaén
+comunidad_autonoma: andalucia
+codigo_ine: '23017'
+portal:
+  base_url: https://cabradelsantocristo.sedelectronica.es
+  adapter: municipio.adapters.cabra_del_santo_cristo:CabraDelSantoCristoAyuntamientoAdapter
+  config:
+    board_url: https://cabradelsantocristo.sedelectronica.es/board/
+  notes: >-
+    Tablón oficial Gestiona. Se han verificado seis avisos activos accesibles en
+    el listado público. El inventario provincial de planeamiento localizado es
+    histórico (2020) y no constituye una fuente fiable y actual de expedientes;
+    no se habilita captura de proyectos.
+anuncios:
+  enabled: true
+  board_url: https://cabradelsantocristo.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público y completo de licencias concedidas.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    Sin feed fiable vigente de proyectos de planeamiento. La Diputación de Jaén
+    publica un inventario municipal de desarrollo urbanístico, pero el ejemplar
+    localizado está fechado en 2020; el BOP provincial no es un feed municipal.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

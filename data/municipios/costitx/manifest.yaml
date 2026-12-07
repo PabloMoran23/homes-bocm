@@ -1,0 +1,29 @@
+slug: costitx
+nombre: Costitx
+provincia: Illes Balears
+comunidad_autonoma: illes-balears
+codigo_ine: '07017'
+portal:
+  base_url: https://ajcostitx.net/ca/urbanisme
+  adapter: municipio.adapters.costitx:CostitxAyuntamientoAdapter
+  config: {}
+  notes: >-
+    Inventari municipal de les NNSS vigents i instruments de planejament relacionats;
+    avisos capturats des del tauler de la seu Gestiona i l'arxiu municipal d'anuncis.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://costitx.sedelectronica.es/board/
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Planejament verificat al MUIB del Govern de les Illes Balears i documentació oficial
+    municipal de revisió/adaptació de les Normes Subsidiàries al PTM. No és un inventari
+    d'obres ni d'expedients de llicència.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

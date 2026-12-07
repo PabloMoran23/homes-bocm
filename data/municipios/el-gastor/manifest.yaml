@@ -1,0 +1,39 @@
+slug: el-gastor
+nombre: El Gastor
+provincia: Cádiz
+comunidad_autonoma: andalucia
+codigo_ine: '11018'
+
+portal:
+  base_url: https://elgastor.sedelectronica.es
+  adapter: municipio.adapters.el_gastor:ElGastorAyuntamientoAdapter
+  config:
+    board_url: https://elgastor.sedelectronica.es/board/
+    planning_url: https://www.dipucadiz.es/asistencia-a-municipios/asistencia-tecnica/planeamiento-urbanistico/ayuntamientos/el-gastor/pbom/
+    user_agent: homes-municipio-el-gastor/1.0
+  notes: >-
+    Tablón municipal servido por Gestiona; anuncios los recoge el lector común.
+    El PBOM publicado por Diputación de Cádiz es la fuente municipal de
+    planeamiento verificada.
+
+anuncios:
+  enabled: true
+  board_url: https://elgastor.sedelectronica.es/board/
+
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Captura de documentos publicados en el portal oficial dedicado al PBOM
+    de El Gastor, alojado por Diputación de Cádiz. Inventario documental sin
+    fechas ni geometría cuando la fuente no las acredita.
+
+licencias:
+  enabled: false
+  notes: No se verificó un registro público municipal de licencias concedidas.
+
+schedule:
+  enabled: false
+
+geocode:
+  jitter_missing: false

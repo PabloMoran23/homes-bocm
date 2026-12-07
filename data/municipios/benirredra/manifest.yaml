@@ -1,0 +1,33 @@
+slug: benirredra
+nombre: Benirredrà
+provincia: Valencia
+comunidad_autonoma: comunitat-valenciana
+codigo_ine: '46066'
+portal:
+  base_url: https://benirredra.sedelectronica.es
+  adapter: municipio.adapters.benirredra:BenirredraAyuntamientoAdapter
+  config:
+    board_url: https://benirredra.sedelectronica.es/board/
+  notes: >-
+    Anuncios: tablón público Gestiona de la sede electrónica. No se halló un
+    archivo público independiente. El portal municipal enlaza el plan general
+    preliminar a una página que devuelve 404, por lo que proyectos queda
+    desactivado; la página de urbanismo conserva documentos de instrumentos,
+    pero no un inventario verificable de expedientes de planeamiento activos.
+anuncios:
+  enabled: true
+  board_url: https://benirredra.sedelectronica.es/board/
+licencias:
+  enabled: false
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    Sin feed fiable de expedientes de planeamiento activos: la página municipal
+    del PGE/POD preliminar enlaza a benirredraparticipa.es/plapgepod, que devuelve
+    404. La página municipal de Urbanisme contiene documentos normativos e
+    instrumentos vigentes, no un inventario de proyectos publicados.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

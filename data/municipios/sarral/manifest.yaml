@@ -1,0 +1,35 @@
+slug: sarral
+nombre: Sarral
+provincia: Tarragona
+comunidad_autonoma: catalunya
+codigo_ine: '43142'
+
+portal:
+  base_url: https://seu-e.cat/ca/web/sarral
+  adapter: municipio.adapters.sarral:SarralAyuntamientoAdapter
+  config:
+    ine_code: '43142'
+    user_agent: homes-municipio-sarral/1.0
+  notes: >-
+    Tablón municipal e-TAULER de AOC con histórico y paginación vía API pública.
+    Planeamiento general y derivado consultado por el registro oficial RPUC.
+
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://tauler.seu.cat/inici.do?idens=4314230008
+
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: Inventario oficial RPUC de expedientes de planeamiento vinculados a Sarral.
+
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público completo de licencias concedidas.
+
+schedule:
+  enabled: false
+
+geocode:
+  jitter_missing: false

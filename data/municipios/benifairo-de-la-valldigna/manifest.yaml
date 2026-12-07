@@ -1,0 +1,33 @@
+slug: benifairo-de-la-valldigna
+nombre: Benifairó de la Valldigna
+provincia: Valencia
+comunidad_autonoma: comunidad-valenciana
+codigo_ine: '46059'
+portal:
+  base_url: https://benifairodelavalldigna.sedelectronica.es
+  adapter: municipio.adapters.benifairo_de_la_valldigna:BenifairoDeLaValldignaAdapter
+  config:
+    board_url: https://benifairodelavalldigna.sedelectronica.es/board/
+  notes: >-
+    El tablón oficial usa Gestiona. Se emplea su lector compartido con una
+    normalización de filas para el HTML actual de esta sede. El inventario
+    oficial de planificación municipal está publicado por la Generalitat
+    Valenciana en VAERSA.
+anuncios:
+  enabled: true
+  board_url: https://benifairodelavalldigna.sedelectronica.es/board/
+  lector: adapter
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público fiable de licencias concedidas.
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Inventario oficial de planificación por municipio de la Generalitat
+    Valenciana (VAERSA); incluye los planes públicos indexados allí. Sin
+    geometría verificada.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

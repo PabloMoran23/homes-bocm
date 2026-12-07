@@ -1,0 +1,28 @@
+slug: sayalonga
+nombre: Sayalonga
+provincia: Málaga
+comunidad_autonoma: andalucia
+codigo_ine: '29086'
+portal:
+  base_url: https://sayalonga.sedelectronica.es
+  adapter: municipio.adapters.sayalonga:SayalongaAyuntamientoAdapter
+  config:
+    board_url: https://sayalonga.sedelectronica.es/board/
+  notes: Sede electrónica Gestiona municipal.
+anuncios:
+  enabled: true
+  board_url: https://sayalonga.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público de licencias.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    El sitio municipal enlaza documentación estática de las NNSS, pero no se ha
+    verificado un inventario o feed público y actualizado de expedientes de
+    planeamiento para capturar proyectos de forma fiable.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

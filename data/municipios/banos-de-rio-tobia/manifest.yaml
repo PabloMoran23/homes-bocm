@@ -1,0 +1,33 @@
+slug: banos-de-rio-tobia
+nombre: Baños de Río Tobía
+provincia: La Rioja
+comunidad_autonoma: la-rioja
+codigo_ine: '26026'
+
+portal:
+  base_url: https://ayunbrt.sedelectronica.es/
+  adapter: municipio.adapters.banos_de_rio_tobia:BanosDeRioTobiaAyuntamientoAdapter
+  config: {}
+  notes: >-
+    Tablón oficial Gestiona. La web municipal expone documentos estáticos del Plan
+    General, pero no se pudo verificar un inventario público de expedientes de
+    planeamiento vigente; su web responde 403 en acceso directo.
+
+anuncios:
+  enabled: true
+  board_url: https://ayunbrt.sedelectronica.es/board/
+
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    Cobertura desactivada: solo se localizaron PDFs estáticos del Plan General
+    Municipal histórico; no se verificó un feed/inventario municipal fiable de
+    modificaciones o expedientes urbanísticos activos.
+
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

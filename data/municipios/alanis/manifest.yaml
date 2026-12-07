@@ -1,0 +1,27 @@
+slug: alanis
+nombre: Alanís
+provincia: Sevilla
+comunidad_autonoma: andalucia
+codigo_ine: '41002'
+portal:
+  base_url: https://www.alanis.es
+  adapter: municipio.adapters.alanis:AlanisAyuntamientoAdapter
+  config: {}
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://sede.alanis.es/tablon-1.0/do/entradaPublica?ine=41002
+licencias:
+  enabled: false
+proyectos:
+  enabled: false
+  notes: >-
+    No se verificó un feed fiable de expedientes de planeamiento: el enlace
+    municipal al PBOM (https://pbom.alanis.es) no resuelve actualmente y el
+    repositorio de PGOU de Diputación ofrece documentos históricos, no un
+    listado actual de publicaciones. Se mantiene la cobertura del tablón y de
+    bandos municipales en anuncios.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

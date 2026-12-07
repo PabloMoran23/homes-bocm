@@ -1,0 +1,25 @@
+slug: avinyonet-de-puigventos
+nombre: Avinyonet de Puigventós
+provincia: Girona
+comunidad_autonoma: catalunya
+codigo_ine: '17012'
+portal:
+  base_url: https://www.avinyonetdepuigventos.cat
+  adapter: municipio.adapters.avinyonet_de_puigventos:AvinyonetDePuigventosAdapter
+  config:
+    user_agent: homes-municipio-avinyonet-de-puigventos/1.0
+  notes: Tauler municipal oficial via e-TAULER de l'AOC.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://tauler.seu-e.cat/inici?idEns=1701230008
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No s'ha verificat un inventari municipal complet i fiable de projectes urbanístics; el BOP de Girona és una publicació provincial general.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

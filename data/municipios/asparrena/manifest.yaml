@@ -1,0 +1,24 @@
+slug: asparrena
+nombre: Asparrena
+provincia: Álava
+comunidad_autonoma: pais-vasco
+codigo_ine: '01009'
+portal:
+  base_url: https://www.asparrena.eus
+  adapter: municipio.adapters.asparrena:AsparrenaAyuntamientoAdapter
+  config: {}
+  notes: Tablón municipal dedicado alojado por Diputación Foral de Álava (UdalEgoitza).
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://udalenegoitza.araba.eus/asparrena/web/tablonEdictos.do?opcion=0&entidad=ASPARRENA&idioma=1
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: PGOU verificado en la página municipal de Urbanismo, con textos, planos e informe ambiental descargables; inventario documental, sin geometrías extraídas.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

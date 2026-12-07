@@ -1,0 +1,30 @@
+slug: vilardevos
+nombre: Vilardevós
+provincia: Ourense
+comunidad_autonoma: galicia
+codigo_ine: '32091'
+portal:
+  base_url: https://www.vilardevos.gal
+  adapter: municipio.adapters.vilardevos:VilardevosAyuntamientoAdapter
+  config:
+    user_agent: homes-municipio-vilardevos/1.0
+  notes: >-
+    Notices are read from the municipal e-office public board. No reliable
+    official planning-project feed was verified.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://vilardevos.sedelectronica.gal/board
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No reliable municipal planning feed with published planning instruments
+    or project records was verified in the official public sources reviewed.
+licencias:
+  enabled: false
+  notes: No verified public register of granted licences was found.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

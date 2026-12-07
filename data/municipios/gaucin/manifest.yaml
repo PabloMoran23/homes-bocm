@@ -1,0 +1,29 @@
+slug: gaucin
+nombre: Gaucín
+provincia: Málaga
+comunidad_autonoma: andalucia
+codigo_ine: '29056'
+portal:
+  base_url: https://sede.malaga.es/gaucin/
+  adapter: municipio.adapters.gaucin:GaucinAyuntamientoAdapter
+  config: {}
+  notes: >-
+    Tablón municipal oficial alojado en la sede electrónica de la Diputación de
+    Málaga. No se verificó un inventario municipal fiable de proyectos de
+    planeamiento.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://sede.malaga.es/gaucin/tablon-de-anuncios/
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    Sin feed municipal fiable y consultable de instrumentos o expedientes de
+    planeamiento; la página oficial del tablón no es un inventario de proyectos.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

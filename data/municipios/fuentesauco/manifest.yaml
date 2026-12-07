@@ -1,0 +1,29 @@
+slug: fuentesauco
+nombre: Fuentesaúco
+provincia: Zamora
+comunidad_autonoma: castilla-leon
+codigo_ine: '49081'
+portal:
+  base_url: https://fuentesauco.sedelectronica.es
+  adapter: municipio.adapters.fuentesauco:FuentesaucoAyuntamientoAdapter
+  config: {}
+  notes: >-
+    Planeamiento municipal inventariado en la sección oficial Planeamiento
+    Urbanístico; ver cobertura y fechas en RESEARCH.md.
+anuncios:
+  enabled: true
+  board_url: https://fuentesauco.sedelectronica.es/board/
+  lector: adapter
+licencias:
+  enabled: false
+  notes: No se verificó un registro público completo de licencias concedidas.
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Inventario oficial municipal de Planeamiento Urbanístico. Captura los
+    instrumentos y anuncios expuestos allí, no todas las licencias u obras.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

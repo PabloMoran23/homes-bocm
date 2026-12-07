@@ -1,0 +1,31 @@
+slug: santa-pau
+nombre: Santa Pau
+provincia: Girona
+comunidad_autonoma: catalunya
+codigo_ine: '17184'
+portal:
+  base_url: https://santapau.cat
+  adapter: municipio.adapters.santa_pau:SantaPauAyuntamientoAdapter
+  config:
+    board_id: '1718480001'
+  notes: >-
+    e-TAULER oficial de l'AOC amb llistat històric públic i una pàgina municipal
+    pròpia amb els deu últims edictes del BOPG. Planejament publicat a la pàgina
+    municipal de POUM i instruments urbanístics.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://tauler.seu-e.cat/inici?idEns=1718480001
+licencias:
+  enabled: false
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Inventari municipal de planejament amb POUM, catàleg de masies (fases I i II)
+    i projecte d'infraestructura enllaçats. La font no facilita geometries ni
+    dates de publicació per a la majoria dels instruments.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

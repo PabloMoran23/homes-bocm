@@ -1,0 +1,29 @@
+slug: bimenes
+nombre: Bimenes
+provincia: Asturias
+comunidad_autonoma: asturias
+codigo_ine: '33006'
+portal:
+  base_url: https://www.bimenes.es/pgou
+  adapter: municipio.adapters.bimenes:BimenesAyuntamientoAdapter
+  config:
+    ine_code: '33006'
+    user_agent: homes-municipio-bimenes/1.0
+  notes: >-
+    Inventario oficial de documentos del PGO vigente publicado por el Ayuntamiento;
+    sin geometrías verificadas.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://bimenes.sedelectronica.e-ayuntamiento.es/tablondeanuncios/default.aspx
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: Inventario de documentos del PGO oficial; sin delimitaciones espaciales verificadas.
+licencias:
+  enabled: false
+  notes: No se verificó un registro público de licencias concedidas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

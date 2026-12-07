@@ -1,0 +1,29 @@
+slug: alconchel
+nombre: Alconchel
+provincia: Badajoz
+comunidad_autonoma: extremadura
+codigo_ine: '06007'
+portal:
+  base_url: https://alconchel.sedelectronica.es
+  adapter: municipio.adapters.alconchel:AlconchelAyuntamientoAdapter
+  config: {}
+  notes: >-
+    Tablón oficial servido por esPublico Gestiona. Se captura mediante el lector
+    compartido. El inventario oficial SITEX confirma planeamiento municipal vigente.
+anuncios:
+  enabled: true
+  board_url: https://alconchel.sedelectronica.es/board/
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Registro oficial de planeamiento territorial y urbanístico de SITEX. Se conserva
+    el registro municipal vigente de las Normas Subsidiarias; no representa todos
+    los expedientes de obras municipales.
+licencias:
+  enabled: false
+  notes: No se ha verificado un inventario municipal público de licencias.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

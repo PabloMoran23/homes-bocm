@@ -1,0 +1,32 @@
+slug: villar-de-olalla
+nombre: Villar de Olalla
+provincia: Cuenca
+comunidad_autonoma: castilla-la-mancha
+codigo_ine: '16263'
+portal:
+  base_url: https://villardeolalla.sedelectronica.es
+  adapter: municipio.adapters.villar_de_olalla:VillarDeOlallaAdapter
+  config:
+    board_url: https://villardeolalla.sedelectronica.es/board/
+    request_delay_s: 0.4
+  notes: >-
+    Tablón oficial completo en la sede electrónica Gestiona. La web municipal de la
+    Diputación redirige al mismo tablón; no se ha verificado un inventario oficial
+    público de planeamiento independiente.
+anuncios:
+  enabled: true
+  board_url: https://villardeolalla.sedelectronica.es/board/
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No se ha encontrado un feed municipal fiable de proyectos o planeamiento con
+    inventario consultable. Los anuncios urbanísticos publicados en el tablón quedan
+    incluidos en anuncios; la web de ordenanzas es normativa, no un registro de proyectos.
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público de licencias concedidas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

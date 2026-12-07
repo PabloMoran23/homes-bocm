@@ -1,0 +1,28 @@
+slug: campo-lameiro
+nombre: Campo Lameiro
+provincia: Pontevedra
+comunidad_autonoma: galicia
+codigo_ine: '36007'
+portal:
+  base_url: https://campolameiro.sedelectronica.gal
+  adapter: municipio.adapters.campo_lameiro:CampoLameiroAyuntamientoAdapter
+  config:
+    board_url: https://campolameiro.sedelectronica.gal/board/
+  notes: Sede electrónica municipal Gestiona.
+anuncios:
+  enabled: true
+  board_url: https://campolameiro.sedelectronica.gal/board/
+licencias:
+  enabled: false
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No se verificó un feed municipal vigente, completo y operativo de publicaciones
+    de planeamiento. La Xunta mantiene registros de evaluación ambiental de planes,
+    pero no se confirmó que constituyan un inventario municipal completo de
+    publicaciones urbanísticas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

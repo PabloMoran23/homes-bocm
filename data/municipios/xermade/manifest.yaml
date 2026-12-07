@@ -1,0 +1,28 @@
+slug: xermade
+nombre: Xermade
+provincia: Lugo
+comunidad_autonoma: galicia
+codigo_ine: '27021'
+portal:
+  base_url: https://concelloxermade.sedelectronica.es
+  adapter: municipio.adapters.xermade:XermadeAyuntamientoAdapter
+  config: {}
+  notes: >-
+    Tablón oficial en sede Gestiona, capturado por el lector compartido.
+    No se ha verificado un inventario municipal fiable de planeamiento.
+anuncios:
+  enabled: true
+  board_url: https://concelloxermade.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se verificó un registro público fiable de licencias concedidas.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    La página municipal de proxectos enumera obras y programas financiados,
+    pero no es un registro de expedientes de planeamiento urbanístico.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

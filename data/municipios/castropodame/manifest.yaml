@@ -1,0 +1,32 @@
+slug: castropodame
+nombre: Castropodame
+provincia: León
+comunidad_autonoma: castilla-leon
+codigo_ine: '24049'
+portal:
+  base_url: https://castropodame.sedelectronica.es
+  adapter: municipio.adapters.castropodame:CastropodameAyuntamientoAdapter
+  config:
+    board_url: https://castropodame.sedelectronica.es/board/
+    user_agent: homes-municipio-castropodame/1.0
+  notes: >-
+    Tablón oficial en sede Gestiona. La web municipal mantiene una página
+    separada de tablón que devolvió HTTP 500 durante la investigación.
+anuncios:
+  enabled: true
+  board_url: https://castropodame.sedelectronica.es/board/
+  lector: adapter
+licencias:
+  enabled: false
+  notes: No se verificó un registro público fiable de licencias.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No se encontró un feed municipal fiable de proyectos urbanísticos. La sede
+    publica el tablón general y el archivo autonómico PLAU es un registro de
+    instrumentos de planeamiento, no un feed municipal de proyectos.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

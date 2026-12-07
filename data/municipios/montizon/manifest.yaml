@@ -1,0 +1,26 @@
+slug: montizon
+nombre: Montizón
+provincia: Jaén
+comunidad_autonoma: andalucia
+codigo_ine: '23062'
+portal:
+  base_url: https://montizon.sedelectronica.es
+  adapter: municipio.adapters.montizon:MontizonAyuntamientoAdapter
+  config:
+    board_url: https://montizon.sedelectronica.es/board/
+  notes: >-
+    Tablón oficial Gestiona. No se ha verificado un inventario municipal vigente
+    de planeamiento; la búsqueda se documenta en RESEARCH.md.
+anuncios:
+  enabled: true
+  board_url: https://montizon.sedelectronica.es/board/
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se encontró una fuente oficial vigente y estructurada de planeamiento municipal.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

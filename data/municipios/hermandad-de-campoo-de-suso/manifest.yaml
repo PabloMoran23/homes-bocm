@@ -1,0 +1,34 @@
+slug: hermandad-de-campoo-de-suso
+nombre: Hermandad de Campoo de Suso
+provincia: Cantabria
+comunidad_autonoma: cantabria
+codigo_ine: '39032'
+portal:
+  base_url: https://campoodesuso.org
+  adapter: municipio.adapters.hermandad_de_campoo_de_suso:HermandadDeCampooDeSusoAdapter
+  config:
+    user_agent: homes-municipio-hermandad-de-campoo-de-suso/1.0
+  notes: >-
+    El tablón oficial municipal y sus publicaciones históricas están en
+    https://campoodesuso.org/TABLON-DE-ANUNCIOS/. La página municipal de
+    Urbanismo publica las Normas Subsidiarias aplicables, pero no ofrece un
+    inventario actualizado de expedientes de planeamiento; no se configura
+    como feed de proyectos.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://campoodesuso.org/TABLON-DE-ANUNCIOS/
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    Cobertura no configurada: Urbanismo solo ofrece documentos de las Normas
+    Subsidiarias de Ámbito Comarcal de la Cabecera del Ebro y no un feed
+    verificable de proyectos o expedientes actuales. Fuente: https://campoodesuso.org/EL-AYUNTAMIENTO/Urbanismo/
+licencias:
+  enabled: false
+  notes: No se verificó un registro público de licencias municipales.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

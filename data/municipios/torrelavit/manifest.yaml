@@ -1,0 +1,31 @@
+slug: torrelavit
+nombre: Torrelavit
+provincia: Barcelona
+comunidad_autonoma: catalunya
+codigo_ine: '08287'
+portal:
+  base_url: https://www.torrelavit.cat
+  adapter: municipio.adapters.torrelavit:TorrelavitAyuntamientoAdapter
+  config:
+    board_url: https://tauler.seu-e.cat/inici?idEns=828770005
+    ine_code: '08287'
+  notes: >-
+    Tauler municipal oficial e-Tauler del Consorci AOC. El portal municipal
+    publica també un inventari de projectes; no s'han verificat geometries.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://tauler.seu-e.cat/inici?idEns=828770005
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Inventari municipal Projectes, inclou projectes d'obres i d'urbanització.
+    La font no publica geometria en aquesta llista.
+licencias:
+  enabled: false
+  notes: No s'ha verificat un registre públic fiable de llicències concedides.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

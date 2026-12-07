@@ -1,0 +1,26 @@
+slug: rioja
+nombre: Rioja
+provincia: Almería
+comunidad_autonoma: andalucia
+codigo_ine: '04078'
+portal:
+  base_url: https://sede.rioja.es
+  adapter: municipio.adapters.rioja:RiojaAyuntamientoAdapter
+  config: {}
+  notes: >-
+    El tablón oficial de la sede Gestiona es la fuente municipal de anuncios.
+    No se ha verificado un inventario oficial independiente de planeamiento.
+anuncios:
+  enabled: true
+  board_url: https://sede.rioja.es/board/
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público completo de licencias.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se localizó un feed fiable de proyectos o planeamiento municipal; el tablón de anuncios sí conserva los avisos urbanísticos publicados allí.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

@@ -1,0 +1,32 @@
+slug: canete-la-real
+nombre: Cañete la Real
+provincia: Málaga
+comunidad_autonoma: andalucia
+codigo_ine: '29035'
+portal:
+  base_url: https://canetelareal.sedelectronica.es
+  adapter: municipio.adapters.canete_la_real:CaneteLaRealAyuntamientoAdapter
+  config:
+    board_url: https://canetelareal.sedelectronica.es/board/
+    request_delay_s: 0.4
+  notes: >-
+    Tablón municipal oficial alojado en la sede electrónica Gestiona. Se utiliza
+    el lector compartido, que recupera las páginas adicionales mediante Wicket.
+anuncios:
+  enabled: true
+  board_url: https://canetelareal.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público fiable de licencias.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No se ha verificado un inventario o feed municipal fiable de proyectos
+    urbanísticos. La web municipal publica documentos de planeamiento concretos,
+    pero no un listado exhaustivo verificable. La captura de anuncios sigue
+    incluyendo íntegramente los anuncios urbanísticos del tablón.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

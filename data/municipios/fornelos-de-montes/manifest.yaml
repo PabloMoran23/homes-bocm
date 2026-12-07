@@ -1,0 +1,39 @@
+slug: fornelos-de-montes
+nombre: Fornelos de Montes
+provincia: Pontevedra
+comunidad_autonoma: galicia
+codigo_ine: '36019'
+
+portal:
+  base_url: https://fornelos.gal
+  adapter: municipio.adapters.fornelos_de_montes:FornelosDeMontesAdapter
+  config:
+    user_agent: homes-municipio-fornelos-de-montes/1.0
+  notes: >-
+    El tablón oficial está en la sede electrónica y usa la plataforma Gestiona;
+    la captura de anuncios usa el lector compartido. El inventario municipal
+    oficial SIOTUGA alimenta proyectos con planeamiento general, de desarrollo
+    e histórico. No se halló un registro público municipal de licencias.
+
+anuncios:
+  enabled: true
+  board_url: https://fornelos.sedelectronica.gal/board/
+
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Inventario oficial de planeamiento de SIOTUGA de la Xunta de Galicia,
+    consultado para el código INE 36019, incluidas las secciones de planeamiento
+    general, de desarrollo e histórico. El servicio ofrece registros y fechas,
+    pero no geometría de proyecto en su endpoint de inventario.
+
+licencias:
+  enabled: false
+  notes: No se verificó un registro público municipal de licencias concedidas.
+
+schedule:
+  enabled: false
+
+geocode:
+  jitter_missing: false
