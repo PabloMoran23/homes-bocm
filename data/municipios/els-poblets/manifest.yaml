@@ -1,0 +1,31 @@
+slug: els-poblets
+nombre: Els Poblets
+provincia: Alicante
+comunidad_autonoma: comunidad-valenciana
+codigo_ine: '03901'
+portal:
+  base_url: https://elspoblets.sedelectronica.es
+  adapter: municipio.adapters.els_poblets:ElsPobletsAyuntamientoAdapter
+  config:
+    board_url: https://elspoblets.sedelectronica.es/board/
+    user_agent: homes-municipio-els-poblets/1.0
+  notes: >-
+    Avisos municipales capturados del tablón oficial Gestiona. No se ha
+    verificado un inventario municipal independiente de proyectos urbanísticos.
+anuncios:
+  enabled: true
+  board_url: https://elspoblets.sedelectronica.es/board/
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    Sin un feed municipal fiable e independiente de proyectos/planeamiento.
+    El tablón oficial incluye avisos urbanísticos, pero se captura aparte como
+    anuncios y no se transforma en un inventario de proyectos.
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público de licencias concedidas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

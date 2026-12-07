@@ -1,0 +1,23 @@
+slug: laxe
+nombre: Laxe
+provincia: A Coruña
+comunidad_autonoma: galicia
+codigo_ine: '15040'
+portal:
+  base_url: https://sede.laxe.es
+  adapter: municipio.adapters.laxe:LaxeAyuntamientoAdapter
+  config: {}
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://sede.laxe.es/sxc/es/informacion/tablon/index.html
+  notes: Tablón municipal oficial alojado en la plataforma de administración electrónica de la Diputación de A Coruña.
+proyectos:
+  enabled: false
+  notes: No se verificó un inventario municipal fiable de proyectos o planeamiento; la página de Urbanismo no ofrece un feed público estructurado.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

@@ -1,0 +1,28 @@
+slug: a-pastoriza
+nombre: A Pastoriza
+provincia: Lugo
+comunidad_autonoma: galicia
+codigo_ine: '27044'
+portal:
+  base_url: https://apastoriza.sedelectronica.gal
+  adapter: municipio.adapters.a_pastoriza:APastorizaAdapter
+  config: {}
+  notes: >-
+    Tablón oficial da sede electrónica municipal (plataforma esPublico Gestiona).
+    Planeamento vixente verificado no inventario SIOTUGA da Xunta de Galicia.
+anuncios:
+  enabled: true
+  board_url: https://apastoriza.sedelectronica.gal/board/
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Rexistro do PXOM municipal na fonte pública oficial SIOTUGA da Xunta de Galicia;
+    captura a ficha e o documento de aprobación enlazado.
+licencias:
+  enabled: false
+  notes: Non se verificou unha fonte pública fiable de licenzas concedidas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

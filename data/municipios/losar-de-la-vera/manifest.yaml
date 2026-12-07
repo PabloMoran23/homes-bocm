@@ -1,0 +1,24 @@
+slug: losar-de-la-vera
+nombre: Losar de la Vera
+provincia: Cáceres
+comunidad_autonoma: extremadura
+codigo_ine: '10110'
+portal:
+  base_url: https://losardelavera.sedelectronica.es
+  adapter: municipio.adapters.losar_de_la_vera:LosarDeLaVeraAdapter
+  config:
+    board_url: https://losardelavera.sedelectronica.es/board/
+  notes: Sede electrónica Gestiona. El tablón vigente se lee mediante el lector compartido.
+anuncios:
+  enabled: true
+  board_url: https://losardelavera.sedelectronica.es/board/
+licencias:
+  enabled: false
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se verificó un feed municipal fiable de proyectos de planeamiento; la página histórica de anuncios contiene publicaciones puntuales, no un registro de expedientes.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

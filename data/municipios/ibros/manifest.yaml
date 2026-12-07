@@ -1,0 +1,31 @@
+slug: ibros
+nombre: Ibros
+provincia: Jaén
+comunidad_autonoma: andalucia
+codigo_ine: '23046'
+portal:
+  base_url: https://ibros.sedelectronica.es/
+  adapter: municipio.adapters.ibros:IbrosAyuntamientoAdapter
+  config: {}
+  notes: >-
+    El tablón oficial usa Gestiona y se lee con el lector compartido.
+    La sede solo expone el planeamiento urbanístico a través del registro
+    provincial/Junta; no se ha verificado un feed municipal fiable de proyectos.
+anuncios:
+  enabled: true
+  board_url: https://ibros.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público y fiable de licencias.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No se ha verificado un feed fiable de actuaciones urbanísticas en curso.
+    La Diputación de Jaén ofrece referencias de planeamiento provincial y la
+    Junta publica el PGOU de Ibros; son referencias documentales, no un feed
+    municipal de proyectos.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

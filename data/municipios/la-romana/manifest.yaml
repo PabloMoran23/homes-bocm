@@ -1,0 +1,33 @@
+slug: la-romana
+nombre: La Romana
+provincia: Alicante
+comunidad_autonoma: comunidad-valenciana
+codigo_ine: '03114'
+portal:
+  base_url: https://aytolaromana.es
+  adapter: municipio.adapters.la_romana:LaRomanaAyuntamientoAdapter
+  config:
+    board_url: https://laromana.sedelectronica.es/board/
+    planning_url: https://aytolaromana.es/aprobacion-municipio/
+    user_agent: homes-municipio-la-romana/1.0
+  notes: >-
+    Tablón oficial en Gestiona y página municipal del Plan General. La captura
+    conserva todos los anuncios del tablón; el inventario de planeamiento es
+    separado y no aporta geometría.
+anuncios:
+  enabled: true
+  board_url: https://laromana.sedelectronica.es/board/
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Inventario oficial de documentos del Plan General y su Modificación Puntual
+    7. No se verificó un feed de expedientes de planeamiento ni geometría; la
+    página ofrece un dossier estático, no cobertura de proyectos en trámite.
+licencias:
+  enabled: false
+  notes: No se verificó un registro público fiable de licencias urbanísticas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

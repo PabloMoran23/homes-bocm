@@ -1,0 +1,24 @@
+slug: viana-do-bolo
+nombre: Viana do Bolo
+provincia: Ourense
+comunidad_autonoma: galicia
+codigo_ine: '32086'
+portal:
+  base_url: https://vianadobolo.sedelectronica.gal
+  adapter: municipio.adapters.viana_do_bolo:VianaDoBoloAyuntamientoAdapter
+  config: {}
+  notes: Sede electrónica municipal espublico Gestiona; anuncios leídos por el lector compartido.
+anuncios:
+  enabled: true
+  board_url: https://vianadobolo.sedelectronica.gal/board/
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público fiable de licencias.
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: Registro oficial de información pública urbanística de la Xunta; contiene el Plan Básico Municipal y su anuncio DOG de 2024. SIOTUGA refleja Plan Básico Autonómico y ausencia de planeamiento general.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

@@ -1,0 +1,23 @@
+slug: castellet-i-la-gornal
+nombre: Castellet i la Gornal
+provincia: Barcelona
+comunidad_autonoma: catalunya
+codigo_ine: '08058'
+portal:
+  base_url: https://www.castelletilagornal.cat
+  adapter: municipio.adapters.castellet_i_la_gornal:CastelletILaGornalAdapter
+  config: {}
+  notes: El POUM municipal enlaza el RPUC; anuncios cubre el e-Tauler AOC activo e histórico.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://tauler.seu-e.cat/inici?idEns=805810007
+proyectos:
+  enabled: true
+  source: ayuntamiento
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

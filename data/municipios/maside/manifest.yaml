@@ -1,0 +1,30 @@
+slug: maside
+nombre: Maside
+provincia: Ourense
+comunidad_autonoma: galicia
+codigo_ine: '32045'
+portal:
+  base_url: https://maside.sedelectronica.gal
+  adapter: municipio.adapters.maside:MasideAyuntamientoAdapter
+  config:
+    board_url: https://maside.sedelectronica.gal/board/
+  notes: >-
+    Tablón oficial en sede esPublico Gestiona. No se ha verificado un feed
+    municipal fiable de proyectos de planeamiento; la cobertura de proyectos
+    permanece desactivada.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No se encontró un feed municipal estructurado y vigente de proyectos de
+    planeamiento. La referencia a las Normas Subsidiarias de Planeamiento
+    Municipal de 1985 no acredita un inventario actual de proyectos.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false
+anuncios:
+  enabled: true
+  board_url: https://maside.sedelectronica.gal/board/

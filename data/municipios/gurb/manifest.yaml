@@ -1,0 +1,22 @@
+slug: gurb
+nombre: Gurb
+provincia: Barcelona
+comunidad_autonoma: catalunya
+codigo_ine: '08100'
+portal:
+  base_url: https://www.gurb.cat
+  adapter: municipio.adapters.gurb:GurbAyuntamientoAdapter
+  config: {}
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://tauler.seu-e.cat/inici?idEns=810000000
+proyectos:
+  enabled: true
+  source: ayuntamiento
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

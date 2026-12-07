@@ -1,0 +1,31 @@
+slug: villarejo-de-orbigo
+nombre: Villarejo de Órbigo
+provincia: León
+comunidad_autonoma: castilla-leon
+codigo_ine: '24223'
+portal:
+  base_url: https://aytovillarejodeorbigo.sedelectronica.es
+  adapter: municipio.adapters.villarejo_de_orbigo:VillarejoDeOrbigoAdapter
+  config:
+    board_url: https://aytovillarejodeorbigo.sedelectronica.es/board/
+  notes: >-
+    Tablón municipal oficial servido por Gestiona; anuncios leídos con el lector
+    compartido. Inventario de planeamiento oficial consultado en el Archivo de
+    Planeamiento de Castilla y León, filtrado por INE 24223.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://aytovillarejodeorbigo.sedelectronica.es/board/
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Inventario oficial de planeamiento de la Junta de Castilla y León específico
+    para el municipio (INE 24223), distinto del tablón de anuncios.
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público fiable de licencias concedidas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

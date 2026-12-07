@@ -1,0 +1,31 @@
+slug: pozo-canada
+nombre: Pozo Cañada
+provincia: Albacete
+comunidad_autonoma: castilla-la-mancha
+codigo_ine: '02901'
+portal:
+  base_url: https://pozocanada.sedipualba.es/
+  adapter: municipio.adapters.pozo_canada:PozoCanadaAyuntamientoAdapter
+  config:
+    user_agent: homes-municipio-pozo-canada/1.0
+    request_delay_s: 0.1
+  notes: Sede electrónica municipal Sedipualba.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://pozocanada.sedipualba.es/tablondeanuncios/default.aspx
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No se ha verificado un inventario municipal público y estructurado de expedientes
+    de planeamiento/urbanismo. El portal de transparencia lista planes generales,
+    mientras la Junta publica el planeamiento municipal vigente y acuerdos urbanísticos
+    en fuentes regionales generales; esos documentos no forman un feed municipal
+    completo para el output normal de proyectos.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

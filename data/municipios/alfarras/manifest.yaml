@@ -1,0 +1,29 @@
+slug: alfarras
+nombre: Alfarràs
+provincia: Lleida
+comunidad_autonoma: catalunya
+codigo_ine: '25013'
+portal:
+  base_url: https://ajuntamentalfarras.cat
+  adapter: municipio.adapters.alfarras:AlfarrasAyuntamientoAdapter
+  config:
+    request_delay_s: 0.4
+  notes: >-
+    El lector combina el tablón vigente de la Seu Gestiona y el archivo municipal
+    público Edictes i Anuncis. La página municipal de Urbanisme contiene un
+    inventario documental de planeamiento; no se verificó geometría asociada.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://ajuntamentalfarras.eadministracio.cat/board/
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: Inventario documental oficial de Urbanisme; sin geometría verificada.
+licencias:
+  enabled: false
+  notes: No se verificó un registro público fiable de licencias concedidas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

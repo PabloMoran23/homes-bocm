@@ -1,0 +1,24 @@
+slug: granja-de-rocamora
+nombre: Granja de Rocamora
+provincia: Alicante
+comunidad_autonoma: comunidad-valenciana
+codigo_ine: '03074'
+portal:
+  base_url: https://granjaderocamora.sedelectronica.es
+  adapter: municipio.adapters.granja_de_rocamora:GranjaDeRocamoraAyuntamientoAdapter
+  config: {}
+  notes: Tablón oficial Gestiona; avisos leídos mediante el lector compartido.
+anuncios:
+  enabled: true
+  board_url: https://granjaderocamora.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se verificó un registro público de licencias concedidas.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se verificó un feed municipal vigente de expedientes de planeamiento; la página municipal enlaza documentos del PGOU de 1996 y planeamiento autonómico.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

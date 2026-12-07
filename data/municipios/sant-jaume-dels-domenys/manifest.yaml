@@ -1,0 +1,32 @@
+slug: sant-jaume-dels-domenys
+nombre: Sant Jaume dels Domenys
+provincia: Tarragona
+comunidad_autonoma: catalunya
+codigo_ine: '43137'
+portal:
+  base_url: https://santjaumedelsdomenys.eadministracio.cat
+  adapter: municipio.adapters.sant_jaume_dels_domenys:SantJaumeDelsDomenysAdapter
+  config:
+    board_url: https://santjaumedelsdomenys.eadministracio.cat/board/
+  notes: >-
+    Captura de avisos del tauler de la seu electrónica Gestiona y del archivo
+    municipal Edictes, Bans i Anuncis. El inventario municipal Urbanisme se
+    captura como proyectos/documentos urbanísticos, sin inferir fechas ni geometría.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://santjaumedelsdomenys.eadministracio.cat/board/
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Inventario oficial municipal de documentos urbanísticos enlazados desde
+    Urbanisme. Incluye expedientes/documentos de planeamiento y urbanización;
+    no aporta geometrías y no se infieren fechas desde la URL.
+licencias:
+  enabled: false
+  notes: No se verificó un registro público municipal de licencias concedidas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

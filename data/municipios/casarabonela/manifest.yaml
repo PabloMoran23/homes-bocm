@@ -1,0 +1,36 @@
+slug: casarabonela
+nombre: Casarabonela
+provincia: Málaga
+comunidad_autonoma: andalucia
+codigo_ine: '29040'
+
+portal:
+  base_url: https://casarabonela.sedelectronica.es
+  adapter: municipio.adapters.casarabonela:CasarabonelaAyuntamientoAdapter
+  config:
+    board_url: https://casarabonela.sedelectronica.es/board/
+    user_agent: homes-municipio-casarabonela/1.0
+  notes: >-
+    Tablón oficial Gestiona capturado por el lector compartido. No se verificó un
+    feed municipal estructurado de planeamiento para ingesta recurrente.
+
+anuncios:
+  enabled: true
+  board_url: https://casarabonela.sedelectronica.es/board/
+
+proyectos:
+  enabled: false
+  notes: >-
+    No se ha verificado un feed fiable de proyectos/planeamiento municipal para
+    ingesta recurrente. La captura del tablón incluye todos los anuncios,
+    también los de urbanismo, pero no sustituye un inventario de planeamiento.
+
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público de licencias concedidas.
+
+schedule:
+  enabled: false
+
+geocode:
+  jitter_missing: false

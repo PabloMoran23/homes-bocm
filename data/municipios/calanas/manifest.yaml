@@ -1,0 +1,25 @@
+slug: calanas
+nombre: Calañas
+provincia: Huelva
+comunidad_autonoma: andalucia
+codigo_ine: '21017'
+portal:
+  base_url: https://calanas.sedelectronica.es
+  adapter: municipio.adapters.calanas:CalanasAyuntamientoAdapter
+  config: {}
+  notes: >-
+    El tablón oficial usa Gestiona y se lee con el lector compartido. El portal
+    de transparencia de la sede publica el expediente del PGOU.
+anuncios:
+  enabled: true
+  board_url: https://calanas.sedelectronica.es/board/
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: Inventario del PGOU desde el portal de transparencia de la sede.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

@@ -1,0 +1,31 @@
+slug: el-fondo-de-les-neus
+nombre: el Fondó de les Neus / Hondón de las Nieves
+provincia: Alicante
+comunidad_autonoma: comunidad-valenciana
+codigo_ine: '03077'
+portal:
+  base_url: https://fondoneus.sedelectronica.es
+  adapter: municipio.adapters.el_fondo_de_les_neus:ElFondoDeLesNeusAyuntamientoAdapter
+  config:
+    board_url: https://fondoneus.sedelectronica.es/board/
+    user_agent: homes-municipio-el-fondo-de-les-neus/1.0
+  notes: >-
+    Tablón oficial público Gestiona. No se verificó un inventario oficial de
+    expedientes de planeamiento; la página municipal de planos y normativa es
+    material estático, no un feed de proyectos.
+anuncios:
+  enabled: true
+  board_url: https://fondoneus.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se verificó un registro público de licencias concedidas.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    Sin feed fiable de planeamiento/proyectos. La página municipal de planos
+    ofrece documentación estática, no un inventario de actuaciones o expedientes.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

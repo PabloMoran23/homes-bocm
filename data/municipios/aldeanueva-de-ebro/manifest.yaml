@@ -1,0 +1,32 @@
+slug: aldeanueva-de-ebro
+nombre: Aldeanueva de Ebro
+provincia: La Rioja
+comunidad_autonoma: la-rioja
+codigo_ine: '26008'
+portal:
+  base_url: https://aldeanuevadeebro.sedelectronica.es
+  adapter: municipio.adapters.aldeanueva_de_ebro:AldeanuevaDeEbroAdapter
+  config:
+    board_url: https://aldeanuevadeebro.sedelectronica.es/board/
+  notes: >-
+    Tablón oficial en sede Gestiona. El portal municipal enlaza el Sistema de
+    Información Urbanística de La Rioja, pero ese visor no estuvo accesible sin
+    interposición anti-bot para verificar un feed de planeamiento procesable.
+anuncios:
+  enabled: true
+  board_url: https://aldeanuevadeebro.sedelectronica.es/board/
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    Cobertura de proyectos desactivada: la página municipal enlaza el visor SIU
+    regional (http://siu.larioja.org/), que devolvió HTTP 403 con desafío
+    Cloudflare en la consulta pública. El BOR conserva anuncios de planeamiento,
+    pero no es un feed municipal fiable de proyectos vigentes.
+licencias:
+  enabled: false
+  notes: No se verificó un inventario público de licencias concedidas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

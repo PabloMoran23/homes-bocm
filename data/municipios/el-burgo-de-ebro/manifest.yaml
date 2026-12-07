@@ -1,0 +1,30 @@
+slug: el-burgo-de-ebro
+nombre: El Burgo de Ebro
+provincia: Zaragoza
+comunidad_autonoma: aragon
+codigo_ine: '50062'
+portal:
+  base_url: https://elburgodeebro.sedelectronica.es
+  adapter: municipio.adapters.el_burgo_de_ebro:ElBurgoDeEbroAdapter
+  config:
+    board_url: https://elburgodeebro.sedelectronica.es/board/
+  notes: >-
+    Sede municipal Gestiona. El archivo urbanístico oficial de Aragón (SIUa) es un
+    repositorio documental, no un feed incremental de proyectos.
+anuncios:
+  enabled: true
+  board_url: https://elburgodeebro.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se ha verificado un inventario municipal público de licencias concedidas.
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Inventario oficial de modificaciones del PGOU publicado en Transparencia; los
+    documentos no contienen geometría ni fechas de publicación consistentes.
+    Ver RESEARCH.md para cobertura.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

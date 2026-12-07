@@ -1,0 +1,28 @@
+slug: caparroso
+nombre: Caparroso
+provincia: Navarra
+comunidad_autonoma: navarra
+codigo_ine: '31065'
+portal:
+  base_url: https://sedeelectronica.caparroso.es/
+  adapter: municipio.adapters.caparroso:CaparrosoAyuntamientoAdapter
+  config: {}
+  notes: >-
+    Tablero público Sedipualba y archivo oficial de anuncios de la antigua sede
+    alojada por ANIMSA. No se verificó un inventario municipal independiente de
+    planeamiento; la captura de anuncios sí conserva los avisos urbanísticos que
+    publique el tablón general.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://sedeelectronica.caparroso.es/tablondeanuncios/
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se encontró un feed municipal fiable y diferenciado de planeamiento.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

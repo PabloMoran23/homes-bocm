@@ -1,0 +1,31 @@
+slug: karrantza-harana
+nombre: Karrantza Harana / Valle de Carranza
+provincia: Bizkaia
+comunidad_autonoma: pais-vasco
+codigo_ine: '48022'
+portal:
+  base_url: https://www.karrantza.org
+  adapter: municipio.adapters.karrantza_harana:KarrantzaHaranaAyuntamientoAdapter
+  config: {}
+  notes: >-
+    Tablón municipal oficial «Anuncios, bandos y edictos» de SharePoint; se recorren
+    todas las páginas numeradas del archivo. El portal municipal ofrece el archivo
+    documental del PGOU en fases de pre-avance y avance; no se verificó geometría
+    de proyectos individuales.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://www.karrantza.org/es-ES/Ayuntamiento/Bandos/Paginas/default.aspx
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Captura el PGOU oficial de Karrantza y sus enlaces a fases de pre-avance y
+    avance. Open Data Bizkaia aporta estadísticas agregadas, no expedientes
+    individuales. Sin geometría de proyectos verificada; captura de anuncios aparte.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

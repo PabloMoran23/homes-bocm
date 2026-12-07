@@ -1,0 +1,30 @@
+slug: torrejoncillo
+nombre: Torrejoncillo
+provincia: Cáceres
+comunidad_autonoma: extremadura
+codigo_ine: '10189'
+portal:
+  base_url: https://torrejoncillo.sedelectronica.es
+  adapter: municipio.adapters.torrejoncillo:TorrejoncilloAyuntamientoAdapter
+  config:
+    board_url: https://torrejoncillo.sedelectronica.es/board/
+  notes: >-
+    Captura de anuncios mediante el lector compartido Gestiona en el tablón oficial
+    de la sede electrónica municipal.
+anuncios:
+  enabled: true
+  board_url: https://torrejoncillo.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público fiable de licencias concedidas.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No se ha verificado un inventario o feed municipal fiable y actualizado de
+    expedientes de planeamiento. Las publicaciones aisladas en boletines oficiales
+    no constituyen un feed municipal de proyectos.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false
