@@ -1,0 +1,31 @@
+slug: brazatortas
+nombre: Brazatortas
+provincia: Ciudad Real
+comunidad_autonoma: castilla-la-mancha
+codigo_ine: '13024'
+portal:
+  base_url: https://brazatortas.sedelectronica.es
+  adapter: municipio.adapters.brazatortas:BrazatortasAyuntamientoAdapter
+  config:
+    board_url: https://brazatortas.sedelectronica.es/board/
+  notes: >-
+    Captura del tablón Gestiona con unión de la réplica municipal eTablon alojada
+    por la Diputación. El portal de la Diputación identifica la entidad 105, pero
+    su aplicación eTablon falla actualmente al cargar ese tablón.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://brazatortas.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público de licencias concedidas.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No se ha verificado un inventario o feed público municipal fiable de
+    planeamiento y proyectos urbanísticos.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

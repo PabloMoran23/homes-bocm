@@ -1,0 +1,33 @@
+slug: barajas-de-melo
+nombre: Barajas de Melo
+provincia: Cuenca
+comunidad_autonoma: castilla-la-mancha
+codigo_ine: '16027'
+portal:
+  base_url: https://barajasdemelo.sedelectronica.es
+  adapter: municipio.adapters.barajas_de_melo:BarajasDeMeloAdapter
+  config:
+    board_url: https://barajasdemelo.sedelectronica.es/board/
+    user_agent: homes-municipio-barajas-de-melo/1.0
+    request_delay_s: 0.4
+  notes: >-
+    Tablón municipal oficial alojado en la sede Gestiona. Se captura el listado
+    completo actualmente expuesto por la sede mediante el lector compartido.
+    No se ha verificado un feed estructurado de proyectos o planeamiento.
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Acuerdos de expedientes de urbanismo publicados por la Dirección General de
+    Planificación Territorial y Urbanismo de Castilla-La Mancha; filtro municipal
+    verificado y paginación completa.
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público de licencias concedidas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false
+anuncios:
+  enabled: true
+  board_url: https://barajasdemelo.sedelectronica.es/board/

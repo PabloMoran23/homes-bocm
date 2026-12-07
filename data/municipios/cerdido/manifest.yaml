@@ -1,0 +1,24 @@
+slug: cerdido
+nombre: Cerdido
+provincia: A Coruña
+comunidad_autonoma: galicia
+codigo_ine: '15025'
+portal:
+  base_url: https://sede.cerdido.es
+  adapter: municipio.adapters.cerdido:CerdidoAyuntamientoAdapter
+  config: {}
+  notes: Tablón municipal oficial alojado en la Sede Electrónica de la Diputación da Coruña.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://sede.cerdido.es/sxc/es/informacion/tablon/index.html
+licencias:
+  enabled: false
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se encontró un inventario o feed municipal fiable y estructurado de planeamiento/proyectos; el tablón de anuncios sí conserva publicaciones de urbanismo, pero no constituye un feed de proyectos.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

@@ -1,0 +1,26 @@
+slug: saucedilla
+nombre: Saucedilla
+provincia: Cáceres
+comunidad_autonoma: extremadura
+codigo_ine: '10173'
+portal:
+  base_url: https://saucedilla.sedelectronica.es
+  adapter: municipio.adapters.saucedilla:SaucedillaAyuntamientoAdapter
+  config:
+    board_url: https://saucedilla.sedelectronica.es/board/
+  notes: Tablón Gestiona con espejo municipal en el archivo oficial del sitio municipal.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://saucedilla.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público fiable de licencias concedidas.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se ha encontrado un inventario o feed actual y verificable de expedientes de planeamiento; la página municipal PGOU no expone documentos o registros. Los anuncios urbanísticos se capturan en anuncios.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

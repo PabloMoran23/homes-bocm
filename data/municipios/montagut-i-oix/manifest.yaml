@@ -1,0 +1,30 @@
+slug: montagut-i-oix
+nombre: Montagut i Oix
+provincia: Girona
+comunidad_autonoma: catalunya
+codigo_ine: '17109'
+portal:
+  base_url: https://montagut-oix.cat
+  adapter: municipio.adapters.montagut_i_oix:MontagutIOixAdapter
+  config:
+    user_agent: homes-municipio-montagut-i-oix/1.0
+  notes: >-
+    Captura completa de e-TAULER activo e histórico y de los edictos BOP enlazados
+    desde la página municipal dedicada. Planeamiento desde la página oficial de urbanismo.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://tauler.seu.cat/inici.do?idens=1710960009
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público y fiable de licencias concedidas.
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    La página municipal de urbanismo enumera cuatro modificaciones de las NNSS y enlaza
+    el visor oficial RPUC. Sin geometrías verificadas ni fechas explícitas en el índice.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

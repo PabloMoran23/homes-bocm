@@ -1,0 +1,33 @@
+slug: tui
+nombre: Tui
+provincia: Pontevedra
+comunidad_autonoma: galicia
+codigo_ine: '36055'
+
+portal:
+  base_url: https://concellotui.sedelectronica.gal
+  adapter: municipio.adapters.tui:TuiAyuntamientoAdapter
+  config:
+    board_url: https://concellotui.sedelectronica.gal/board/
+    planning_url: https://www.tui.gal/es/plan-xeral-de-ordenacion-municipal
+    user_agent: homes-municipio-tui/1.0
+  notes: >-
+    Tablón municipal oficial ePúblico Gestiona; captura completa mediante lector
+    compartido. Planeamiento vigente documentado en la página municipal del PXOM.
+
+anuncios:
+  enabled: true
+  board_url: https://concellotui.sedelectronica.gal/board/
+
+proyectos:
+  enabled: true
+  source: ayuntamiento
+
+licencias:
+  enabled: false
+
+schedule:
+  enabled: false
+
+geocode:
+  jitter_missing: false

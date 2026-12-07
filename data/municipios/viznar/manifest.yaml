@@ -1,0 +1,32 @@
+slug: viznar
+nombre: Víznar
+provincia: Granada
+comunidad_autonoma: andalucia
+codigo_ine: '18189'
+portal:
+  base_url: https://viznar.es/participacion/anuncios/
+  adapter: municipio.adapters.viznar:ViznarAyuntamientoAdapter
+  config:
+    announcements_url: https://viznar.es/participacion/anuncios/
+    board_url: https://moad.dipgra.es/moad/Gtablon_web-moad/index.htm?codOrganismo=PT189
+    planning_url: https://viznar.es/ayuntamiento/plan-de-ordenacion-urbana/
+  notes: >-
+    Captura municipal desde la sección Anuncios. El enlace oficial separado de
+    Tablón de anuncios redirige al G·TABLÓN de Diputación de Granada; su interfaz
+    pública verificable no entregó registros en la lectura comprobada.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://moad.dipgra.es/moad/Gtablon_web-moad/index.htm?codOrganismo=PT189
+licencias:
+  enabled: false
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Inventario oficial de planeamiento: PGOU municipal y documentación vinculada
+    publicada por el Ayuntamiento. No se asigna geometría ni fechas no acreditadas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

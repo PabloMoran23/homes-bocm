@@ -1,0 +1,31 @@
+slug: beas-de-granada
+nombre: Beas de Granada
+provincia: Granada
+comunidad_autonoma: andalucia
+codigo_ine: '18024'
+portal:
+  base_url: https://beasdegranada.es
+  adapter: municipio.adapters.beas_de_granada:BeasDeGranadaAdapter
+  config:
+    user_agent: homes-municipio-beas-de-granada/1.0
+  notes: >-
+    Captura el tablón vigente Gestiona mediante el lector compartido y el
+    archivo municipal de Anuncios del portal oficial.
+anuncios:
+  enabled: true
+  board_url: https://beasdegranada.sedelectronica.es/board/
+  lector: adapter
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público fiable de licencias concedidas.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    El portal enlaza un PDF rotulado «de Prueba» cuyo nombre de fichero indica
+    Agrón, no Beas de Granada. No hay feed ni instrumento municipal vigente
+    verificable; no se configura salida de proyectos.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

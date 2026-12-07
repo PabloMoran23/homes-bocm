@@ -1,0 +1,33 @@
+slug: santa-cristina-de-la-polvorosa
+nombre: Santa Cristina de la Polvorosa
+provincia: Zamora
+comunidad_autonoma: castilla-y-leon
+codigo_ine: '49200'
+portal:
+  base_url: https://aytosantacristinadelapolvorosa.sedelectronica.es
+  adapter: municipio.adapters.santa_cristina_de_la_polvorosa:SantaCristinaDeLaPolvorosaAdapter
+  config:
+    ine_code: '49200'
+    board_url: https://aytosantacristinadelapolvorosa.sedelectronica.es/board/
+    request_delay_s: 0.4
+  notes: >-
+    La sede Gestiona municipal es el tablón oficial de captura. El archivo de
+    planeamiento de la Junta contiene documentos históricos, pero no se verificó
+    un inventario municipal completo y actualizado utilizable como feed.
+anuncios:
+  enabled: true
+  board_url: https://aytosantacristinadelapolvorosa.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se verificó un registro público fiable de licencias concedidas.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    Sin feed municipal de proyectos verificado. La sede expone anuncios de
+    planeamiento y la Junta mantiene un archivo documental de planeamiento,
+    pero no se acreditó un inventario completo y actual para captura de proyectos.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

@@ -1,0 +1,31 @@
+slug: la-llosa
+nombre: la Llosa
+provincia: Castellón
+comunidad_autonoma: comunidad-valenciana
+codigo_ine: '12074'
+portal:
+  base_url: https://lallosa.sedelectronica.es
+  adapter: municipio.adapters.la_llosa:LaLlosaAyuntamientoAdapter
+  config:
+    ine_code: '12074'
+    board_url: https://lallosa.sedelectronica.es/board/
+  notes: >-
+    El tablón oficial usa Gestiona y se lee con el lector compartido. No se ha
+    verificado un inventario municipal independiente de planeamiento; la captura
+    de anuncios incluye los avisos urbanísticos publicados en el tablón.
+anuncios:
+  enabled: true
+  board_url: https://lallosa.sedelectronica.es/board/
+licencias:
+  enabled: false
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No se encontró un inventario público de planeamiento distinto del tablón de
+    anuncios. El tablón oficial contiene avisos de urbanismo, pero no ofrece un
+    feed de proyectos verificable para la salida normal de proyectos.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

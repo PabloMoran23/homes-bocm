@@ -1,0 +1,28 @@
+slug: urunuela
+nombre: Uruñuela
+provincia: La Rioja
+comunidad_autonoma: la-rioja
+codigo_ine: '26160'
+portal:
+  base_url: https://urunuela.sedelectronica.es
+  adapter: municipio.adapters.urunuela:UrunuelaAyuntamientoAdapter
+  config:
+    board_url: https://urunuela.sedelectronica.es/board/
+  notes: Tablón oficial de la sede electrónica Gestiona.
+anuncios:
+  enabled: true
+  board_url: https://urunuela.sedelectronica.es/board/
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    El Gobierno de La Rioja ofrece el SIU como visor de planeamiento municipal,
+    pero su visor y servicios asociados bloquearon la consulta automatizada en
+    esta revisión (HTTP 403/Cloudflare); no se verificó un inventario municipal
+    legible para alimentar proyectos. Véase RESEARCH.md.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

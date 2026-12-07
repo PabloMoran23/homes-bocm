@@ -1,0 +1,30 @@
+slug: quart-de-les-valls
+nombre: Quart de les Valls
+provincia: Valencia
+comunidad_autonoma: comunitat-valenciana
+codigo_ine: '46101'
+portal:
+  base_url: https://quartdelesvalls.sede.dival.es
+  adapter: municipio.adapters.quart_de_les_valls:QuartDeLesVallsAyuntamientoAdapter
+  config: {}
+  notes: >-
+    Sedipualb@ public municipal notice board and its expired-notice listing are
+    read by the municipal adapter. No reliable public planning feed verified.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://quartdelesvalls.sede.dival.es/tablondeanuncios/default.aspx
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No reliable municipal planning feed with an accessible document inventory
+    was verified. The MIVAU inventory lists a 2015 Plan General, but is not a
+    live municipal feed. Applications/forms and unrelated gazettes are excluded.
+licencias:
+  enabled: false
+  notes: No verified public register of granted licences.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

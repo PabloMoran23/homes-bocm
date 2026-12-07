@@ -1,0 +1,23 @@
+slug: l-aleixar
+nombre: L'Aleixar
+provincia: Tarragona
+comunidad_autonoma: catalunya
+codigo_ine: '43007'
+portal:
+  base_url: https://www.aleixar.altanet.org
+  adapter: municipio.adapters.l_aleixar:LAleixarAyuntamientoAdapter
+  config: {}
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://tauler.seu-e.cat/inici?idEns=4300750006
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se ha verificado un inventario municipal completo y fiable de expedientes de planeamiento; la página de Normes Subsidiàries y documentos enlazados son documentación urbanística, no un registro de publicaciones vigentes.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

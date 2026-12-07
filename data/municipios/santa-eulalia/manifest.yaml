@@ -1,0 +1,24 @@
+slug: santa-eulalia
+nombre: Santa Eulalia
+provincia: Teruel
+comunidad_autonoma: aragon
+codigo_ine: '44209'
+portal:
+  base_url: https://santaeulaliadelcampo.sedelectronica.es
+  adapter: municipio.adapters.santa_eulalia:SantaEulaliaAdapter
+  config:
+    board_url: https://santaeulaliadelcampo.sedelectronica.es/board/
+  notes: Tablón municipal oficial Gestiona. No se verificó un feed municipal fiable de planeamiento.
+anuncios:
+  enabled: true
+  board_url: https://santaeulaliadelcampo.sedelectronica.es/board/
+licencias:
+  enabled: false
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se encontró un inventario o feed municipal fiable de planeamiento con expedientes verificables.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

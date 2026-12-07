@@ -1,0 +1,38 @@
+slug: fuencaliente
+nombre: Fuencaliente
+provincia: Ciudad Real
+comunidad_autonoma: castilla-la-mancha
+codigo_ine: '13042'
+portal:
+  base_url: https://fuencaliente.sedelectronica.es
+  adapter: municipio.adapters.fuencaliente:FuencalienteAyuntamientoAdapter
+  config:
+    board_url: https://fuencaliente.sedelectronica.es/board/
+    transparency_url: https://fuencaliente.sedelectronica.es/transparency/fb91ae1c-7a22-4e99-b8db-e1e509982d70/
+    legacy_archive_url: 'https://fuencaliente.es/component/content/article/tablon-de-anuncios?Itemid=101&catid=26%3Atablon'
+    user_agent: homes-municipio-fuencaliente/1.0
+  notes: >-
+    Tablón municipal Gestiona y archivo público municipal de bandos/anuncios en
+    transparencia. Planeamiento municipal localizado en el catálogo Urbanismo;
+    no se ha verificado un inventario de actuaciones/proyectos urbanísticos.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://fuencaliente.sedelectronica.es/board/
+  notes: >-
+    Une el tablón vigente leído con el lector Gestiona compartido y los grupos
+    públicos de archivo Bandos y Edictos en el portal de transparencia.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    Hay documentación de Normas Subsidiarias/planeamiento en el catálogo municipal
+    de Urbanismo, pero no se verificó un feed fiable de actuaciones urbanísticas
+    publicadas como proyectos. Los documentos de planeamiento no se convierten en
+    proyectos sintéticos.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

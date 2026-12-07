@@ -1,0 +1,37 @@
+slug: piera
+nombre: Piera
+provincia: Barcelona
+comunidad_autonoma: catalunya
+codigo_ine: '08161'
+portal:
+  base_url: https://piera.eadministracio.cat
+  adapter: municipio.adapters.piera:PieraAyuntamientoAdapter
+  config:
+    user_agent: homes-municipio-piera/1.0
+  notes: >-
+    Tablón activo oficial en eadministracio.cat; el e-TAULER anterior ofrece
+    una URL de archivo pero ahora solo responde con la carcasa de la aplicación.
+    La captura actual incluye los avisos activos y queda marcada parcial por
+    ese archivo anterior no legible.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://piera.eadministracio.cat/board/
+  notes: >-
+    Captura universal del tablón activo vía lector Gestiona compartido. El
+    archivo del e-TAULER anterior (hasta 2024-05-31) no expone registros al
+    acceso público de lectura observado; por eso la captura se marca truncada.
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Página municipal de planeamiento: texto refundido de las Normas Subsidiarias
+    actualmente aplicables y documentos oficiales asociados. No hay un inventario
+    municipal público independiente de expedientes de planeamiento en curso.
+licencias:
+  enabled: false
+  notes: No se verificó un registro público de licencias concedidas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

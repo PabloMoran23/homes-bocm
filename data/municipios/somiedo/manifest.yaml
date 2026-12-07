@@ -1,0 +1,31 @@
+slug: somiedo
+nombre: Somiedo
+provincia: Asturias
+comunidad_autonoma: asturias
+codigo_ine: '33068'
+portal:
+  base_url: https://somiedo.sedelectronica.e-ayuntamiento.es/
+  adapter: municipio.adapters.somiedo:SomiedoAyuntamientoAdapter
+  config:
+    user_agent: homes-municipio-somiedo/1.0
+  notes: >-
+    Captura el tablón vigente, su archivo oficial anterior al cambio de sede de
+    04/06/2026 y el apartado separado de edictos del archivo anterior.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://somiedo.sedelectronica.e-ayuntamiento.es/tablondeanuncios/default.aspx
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No se encontró un registro municipal de proyectos urbanísticos en curso.
+    La normativa urbanística publicada y el RPGUR asturiano son referencias de
+    planeamiento vigente, no un inventario actual de proyectos/anuncios.
+licencias:
+  enabled: false
+  notes: No se verificó un registro público municipal de licencias concedidas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

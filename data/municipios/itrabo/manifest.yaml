@@ -1,0 +1,31 @@
+slug: itrabo
+nombre: Ítrabo
+provincia: Granada
+comunidad_autonoma: andalucia
+codigo_ine: '18103'
+portal:
+  base_url: https://itrabo.sedelectronica.es
+  adapter: municipio.adapters.itrabo:ItraboAyuntamientoAdapter
+  config:
+    board_url: https://itrabo.sedelectronica.es/board/
+    user_agent: homes-municipio-itrabo/1.0
+  notes: >-
+    Tablón municipal oficial alojado en la sede electrónica Gestiona. La web
+    municipal enlaza el mismo tablón. No se verificó un feed fiable de
+    planeamiento.
+anuncios:
+  enabled: true
+  board_url: https://itrabo.sedelectronica.es/board/
+licencias:
+  enabled: false
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    La página municipal de Plan de Ordenación Urbana solo enlaza un documento
+    etiquetado «de Prueba» cuyo nombre menciona otro municipio (Agrón); no es
+    un feed fiable de planeamiento de Ítrabo.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

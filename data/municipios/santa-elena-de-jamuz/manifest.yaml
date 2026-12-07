@@ -1,0 +1,26 @@
+slug: santa-elena-de-jamuz
+nombre: Santa Elena de Jamuz
+provincia: León
+comunidad_autonoma: castilla-y-leon
+codigo_ine: '24154'
+portal:
+  base_url: https://aytosantaelenadejamuz.sedelectronica.es/board/
+  adapter: municipio.adapters.santa_elena_de_jamuz:SantaElenaDeJamuzAdapter
+  config:
+    board_url: https://aytosantaelenadejamuz.sedelectronica.es/board/
+  notes: Captura el tablón vigente Gestiona y el tablón municipal web paginado.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://aytosantaelenadejamuz.sedelectronica.es/board/
+  notes: Unión de la sede electrónica y del archivo oficial municipal de anuncios.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se ha verificado un inventario oficial y fiable de planeamiento; la página de ordenanzas no constituye un feed de planeamiento.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

@@ -1,0 +1,25 @@
+slug: sumacarcer
+nombre: Sumacàrcer
+provincia: Valencia
+comunidad_autonoma: comunidad-valenciana
+codigo_ine: '46236'
+portal:
+  base_url: https://sumacarcer.sedelectronica.es
+  adapter: municipio.adapters.sumacarcer:SumacarcerAyuntamientoAdapter
+  config:
+    board_url: https://sumacarcer.sedelectronica.es/board/
+    request_delay_s: 0.4
+  notes: Captura de anuncios del tablón oficial de la sede electrónica mediante el lector compartido Gestiona.
+anuncios:
+  enabled: true
+  board_url: https://sumacarcer.sedelectronica.es/board/
+licencias:
+  enabled: false
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se verificó un inventario municipal fiable de proyectos o planeamiento; la sede publica procedimientos/trámites de Urbanismo, que no acreditan un feed de planeamiento.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

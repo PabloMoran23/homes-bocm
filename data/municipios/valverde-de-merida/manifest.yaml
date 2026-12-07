@@ -1,0 +1,32 @@
+slug: valverde-de-merida
+nombre: Valverde de Mérida
+provincia: Badajoz
+comunidad_autonoma: extremadura
+codigo_ine: '06145'
+portal:
+  base_url: https://valverdedemerida.sedelectronica.es
+  adapter: municipio.adapters.valverde_de_merida:ValverdeDeMeridaAdapter
+  config:
+    board_url: https://valverdedemerida.sedelectronica.es/board/
+    user_agent: homes-municipio-valverde-de-merida/1.0
+  notes: >-
+    Tablón actual Gestiona y archivo municipal de anuncios alojado por la
+    Diputación de Badajoz. El inventario oficial de planeamiento se consulta
+    en SITEX de la Junta de Extremadura.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://valverdedemerida.sedelectronica.es/board/
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    SITEX es el inventario oficial de planeamiento de Extremadura; el adaptador
+    conserva la modificación NNSS.M-012 vigente verificada.
+licencias:
+  enabled: false
+  notes: No se verificó un feed municipal fiable de licencias.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

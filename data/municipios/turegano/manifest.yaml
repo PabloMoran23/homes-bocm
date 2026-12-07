@@ -1,0 +1,31 @@
+slug: turegano
+nombre: Turégano
+provincia: Segovia
+comunidad_autonoma: castilla-y-leon
+codigo_ine: '40208'
+portal:
+  base_url: https://www.turegano.es/
+  adapter: municipio.adapters.turegano:TureganoAyuntamientoAdapter
+  config:
+    board_url: https://turegano.sedelectronica.es/board/
+    user_agent: homes-municipio-turegano/1.0
+  notes: >-
+    Tablón municipal oficial Gestiona. Inventario separado de planeamiento oficial
+    publicado por el Archivo de Planeamiento Urbanístico y Ordenación del Territorio
+    de Castilla y León, enlazado desde la página municipal de Urbanismo.
+anuncios:
+  enabled: true
+  board_url: https://turegano.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se verificó un registro público y fiable de licencias concedidas.
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Archivo oficial PLAU de Castilla y León; el listado municipal registra los
+    instrumentos y documentos de planeamiento disponibles, incluidos históricos.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false
