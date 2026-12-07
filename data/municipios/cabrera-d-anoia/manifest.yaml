@@ -1,0 +1,33 @@
+slug: cabrera-d-anoia
+nombre: "Cabrera d'Anoia"
+provincia: Barcelona
+comunidad_autonoma: catalunya
+codigo_ine: '08028'
+portal:
+  base_url: https://www.cabreradanoia.cat
+  adapter: municipio.adapters.cabrera_d_anoia:CabreraDAnoiaAyuntamientoAdapter
+  config:
+    board_id: '802880001'
+    board_url: https://tauler.seu-e.cat/inici?idEns=802880001
+    request_timeout: 45
+  notes: >-
+    Anuncis: e-Tauler oficial de l'AOC, enllaçat per l'Ajuntament. Planejament:
+    inventari públic del RPUC de la Generalitat de Catalunya; geometria no extreta.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://tauler.seu-e.cat/inici?idEns=802880001
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Inventari de planejament urbanístic del Registre de Planejament Urbanístic de
+    Catalunya (RPUC), enllaçat des de la pàgina municipal de Planejament urbanístic.
+    Cap geometria ni coordenada capturada.
+licencias:
+  enabled: false
+  notes: No s'ha verificat un registre públic municipal fiable de llicències.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

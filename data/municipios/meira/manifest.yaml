@@ -1,0 +1,33 @@
+slug: meira
+nombre: Meira
+provincia: Lugo
+comunidad_autonoma: galicia
+codigo_ine: '27029'
+portal:
+  base_url: https://meira.sedelectronica.es
+  adapter: municipio.adapters.meira:MeiraAyuntamientoAdapter
+  config:
+    board_url: https://meira.sedelectronica.es/board/
+    request_delay_s: 0.4
+  notes: >-
+    Avisos: taboleiro Gestiona e arquivo oficial Tablon de anuncios na web municipal;
+    o lector propio combina ambas as fontes sen filtrar por materia. Planeamento:
+    inventario oficial SIOTUGA da Xunta.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://meira.sedelectronica.es/board/
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Captura o rexistro oficial do plan xeral de Meira en SIOTUGA, que informa da
+    aprobación do 1977-12-29. A fonte é un inventario do planeamento vixente, non
+    un fluxo histórico de expedientes ou modificacións urbanísticas.
+licencias:
+  enabled: false
+  notes: Non se verificou un rexistro público completo de licenzas municipais.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

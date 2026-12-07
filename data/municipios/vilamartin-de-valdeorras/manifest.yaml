@@ -1,0 +1,31 @@
+slug: vilamartin-de-valdeorras
+nombre: "Vilamartín de Valdeorras"
+provincia: Ourense
+comunidad_autonoma: galicia
+codigo_ine: '32088'
+portal:
+  base_url: https://vilamartindevaldeorras.sedelectronica.gal
+  adapter: municipio.adapters.vilamartin_de_valdeorras:VilamartinDeValdeorrasAdapter
+  config:
+    board_url: https://vilamartindevaldeorras.sedelectronica.gal/board/
+    municipal_site: https://nuevo.vilamartindevaldeorras.es
+    planning_url: https://siotuga.xunta.gal/siotuga/inventario.php?inv=1&idconcello=32088
+    request_delay_s: 0.2
+  notes: >-
+    Anuncios del taboleiro oficial de la sede electrónica y del apartado municipal
+    de procedimientos en exposición pública. Planeamiento vigente del PXOM consultado
+    en SIOTUGA (Xunta de Galicia).
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://vilamartindevaldeorras.sedelectronica.gal/board/
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: Planeamiento municipal vigente verificado en el inventario oficial SIOTUGA.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

@@ -1,0 +1,32 @@
+slug: la-iruela
+nombre: La Iruela
+provincia: Jaén
+comunidad_autonoma: andalucia
+codigo_ine: '23047'
+
+portal:
+  base_url: https://ayuntamientolairuela.es/
+  adapter: municipio.adapters.la_iruela:LaIruelaAyuntamientoAdapter
+  config: {}
+  notes: >-
+    Tablón oficial vigente de Gestiona; la portada de la sede enlaza además al
+    anterior tablón (pst.lairuela.es), que no respondió de forma utilizable al
+    comprobarlo. No se ha verificado un inventario municipal actual de planeamiento.
+
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://lairuela.sedelectronica.es/board/
+
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    El PGOU aprobado en 2015 consta en el BOJA, pero no se verificó un feed o
+    inventario público municipal actualizable de expedientes de planeamiento.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

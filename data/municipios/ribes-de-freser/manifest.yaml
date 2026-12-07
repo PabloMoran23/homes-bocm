@@ -1,0 +1,31 @@
+slug: ribes-de-freser
+nombre: Ribes de Freser
+provincia: Girona
+comunidad_autonoma: catalunya
+codigo_ine: '17145'
+portal:
+  base_url: https://ajribesdefreser.cat
+  adapter: municipio.adapters.ribes_de_freser:RibesDeFreserAdapter
+  config:
+    user_agent: homes-municipio-ribes-de-freser/1.0
+  notes: >-
+    Avisos en e-TAULER AOC, espejo municipal de edictos BOP de Girona y página
+    municipal de planeamiento; la captura consulta las tres fuentes públicas.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://tauler.seu-e.cat/api/edictes?ens=1714500000&locale=ca&size=100&page=0
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Registro oficial RPUC enlazado desde la sede y ficha municipal pública de
+    planeamiento urbanístico. El adaptador conserva los instrumentos publicados
+    en dicha ficha; no aporta geometrías.
+licencias:
+  enabled: false
+  notes: No se verificó un registro público de licencias concedidas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

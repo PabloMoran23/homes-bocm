@@ -1,0 +1,34 @@
+slug: logrosan
+nombre: Logrosán
+provincia: Cáceres
+comunidad_autonoma: extremadura
+codigo_ine: '10109'
+portal:
+  base_url: https://logrosan.sedelectronica.es
+  adapter: municipio.adapters.logrosan:LogrosanAyuntamientoAdapter
+  config:
+    board_url: https://logrosan.sedelectronica.es/board/
+    sitex_planning_urls:
+      - https://sitex.juntaex.es/SITEX/ptofiguras/viewsigcat/37076
+      - https://sitex.juntaex.es/SITEX/ptofiguras/viewsigcat/35410
+    user_agent: homes-municipio-logrosan/1.0
+  notes: >-
+    Tablón oficial Gestiona y archivo histórico municipal dedicado en logrosan.es;
+    planeamiento oficial SITEX. Sin geometría de proyectos verificada.
+anuncios:
+  enabled: true
+  board_url: https://logrosan.sedelectronica.es/board/
+  lector: adapter
+licencias:
+  enabled: false
+  notes: No se verificó un registro público y exhaustivo de licencias concedidas.
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    SITEX de la Junta de Extremadura es el registro oficial. Incluye la ficha vigente
+    de NNSS y la ficha del Plan General Municipal en trámite; sin geometría verificada.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

@@ -1,0 +1,32 @@
+slug: carcer
+nombre: Càrcer
+codigo_ine: '46084'
+provincia: Valencia
+comunidad_autonoma: comunidad-valenciana
+portal:
+  base_url: https://carcer.es
+  adapter: municipio.adapters.carcer:CarcerAyuntamientoAdapter
+  config: {}
+  notes: >-
+    El tablón oficial usa Gestiona y se lee con municipio.gestiona_board.
+    La sede anuncia un archivo de planeamiento en Transparencia, pero sus
+    documentos están tras expansiones Wicket no accesibles de forma estable
+    en una lectura pública automatizada; proyectos permanece desactivado.
+anuncios:
+  enabled: true
+  board_url: https://carcer.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se verificó un registro público y fiable de licencias.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    La web enlaza el archivo oficial de Planeamiento Urbanístico, que muestra
+    carpetas con recuentos pero no expone públicamente sus documentos en HTML
+    estático; la apertura Wicket no devolvió contenido de forma verificable.
+    Sin inventario de proyectos fiable para capturar.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

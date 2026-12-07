@@ -1,0 +1,25 @@
+slug: zaidin
+nombre: Zaidín
+provincia: Huesca
+comunidad_autonoma: aragon
+codigo_ine: '22254'
+portal:
+  base_url: https://zaidin.sedipualba.es
+  adapter: municipio.adapters.zaidin:ZaidinAyuntamientoAdapter
+  config:
+    user_agent: homes-municipio-zaidin/1.0
+  notes: Sede electrónica oficial Sedipualba; el tablón público enlaza lista de anuncios y RSS.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://zaidin.sedipualba.es/tablondeanuncios/
+licencias:
+  enabled: false
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se localizó un feed municipal fiable de expedientes de planeamiento; la documentación oficial del PGOU y modificaciones está distribuida en publicaciones/archivos oficiales y no es una lista de proyectos municipales.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

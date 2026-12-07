@@ -1,0 +1,28 @@
+slug: guadamur
+nombre: Guadamur
+provincia: Toledo
+comunidad_autonoma: castilla-la-mancha
+codigo_ine: '45070'
+portal:
+  base_url: https://www.guadamur.es
+  adapter: municipio.adapters.guadamur:GuadamurAyuntamientoAdapter
+  config:
+    request_delay_s: 0.4
+  notes: >-
+    Tablón completo de la sede Gestiona y archivo municipal Bandos/Anuncios;
+    se combinan ambos listados sin filtrar por materia.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://guadamur.sedelectronica.es/board/
+proyectos:
+  enabled: false
+  notes: >-
+    El portal municipal enlaza documentación del POM y expedientes aislados, pero
+    no se verificó un inventario o feed fiable y exhaustivo de proyectos urbanísticos.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

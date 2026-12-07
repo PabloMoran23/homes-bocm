@@ -1,0 +1,24 @@
+slug: fuentealbilla
+nombre: Fuentealbilla
+provincia: Albacete
+comunidad_autonoma: castilla-la-mancha
+codigo_ine: '02034'
+portal:
+  base_url: https://fuentealbilla.sedipualba.es
+  adapter: municipio.adapters.fuentealbilla:FuentealbillaAyuntamientoAdapter
+  config: {}
+  notes: Tablón electrónico oficial y archivo de anuncios publicados Sedipualba.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://fuentealbilla.sedipualba.es/tablondeanuncios/default.aspx?pub=false
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se verificó un inventario o feed municipal fiable y actual de planeamiento; la página de Normativa Municipal no acredita un feed de expedientes de planeamiento.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

@@ -1,0 +1,33 @@
+slug: lerin
+nombre: "Lerín"
+provincia: Navarra
+comunidad_autonoma: navarra
+codigo_ine: '31152'
+portal:
+  base_url: https://sedeelectronica.lerin.es
+  adapter: municipio.adapters.lerin:LerinAyuntamientoAdapter
+  config:
+    user_agent: homes-municipio-lerin/1.0
+  notes: >-
+    El lector de anuncios recorre el tablón público Sedipualb@, sus anuncios
+    vigentes y el histórico de retirados por años. El Ayuntamiento solo enlaza
+    al Plan Municipal vigente; no se verificó un inventario fiable de proyectos
+    urbanísticos que mantenga los expedientes individuales.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://sedeelectronica.lerin.es/tablondeanuncios/default.aspx
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    Sin feed fiable de expedientes de planeamiento: la página municipal Plan
+    Municipal remite al visor general SIUN y no publica un inventario de
+    proyectos. El tablón de anuncios sí conserva los anuncios públicos, incluso
+    los de urbanismo, pero se captura en anuncios y no se transforma en proyectos.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

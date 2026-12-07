@@ -1,0 +1,33 @@
+slug: forallac
+nombre: Forallac
+provincia: Girona
+comunidad_autonoma: catalunya
+codigo_ine: '17902'
+portal:
+  base_url: https://forallac.cat
+  adapter: municipio.adapters.forallac:ForallacAyuntamientoAdapter
+  config:
+    board_url: https://forallac.eadministracio.cat/board
+    archive_url: https://tauler.seu.cat/inici?idEns=1790260009
+    request_delay_s: 0.15
+  notes: >-
+    Avisos en el tauler oficial de la seu electrònica. La pàgina municipal
+    d'urbanisme i obres en exposició pública respon 403 a la lectura directa;
+    projectes resta desactivat fins que hi hagi un inventari públic llegible.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://forallac.eadministracio.cat/board
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    L'inventari oficial Planejament urbanístic i Obres i projectes en exposició
+    pública existeix, però les peticions públiques directes retornen 403. El tauler
+    d'anuncis continua capturant tots els avisos, inclosos els de planejament.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

@@ -1,0 +1,31 @@
+slug: ceclavin
+nombre: Ceclavín
+provincia: Cáceres
+comunidad_autonoma: extremadura
+codigo_ine: '10061'
+portal:
+  base_url: https://ceclavin.sedelectronica.es
+  adapter: municipio.adapters.ceclavin:CeclavinAyuntamientoAdapter
+  config:
+    board_url: https://ceclavin.sedelectronica.es/board/
+    user_agent: homes-municipio-ceclavin/1.0
+    request_delay_s: 0.1
+  notes: >-
+    Captura de anuncios en la sede Gestiona y del archivo oficial del tablón
+    municipal alojado en ceclavin.es.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://ceclavin.sedelectronica.es/board/
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No se verificó un inventario o feed fiable de planeamiento; cualquier anuncio
+    municipal de urbanismo se conserva en anuncios, sin generar proyectos aparte.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

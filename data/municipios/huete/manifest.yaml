@@ -1,0 +1,24 @@
+slug: huete
+nombre: Huete
+provincia: Cuenca
+comunidad_autonoma: castilla-la-mancha
+codigo_ine: '16112'
+portal:
+  base_url: https://www.huete.org/wp/
+  adapter: municipio.adapters.huete:HueteAyuntamientoAdapter
+  config: {}
+  notes: El tablón oficial de anuncios se captura desde la sede electrónica Gestiona.
+anuncios:
+  enabled: true
+  board_url: https://huete.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público fiable de licencias concedidas.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: Se localizó información estática sobre las Normas Subsidiarias, pero no un feed fiable de publicaciones de planeamiento; no se activa captura de proyectos.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

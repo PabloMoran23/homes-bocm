@@ -1,0 +1,28 @@
+slug: hijar
+nombre: Híjar
+provincia: Teruel
+comunidad_autonoma: aragon
+codigo_ine: '44122'
+portal:
+  base_url: https://hijar.sedipualba.es
+  adapter: municipio.adapters.hijar:HijarAyuntamientoAdapter
+  config:
+    board_url: https://hijar.sedipualba.es/tablondeanuncios/default.aspx?pub=false
+    request_delay_s: 0.1
+    evidence_dir: /home/pablo/.local/state/homes-luna-municipios/jobs/hijar/1/workspace/evidence
+  notes: Sede electrónica municipal Sedipualba; lector de anuncios dedicado.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://hijar.sedipualba.es/tablondeanuncios/default.aspx?pub=false
+proyectos:
+  enabled: false
+  notes: >-
+    No se ha verificado un inventario municipal independiente de planeamiento.
+    Los anuncios urbanísticos se capturan íntegramente desde el tablón oficial.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

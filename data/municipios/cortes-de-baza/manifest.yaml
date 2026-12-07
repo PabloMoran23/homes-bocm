@@ -1,0 +1,30 @@
+slug: cortes-de-baza
+nombre: Cortes de Baza
+provincia: Granada
+comunidad_autonoma: andalucia
+codigo_ine: '18053'
+portal:
+  base_url: https://sedecortesdebaza.dipgra.es
+  adapter: municipio.adapters.cortes_de_baza:CortesDeBazaAyuntamientoAdapter
+  config:
+    user_agent: homes-municipio-cortes-de-baza/1.0
+  notes: >-
+    Sede electrónica municipal alojada por Diputación de Granada. El tablón público
+    es G·TABLÓN TA053 en moad.dipgra.es y ofrece histórico consultable.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://moad.dipgra.es/moad/Gtablon_web-moad/index.htm?codOrganismo=TA053
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No se ha verificado un inventario municipal fiable de instrumentos o expedientes
+    urbanísticos; se desactiva proyectos hasta localizar un feed de planeamiento.
+licencias:
+  enabled: false
+  notes: No se verificó un registro público de licencias municipales concedidas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

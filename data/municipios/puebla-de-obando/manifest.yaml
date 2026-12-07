@@ -1,0 +1,31 @@
+slug: puebla-de-obando
+nombre: Puebla de Obando
+provincia: Badajoz
+comunidad_autonoma: extremadura
+codigo_ine: '06107'
+portal:
+  base_url: https://puebladeobando.sedelectronica.es
+  adapter: municipio.adapters.puebla_de_obando:PueblaDeObandoAyuntamientoAdapter
+  config:
+    board_url: https://puebladeobando.sedelectronica.es/board/
+    request_delay_s: 0.4
+  notes: >-
+    Captura el tablón Gestiona mediante el lector compartido y une el archivo
+    municipal histórico enlazado desde su web oficial.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://puebladeobando.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se verificó un registro público fiable de licencias.
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Página municipal oficial del Plan General Municipal. Sin capas ni geometría
+    verificable; entrega inventario documental, no entidades preparadas para mapa.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

@@ -1,0 +1,31 @@
+slug: a-peroxa
+nombre: A Peroxa
+provincia: Ourense
+comunidad_autonoma: galicia
+codigo_ine: '32059'
+portal:
+  base_url: https://aperoxa.sedelectronica.es
+  adapter: municipio.adapters.a_peroxa:APeroxaAyuntamientoAdapter
+  config:
+    board_url: https://aperoxa.sedelectronica.es/board/
+    request_delay_s: 0.4
+    user_agent: homes-municipio-anuncios/1.0
+  notes: >-
+    Captura de anuncios por el lector Gestiona compartido desde el tablón oficial.
+    No se verificó un inventario municipal fiable de expedientes de planeamiento.
+anuncios:
+  enabled: true
+  board_url: https://aperoxa.sedelectronica.es/board/
+licencias:
+  enabled: false
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    Desactivado: la página municipal de proyectos y el tablón web no ofrecen un
+    feed fiable de expedientes de planeamiento; la página de sede verificada es
+    el tablón de anuncios general, que se captura aparte.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

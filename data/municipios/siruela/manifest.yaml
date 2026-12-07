@@ -1,0 +1,32 @@
+slug: siruela
+nombre: Siruela
+provincia: Badajoz
+comunidad_autonoma: extremadura
+codigo_ine: '06125'
+portal:
+  base_url: https://siruela.sedelectronica.es
+  adapter: municipio.adapters.siruela:SiruelaAyuntamientoAdapter
+  config:
+    ine_code: '06125'
+    user_agent: homes-municipio-siruela/1.0
+  notes: >-
+    Captura de avisos de la sede Gestiona y del listado oficial legado en
+    siruela.es/tablon.php, alojado por Diputación de Badajoz.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://siruela.sedelectronica.es/board/
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No se verificó un inventario municipal o autonómico actual, consultable y
+    exhaustivo de expedientes de planeamiento. Los anuncios urbanísticos
+    publicados en el tablón y en los boletines se capturan por anuncios, pero
+    no constituyen un feed de proyectos verificable.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

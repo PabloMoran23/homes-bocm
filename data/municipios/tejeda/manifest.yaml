@@ -1,0 +1,33 @@
+slug: tejeda
+nombre: Tejeda
+provincia: Las Palmas
+comunidad_autonoma: canarias
+codigo_ine: '35025'
+
+portal:
+  base_url: https://tejeda.sedelectronica.es
+  adapter: municipio.adapters.tejeda:TejedaAyuntamientoAdapter
+  config:
+    board_url: https://tejeda.sedelectronica.es/board/
+    request_delay_s: 0.4
+  notes: >-
+    El tablón oficial de la sede Gestiona es la fuente municipal de anuncios.
+    No se verificó un inventario municipal fiable de planeamiento.
+
+anuncios:
+  enabled: true
+  board_url: https://tejeda.sedelectronica.es/board/
+
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    Desactivado: la web municipal ofrece documentos urbanísticos sueltos, pero
+    no se verificó un inventario oficial fiable y completo de planeamiento.
+
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

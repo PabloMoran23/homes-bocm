@@ -1,0 +1,27 @@
+slug: alegia
+nombre: Alegia
+provincia: Gipuzkoa
+comunidad_autonoma: pais-vasco
+codigo_ine: '20005'
+portal:
+  base_url: https://www.alegia.eus
+  adapter: municipio.adapters.alegia:AlegiaAyuntamientoAdapter
+  config: {}
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No hay un inventario municipal fiable de proyectos urbanísticos en curso.
+    La página de Urbanismo y HAPO publica normativa e instrumentos ya aprobados,
+    no una relación verificable de proyectos activos; no se sintetizan expedientes.
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público de licencias concedidas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://www.alegia.eus/es/udal-iragarki-taula
