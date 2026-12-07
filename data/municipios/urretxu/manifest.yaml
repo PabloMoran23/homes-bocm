@@ -1,0 +1,32 @@
+slug: urretxu
+nombre: Urretxu
+provincia: Gipuzkoa
+comunidad_autonoma: pais-vasco
+codigo_ine: '20077'
+portal:
+  base_url: https://www.urretxu.eus
+  adapter: municipio.adapters.urretxu:UrretxuAyuntamientoAdapter
+  config:
+    user_agent: homes-municipio-urretxu/1.0
+  notes: >-
+    Publicaciones capturadas del tablón municipal y su vista en euskera. El
+    PGOU definitivo cuenta con documentos oficiales enlazados, sin geometría
+    vinculada verificada.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://www.urretxu.eus/es/component/content/category/ayuntamiento/normativa/tablon-de-anuncios/?Itemid=0
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    La página municipal de Normativa publica el PGOU de Urretxu con sus
+    documentos oficiales y confirma su aprobación definitiva. No se asigna
+    geometría; la salida de proyecto queda publication_ready=false.
+licencias:
+  enabled: false
+  notes: No se verificó un registro público fiable de licencias concedidas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

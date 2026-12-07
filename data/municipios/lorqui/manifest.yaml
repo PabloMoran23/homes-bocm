@@ -1,0 +1,32 @@
+slug: lorqui
+nombre: Lorquí
+provincia: Murcia
+comunidad_autonoma: region-de-murcia
+codigo_ine: '30025'
+portal:
+  base_url: https://ayuntamientodelorqui.es
+  adapter: municipio.adapters.lorqui:LorquiAyuntamientoAdapter
+  config:
+    user_agent: homes-municipio-lorqui/1.0
+    timeout: 45
+  notes: >-
+    Tablón oficial en la sede electrónica PAEMUR/eXperta; captura completa de
+    edictos activos sin filtros y con adjuntos oficiales. El planeamiento se
+    consulta en los índices públicos de CARM IDERM/URBMurcia.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://sede.lorqui.regiondemurcia.es/web/tablonEdictos.do?opcion=0&entidad=30025&idioma=1
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    El índice CARM IDERM/STR identifica el planeamiento general y URBMurcia
+    mantiene la consulta oficial de expedientes y modificaciones. El índice
+    cartográfico de Lorquí está actualizado a marzo de 2006; ver RESEARCH.md.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

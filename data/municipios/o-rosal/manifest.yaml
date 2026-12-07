@@ -1,0 +1,26 @@
+slug: o-rosal
+nombre: O Rosal
+provincia: Pontevedra
+comunidad_autonoma: galicia
+codigo_ine: '36048'
+portal:
+  base_url: https://orosal.sedelectronica.es
+  adapter: municipio.adapters.o_rosal:ORosalAyuntamientoAdapter
+  config:
+    board_url: https://orosal.sedelectronica.es/board/
+    request_delay_s: 0.4
+  notes: Tablón municipal oficial Gestiona; lectura con municipio.gestiona_board.
+anuncios:
+  enabled: true
+  board_url: https://orosal.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se ha verificado un inventario público completo de licencias.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: La sede enlaza normativa municipal, PEP O Calvario y PXOM, pero no se verificó un feed fiable de expedientes de planeamiento; no se captura inventario de proyectos.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

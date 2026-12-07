@@ -1,0 +1,33 @@
+slug: arges
+nombre: Argés
+provincia: Toledo
+comunidad_autonoma: castilla-la-mancha
+codigo_ine: '45016'
+portal:
+  base_url: https://arges.sedelectronica.es
+  adapter: municipio.adapters.arges:ArgesAyuntamientoAdapter
+  config:
+    board_url: https://arges.sedelectronica.es/board/
+  notes: >-
+    Tablón municipal oficial en sede Gestiona. La web municipal enlaza a esta
+    misma sede. Las páginas de urbanismo ofrecen normativa estática, pero no se
+    verificó una fuente fiable de expedientes de planeamiento activos.
+anuncios:
+  enabled: true
+  board_url: https://arges.sedelectronica.es/board/
+  lector: adapter
+licencias:
+  enabled: false
+  notes: No se verificó un registro público de licencias concedidas.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No se verificó un feed municipal fiable y actualizado de proyectos de
+    planeamiento. La página municipal de Urbanismo publica las NNSS y normativa
+    sectorial estáticas; los anuncios de tramitación que se publiquen en el
+    tablón oficial quedan incluidos en anuncios, sin generar proyectos aquí.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

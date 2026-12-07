@@ -1,0 +1,32 @@
+slug: trigueros
+nombre: Trigueros
+provincia: Huelva
+comunidad_autonoma: andalucia
+codigo_ine: '21070'
+portal:
+  base_url: https://www.trigueros.es
+  adapter: municipio.adapters.trigueros:TriguerosAyuntamientoAdapter
+  config:
+    user_agent: homes-municipio-trigueros/1.0
+    insecure_ssl: true
+    request_delay_s: 0.4
+  notes: >-
+    El tablón oficial de la sede Gestiona se captura con el lector compartido.
+    La web municipal describe el PGOU, pero no ofrece un inventario verificable
+    de instrumentos/proyectos descargables.
+anuncios:
+  enabled: true
+  board_url: https://trigueros.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público de licencias concedidas.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    Sin feed fiable: la página municipal enlaza una ficha descriptiva del PGOU
+    pero no expone los documentos o expedientes urbanísticos como inventario.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

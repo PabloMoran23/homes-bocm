@@ -1,0 +1,38 @@
+slug: turis
+nombre: Turís
+provincia: Valencia
+comunidad_autonoma: comunitat-valenciana
+codigo_ine: '46248'
+
+portal:
+  base_url: https://turis.sedelectronica.es
+  adapter: municipio.adapters.turis:TurisAyuntamientoAdapter
+  config:
+    board_url: https://turis.sedelectronica.es/board/
+    request_delay_s: 0.4
+    user_agent: homes-municipio-turis/1.0
+  notes: >-
+    El tablón oficial usa Gestiona y se lee con el lector compartido.
+    No se verificó un inventario municipal fiable de proyectos de planeamiento.
+
+anuncios:
+  enabled: true
+  board_url: https://turis.sedelectronica.es/board/
+
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    Sin feed municipal actual verificable. La Generalitat documenta las NNSS
+    vigentes y la tramitación de instrumentos concretos, pero no se encontró
+    un inventario actualizado utilizable como feed.
+
+licencias:
+  enabled: false
+  notes: No se verificó un registro público de licencias concedidas.
+
+schedule:
+  enabled: false
+
+geocode:
+  jitter_missing: false

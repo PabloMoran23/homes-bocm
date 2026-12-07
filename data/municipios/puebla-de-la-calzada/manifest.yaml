@@ -1,0 +1,33 @@
+slug: puebla-de-la-calzada
+nombre: Puebla de la Calzada
+provincia: Badajoz
+comunidad_autonoma: extremadura
+codigo_ine: '06103'
+portal:
+  base_url: https://puebladelacalzada.sedelectronica.es
+  adapter: municipio.adapters.puebla_de_la_calzada:PueblaDeLaCalzadaAyuntamientoAdapter
+  config:
+    board_url: https://puebladelacalzada.sedelectronica.es/board/
+  notes: >-
+    Captura del tablón oficial de la sede electrónica mediante el lector Gestiona
+    compartido. El archivo enlazado desde la sede requiere identificación. La web
+    municipal no expone un segundo listado de anuncios; su página de bandos no
+    contiene entradas publicadas. No se verificó un feed vivo de planeamiento.
+anuncios:
+  enabled: true
+  board_url: https://puebladelacalzada.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se verificó un registro público fiable de licencias.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No se verificó un feed público recurrente de planeamiento. La web municipal
+    indica que los planos y documentación técnica estarán disponibles próximamente;
+    el PGM y sus modificaciones publicadas son documentos estáticos, no un feed
+    actual de expedientes. El tablón de anuncios sí conserva los avisos municipales.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

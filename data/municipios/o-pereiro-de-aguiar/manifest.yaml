@@ -1,0 +1,31 @@
+slug: o-pereiro-de-aguiar
+nombre: O Pereiro de Aguiar
+provincia: Ourense
+comunidad_autonoma: galicia
+codigo_ine: '32058'
+portal:
+  base_url: https://pereiro.gal
+  adapter: municipio.adapters.o_pereiro_de_aguiar:OPereiroDeAguiarAdapter
+  config:
+    request_delay_s: 0.4
+  notes: >-
+    Taboleiro oficial na sede Xestióna esPúblico. A web municipal ofrece información
+    urbanística e ligazóns ao PXOM, pero non un rexistro de proxectos municipais.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://concellopereiro.sedelectronica.gal/board/
+licencias:
+  enabled: false
+  notes: Non se verificou un rexistro público fiable de licenzas concedidas.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    A web municipal publica información e noticias urbanísticas; o PXOM está
+    dispoñible como documentación de planeamento, pero non se localizou un feed
+    fiable de expedientes/proxectos municipais que permita unha captura completa.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

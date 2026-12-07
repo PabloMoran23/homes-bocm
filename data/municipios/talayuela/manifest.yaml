@@ -1,0 +1,27 @@
+slug: talayuela
+nombre: Talayuela
+provincia: Cáceres
+comunidad_autonoma: extremadura
+codigo_ine: '10180'
+portal:
+  base_url: https://www.talayuela.es
+  adapter: municipio.adapters.talayuela:TalayuelaAyuntamientoAdapter
+  config:
+    user_agent: homes-municipio-talayuela/1.0
+  notes: >-
+    Captura de anuncios en la sede electrónica Gestiona. Planeamiento del registro
+    público SITEX de la Junta de Extremadura; sin geometría verificada.
+anuncios:
+  enabled: true
+  board_url: https://talayuela.sedelectronica.es/board/
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: Registro público SITEX; figuras adscritas expresamente a Talayuela.
+licencias:
+  enabled: false
+  notes: No se verificó un registro público fiable de licencias concedidas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

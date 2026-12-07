@@ -1,0 +1,31 @@
+slug: vandellos-i-l-hospitalet-de-l-infant
+nombre: "Vandellòs i l'Hospitalet de l'Infant"
+provincia: Tarragona
+comunidad_autonoma: catalunya
+codigo_ine: '43162'
+portal:
+  base_url: https://vandellos-hospitalet.eadministracio.cat
+  adapter: municipio.adapters.vandellos_i_l_hospitalet_de_l_infant:VandellosHospitaletAdapter
+  config:
+    ine_code: '43162'
+    announcements_entity_id: '4316280001'
+  notes: >-
+    El tablón público principal es e-TAULER de AOC; la sede esPublico mantiene un
+    enlace oficial al tablón, pero su ruta /board/ está deshabilitada. El e-TAULER
+    se consulta mediante su API pública, incluidas las páginas históricas.
+    No se verificó un inventario municipal fiable de proyectos urbanísticos.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://tauler.seu.cat/inici.do?idens=4316280001
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se ha verificado un feed público fiable de proyectos o planeamiento con registros individualizados; la sede solo enlaza a su geoportal urbanístico.
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público de licencias concedidas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

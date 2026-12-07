@@ -1,0 +1,30 @@
+slug: santa-eulalia-de-roncana
+nombre: Santa Eulàlia de Ronçana
+provincia: Barcelona
+comunidad_autonoma: catalunya
+codigo_ine: '08248'
+portal:
+  base_url: https://www.ser.cat
+  adapter: municipio.adapters.santa_eulalia_de_roncana:SantaEulaliaDeRoncanaAdapter
+  config:
+    board_id: '824820002'
+    evidence_dir: evidence
+  notes: >-
+    Tablón oficial e-TAULER del Consorci AOC, enlazado desde la web municipal.
+    Planeamiento general documentado por el Ayuntamiento y el RPUC.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://tauler.seu-e.cat/inici?idEns=824820002
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    POUM municipal con aprobación definitiva publicada en DOGC el 2015-09-17;
+    consultar documentación completa en el RPUC enlazado por el Ayuntamiento.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

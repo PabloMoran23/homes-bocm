@@ -1,0 +1,31 @@
+slug: moia
+nombre: Moià
+provincia: Barcelona
+comunidad_autonoma: catalunya
+codigo_ine: '08138'
+portal:
+  base_url: https://moia.eadministracio.cat
+  adapter: municipio.adapters.moia:MoiaAyuntamientoAdapter
+  config:
+    user_agent: homes-municipio-moia/1.0
+  notes: >-
+    La sede electrónica municipal publica el tablón Gestiona. No se ha
+    verificado un inventario municipal de actuaciones de planeamiento con
+    geometrías; la captura de anuncios sigue activa.
+anuncios:
+  enabled: true
+  board_url: https://moia.eadministracio.cat/board/
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público y completo de licencias concedidas.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    La transparencia municipal enlaza a las secciones de planeamiento urbanístico
+    y gestión urbanística, pero no se verificó un feed fiable de expedientes de
+    planeamiento vigentes o publicados que pueda capturarse como proyectos.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

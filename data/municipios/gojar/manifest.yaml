@@ -1,0 +1,32 @@
+slug: gojar
+nombre: Gójar
+provincia: Granada
+comunidad_autonoma: andalucia
+codigo_ine: '18084'
+
+portal:
+  base_url: https://gojar.sedelectronica.es
+  adapter: municipio.adapters.gojar:GojarAyuntamientoAdapter
+  config:
+    board_url: https://gojar.sedelectronica.es/board/
+  notes: >-
+    Tablón oficial Gestiona capturado por el lector compartido. No se verificó
+    un inventario municipal fiable de proyectos urbanísticos con feed propio.
+
+anuncios:
+  enabled: true
+  board_url: https://gojar.sedelectronica.es/board/
+
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se verificó un feed municipal fiable de planeamiento/proyectos; el PGOU publicado no constituye un inventario de actuaciones actualizado.
+
+licencias:
+  enabled: false
+
+schedule:
+  enabled: false
+
+geocode:
+  jitter_missing: false

@@ -1,0 +1,33 @@
+slug: yeles
+nombre: Yeles
+provincia: Toledo
+comunidad_autonoma: castilla-la-mancha
+codigo_ine: '45201'
+portal:
+  base_url: https://yeles.sedelectronica.es
+  adapter: municipio.adapters.yeles:YelesAyuntamientoAdapter
+  config:
+    user_agent: homes-municipio-yeles/1.0
+  notes: >-
+    Tablón oficial Gestiona leído por el lector compartido. Se conserva además,
+    como fuente separada de proyectos, el archivo de expedientes urbanísticos de
+    la Junta de Castilla-La Mancha; este archivo regional no cubre toda la
+    actividad urbanística municipal ni aporta geometrías.
+anuncios:
+  enabled: true
+  board_url: https://yeles.sedelectronica.es/board/
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Archivo oficial de expedientes urbanísticos de Castilla-La Mancha, filtrado
+    por localidad y paginado completo. Incluye actuaciones tramitadas/publicadas
+    por el órgano urbanístico regional; no es un inventario completo de proyectos
+    municipales ni contiene geometría verificada.
+licencias:
+  enabled: false
+  notes: No se verificó un registro público completo de licencias concedidas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

@@ -1,0 +1,33 @@
+slug: foios
+nombre: Foios
+provincia: Valencia
+comunidad_autonoma: comunidad-valenciana
+codigo_ine: '46126'
+portal:
+  base_url: https://foios.sedelectronica.es
+  adapter: municipio.adapters.foios:FoiosAyuntamientoAdapter
+  config:
+    ine_code: '46126'
+    user_agent: homes-municipio-foios/1.0
+  notes: >-
+    La sede electrónica municipal publica el tablón oficial en Gestiona.
+    El lector compartido recupera todos los anuncios expuestos, con categorías
+    y procedimientos de origen. Sin registro municipal fiable de proyectos de
+    planeamiento verificado para la extracción normal.
+anuncios:
+  enabled: true
+  board_url: https://foios.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público y completo de licencias.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    Se localizan publicaciones puntuales de planeamiento en el DOGV, pero no un
+    feed o inventario municipal fiable y actualizable de proyectos. No se
+    presenta el tablón de anuncios como un inventario de planeamiento.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

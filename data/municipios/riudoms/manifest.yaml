@@ -1,0 +1,33 @@
+slug: riudoms
+nombre: Riudoms
+provincia: Tarragona
+comunidad_autonoma: catalunya
+codigo_ine: '43129'
+portal:
+  base_url: https://www.riudoms.cat
+  adapter: municipio.adapters.riudoms:RiudomsAyuntamientoAdapter
+  config:
+    board_url: https://tauler.seu-e.cat/inici?idEns=4312990004
+    ine_code: '43129'
+    user_agent: homes-municipio-riudoms/1.0
+    insecure_ssl: true
+    timeout: 40
+  notes: >-
+    Official municipal e-TAULER hosted by the Consorci AOC. The reader retrieves
+    the complete active and historic board archive.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://tauler.seu-e.cat/inici?idEns=4312990004
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    General and derived urban-planning inventories are captured separately from
+    e-TAULER. The municipal pages expose documents but no project geometry.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

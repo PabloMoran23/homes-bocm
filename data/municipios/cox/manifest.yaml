@@ -1,0 +1,25 @@
+slug: cox
+nombre: Cox
+provincia: Alicante
+comunidad_autonoma: comunidad-valenciana
+codigo_ine: '03058'
+portal:
+  base_url: https://cox.sedelectronica.es
+  adapter: municipio.adapters.cox:CoxAyuntamientoAdapter
+  config: {}
+  notes: >-
+    La sede Gestiona publica el tablón vigente. El archivo y el apartado
+    Urbanismo y Vivienda del portal requieren identificación. No se ha
+    verificado un inventario municipal público de expedientes de planeamiento.
+anuncios:
+  enabled: true
+  board_url: https://cox.sedelectronica.es/board/
+proyectos:
+  enabled: false
+  notes: No se ha verificado un feed público fiable de proyectos o planeamiento municipal; el apartado Urbanismo y Vivienda de la sede requiere identificación.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

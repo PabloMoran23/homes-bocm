@@ -1,0 +1,31 @@
+slug: berrioplano
+nombre: Berrioplano / Berriobeiti
+provincia: Navarra
+comunidad_autonoma: navarra
+codigo_ine: '31902'
+portal:
+  base_url: https://www.berrioplano.es
+  adapter: municipio.adapters.berrioplano:BerrioplanoAyuntamientoAdapter
+  config:
+    board_url: https://sedeelectronica.berrioplano.es/tablondeanuncios/default.aspx
+    request_delay_s: 0.2
+  notes: >-
+    Avisos en el tablón oficial Sedipualba municipal; captura del listado de
+    vigentes, archivo público pub=false y RSS. El archivo no muestra paginador
+    y devuelve exactamente 30 filas, por lo que se marca posible límite.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://sedeelectronica.berrioplano.es/tablondeanuncios/default.aspx
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Inventario oficial de Urbanismo y página del nuevo Plan General Municipal.
+    Registros de páginas y documentos enlazados, sin geometría verificada.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

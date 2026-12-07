@@ -1,0 +1,27 @@
+slug: torreperogil
+nombre: Torreperogil
+provincia: Jaén
+comunidad_autonoma: andalucia
+codigo_ine: '23088'
+portal:
+  base_url: https://torreperogil.es
+  adapter: municipio.adapters.torreperogil:TorreperogilAyuntamientoAdapter
+  config: {}
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://torreperogil.sedelectronica.es/board/
+  archive_url: https://torreperogil.es/ayuntamiento/publicaciones/
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Cobertura municipal de planeamiento: documentación oficial publicada del PGOU.
+    No se ha verificado un inventario dinámico completo de expedientes de planeamiento;
+    no se infieren fechas, geometrías ni fases.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

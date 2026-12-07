@@ -1,0 +1,28 @@
+slug: outes
+nombre: Outes
+provincia: A Coruña
+comunidad_autonoma: galicia
+codigo_ine: '15062'
+portal:
+  base_url: https://www.outes.gal
+  adapter: municipio.adapters.outes:OutesAyuntamientoAdapter
+  config:
+    board_url: https://outes.sedelectronica.gal/board/
+  notes: >-
+    Captura municipal de anuncios en el taboleiro web y en la sede electrónica.
+    PXOM vigente publicado por el Concello; la geometría se consulta en SIOTUGA.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://outes.sedelectronica.gal/board/
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: PXOM municipal vigente, enlazado desde la ficha oficial de planeamiento de la Xunta (SIOTUGA).
+licencias:
+  enabled: false
+  notes: No se verificó un registro público municipal de licencias concedidas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

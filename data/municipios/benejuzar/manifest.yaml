@@ -1,0 +1,33 @@
+slug: benejuzar
+nombre: Benejúzar
+provincia: Alicante
+comunidad_autonoma: comunitat-valenciana
+codigo_ine: '03024'
+portal:
+  base_url: https://benejuzar.sedelectronica.es
+  adapter: municipio.adapters.benejuzar:BenejuzarAyuntamientoAdapter
+  config:
+    ine_code: '03024'
+    user_agent: homes-municipio-benejuzar/1.0
+  notes: >-
+    Captura municipal de anuncios mediante el lector compartido Gestiona y el
+    archivo municipal de bandos y ordenanzas. No se verificó un feed vivo de
+    proyectos urbanísticos.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://benejuzar.sedelectronica.es/board/
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    El sitio municipal expone documentos del Plan General Estructural publicado
+    en 2017, pero no un registro verificable de proyectos o modificaciones
+    urbanísticas actuales; no se generan proyectos desde documentos estáticos.
+licencias:
+  enabled: false
+  notes: No se verificó un registro público de licencias concedidas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

@@ -1,0 +1,28 @@
+slug: torrelles-de-llobregat
+nombre: Torrelles de Llobregat
+provincia: Barcelona
+comunidad_autonoma: catalunya
+codigo_ine: '08289'
+portal:
+  base_url: https://www.torrelles.cat
+  adapter: municipio.adapters.torrelles_de_llobregat:TorrellesDeLlobregatAyuntamientoAdapter
+  config:
+    ine_code: '08289'
+    user_agent: homes-municipio-torrelles/1.0
+  notes: >-
+    Avisos en e-Tauler AOC oficial. Los avisos de urbanismo se capturan allí;
+    no se ha verificado un feed independiente y fiable de proyectos.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://tauler.seu-e.cat/inici?idEns=828960009
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: Feed oficial de planeamiento RPUC enlazado desde la sección municipal de urbanismo; captura el inventario municipal consultado y conserva sus fechas aprobadas/publicadas, sin geometría verificada.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

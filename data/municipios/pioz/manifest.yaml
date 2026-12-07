@@ -1,0 +1,28 @@
+slug: pioz
+nombre: Pioz
+provincia: Guadalajara
+comunidad_autonoma: castilla-la-mancha
+codigo_ine: '19220'
+portal:
+  base_url: https://pioz.sedelectronica.es
+  adapter: municipio.adapters.pioz:PiozAyuntamientoAdapter
+  config: {}
+  notes: >-
+    Tablón oficial Gestiona; planeamiento localizado en el archivo oficial de
+    urbanismo de Castilla-La Mancha.
+anuncios:
+  enabled: true
+  board_url: https://pioz.sedelectronica.es/board/
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Un expediente PERIM de Pioz se verificó en el archivo oficial autonómico;
+    la web municipal aytopioz.com redirige actualmente a un dominio ajeno, por
+    lo que no se pudo verificar un inventario municipal completo.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

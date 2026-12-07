@@ -1,0 +1,26 @@
+slug: santa-cristina-d-aro
+nombre: Santa Cristina d'Aro
+provincia: Girona
+comunidad_autonoma: catalunya
+codigo_ine: '17181'
+portal:
+  base_url: https://santacristina.cat
+  adapter: municipio.adapters.santa_cristina_d_aro:SantaCristinaDAroAdapter
+  config:
+    board_url: https://santacristina.eadministracio.cat/board
+  notes: El portal municipal enlaza el tablón nuevo de Gestiona.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://santacristina.eadministracio.cat/board
+licencias:
+  enabled: false
+  notes: Sin registro público fiable de licencias concedidas verificado.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se verificó un feed municipal fiable y consultable de expedientes de planeamiento; la página de proyectos no acredita un inventario de publicaciones completo.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false
