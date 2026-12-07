@@ -1,0 +1,31 @@
+slug: alfamen
+nombre: Alfamén
+provincia: Zaragoza
+comunidad_autonoma: aragon
+codigo_ine: '50018'
+portal:
+  base_url: https://alfamen.sedelectronica.es
+  adapter: municipio.adapters.alfamen:AlfamenAyuntamientoAdapter
+  config:
+    board_url: https://alfamen.sedelectronica.es/board/
+    user_agent: homes-municipio-alfamen/1.0
+  notes: >-
+    Tablón oficial en la sede electrónica Gestiona. No se verificó un feed
+    público municipal fiable de planeamiento; la página de Transparencia enlazada
+    desde la sede no expone un inventario municipal de expedientes de planeamiento.
+anuncios:
+  enabled: true
+  board_url: https://alfamen.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se verificó un registro público fiable de licencias concedidas.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    Sin feed municipal fiable y consultable de planeamiento/proyectos. La sede
+    ofrece trámites urbanísticos, no un registro de expedientes aprobados o en curso.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

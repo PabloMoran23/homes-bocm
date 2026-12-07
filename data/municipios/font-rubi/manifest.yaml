@@ -1,0 +1,31 @@
+slug: font-rubi
+nombre: Font-rubí
+provincia: Barcelona
+comunidad_autonoma: catalunya
+codigo_ine: '08085'
+portal:
+  base_url: https://www.font-rubi.cat
+  adapter: municipio.adapters.font_rubi:FontRubiAyuntamientoAdapter
+  config:
+    user_agent: homes-municipio-font-rubi/1.0
+  notes: >-
+    Lector municipal e-Tauler AOC con archivos públicos incluidos. El portal
+    municipal remite al RPUC de la Generalitat para el inventario de planeamiento;
+    no aporta geometría de ejecución verificada.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://tauler.seu-e.cat/inici?idEns=808500000
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Inventario oficial de planeamiento disponible en el RPUC de la Generalitat,
+    enlazado desde las páginas municipales. Sin geometría de ejecución verificada.
+licencias:
+  enabled: false
+  notes: No se verificó un registro público de licencias concedidas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

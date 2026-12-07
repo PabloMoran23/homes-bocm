@@ -1,0 +1,32 @@
+slug: castellnou-de-bages
+nombre: Castellnou de Bages
+provincia: Barcelona
+comunidad_autonoma: catalunya
+codigo_ine: '08062'
+portal:
+  base_url: https://www.castellnoudebages.cat
+  adapter: municipio.adapters.castellnou_de_bages:CastellnouDeBagesAyuntamientoAdapter
+  config:
+    board_url: https://castellnoudebages.eadministracio.cat/board/
+  notes: >-
+    Avisos: e-Tauler AOC amb arxiu públic i tauler Gestiona de la seu electrònica.
+    La pàgina municipal d'urbanisme remet al Registre de Planejament Urbanístic
+    de Catalunya però no ofereix un inventari/feed municipal verificable.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://tauler.seu-e.cat/inici?idEns=806200000
+licencias:
+  enabled: false
+  notes: No s'ha verificat un registre públic de llicències concedides.
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Inventari municipal consultable al Registre de Planejament Urbanístic de
+    Catalunya (RPUC), filtrat per codi INE. Geometria no verificada en els
+    registres; publication_ready false.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

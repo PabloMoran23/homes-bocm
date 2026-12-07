@@ -1,0 +1,25 @@
+slug: guijo-de-galisteo
+nombre: Guijo de Galisteo
+provincia: Cáceres
+comunidad_autonoma: extremadura
+codigo_ine: '10089'
+portal:
+  base_url: https://guijodegalisteo.sedelectronica.es
+  adapter: municipio.adapters.guijo_de_galisteo:GuijoDeGalisteoAyuntamientoAdapter
+  config:
+    board_url: https://guijodegalisteo.sedelectronica.es/board/
+    user_agent: homes-municipio-guijo-de-galisteo/1.0
+  notes: Tablón municipal oficial Gestiona; anuncios leídos por el lector compartido.
+anuncios:
+  enabled: true
+  board_url: https://guijodegalisteo.sedelectronica.es/board/
+licencias:
+  enabled: false
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se verificó un feed municipal fiable y actual de proyectos/planeamiento; la página oficial general de planeamiento no expone un inventario legible. Ver investigación y referencias oficiales.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

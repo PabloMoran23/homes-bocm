@@ -1,0 +1,29 @@
+slug: serradilla
+nombre: Serradilla
+provincia: Cáceres
+comunidad_autonoma: extremadura
+codigo_ine: '10175'
+portal:
+  base_url: https://serradilla.sedelectronica.es
+  adapter: municipio.adapters.serradilla:SerradillaAyuntamientoAdapter
+  config: {}
+  notes: >-
+    Tablón oficial Gestiona más el archivo de publicaciones del tablón del sitio
+    municipal, que replica anuncios municipales publicados en el BOP de Cáceres.
+anuncios:
+  enabled: true
+  board_url: https://serradilla.sedelectronica.es/board/
+  lector: adapter
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público fiable de licencias concedidas.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No se ha verificado un inventario municipal fiable de proyectos o planeamiento
+    vigente. El archivo del tablón publica avisos, no un registro de planificación.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

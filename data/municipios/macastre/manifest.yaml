@@ -1,0 +1,30 @@
+slug: macastre
+nombre: Macastre
+provincia: Valencia
+comunidad_autonoma: comunidad-valenciana
+codigo_ine: '46158'
+portal:
+  base_url: https://macastre.sedelectronica.es
+  adapter: municipio.adapters.macastre:MacastreAyuntamientoAdapter
+  config: {}
+  notes: >-
+    El tablón oficial de la sede Gestiona se captura con el lector compartido.
+    No se ha verificado un inventario público de planeamiento; la sede ofrece
+    solicitudes de información urbanística, no un registro de proyectos.
+anuncios:
+  enabled: true
+  board_url: https://macastre.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público de licencias concedidas.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    Sin feed o inventario municipal fiable de planeamiento/proyectos verificado.
+    El catálogo de trámites de urbanismo y vivienda y la solicitud de información
+    urbanística no acreditan un registro de proyectos.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

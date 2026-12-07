@@ -1,0 +1,23 @@
+slug: el-pla-del-penedes
+nombre: El Pla del Penedès
+provincia: Barcelona
+comunidad_autonoma: catalunya
+codigo_ine: '08164'
+portal:
+  base_url: https://www.elpladelpenedes.cat
+  adapter: municipio.adapters.el_pla_del_penedes:ElPlaDelPenedesAdapter
+  config: {}
+  notes: El tauler municipal e-TAULER d'AOC és la font de tots els anuncis; RPUC és la referència oficial de planejament vigent.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://tauler.seu-e.cat/inici?idEns=816400000
+proyectos:
+  enabled: true
+  source: ayuntamiento
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

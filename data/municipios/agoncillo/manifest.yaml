@@ -1,0 +1,33 @@
+slug: agoncillo
+nombre: Agoncillo
+provincia: La Rioja
+comunidad_autonoma: rioja
+codigo_ine: '26002'
+portal:
+  base_url: https://agoncillo.sedelectronica.es
+  adapter: municipio.adapters.agoncillo:AgoncilloAyuntamientoAdapter
+  config:
+    board_url: https://agoncillo.sedelectronica.es/board/
+    planning_url: https://agoncillo.org/index.php/ayuntamiento/revision-del-plan-general
+    planning_archive_url: https://agoncillo.org/index.php/ayuntamiento/revision-del-plan-general/category/23-documentos-segunda-informacion-publica
+    user_agent: homes-municipio-agoncillo/1.0
+  notes: >-
+    Publicación oficial de anuncios en la sede electrónica Gestiona. El portal municipal
+    mantiene además el expediente vigente de revisión del Plan General con archivo de
+    documentos públicos, que alimenta proyectos.
+anuncios:
+  enabled: true
+  board_url: https://agoncillo.sedelectronica.es/board/
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Revisión vigente del Plan General Municipal en la web municipal, con página del
+    expediente y archivo público de documentos. Sin geometría de proyectos verificada.
+licencias:
+  enabled: false
+  notes: No se verificó un registro público de licencias concedidas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

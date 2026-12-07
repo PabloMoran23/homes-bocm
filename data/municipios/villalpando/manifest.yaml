@@ -1,0 +1,26 @@
+slug: villalpando
+nombre: Villalpando
+provincia: Zamora
+comunidad_autonoma: castilla-leon
+codigo_ine: '49250'
+portal:
+  base_url: https://villalpando.sedelectronica.es/
+  adapter: municipio.adapters.villalpando:VillalpandoAyuntamientoAdapter
+  config:
+    ine_code: '49250'
+    board_url: https://villalpando.sedelectronica.es/board/
+  notes: Sede electrónica municipal gestionada con Gestiona.
+anuncios:
+  enabled: true
+  board_url: https://villalpando.sedelectronica.es/board/
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se ha verificado un inventario municipal fiable de proyectos o planeamiento aparte del tablón general de anuncios.
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público municipal de licencias.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

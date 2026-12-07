@@ -1,0 +1,31 @@
+slug: cadiar
+nombre: Cádiar
+provincia: Granada
+comunidad_autonoma: andalucia
+codigo_ine: '18035'
+portal:
+  base_url: https://cadiar.sedelectronica.es/
+  adapter: municipio.adapters.cadiar:CadiarAyuntamientoAdapter
+  config:
+    user_agent: homes-municipio-cadiar/1.0
+  notes: >-
+    Captura de anuncios en la sede Gestiona y el archivo municipal de edictos.
+    No se ha verificado un inventario municipal independiente y completo de
+    planeamiento para el flujo de proyectos.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://cadiar.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público y completo de licencias concedidas.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No se ha verificado un feed municipal fiable y completo de planeamiento.
+    Los anuncios de planeamiento publicados en el tablón se capturan en anuncios.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

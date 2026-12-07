@@ -1,0 +1,31 @@
+slug: vallbona-d-anoia
+nombre: Vallbona d'Anoia
+provincia: Barcelona
+comunidad_autonoma: catalunya
+codigo_ine: '08292'
+portal:
+  base_url: https://www.vallbonadanoia.cat
+  adapter: municipio.adapters.vallbona_d_anoia:VallbonaDAnoiaAyuntamientoAdapter
+  config:
+    ine_code: '08292'
+    user_agent: homes-municipio-vallbona-d-anoia/1.0
+  notes: >-
+    Planejament municipal consultat al Registre de planejament urbanístic de Catalunya
+    (RPUC); registres sense geometria verificada.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://tauler.seu-e.cat/inici?idEns=829220002
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Registre municipal del RPUC de la Generalitat de Catalunya; mostra els instruments
+    de planejament municipals. No es publiquen geometries ni coordenades no verificades.
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público municipal de licencias concedidas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

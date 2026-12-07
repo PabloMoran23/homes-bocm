@@ -1,0 +1,34 @@
+slug: penas-de-san-pedro
+nombre: Peñas de San Pedro
+provincia: Albacete
+comunidad_autonoma: castilla-la-mancha
+codigo_ine: '02060'
+portal:
+  base_url: https://penasdesanpedro.sedipualba.es
+  adapter: municipio.adapters.penas_de_san_pedro:PenasDeSanPedroAyuntamientoAdapter
+  config:
+    board_url: https://penasdesanpedro.sedipualba.es/tablondeanuncios/default.aspx
+    announcements_url: https://penasdesanpedro.es/anuncios/
+    planning_url: https://penasdesanpedro.es/plan-de-ordenacion-municipal/
+    known_anuncios_gap: true
+  notes: >-
+    Captura el tablón público Sedipualb@ y su RSS histórico, además de la lista
+    municipal Anuncios. El inventario municipal de planeamiento POM se conserva
+    como proyectos; no hay registro público verificado de licencias.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://penasdesanpedro.sedipualba.es/tablondeanuncios/default.aspx
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Inventario oficial Plan de Ordenación Municipal, documentos y modificación
+    puntual enlazados desde la web municipal; sin información acreditada sobre
+    expedientes de obra actuales ni geometrías de proyecto.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

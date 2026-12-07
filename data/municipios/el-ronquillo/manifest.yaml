@@ -1,0 +1,28 @@
+slug: el-ronquillo
+nombre: El Ronquillo
+provincia: Sevilla
+comunidad_autonoma: andalucia
+codigo_ine: '41083'
+portal:
+  base_url: https://www.elronquillo.es
+  adapter: municipio.adapters.el_ronquillo:ElRonquilloAyuntamientoAdapter
+  config:
+    ine_code: '41083'
+    user_agent: homes-municipio-el-ronquillo/1.0
+  notes: >-
+    Tablón oficial en sede.elronquillo.es. Feed de planeamiento PBOM en su portal
+    municipal dedicado; el inventario público no aporta geometría verificada.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://sede.elronquillo.es/tablon-1.0/do/entradaPublica?ine=41083
+proyectos:
+  enabled: true
+  source: ayuntamiento
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público de licencias concedidas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

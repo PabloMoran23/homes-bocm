@@ -1,0 +1,23 @@
+slug: gurrea-de-gallego
+nombre: Gurrea de Gállego
+provincia: Huesca
+comunidad_autonoma: aragon
+codigo_ine: '22119'
+portal:
+  base_url: https://gurreadegallego.sedipualba.es
+  adapter: municipio.adapters.gurrea_de_gallego:GurreaDeGallegoAyuntamientoAdapter
+  config: {}
+  notes: Tablón municipal SEDIPUALB@ con archivo paginado; inventario PGOU municipal para proyectos.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://gurreadegallego.sedipualba.es/tablondeanuncios/default.aspx
+proyectos:
+  enabled: true
+  source: ayuntamiento
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false
