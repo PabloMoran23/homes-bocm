@@ -1,0 +1,23 @@
+slug: marinaleda
+nombre: Marinaleda
+provincia: Sevilla
+comunidad_autonoma: andalucia
+codigo_ine: '41061'
+portal:
+  base_url: https://sede.marinaleda.es
+  adapter: municipio.adapters.marinaleda:MarinaledaAyuntamientoAdapter
+  config: {}
+  notes: eTablón oficial municipal INPRO y documentos oficiales municipales de urbanismo.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://sede.marinaleda.es/tablon-1.0/do/entradaPublica?ine=41061
+proyectos:
+  enabled: true
+  source: ayuntamiento
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

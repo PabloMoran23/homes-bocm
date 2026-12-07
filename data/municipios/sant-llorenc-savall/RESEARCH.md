@@ -1,0 +1,21 @@
+# Sant Llorenç Savall source research
+
+## Public notices
+
+- The town's official [Anuncis / Edictes page](https://www.savall.cat/ajuntament/anuncis-edictes?lang=ca) describes the e-Tauler as the electronic notice board and links to the AOC-hosted [dedicated municipal e-Tauler](https://tauler.seu-e.cat/inici.do?idens=822330008) (canonical URL: `https://tauler.seu-e.cat/inici?idEns=822330008`). The official [municipal transparency page about decrees](https://seu-e.cat/ca/web/santllorencsavall/govern-obert-i-transparencia/accio-de-govern-i-normativa/accio-de-govern-i-grups-politics/resolucions-i-decrets) also links to this same board for resolutions, calls and other notices.
+- The board is an AOC React application backed by the public JSON API `https://tauler.seu-e.cat/api/edictes`. Its default municipal listing returns both `ACTIU` and `HISTORIC` records, not only current notices. The reader requests every page in descending effective-publication order using the API-reported page count and total, then obtains each notice's detail and signed-evidence XML. It applies no subject, category or date filters.
+- Detail records supply the official detail page, full description, source classifications, document UUIDs and attachments. The evidence endpoint supplies the expediente and original filename. Attachment URLs use the official public document-info endpoint; evidence URLs are retained in each JSONL record.
+- Live capture on 2026-12-06: 675 notices, 314 `ACTIU` and 361 `HISTORIC`; seven list pages plus 675 detail and 675 evidence requests (1,357 requests counted by the reader). All 675 have globally unique stable IDs, titles, descriptions, publication dates, expediente values, filenames and attachment links. Publication dates range from `2016-11-15` to `2026-12-02`; 256 records include a withdrawal/end date. The source returned categories for 642 records and subcategories for 452; records without source classifications remain included with missing values. Capture state reports `complete: true`, `truncated: false`.
+- The official municipal page and its e-Tauler mirror are one notice feed; they are not added as duplicate sources. The municipality's separate [BOPB search](https://bop.diba.cat/) and [Catalan procurement platform](https://contractaciopublica.cat/) are useful links, but are general provincial gazette/procurement services, not dedicated municipal-board archives, so they are outside this capture. Their records are not needed to call the municipal board incomplete.
+
+## Planning source and output
+
+- The municipality's official [Planejament urbanístic page](https://seu-e.cat/ca/web/santllorencsavall/govern-obert-i-transparencia/accio-de-govern-i-normativa/urbanisme/planejament-urbanistic) explicitly sends users to the Generalitat's [RPUC](https://dtes.gencat.cat/rpucportal/inici/ca/index.html) for the municipality's planning documentation. The Generalitat describes RPUC as its register of in-force planning instruments and their documents.
+- Two official RPUC records were resolved and emitted in the normal project output: the municipal general plan (document ID `161371`) and a document indexed as `AD MPPG Sant Llorenç Savall` (document ID `675076`, definitive amendment). Their official public document URLs are in the adapter output. Publication dates and coordinates are not asserted because these source documents did not establish them in the capture.
+- Coverage is partial: the RPUC supports municipality and planning-range searches, but a full, stable machine-readable archive feed was not resolved during this adapter task. The two verified records are emitted; other historic modifications and derived plans are not asserted as exhaustively captured. No extra BOP or procurement feeds were treated as project feeds.
+
+## Other coverage
+
+- Licences are disabled because no public reliable municipal register of granted licences was verified. Schedule is disabled. Missing-coordinate jitter is disabled.
+- The source pages were read anonymously and responded successfully. No access denial was encountered.
+- The local capture artifacts are `evidence/anuncios.jsonl` and `evidence/anuncios_state.json`; they retain the public notice records, source URLs, dates, source category/procedure fields, expediente, filename and attachment/evidence links.

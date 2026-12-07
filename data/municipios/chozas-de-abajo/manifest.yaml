@@ -1,0 +1,32 @@
+slug: chozas-de-abajo
+nombre: Chozas de Abajo
+provincia: León
+comunidad_autonoma: castilla-y-leon
+codigo_ine: '24065'
+portal:
+  base_url: https://chozasdeabajo.sedelectronica.es
+  adapter: municipio.adapters.chozas_de_abajo:ChozasDeAbajoAyuntamientoAdapter
+  config:
+    board_url: https://chozasdeabajo.sedelectronica.es/board/
+    request_delay_s: 0.4
+    user_agent: homes-municipio-chozas-de-abajo/1.0
+  notes: >-
+    Tablón oficial Gestiona más el archivo municipal dedicado “Tablón de Anuncios”
+    del sitio municipal. No se verificó un inventario municipal fiable de planeamiento.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://chozasdeabajo.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se verificó un registro público fiable de licencias.
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Archivo municipal de la categoría Urbanismo, leído desde su listado público paginado.
+    La fuente publica avisos y actuaciones sin geometría vinculada; publication_ready false.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

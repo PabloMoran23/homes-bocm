@@ -1,0 +1,28 @@
+slug: valderrobres
+nombre: Valderrobres
+provincia: Teruel
+comunidad_autonoma: aragon
+codigo_ine: '44246'
+portal:
+  base_url: https://valderrobres.sedelectronica.es
+  adapter: municipio.adapters.valderrobres:ValderrobresAyuntamientoAdapter
+  config: {}
+  notes: Sede electrónica municipal Gestiona.
+anuncios:
+  enabled: true
+  board_url: https://valderrobres.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público fiable de licencias concedidas.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    El Ayuntamiento publica documentos de planeamiento (PGOU y modificaciones),
+    pero no se ha verificado un inventario o feed municipal fiable y actualizado
+    de expedientes/proyectos. Los anuncios urbanísticos del tablón se capturan
+    íntegramente en anuncios, sin convertir documentos estáticos en proyectos.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

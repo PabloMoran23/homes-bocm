@@ -1,0 +1,26 @@
+slug: carrion-de-los-cespedes
+nombre: "Carrión de los Céspedes"
+provincia: Sevilla
+comunidad_autonoma: andalucia
+codigo_ine: '41025'
+portal:
+  base_url: https://www.carriondeloscespedes.es/
+  adapter: municipio.adapters.carrion_de_los_cespedes:CarrionDeLosCespedesAdapter
+  config: {}
+  notes: >-
+    Tablón electrónico oficial del Ayuntamiento en sede.carriondeloscespedes.es.
+    No se verificó un inventario municipal independiente y fiable de planeamiento.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://sede.carriondeloscespedes.es/tablon-1.0/do/entradaPublica?ine=41025
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se verificó un feed municipal fiable y consultable de proyectos o planeamiento.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

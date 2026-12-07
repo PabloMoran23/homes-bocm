@@ -1,0 +1,28 @@
+slug: cambil
+nombre: Cambil
+provincia: Jaén
+comunidad_autonoma: andalucia
+codigo_ine: '23018'
+portal:
+  base_url: https://cambil.sedelectronica.es
+  adapter: municipio.adapters.cambil:CambilAyuntamientoAdapter
+  config: {}
+  notes: >-
+    Tablón oficial Gestiona capturado por el lector compartido.
+anuncios:
+  enabled: true
+  board_url: https://cambil.sedelectronica.es/board/
+licencias:
+  enabled: false
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No se ha verificado un inventario municipal fiable de proyectos de planeamiento
+    con detalle de expedientes. Se localizaron referencias oficiales dispersas y
+    el planeamiento provincial/autonómico, que no constituyen una fuente completa
+    de proyectos municipales.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

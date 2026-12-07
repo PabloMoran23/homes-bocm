@@ -1,0 +1,31 @@
+slug: manuel
+nombre: Manuel
+provincia: Valencia
+comunidad_autonoma: comunidad-valenciana
+codigo_ine: '46160'
+portal:
+  base_url: https://www.manuel.es
+  adapter: municipio.adapters.manuel:ManuelAyuntamientoAdapter
+  config:
+    user_agent: homes-municipio-manuel-anuncios/1.0
+  notes: >-
+    Tablón oficial Sedipualba de Manuel con archivo público paginado. No se verificó
+    un inventario municipal independiente y completo de proyectos de planeamiento.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://manuel.sede.dival.es/tablondeanuncios/default.aspx
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    Sin feed municipal fiable y consultable de instrumentos o expedientes de planeamiento.
+    El tablón de anuncios sí conserva publicaciones urbanísticas y se captura completo
+    como anuncio; no constituye un inventario de proyectos de planeamiento.
+licencias:
+  enabled: false
+  notes: No se verificó un registro público y completo de licencias concedidas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

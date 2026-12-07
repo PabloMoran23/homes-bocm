@@ -1,0 +1,31 @@
+slug: pals
+nombre: Pals
+provincia: Girona
+comunidad_autonoma: catalunya
+codigo_ine: '17124'
+portal:
+  base_url: https://pals.eadministracio.cat
+  adapter: municipio.adapters.pals:PalsAyuntamientoAdapter
+  config:
+    board_url: https://pals.eadministracio.cat/board/
+    planning_url: https://www.pals.cat/ca/arees/urbanisme-planejament-i-habitatge/planejament-en-tramitacio/
+    user_agent: homes-municipio-pals/1.0
+  notes: >-
+    Tablón oficial Gestiona completo mediante el lector compartido. El sitio
+    municipal publica el POUM en tramitación con expediente y aprobación inicial.
+anuncios:
+  enabled: true
+  board_url: https://pals.eadministracio.cat/board/
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Feed municipal de Planejament en tramitació: POUM con aprobación inicial
+    publicada; sin geometría vinculada verificada.
+licencias:
+  enabled: false
+  notes: No se verificó un registro público de licencias concedidas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

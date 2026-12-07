@@ -1,0 +1,25 @@
+slug: noja
+nombre: Noja
+provincia: Cantabria
+comunidad_autonoma: cantabria
+codigo_ine: '39047'
+portal:
+  base_url: https://noja.sedelectronica.es
+  adapter: municipio.adapters.noja:NojaAyuntamientoAdapter
+  config:
+    board_url: https://noja.sedelectronica.es/board/
+  notes: Sede electrónica Gestiona. Se usa el lector compartido del tablón.
+anuncios:
+  enabled: true
+  board_url: https://noja.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se verificó un registro público de licencias concedidas.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se encontró un inventario o feed municipal fiable de proyectos de planeamiento; los anuncios urbanísticos que se publiquen en el tablón oficial sí se capturan.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

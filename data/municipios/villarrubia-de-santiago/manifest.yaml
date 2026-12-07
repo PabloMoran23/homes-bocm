@@ -1,0 +1,29 @@
+slug: villarrubia-de-santiago
+nombre: Villarrubia de Santiago
+provincia: Toledo
+comunidad_autonoma: castilla-la-mancha
+codigo_ine: '45195'
+portal:
+  base_url: https://villarrubiadesantiago.sedelectronica.es
+  adapter: municipio.adapters.villarrubia_de_santiago:VillarrubiaDeSantiagoAdapter
+  config: {}
+  notes: >-
+    Tablón oficial en la sede electrónica Gestiona. No se verificó un registro
+    municipal fiable de proyectos urbanísticos separado de los anuncios.
+anuncios:
+  enabled: true
+  board_url: https://villarrubiadesantiago.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se verificó un registro público y fiable de licencias concedidas.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    La sede enlaza anuncios de urbanismo y la Junta publica acuerdos provinciales
+    específicos, pero no se verificó un feed municipal completo de planeamiento
+    o proyectos con cobertura suficiente para una captura normalizada.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

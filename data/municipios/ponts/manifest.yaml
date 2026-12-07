@@ -1,0 +1,25 @@
+slug: ponts
+nombre: Ponts
+provincia: Lleida
+comunidad_autonoma: catalunya
+codigo_ine: '25172'
+portal:
+  base_url: https://ponts.eadministracio.cat
+  adapter: municipio.adapters.ponts:PontsAyuntamientoAdapter
+  config:
+    request_delay_s: 0.1
+  notes: Tablón oficial eAdministració; transparencia seu-e.cat enlaza el tablón de la sede.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://ponts.eadministracio.cat/board/
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se verificó un feed municipal fiable y estructurado de expedientes de planeamiento; la captura de anuncios sí conserva los avisos urbanísticos publicados en el tablón.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

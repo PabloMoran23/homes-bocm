@@ -1,0 +1,30 @@
+slug: ablitas
+nombre: Ablitas
+provincia: Navarra
+comunidad_autonoma: navarra
+codigo_ine: '31006'
+portal:
+  base_url: https://ablitas.es
+  adapter: municipio.adapters.ablitas:AblitasAyuntamientoAdapter
+  config:
+    board_url: https://ablitas.sedelectronica.es/board/
+    user_agent: homes-municipio-ablitas/1.0
+  notes: >-
+    Tablón oficial Gestiona en la Sede Electrónica. El inventario municipal
+    enlaza el Plan General Municipal y su documentación oficial.
+anuncios:
+  enabled: true
+  board_url: https://ablitas.sedelectronica.es/board/
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Inventario oficial de documentación del Plan General Municipal. No se
+    publican geometrías ni expedientes de desarrollo como un feed estructurado.
+licencias:
+  enabled: false
+  notes: No se verificó un registro público completo de licencias concedidas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

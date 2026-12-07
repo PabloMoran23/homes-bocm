@@ -1,0 +1,33 @@
+slug: besalu
+nombre: Besalú
+provincia: Girona
+comunidad_autonoma: catalunya
+codigo_ine: '17019'
+portal:
+  base_url: https://besalu.cat
+  adapter: municipio.adapters.besalu:BesaluAyuntamientoAdapter
+  config:
+    user_agent: homes-municipio-besalu/1.0
+    request_delay_s: 0.05
+    board_url: https://tauler.seu.cat/inici.do?idens=1701950006
+  notes: >-
+    e-tauler oficial municipal en AOC con archivo consultable y archivo municipal
+    pre-migración; lectura no filtrada. Planeamiento desde inventario del ayuntamiento.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://tauler.seu.cat/inici.do?idens=1701950006
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Inventario municipal de planeamiento; la página oficial enlaza el POUM vigente
+    y modificaciones publicadas. Documentos disponibles, sin geometrías ni fechas
+    explícitas en el índice.
+licencias:
+  enabled: false
+  notes: No se verificó un registro público de licencias concedidas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

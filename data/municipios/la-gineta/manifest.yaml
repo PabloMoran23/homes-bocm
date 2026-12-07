@@ -1,0 +1,24 @@
+slug: la-gineta
+nombre: La Gineta
+provincia: Albacete
+comunidad_autonoma: castilla-la-mancha
+codigo_ine: '02035'
+portal:
+  base_url: https://lagineta.sedipualba.es/
+  adapter: municipio.adapters.la_gineta:LaGinetaAyuntamientoAdapter
+  config: {}
+  notes: El tablón oficial de Sedipualb@ contiene las publicaciones municipales vigentes y su archivo paginado.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://lagineta.sedipualba.es/tablondeanuncios/default.aspx
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se verificó un feed municipal fiable de proyectos de planeamiento; la cobertura de proyectos queda desactivada.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

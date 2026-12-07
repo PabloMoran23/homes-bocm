@@ -1,0 +1,24 @@
+slug: cella
+nombre: Cella
+provincia: Teruel
+comunidad_autonoma: aragon
+codigo_ine: '44076'
+portal:
+  base_url: https://cella.sedelectronica.es
+  adapter: municipio.adapters.cella:CellaAyuntamientoAdapter
+  config: {}
+  notes: Sede electrónica Gestiona y archivo municipal oficial de Bandos.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://cella.sedelectronica.es/board/
+licencias:
+  enabled: false
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se verificó un inventario municipal fiable de proyectos urbanísticos con seguimiento vigente; el PGOU publicado no equivale a ese inventario.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

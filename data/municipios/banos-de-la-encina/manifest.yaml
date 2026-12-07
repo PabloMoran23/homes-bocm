@@ -1,0 +1,25 @@
+slug: banos-de-la-encina
+nombre: Baños de la Encina
+provincia: Jaén
+comunidad_autonoma: andalucia
+codigo_ine: '23011'
+portal:
+  base_url: https://banosdelaencina.sedelectronica.es
+  adapter: municipio.adapters.banos_de_la_encina:BanosDeLaEncinaAyuntamientoAdapter
+  config:
+    board_url: https://banosdelaencina.sedelectronica.es/board/
+    request_delay_s: 0.4
+  notes: El tablón oficial de la sede electrónica Gestiona es la fuente municipal de anuncios verificada.
+anuncios:
+  enabled: true
+  board_url: https://banosdelaencina.sedelectronica.es/board/
+licencias:
+  enabled: false
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se encontró un registro fiable y enumerable de expedientes de planeamiento; la web municipal ofrece noticias sobre trabajos PBOM, pero no un feed de proyectos publicables.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

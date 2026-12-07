@@ -1,0 +1,34 @@
+slug: sorbas
+nombre: Sorbas
+provincia: Almería
+comunidad_autonoma: andalucia
+codigo_ine: '04086'
+portal:
+  base_url: https://sede.sorbas.es
+  adapter: municipio.adapters.sorbas:SorbasAyuntamientoAdapter
+  config:
+    legacy_board_urls:
+      - https://www.sorbas.es/Servicios/cmsdipro/index.nsf/tablon_view_entidad_rol.xsp?p=Sorbas
+      - https://www.sorbas.es/Servicios/cmsdipro/index.nsf/tablonhp_view.xsp?p=Sorbas
+  notes: >-
+    Tablón actual oficial de la nueva sede electrónica. La sede anterior enlaza un
+    tablón histórico público en Dipalme, cuyo acceso automatizado está rechazado.
+    No se ha verificado un inventario municipal vivo de planeamiento.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://sede.sorbas.es/board
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    Cobertura de proyectos desactivada: se verificaron documentos fijos del PGOU
+    de Sorbas en espejos provinciales, pero no un feed fiable y actualizable del
+    Ayuntamiento. El PGOU aprobado y sus documentos publicados siguen disponibles
+    en BOJA y en la página de planeamiento de la sede anterior.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

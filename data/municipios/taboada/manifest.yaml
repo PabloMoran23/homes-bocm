@@ -1,0 +1,29 @@
+slug: taboada
+nombre: Taboada
+provincia: Lugo
+comunidad_autonoma: galicia
+codigo_ine: '27060'
+portal:
+  base_url: https://www.concellotaboada.es
+  adapter: municipio.adapters.taboada:TaboadaAyuntamientoAdapter
+  config:
+    user_agent: homes-municipio-taboada/1.0
+  notes: >-
+    The official planning feed could not be verified; projects are disabled.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://taboada.sedelectronica.gal/
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    Disabled because no reliable, current official municipal planning inventory
+    or project feed was verified. The general municipal news page is not a
+    dedicated planning feed.
+geocode:
+  jitter_missing: false

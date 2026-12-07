@@ -1,0 +1,29 @@
+slug: aitona
+nombre: Aitona
+provincia: Lleida
+comunidad_autonoma: catalunya
+codigo_ine: '25038'
+portal:
+  base_url: https://www.aitona.cat
+  adapter: municipio.adapters.aitona:AitonaAyuntamientoAdapter
+  config:
+    user_agent: homes-municipio-aitona/1.0
+  notes: >-
+    Captura de anuncios en el e-Tauler oficial de la AOC, dedicado a Aitona.
+    La sede enlaza al RPUC de la Generalitat para el inventario de planeamiento.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://tauler.seu-e.cat/inici?idEns=2503870005
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    El buscador RPUC público devuelve el inventario municipal; la fuente no aporta
+    geometría de expediente, por lo que las filas no quedan listas para publicar.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

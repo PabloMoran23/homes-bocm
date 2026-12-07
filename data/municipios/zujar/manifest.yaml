@@ -1,0 +1,31 @@
+slug: zujar
+nombre: Zújar
+provincia: Granada
+comunidad_autonoma: andalucia
+codigo_ine: '18194'
+portal:
+  base_url: https://zujar.sedelectronica.es
+  adapter: municipio.adapters.zujar:ZujarAyuntamientoAdapter
+  config:
+    board_url: https://zujar.sedelectronica.es/board/
+    request_delay_s: 0.4
+  notes: >-
+    Tablón oficial gestionado por Gestiona; anuncios leídos por el lector compartido.
+    No se ha verificado un inventario municipal fiable de proyectos urbanísticos.
+anuncios:
+  enabled: true
+  board_url: https://zujar.sedelectronica.es/board/
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No hay un inventario municipal fiable y completo de proyectos/planeamiento para
+    captura estructurada. La web municipal publica noticias y avisos puntuales del
+    PBOM, pero no ofrece un feed de expedientes con documentos y estado; los anuncios
+    oficiales relacionados que aparecen en la sede se capturan en anuncios.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false
