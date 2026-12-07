@@ -23,16 +23,19 @@ from dataclasses import dataclass
 from datetime import UTC, datetime
 from typing import Any, Callable, Iterable
 from urllib.parse import urljoin, urlparse
+from xml.etree import ElementTree
 
-from municipio.http import fetch_text
+from municipio.http import PortalReadError, fetch_text
 
 GESTIONA_HOST = re.compile(r"https?://([a-z0-9-]+(?:\.[a-z0-9-]+)*\.sedelectronica\.es)", re.I)
 _ROW = re.compile(r"<tr[^>]*>\s*<td class=\"class_name\".*?</tr>", re.I | re.S)
 _CELL = re.compile(r'<td class="(class_[A-Za-z]+)"[^>]*>(.*?)</td>', re.I | re.S)
 _PREVIEW = re.compile(r'href="([^"]*/preview-document/([0-9a-f-]{36})[^"]*)"', re.I)
 _MORE = re.compile(r'class="more_results".*?wicketAjaxGet\(\s*[\'"]([^\'"]+)[\'"]', re.I | re.S)
+_HTML_ID = re.compile(r'\bid="([^"]+)"')
 _TAG = re.compile(r"<[^>]+>")
 _DMY = re.compile(r"(\d{1,2})/(\d{1,2})/(\d{4})")
+_EMPTY_MESSAGE = re.compile(r"no se han encontrado elementos|no s['’]han trobat elements|non se atoparon elementos", re.I)
 
 DEFAULT_MAX_CLICKS = 60  # ~600 anuncios; ningún tablón probado pasaba de 90
 DEFAULT_DELAY_S = 0.4
@@ -159,6 +162,26 @@ def _opener(insecure_ssl: bool) -> urllib.request.OpenerDirector:
     return urllib.request.build_opener(*handlers)
 
 
+def _hides_more(response: str, previous_page: str, more: re.Match[str]) -> bool:
+    start = previous_page.rfind("<", 0, more.start())
+    end = previous_page.find(">", more.start())
+    marker = _HTML_ID.search(previous_page[start:end])
+    if marker is None or "<ajax-response" not in response:
+        return False
+    pager_id = marker.group(1)
+    try:
+        xml = ElementTree.fromstring(response)
+        component = next((node for node in xml.findall("component") if node.get("id") == pager_id), None)
+        if xml.tag != "ajax-response" or component is None or not component.text:
+            return False
+        hidden = ElementTree.fromstring(component.text)
+    except ElementTree.ParseError:
+        return False
+    return (hidden.tag == "div" and hidden.get("id") == pager_id and not len(hidden)
+            and not (hidden.text or "").strip()
+            and (hidden.get("style") or "").replace(" ", "").rstrip(";") == "display:none")
+
+
 def read_board(
     board_url: str,
     *,
@@ -179,19 +202,23 @@ def read_board(
     first = fetch(urllib.request.Request(board_url, headers={"User-Agent": user_agent}))
     if "Sede Electrónica Indeterminada" in first or "Sede Electr&oacute;nica Indeterminada" in first:
         raise GestionaBoardError(f"{board_url}: sede Gestiona no operativa (Sede Electrónica Indeterminada)")
-    if "class_name" not in first and "more_results" not in first and "board" not in first.lower():
-        raise GestionaBoardError(f"{board_url}: la respuesta no parece un tablón Gestiona")
     by_id: dict[str, dict[str, Any]] = {}
     for rec in parse_rows(first, board_url):
         by_id.setdefault(rec["id"], rec)
+    if not by_id:
+        if "AdvertisementBoardListPanel" in first and "emptyTable" in first and _EMPTY_MESSAGE.search(_text(first)):
+            return BoardResult(board_url=board_url, anuncios=[], clicks=0, truncated=False)
+        raise GestionaBoardError(f"{board_url}: la respuesta no parece un tablón Gestiona")
     more = _MORE.search(first)
+    previous_page = first
     clicks = 0
+    seen_pages = set()
     base_rel = urlparse(board_url).path.lstrip("/") or "board/"
     while more and clicks < max_clicks:
-        sleep(delay_s)
         url = urljoin(board_url, html.unescape(more.group(1)))
-        body = html.unescape(
-            fetch(
+        sleep(delay_s)
+        try:
+            response = fetch(
                 urllib.request.Request(
                     url,
                     headers={
@@ -202,21 +229,35 @@ def read_board(
                     },
                 )
             )
-        )
-        clicks += 1
-        rows = parse_rows(body, board_url)
-        new = [r for r in rows if r["id"] not in by_id]
-        for rec in new:
-            by_id[rec["id"]] = rec
-        if not new:
-            more = None
+        except (OSError, PortalReadError):
             break
-        more = _MORE.search(body)
+        clicks += 1
+        body = html.unescape(response)
+        rows = parse_rows(body, board_url)
+        new_rows = any(rec["id"] not in by_id for rec in rows)
+        for rec in rows:
+            by_id.setdefault(rec["id"], rec)
+        # La petición anterior demostraba que quedaban páginas. Una respuesta
+        # vacía o un XML Wicket cortado no demuestra que llegamos al final.
+        if "<ajax-response" in response and not response.rstrip().endswith("</ajax-response>"):
+            break
+        next_page = _MORE.search(body)
+        if not rows or (not new_rows and not next_page):
+            if not next_page and _hides_more(response, previous_page, more):
+                more = None
+            break
+        more = next_page
+        previous_page = body
+        if more:
+            page_key = (html.unescape(more.group(1)), frozenset(rec["id"] for rec in rows))
+            if page_key in seen_pages:
+                break
+            seen_pages.add(page_key)
     return BoardResult(
         board_url=board_url,
         anuncios=list(by_id.values()),
         clicks=clicks,
-        truncated=bool(more) and clicks >= max_clicks,
+        truncated=bool(more),
     )
 
 

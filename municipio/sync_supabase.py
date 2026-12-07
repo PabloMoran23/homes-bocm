@@ -9,7 +9,7 @@ from typing import Any
 
 import psycopg2
 
-from municipio.manifest import MunicipioManifest
+from municipio.manifest import MunicipioManifest, load_yaml
 
 POC_ROOT = Path(__file__).resolve().parents[1]
 DB_DIR = POC_ROOT / "db"
@@ -56,6 +56,14 @@ def sync_manifest(manifest: MunicipioManifest, *, dry_run: bool = False) -> dict
             "reason": "sin SUPABASE_DB_URL",
             "slug": manifest.slug,
         }
+    if not manifest.proyectos.enabled and not manifest.licencias.enabled:
+        cfg = load_yaml(manifest.path).get("anuncios")
+        if isinstance(cfg, dict) and cfg.get("enabled") is True:
+            anuncios = sync_anuncios(manifest, dry_run=dry_run, only_announcements=True)
+            result = {"slug": manifest.slug, "status": anuncios["status"], "anuncios": anuncios}
+            if anuncios["status"] not in {"ok", "dry_run"}:
+                result["error"] = anuncios.get("reason") or "No se pudo sincronizar el tablón"
+            return result
     result = retry_database_write(
         lambda: sync_municipio_output(manifest.slug, dry_run=dry_run, manifest=manifest),
         slug=manifest.slug, operation="ingesta",
@@ -64,13 +72,15 @@ def sync_manifest(manifest: MunicipioManifest, *, dry_run: bool = False) -> dict
     return result
 
 
-def sync_anuncios(manifest: MunicipioManifest, *, dry_run: bool = False) -> dict[str, Any]:
+def sync_anuncios(manifest: MunicipioManifest, *, dry_run: bool = False,
+                  only_announcements: bool = False) -> dict[str, Any]:
     """Anuncios del tablón: aparte y sin aparcar el municipio si falla."""
     from anuncios import sync_municipio_anuncios
 
     try:
         return retry_database_write(
-            lambda: sync_municipio_anuncios(manifest, dry_run=dry_run),
+            lambda: sync_municipio_anuncios(manifest, dry_run=dry_run,
+                                             only_announcements=only_announcements),
             slug=manifest.slug, operation="ingesta de anuncios",
         )
     except Exception as exc:  # noqa: BLE001 - auxiliar: proyectos y licencias ya están escritos

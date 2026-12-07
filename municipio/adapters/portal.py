@@ -2,7 +2,10 @@ from __future__ import annotations
 
 from abc import ABC, abstractmethod
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any
+
+if TYPE_CHECKING:
+    from municipio.gestiona_board import BoardResult
 
 
 class AyuntamientoAdapter(ABC):
@@ -50,3 +53,7 @@ class AyuntamientoAdapter(ABC):
             "adapter": self.__class__.__name__,
             "base_url": self.base_url,
         }
+
+    def read_anuncios(self, board_url: str) -> BoardResult:
+        """Lee todos los anuncios públicos, con independencia de su categoría."""
+        raise NotImplementedError(f"{self.slug}: sin lector propio para {board_url}")

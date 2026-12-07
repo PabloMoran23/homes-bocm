@@ -13,7 +13,7 @@ from typing import Any
 
 from psycopg2.extras import Json, execute_values
 
-from ingest import DB_DIR, SCHEMA, _owned_conn, available
+from ingest import DB_DIR, SCHEMA, _owned_conn, available, save_municipio_from_manifest, touch_last_ingest_at
 
 COLUMNS = (
     "id", "municipio_slug", "fuente", "sede", "documento_id", "url", "titulo", "descripcion",
@@ -22,6 +22,7 @@ COLUMNS = (
 )
 # Campos que vienen del tablón; el resto del registro va a ``raw``.
 _FIELDS = set(COLUMNS) - {"raw"}
+_CLASSIFICATION_FIELDS = ("clase", "subclase", "clase_regla", "clase_version")
 
 
 def ensure_schema(cur) -> None:
@@ -48,12 +49,12 @@ def _row(rec: dict[str, Any], slug: str) -> tuple:
 
 
 def save_anuncios(slug: str, rows: list[dict[str, Any]], *, complete: bool, fuente: str = "gestiona",
-                  conn=None) -> dict[str, int]:
+                  conn=None, refresh_manifest=None) -> dict[str, int]:
     """Upsert de una lectura del tablón.
 
     ``complete`` indica que se leyó el tablón entero (sin truncar). Solo
     entonces se marcan como retirados los anuncios que ya no aparecen. No se
-    pisa ``visible_radar`` ni una clase puesta a mano (``clase_regla='manual'``).
+    pisa ``visible_radar`` ni las clasificaciones manuales o de investigaciones.
     """
     values = [_row(r, slug) for r in rows if r.get("id")]
     with _owned_conn(conn) as c, c.cursor() as cur:
@@ -61,18 +62,17 @@ def save_anuncios(slug: str, rows: list[dict[str, Any]], *, complete: bool, fuen
         inserted = 0
         if values:
             cols = ", ".join(COLUMNS)
-            updates = ", ".join(
-                f"{col} = EXCLUDED.{col}" for col in COLUMNS
-                if col not in ("id", "clase", "subclase", "clase_regla", "clase_version")
+            updates = [f"{col} = EXCLUDED.{col}" for col in COLUMNS
+                       if col != "id" and col not in _CLASSIFICATION_FIELDS]
+            updates.extend(
+                f"{col} = CASE WHEN {SCHEMA}.anuncio.clase_regla IN ('manual', 'investigacion')"
+                f" THEN {SCHEMA}.anuncio.{col} ELSE EXCLUDED.{col} END"
+                for col in _CLASSIFICATION_FIELDS
             )
             result = execute_values(
                 cur,
                 f"""INSERT INTO {SCHEMA}.anuncio ({cols}) VALUES %s
-                    ON CONFLICT (id) DO UPDATE SET {updates},
-                      clase = CASE WHEN {SCHEMA}.anuncio.clase_regla = 'manual' THEN {SCHEMA}.anuncio.clase ELSE EXCLUDED.clase END,
-                      subclase = CASE WHEN {SCHEMA}.anuncio.clase_regla = 'manual' THEN {SCHEMA}.anuncio.subclase ELSE EXCLUDED.subclase END,
-                      clase_version = CASE WHEN {SCHEMA}.anuncio.clase_regla = 'manual' THEN {SCHEMA}.anuncio.clase_version ELSE EXCLUDED.clase_version END,
-                      clase_regla = CASE WHEN {SCHEMA}.anuncio.clase_regla = 'manual' THEN 'manual' ELSE EXCLUDED.clase_regla END,
+                    ON CONFLICT (id) DO UPDATE SET {', '.join(updates)},
                       last_seen_at = now(),
                       retirado_at = NULL,
                       updated_at = now()
@@ -90,10 +90,14 @@ def save_anuncios(slug: str, rows: list[dict[str, Any]], *, complete: bool, fuen
                 (slug, fuente, [v[0] for v in values]),
             )
             retired = cur.rowcount
+        if refresh_manifest is not None:
+            save_municipio_from_manifest(refresh_manifest, conn=c)
+            touch_last_ingest_at(slug, conn=c)
     return {"anuncios": len(values), "nuevos": inserted, "retirados": retired}
 
 
-def sync_municipio_anuncios(manifest, *, dry_run: bool = False, conn=None) -> dict[str, Any]:
+def sync_municipio_anuncios(manifest, *, dry_run: bool = False, conn=None,
+                            only_announcements: bool = False) -> dict[str, Any]:
     out_dir = manifest.output_dir
     rows = _read_jsonl(out_dir / "anuncios.jsonl")
     state_path = out_dir / "anuncios_state.json"
@@ -105,6 +109,8 @@ def sync_municipio_anuncios(manifest, *, dry_run: bool = False, conn=None) -> di
         return {**stats, "status": "dry_run"}
     if not available():
         return {**stats, "status": "skipped", "reason": "sin SUPABASE_DB_URL"}
-    stats.update(save_anuncios(manifest.slug, rows, complete=bool(state.get("complete")), conn=conn))
+    refresh = {"refresh_manifest": manifest} if only_announcements else {}
+    stats.update(save_anuncios(manifest.slug, rows, complete=bool(state.get("complete")),
+                               fuente=state.get("fuente") or "gestiona", conn=conn, **refresh))
     stats["status"] = "ok"
     return stats
