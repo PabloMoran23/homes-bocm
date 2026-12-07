@@ -1,0 +1,33 @@
+slug: vallmoll
+nombre: Vallmoll
+provincia: Tarragona
+comunidad_autonoma: catalunya
+codigo_ine: '43160'
+portal:
+  base_url: https://vallmoll.sedelectronica.es
+  adapter: municipio.adapters.vallmoll:VallmollAyuntamientoAdapter
+  config:
+    board_url: https://vallmoll.sedelectronica.es/board/
+    user_agent: homes-municipio-vallmoll/1.0
+    news_archive_url: https://www.vallmoll.cat/noticies
+    insecure_ssl: true
+  notes: >-
+    Tablón oficial en sede Gestiona. Urbanismo enlaza al RPUC y MUC de la Generalitat;
+    la consulta RPUC verificada no expone registros con acceso HTTP directo.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://vallmoll.sedelectronica.es/board/
+proyectos:
+  enabled: false
+  notes: >-
+    El portal municipal de transparencia remite al RPUC (código 43160) y al MUC,
+    pero la consulta pública RPUC devuelve la SPA vacía y su endpoint de búsqueda
+    falló con HTTP 500 durante la verificación; no se verificó un feed fiable de
+    proyectos que pueda alimentar la salida normal.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

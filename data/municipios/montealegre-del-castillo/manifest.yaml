@@ -1,0 +1,23 @@
+slug: montealegre-del-castillo
+nombre: Montealegre del Castillo
+provincia: Albacete
+comunidad_autonoma: castilla-la-mancha
+codigo_ine: '02051'
+portal:
+  base_url: https://montealegredelcastillo.es
+  adapter: municipio.adapters.montealegre_del_castillo:MontealegreDelCastilloAdapter
+  config: {}
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://montealegredelcastillo.sedipualba.es/tablondeanuncios/default.aspx
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: POM oficial publicado en el BOP y alojado por la web municipal; sin geometría verificada.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

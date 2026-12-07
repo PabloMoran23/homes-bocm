@@ -1,0 +1,30 @@
+slug: peralada
+nombre: Peralada
+provincia: Girona
+comunidad_autonoma: catalunya
+codigo_ine: '17132'
+portal:
+  base_url: https://peralada.org
+  adapter: municipio.adapters.peralada:PeraladaAyuntamientoAdapter
+  config:
+    ine_code: '17132'
+    board_url: https://tauler.seu-e.cat/inici?idEns=1713280001
+    user_agent: homes-municipio-peralada/1.0
+  notes: >-
+    Lector público e-TAULER AOC municipal, con captura activa e histórica; inventario
+    de proyectos municipales en información pública en la web municipal.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://tauler.seu-e.cat/inici?idEns=1713280001
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público fiable de licencias concedidas.
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: Inventario municipal de proyectos y planes en información pública; sin geometrías ni fechas inferidas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

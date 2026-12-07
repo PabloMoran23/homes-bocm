@@ -1,0 +1,30 @@
+slug: la-codosera
+nombre: La Codosera
+provincia: Badajoz
+comunidad_autonoma: extremadura
+codigo_ine: '06037'
+portal:
+  base_url: https://lacodosera.es
+  adapter: municipio.adapters.la_codosera:LaCodoseraAdapter
+  config:
+    user_agent: homes-municipio-la-codosera/1.0
+  notes: >-
+    Captura el archivo oficial municipal del Tablón de Anuncios. No se ha
+    verificado un inventario municipal completo de planeamiento.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://lacodosera.es/tablon.php
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    Sin feed municipal confiable de planeamiento verificado. La información
+    del DOE/BOP y los expedientes de contratación son publicaciones generales,
+    no un inventario municipal específico para mantener proyectos.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

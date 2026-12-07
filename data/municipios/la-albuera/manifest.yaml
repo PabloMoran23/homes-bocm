@@ -1,0 +1,33 @@
+slug: la-albuera
+nombre: La Albuera
+codigo_ine: '06005'
+provincia: Badajoz
+comunidad_autonoma: extremadura
+portal:
+  base_url: https://accede.dip-badajoz.es
+  adapter: municipio.adapters.la_albuera:LaAlbueraAyuntamientoAdapter
+  config:
+    user_agent: homes-municipio-la-albuera/1.0
+  notes: >-
+    El lector de anuncios combina el Tablón Virtual oficial alojado por la
+    Diputación, el archivo municipal de Publicaciones de Transparencia y la
+    categoría Anuncios de la web oficial municipal.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://accede.dip-badajoz.es/portal/noEstatica.do?ent_id=14&idioma=1&opc_id=268&pes_cod=2
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No se encontró un feed municipal actual de expedientes de planeamiento.
+    SITEX de Extremadura y la ficha EIEL de Diputación exponen consulta o
+    inventarios estáticos, no un registro actualizado de publicaciones; no se
+    generan proyectos a partir de ellos.
+licencias:
+  enabled: false
+  notes: No se verificó un registro público y fiable de licencias municipales.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

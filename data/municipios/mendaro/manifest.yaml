@@ -1,0 +1,33 @@
+slug: mendaro
+nombre: Mendaro
+provincia: Gipuzkoa
+comunidad_autonoma: pais-vasco
+codigo_ine: '20901'
+portal:
+  base_url: https://www.mendaro.eus
+  adapter: municipio.adapters.mendaro:MendaroAyuntamientoAdapter
+  config:
+    board_url: https://mendaro.egoitzaelektronikoa.eus/board
+    archive_url: https://www.mendaro.eus/es/tablon-anuncios
+    request_delay_s: 0.1
+    user_agent: homes-municipio-mendaro/1.0
+  notes: >-
+    Tablón municipal paginado en mendaro.eus y tablón público Gestiona enlazado.
+    No se ha verificado un inventario actual de proyectos urbanísticos con alcance
+    suficiente para activar el feed normal de proyectos.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://mendaro.egoitzaelektronikoa.eus/board
+proyectos:
+  enabled: false
+  notes: >-
+    La página municipal de urbanismo expone planes y documentos históricos, pero no
+    un feed fiable de actuaciones/proyectos actuales; la página de proyectos también
+    contiene inventario antiguo no verificable como feed vigente.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

@@ -1,0 +1,26 @@
+slug: antzuola
+nombre: Antzuola
+provincia: Gipuzkoa
+comunidad_autonoma: pais-vasco
+codigo_ine: '20011'
+portal:
+  base_url: https://antzuola.eus
+  adapter: municipio.adapters.antzuola:AntzuolaAyuntamientoAdapter
+  config: {}
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://udal.egoitza.gipuzkoa.eus/WAS/AYTO/USCServicioCiudadanoVer15WEB/tablonPublico.do
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No se ha verificado un inventario oficial completo y paginado de expedientes
+    urbanísticos; la página municipal de Hirigintza ofrece información y enlaces
+    documentales, no un registro fiable para captura exhaustiva.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

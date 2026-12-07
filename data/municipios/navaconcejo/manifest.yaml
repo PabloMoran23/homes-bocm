@@ -1,0 +1,37 @@
+slug: navaconcejo
+nombre: Navaconcejo
+provincia: Cáceres
+comunidad_autonoma: extremadura
+codigo_ine: '10130'
+
+portal:
+  base_url: https://navaconcejo.sedelectronica.es
+  adapter: municipio.adapters.navaconcejo:NavaconcejoAyuntamientoAdapter
+  config:
+    board_url: https://navaconcejo.sedelectronica.es/board/
+  notes: >-
+    Tablón municipal oficial Gestiona. El inventario urbanístico se captura de
+    forma separada desde el registro oficial SITEX de la Junta de Extremadura.
+
+anuncios:
+  enabled: true
+  board_url: https://navaconcejo.sedelectronica.es/board/
+  lector: adapter
+
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Inventario oficial de instrumentos de planeamiento del Registro SITEX,
+    filtrado por los registros que incluyen Navaconcejo. No equivale a un feed
+    de expedientes municipales en trámite ni aporta geometría de proyectos.
+
+licencias:
+  enabled: false
+  notes: No se verificó un registro público municipal de licencias.
+
+schedule:
+  enabled: false
+
+geocode:
+  jitter_missing: false

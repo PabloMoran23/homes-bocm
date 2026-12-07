@@ -1,0 +1,28 @@
+slug: viso-del-marques
+nombre: Viso del Marqués
+provincia: Ciudad Real
+comunidad_autonoma: castilla-la-mancha
+codigo_ine: '13098'
+portal:
+  base_url: https://visodelmarques.sedelectronica.es
+  adapter: municipio.adapters.viso_del_marques:VisoDelMarquesAyuntamientoAdapter
+  config:
+    board_url: https://visodelmarques.sedelectronica.es/board/
+  notes: El tablón oficial usa eSpublico Gestiona; se captura con el lector compartido.
+anuncios:
+  enabled: true
+  board_url: https://visodelmarques.sedelectronica.es/board/
+licencias:
+  enabled: false
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No se habilita inventario de proyectos: la página oficial de Instrumentos de
+    Planeamiento Municipal de Castilla-La Mancha indica que su depósito puede no
+    incluir aprobaciones municipales ni modificaciones no refundidas. No se halló
+    un feed municipal completo y verificable para Viso del Marqués.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

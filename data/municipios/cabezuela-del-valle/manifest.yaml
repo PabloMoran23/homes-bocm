@@ -1,0 +1,25 @@
+slug: cabezuela-del-valle
+nombre: Cabezuela del Valle
+codigo_ine: '10035'
+provincia: Cáceres
+comunidad_autonoma: extremadura
+portal:
+  base_url: https://cabezueladelvalle.sedelectronica.es
+  adapter: municipio.adapters.cabezuela_del_valle:CabezuelaDelValleAdapter
+  config:
+    board_url: https://cabezueladelvalle.sedelectronica.es/board/
+  notes: Sede electrónica oficial Gestiona. Tablón público capturado por el lector compartido.
+anuncios:
+  enabled: true
+  board_url: https://cabezueladelvalle.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se verificó un registro público fiable de licencias concedidas.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se verificó un inventario oficial municipal de planeamiento o proyectos. El catálogo de trámites de Urbanismo no es un feed de expedientes publicados.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

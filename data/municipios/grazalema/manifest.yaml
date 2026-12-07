@@ -1,0 +1,30 @@
+slug: grazalema
+nombre: Grazalema
+provincia: Cádiz
+comunidad_autonoma: andalucia
+codigo_ine: '11019'
+portal:
+  base_url: https://grazalema.sedelectronica.es/
+  adapter: municipio.adapters.grazalema:GrazalemaAyuntamientoAdapter
+  config:
+    insecure_ssl: true
+    request_delay_s: 0.4
+  notes: >-
+    La sede Gestiona accesible publica el tablón vigente. El enlace de la sede EPICSA
+    desde la web municipal responde 404 en la consulta verificada; véase RESEARCH.md.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No se ha verificado un inventario municipal utilizable de expedientes de planeamiento:
+    la página del PBOM indica que los documentos de sus fases están pendientes y la de
+    la modificación UE-14 solo muestra el título. Captura de anuncios separada.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false
+anuncios:
+  enabled: true
+  board_url: https://grazalema.sedelectronica.es/board/

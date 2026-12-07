@@ -1,0 +1,30 @@
+slug: mazcuerras
+nombre: Mazcuerras
+provincia: Cantabria
+comunidad_autonoma: cantabria
+codigo_ine: '39041'
+portal:
+  base_url: https://www.aytomazcuerras.es
+  adapter: municipio.adapters.mazcuerras:MazcuerrasAyuntamientoAdapter
+  config:
+    board_url: https://sedemazcuerras.simplificacloud.com/ABSIS/EAD/WebsPublicacion/eMiservicio/castellano/Externos/ASP/enlacesPortada/EnlacesPortadaSede.asp?enlacePortada=tablon
+    user_agent: homes-municipio-mazcuerras/1.0
+  notes: >-
+    Anuncios: tablón electrónico oficial y archivos municipales Bandos y edictos y Edictos.
+    La sede solo expone el tablón vigente; no se encontró acceso público de archivo histórico.
+    Planeamiento: archivo municipal Normas subsidiarias.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://sedemazcuerras.simplificacloud.com/ABSIS/EAD/WebsPublicacion/eMiservicio/castellano/Externos/ASP/enlacesPortada/EnlacesPortadaSede.asp?enlacePortada=tablon
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: Archivo municipal Normas subsidiarias, cinco publicaciones nominadas; sin geometría vinculada verificada.
+licencias:
+  enabled: false
+  notes: No se encontró un registro público fiable de licencias concedidas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

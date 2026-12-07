@@ -1,0 +1,24 @@
+slug: tembleque
+nombre: Tembleque
+provincia: Toledo
+comunidad_autonoma: castilla-la-mancha
+codigo_ine: '45166'
+portal:
+  base_url: https://tembleque.sedelectronica.es
+  adapter: municipio.adapters.tembleque:TemblequeAyuntamientoAdapter
+  config: {}
+  notes: Sede electrónica oficial Gestiona; anuncios leídos por el lector compartido.
+anuncios:
+  enabled: true
+  board_url: https://tembleque.sedelectronica.es/board/
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se verificó un inventario municipal fiable de proyectos urbanísticos en curso.
+licencias:
+  enabled: false
+  notes: No se verificó un registro público fiable de licencias concedidas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

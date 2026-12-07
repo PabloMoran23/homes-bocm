@@ -1,0 +1,25 @@
+slug: limpias
+nombre: Limpias
+codigo_ine: '39038'
+provincia: Cantabria
+comunidad_autonoma: cantabria
+portal:
+  base_url: https://sedelimpias.simplificacloud.com
+  adapter: municipio.adapters.limpias:LimpiasAyuntamientoAdapter
+  config: {}
+  notes: Tablón ABSIS Simplifica; la sede Gestiona limpias.sedelectronica.es presenta Sede Electrónica Indeterminada.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://sedelimpias.simplificacloud.com/
+  notes: Captura el listado público actual del tablón de edictos; ver Research sobre archivo histórico.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: Las NNSS de 1989 están en AUCAN, archivo oficial de planeamiento; la consulta AUCAN verificada devuelve HTTP 403 y no se encontró un feed municipal consultable.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

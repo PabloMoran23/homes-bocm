@@ -1,0 +1,22 @@
+slug: carrion-de-los-condes
+nombre: Carrión de los Condes
+provincia: Palencia
+comunidad_autonoma: castilla-y-leon
+codigo_ine: '34047'
+portal:
+  base_url: https://carriondeloscondes.sedelectronica.es
+  adapter: municipio.adapters.carrion_de_los_condes:CarrionDeLosCondesAdapter
+  config: {}
+  notes: Tablón oficial publicado por la sede electrónica Gestiona.
+anuncios:
+  enabled: true
+  board_url: https://carriondeloscondes.sedelectronica.es/board/
+proyectos:
+  enabled: false
+  notes: No se verificó un inventario oficial, vigente y completo de expedientes de planeamiento; la página de Urbanismo no es un feed fiable de publicaciones.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

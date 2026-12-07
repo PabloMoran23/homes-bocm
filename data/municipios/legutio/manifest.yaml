@@ -1,0 +1,29 @@
+slug: legutio
+nombre: Legutio
+provincia: Álava
+comunidad_autonoma: pais-vasco
+codigo_ine: '01058'
+portal:
+  base_url: https://www.legutio.eus
+  adapter: municipio.adapters.legutio:LegutioAyuntamientoAdapter
+  config: {}
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://www.legutio.eus/es/ayuntamiento/bandos-y-anuncios
+  notes: >-
+    Incluye el archivo oficial municipal de bandos y anuncios y el tablón de
+    edictos de la sede electrónica de Legutio alojada por la Diputación Foral
+    de Álava. Se capturan todas las materias.
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Página municipal de planeamiento: Normas Subsidiarias vigentes y revisión
+    del PGOU con documentos del Avance; geometría no expuesta en la fuente.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

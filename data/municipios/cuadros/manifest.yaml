@@ -1,0 +1,36 @@
+slug: cuadros
+nombre: Cuadros
+codigo_ine: '24061'
+provincia: León
+comunidad_autonoma: castilla-leon
+portal:
+  base_url: https://cuadros.sedelectronica.es
+  adapter: municipio.adapters.cuadros:CuadrosAyuntamientoAdapter
+  config:
+    board_url: https://cuadros.sedelectronica.es/board/
+  notes: >-
+    Tablón oficial consultado con el lector Gestiona compartido. La página municipal de normativa
+    urbanística redirigía a un dominio externo durante la revisión y no se verificó un inventario
+    estructurado de expedientes de planeamiento; la consulta del archivo autonómico tampoco pudo
+    confirmar un feed municipal reproducible.
+anuncios:
+  enabled: true
+  board_url: https://cuadros.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se verificó un registro público y fiable de licencias concedidas.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No se encontró un feed municipal de expedientes de planeamiento verificable para la captura.
+    La página oficial «Normativa Urbanística Municipal» (https://ayuntamientodecuadros.es/ayuntamiento/normativa-urbanistica-municipal/)
+    redirigía a formacionmoodle.es en la revisión; el portal oficial PLAU de Castilla y León
+    (https://servicios.jcyl.es/PlanPublica/default_plau.do) existe, pero no se verificó desde él
+    un listado municipal reproducible. Revisar esas fuentes para habilitar proyectos si se restablece
+    el inventario. No se informa como feed fiable una página municipal inaccesible o una consulta
+    provincial general.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

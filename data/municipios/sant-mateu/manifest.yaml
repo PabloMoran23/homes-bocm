@@ -1,0 +1,32 @@
+slug: sant-mateu
+nombre: Sant Mateu
+provincia: Castellón
+comunidad_autonoma: comunidad-valenciana
+codigo_ine: '12100'
+portal:
+  base_url: https://santmateu.sedelectronica.es
+  adapter: municipio.adapters.sant_mateu:SantMateuAyuntamientoAdapter
+  config:
+    board_url: https://santmateu.sedelectronica.es/board/
+    planning_url: https://santmateu.com/modificacio-puntual-no-5/
+    user_agent: homes-municipio-sant-mateu/1.0
+  notes: >-
+    Tablón oficial en Gestiona; planeamiento cubierto mediante la página municipal
+    de la Modificación puntual nº 5 y sus documentos enlazados. Sin registro
+    municipal histórico de planeamiento localizado.
+anuncios:
+  enabled: true
+  board_url: https://santmateu.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público de licencias concedidas.
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Inventario municipal publicado de una modificación puntual; no se ha
+    localizado un índice completo de expedientes de planeamiento.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

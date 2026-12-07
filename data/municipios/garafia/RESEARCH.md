@@ -1,0 +1,24 @@
+# Garafía: fuentes y cobertura
+
+Verificación realizada el **2026-12-06** mediante acceso público de solo lectura.
+
+## Anuncios oficiales
+
+- **Fuente primaria:** [Tablón de anuncios de la sede electrónica de Villa de Garafía](https://garafia.sedelectronica.es/board/), servido por Gestiona. El manifest fija `anuncios.enabled: true` y esa URL oficial; se usa el lector compartido `municipio.gestiona_board`, que recorre el botón «Mostrar más» sin filtros temáticos, por categoría o fecha.
+- La lectura en vivo recorrió **8 páginas** (página inicial y 7 llamadas «Mostrar más»), capturó **78 avisos** y terminó con `truncated: false` / `complete: true`. Los avisos visibles incluían empleo, subvenciones, certificados, padrón fiscal, planificación presupuestaria, convocatoria del pleno y procedimiento genérico. Se conservaron las categorías y procedimientos tal como los publicó la sede.
+- Todos los 78 registros tenían fecha de publicación documentada, expediente y descripción. Las fechas iban de **2026-01-12** a **2026-12-04**; 8 avisos tenían categoría original `Empleo Público` y 70 `Anuncios`. Las URL de documento enlazan a las páginas oficiales `preview-document` de la sede.
+- La página consultada expone el tablón vigente y controles de búsqueda, pero no ofrece un archivo público de anuncios vencidos. La captura cubre todas las filas accesibles del tablón vigente; no se ha inferido ni reconstruido un histórico.
+- La página institucional [Villa de Garafía](https://www.garafia.es/) enlaza con la sede y publica noticias municipales, pero no es otro tablón de publicación oficial. El menú de la sede enlaza al [Perfil de contratante](https://contrataciondelestado.es/), una plataforma de contratación separada. El [BOP de Santa Cruz de Tenerife](https://www.bopsantacruzdetenerife.es/) y el [BOC](https://www.gobiernodecanarias.org/boc/) son boletines generales, no archivos municipales dedicados. No se combinan con el tablón ni se consideran feeds municipales omitidos.
+
+## Planeamiento / proyectos
+
+- El registro oficial [Planeamiento urbanístico de Garafía, SITCAN](https://opendata.sitcan.es/es/dataset/planeamiento-urbanistico-de-garafia) lo mantiene la Consejería de Política Territorial del Gobierno de Canarias. El conjunto figuraba actualizado el **2026-07-27** y documenta tres instrumentos sistematizados. Su API CKAN se consulta en `https://opendata.sitcan.es/api/3/action/package_show?id=planeamiento-urbanistico-de-garafia`.
+- La captura normal de proyectos queda habilitada para esos tres instrumentos: suspensión parcial de las Normas Subsidiarias (publicación indicada: **2006-12-22**), texto refundido de las Normas Subsidiarias (**1999-05-12**) y Plan General de Ordenación (**2019-05-06**, con segunda publicación indicada el **2019-06-07**). Cada registro conserva los enlaces y formatos publicados por SITCAN; se agrupan los recursos repetidos por formato bajo un ID estable.
+- El [apartado municipal de Urbanismo](https://www.garafia.es/urbanismo/) explica el servicio de información urbanística y la consulta del Plan General, pero no expone en esa página un inventario actual de expedientes de proyectos. La página municipal [Plan General de Ordenación](https://www.garafia.es/pgo/) enlaza al visor `https://pgo.garafia.es/`; la [normativa publicada del Plan General en Transparencia](https://transparencia.garafia.es/media/r/ordenacion-del-territorio/plan-de-ordenacion/Plan%20general%20de%20ordenaci%C3%B3n%20de%20la%20Villa%20de%20Garaf%C3%ADa/Publicaci%C3%B3n%20del%20plan%20general%20de%20ordenaci%C3%B3n%20de%20Garaf%C3%ADa.pdf) ofrece documentos del PGO. Estas fuentes describen el plan, no un registro separado de proyectos u obras municipales. Por eso el output de proyectos representa únicamente los tres instrumentos del catálogo SITCAN, sin geometrías ni afirmación de que sean obras activas (`publication_ready: false`).
+- El archivo regional de planeamiento [Canarias](https://www3.gobiernodecanarias.org/aplicaciones/archivoplaneamientopt/pages/consulta/islaMunicipio.jsp?municipio=16&provincia=38) y el catálogo SITCAN son recursos oficiales relacionados; el catálogo ofrece metadatos estructurados y documentos descargables, por lo que se usa como feed de captura.
+
+## Cobertura restante y evidencia
+
+- No se ha verificado un registro público completo de licencias concedidas: `licencias.enabled: false`. No se captura una agenda como feed de avisos: `schedule.enabled: false`. La geocodificación no añade jitter a coordenadas ausentes.
+- La captura en vivo está preservada en `evidence/anuncios.jsonl` y `evidence/anuncios_state.json`; los tres registros de planeamiento están en `evidence/proyectos.jsonl`.
+- Los anuncios son capturas nuevas marcadas `pendiente` por el pipeline compartido. Se conservan las categorías y procedimientos originales; las decisiones editoriales quedan para investigación posterior.

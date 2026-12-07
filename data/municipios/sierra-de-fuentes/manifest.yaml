@@ -1,0 +1,25 @@
+slug: sierra-de-fuentes
+nombre: Sierra de Fuentes
+provincia: Cáceres
+comunidad_autonoma: extremadura
+codigo_ine: '10177'
+portal:
+  base_url: https://sierradefuentes.sedelectronica.es
+  adapter: municipio.adapters.sierra_de_fuentes:SierraDeFuentesAdapter
+  config:
+    board_url: https://sierradefuentes.sedelectronica.es/board/
+    request_delay_s: 0.4
+  notes: Tablón oficial de la sede electrónica municipal (Gestiona).
+anuncios:
+  enabled: true
+  board_url: https://sierradefuentes.sedelectronica.es/board/
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: "No se habilita un inventario municipal de planeamiento: el registro SITEX consultado muestra actuaciones individualizadas, pero no se verificó un feed municipal completo y enumerado para su extracción incremental."
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

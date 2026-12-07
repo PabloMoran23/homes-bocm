@@ -1,0 +1,29 @@
+slug: fuencaliente-de-la-palma
+nombre: Fuencaliente de la Palma
+provincia: Santa Cruz de Tenerife
+comunidad_autonoma: canarias
+codigo_ine: '38014'
+portal:
+  base_url: https://fuencalientedelapalma.es
+  adapter: municipio.adapters.fuencaliente_de_la_palma:FuencalienteDeLaPalmaAdapter
+  config:
+    user_agent: homes-municipio-fuencaliente-de-la-palma/1.0
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://fuencalientedelapalma.sedelectronica.es/board/
+  notes: >-
+    Unión del tablón electrónico Gestiona y del archivo municipal dedicado
+    Anuncios y Editos. El BOP general y contratación independiente quedan fuera.
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público fiable de licencias concedidas.
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Feed verificado: página municipal del Plan General y descarga del PGO vigente.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

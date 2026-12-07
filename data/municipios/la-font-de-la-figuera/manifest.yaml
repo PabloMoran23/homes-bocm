@@ -1,0 +1,29 @@
+slug: la-font-de-la-figuera
+nombre: la Font de la Figuera
+provincia: Valencia
+comunidad_autonoma: comunidad-valenciana
+codigo_ine: '46128'
+portal:
+  base_url: https://lafontdelafiguera.sedelectronica.es
+  adapter: municipio.adapters.la_font_de_la_figuera:LaFontDeLaFigueraAdapter
+  config:
+    ine_code: '46128'
+    board_url: https://lafontdelafiguera.sedelectronica.es/board/
+  notes: >-
+    Tablón oficial municipal Gestiona; cobertura de publicaciones vigentes y paginadas
+    mediante el lector compartido. No se verificó un inventario oficial fiable de
+    planeamiento urbanístico.
+anuncios:
+  enabled: true
+  board_url: https://lafontdelafiguera.sedelectronica.es/board/
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se encontró un feed municipal verificable de planeamiento/proyectos; se deja desactivado.
+licencias:
+  enabled: false
+  notes: No se verificó un registro público fiable de licencias.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

@@ -1,0 +1,26 @@
+slug: beniarjo
+nombre: Beniarjó
+provincia: Valencia
+comunidad_autonoma: comunidad-valenciana
+codigo_ine: '46055'
+portal:
+  base_url: https://beniarjo.sedelectronica.es/board/
+  adapter: municipio.adapters.beniarjo:BeniarjoAyuntamientoAdapter
+  config: {}
+  notes: >-
+    Tablón oficial municipal servido por Gestiona. Se utiliza el lector compartido;
+    no se ha verificado un inventario municipal fiable de proyectos de planeamiento.
+anuncios:
+  enabled: true
+  board_url: https://beniarjo.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público fiable de licencias.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se ha localizado un feed municipal fiable de planeamiento/proyectos; los anuncios urbanísticos se capturan en el tablón general.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false
