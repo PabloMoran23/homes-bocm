@@ -1,0 +1,30 @@
+slug: arroniz
+nombre: Arróniz
+provincia: Navarra
+comunidad_autonoma: navarra
+codigo_ine: '31036'
+portal:
+  base_url: https://www.arroniz.org
+  adapter: municipio.adapters.arroniz:ArronizAyuntamientoAdapter
+  config:
+    evidence_dir: /home/pablo/.local/state/homes-luna-municipios/jobs/arroniz/1/workspace/evidence
+  notes: >-
+    Tablón municipal del portal y tablón electrónico dedicado de Sedipualba,
+    incluidos sus archivos públicos. No se verificó un feed automatizado de
+    proyectos urbanísticos con registros municipalizados.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://arroniz.sedipualba.es/tablondeanuncios/
+proyectos:
+  enabled: false
+  notes: >-
+    El SIUN del Gobierno de Navarra permite consultar y descargar el planeamiento
+    vigente en un visor; no se encontró un listado público automatizado y estable
+    para capturar expedientes de proyectos. No se genera inventario de proyectos.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

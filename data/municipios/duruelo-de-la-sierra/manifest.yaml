@@ -1,0 +1,24 @@
+slug: duruelo-de-la-sierra
+nombre: Duruelo de la Sierra
+provincia: Soria
+comunidad_autonoma: castilla-y-leon
+codigo_ine: '42078'
+portal:
+  base_url: https://www.duruelodelasierra.es/
+  adapter: municipio.adapters.duruelo_de_la_sierra:DurueloDeLaSierraAdapter
+  config: {}
+  notes: El portal oficial publica las Normas Urbanísticas Municipales enlazadas al archivo oficial de planeamiento de Castilla y León.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://duruelodelasierra.sedelectronica.es/board/
+licencias:
+  enabled: false
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: Inventario del documento oficial de Normas Urbanísticas Municipales; no es un inventario de licencias ni aporta geometrías.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

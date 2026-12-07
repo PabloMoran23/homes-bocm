@@ -1,0 +1,22 @@
+slug: isona-i-conca-della
+nombre: Isona i Conca Dellà
+provincia: Lleida
+comunidad_autonoma: catalunya
+codigo_ine: '25115'
+portal:
+  base_url: https://isona.eadministracio.cat
+  adapter: municipio.adapters.isona_i_conca_della:IsonaIConcaDellaAdapter
+  config: {}
+anuncios:
+  enabled: true
+  board_url: https://isona.eadministracio.cat/board/
+licencias:
+  enabled: false
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: POUM publicado y visor oficial de planeamiento; ficha general sin expedientes individuales ni geometrías verificadas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

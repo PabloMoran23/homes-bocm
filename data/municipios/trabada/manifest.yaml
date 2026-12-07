@@ -1,0 +1,27 @@
+slug: trabada
+nombre: Trabada
+provincia: Lugo
+comunidad_autonoma: galicia
+codigo_ine: '27061'
+portal:
+  base_url: https://trabada.gal/
+  adapter: municipio.adapters.trabada:TrabadaAyuntamientoAdapter
+  config:
+    user_agent: homes-municipio-trabada/1.0
+  notes: >-
+    Tablón oficial en la sede electrónica esPublico Gestiona. Planeamiento vigente
+    publicado en el inventario oficial SIOTUGA.
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público de licencias concedidas.
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: Inventario oficial SIOTUGA; plan básico municipal vigente.
+anuncios:
+  enabled: true
+  board_url: https://trabada.sedelectronica.gal/board
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

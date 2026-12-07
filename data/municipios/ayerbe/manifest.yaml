@@ -1,0 +1,27 @@
+slug: ayerbe
+nombre: Ayerbe
+provincia: Huesca
+comunidad_autonoma: aragon
+codigo_ine: '22039'
+portal:
+  base_url: https://ayerbe.sedipualba.es/
+  adapter: municipio.adapters.ayerbe:AyerbeAyuntamientoAdapter
+  config: {}
+  notes: >-
+    Tablón municipal oficial Sedipualba, con listados vigentes y archivo paginado.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://ayerbe.sedipualba.es/tablondeanuncios/default.aspx
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No se ha verificado un inventario municipal fiable de expedientes de planeamiento;
+    se enlaza el anuncio oficial y el BOA de modificación del PGOU como referencia.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

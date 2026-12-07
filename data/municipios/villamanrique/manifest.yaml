@@ -1,0 +1,36 @@
+slug: villamanrique
+nombre: Villamanrique
+provincia: Ciudad Real
+comunidad_autonoma: castilla-la-mancha
+codigo_ine: '13090'
+
+portal:
+  base_url: https://villamanrique.sedelectronica.es
+  adapter: municipio.adapters.villamanrique:VillamanriqueAyuntamientoAdapter
+  config:
+    board_url: https://villamanrique.sedelectronica.es/board/
+  notes: >-
+    El tablón Gestiona es la fuente municipal de avisos. La sede alojada por la
+    Diputación enlaza además un eTablón municipal que devolvió un error de
+    servidor durante la captura; su fallo se refleja como cobertura parcial.
+
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://villamanrique.sedelectronica.es/board/
+
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Inventario oficial de planeamiento de Castilla-La Mancha y listado de
+    planeamiento general del Ministerio confirman Plan General, año 2019.
+    Se conserva como proyecto/instrumento de planeamiento sin inferir fechas
+    de aprobación ni geometría.
+
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

@@ -1,0 +1,21 @@
+# Isona i Conca Dellà — source research
+
+## Notice capture
+
+- Official municipal eAdministration: [Tauler d'anuncis](https://isona.eadministracio.cat/board/). The municipal website's [Tauler Electrònic page](https://www.isonaiconcadella.cat/tramits/tauler-electronic) points residents to the electronic seat. The board is an `*.eadministracio.cat` Gestiona board and exposes the same table fields as the shared Gestiona reader: title/document, expediente, procedure, original category, description, and publication date. Its document links use the official `preview-document/<UUID>` URLs.
+- Configured `anuncios.enabled: true` and `anuncios.board_url: https://isona.eadministracio.cat/board/`; the adapter class is still specified by the manifest, while capture uses `municipio.gestiona_board.read_board` as required for Gestiona.
+- The live capture (`municipio.anuncios_runner.update`, with `manifest._output_dir` set to `evidence/`) visited the board's first page once and returned 8 notices, 0 “Mostrar más” clicks, `truncated: false` / `complete: true`. No further page control or archive view appeared in the live page. All eight listed notices were captured without subject, category or date filters; they comprise public notices, a property-registration edict, fiscal ordinances and a municipal wildfire-prevention plan notice plus its attached plan document. The shared reader deduplicates by stable source/document identity.
+- Publication dates explicitly shown were `2026-11-30`, `2026-11-18`, `2026-11-06`, three records dated `2026-11-05`, and `2025-01-30`. The board did not expose a closing date for these records. Captured metadata includes titles, expedientes, source procedures/categories, descriptions, official preview-document URLs and publication dates. The source's two plan records have distinct document IDs and are retained as separate board records.
+- Evidence from the capture is in `evidence/anuncios.jsonl` and `evidence/anuncios_state.json`; source-page snapshots are `evidence/board_source.html`, `evidence/municipal_urban_info_page.html` and `evidence/municipal_poum_page.html`.
+- Coverage is the public municipal notice board and its linked official mirror. No public archive/history listing was exposed from the board page or municipal electronic-seat menu during this review. A general provincial gazette is not added as a second feed. The official [contracting profile](https://contractaciopublica.gencat.cat/ecofin_pscp/AppJava/perfil/isona) is a separate procurement service, not a municipal notice-board mirror, and is therefore not included in this capture.
+
+## Planning output
+
+- The municipality's [Informació Urbanística](https://www.isonaiconcadella.cat/informacio-urbanistica) page links a dedicated [public planning viewer](https://oden.diputaciolleida.cat/sitmun/inicio.jsp?app=10&lang=ca&ine=25115&user=publicpoum&password=public) hosted by Diputació de Lleida and links to the [POUM page](https://www.isonaiconcadella.cat/informacio-urbanistica/poum). The municipal POUM page identifies the Pla d'Ordenació Urbanística Municipal and links the plan viewer. This is a verified municipal planning reference, so normal project output is enabled and contains one POUM record.
+- The published POUM page supplies no approval/publication date or case-level geometries. Those values remain empty; the project row is marked `publication_ready: false`. The official Generalitat [RPUC municipality query](http://ptop.gencat.cat/rpucportal/AppJava/cercaExpedient.do?reqCode=cerca&tema=&comarcaSel=&municipiSel=25115&fromPage=load) is also linked from the town's planning page for searching current planning instruments, but is not treated as an enumerable project feed here.
+- `licencias.enabled: false`, `schedule.enabled: false`, and `geocode.jitter_missing: false`.
+
+## Validation
+
+- Parser tests: `python -m unittest municipio.test_isona_i_conca_della` (2 tests pass). They cover a non-urbanism fiscal notice and the shared reader's paginated/deduplicated behavior using deterministic Wicket-style page fixtures. The live board currently fits on one page, so the simulated page transition exercises the reader's pagination path.
+- Live notice capture: 8 rows, complete, no capture error.

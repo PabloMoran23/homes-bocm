@@ -1,0 +1,35 @@
+slug: gimenells-i-el-pla-de-la-font
+nombre: Gimenells i el Pla de la Font
+provincia: Lleida
+comunidad_autonoma: catalunya
+codigo_ine: '25912'
+portal:
+  base_url: https://gimenellsielpladelafont.eadministracio.cat
+  adapter: municipio.adapters.gimenells_i_el_pla_de_la_font:GimenellsIElPlaDeLaFontAdapter
+  config:
+    board_url: https://gimenellsielpladelafont.eadministracio.cat/board/
+    user_agent: homes-municipio-gimenells/1.0
+  notes: >-
+    Seu municipal e-Administració (Gestiona) més l'arxiu dedicat d'e-TAULER
+    allotjat per AOC. El canal eAgora d'Avisos/Pregons denega l'accés anònim;
+    no s'ha verificat un padró públic de llicències.
+anuncios:
+  enabled: true
+  board_url: https://gimenellsielpladelafont.eadministracio.cat/board/
+  lector: adapter
+  notes: >-
+    Union of the shared Gestiona reader and the AOC e-TAULER municipal board
+    archive (active and historic notices); no subject or date filtering.
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Inventario público de instrumentos de planeamiento del municipio en el RPUC
+    de la Generalitat, enlazado desde la transparencia municipal. Incluye los
+    expedientes publicados; sin geometría vinculada. Véase RESEARCH.md.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

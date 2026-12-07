@@ -1,0 +1,28 @@
+slug: coreses
+nombre: Coreses
+provincia: Zamora
+comunidad_autonoma: castilla-leon
+codigo_ine: '49053'
+portal:
+  base_url: https://coreses.sedelectronica.es
+  adapter: municipio.adapters.coreses:CoresesAyuntamientoAdapter
+  config: {}
+  notes: >-
+    Tablón oficial completo en la sede electrónica Gestiona. No se ha verificado
+    una fuente municipal fiable de proyectos/planeamiento con inventario estructurado.
+anuncios:
+  enabled: true
+  board_url: https://coreses.sedelectronica.es/board/
+licencias:
+  enabled: false
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    Sin feed municipal fiable y estructurado de proyectos o planeamiento verificado.
+    El archivo PLAU de Castilla y León ofrece consulta oficial del planeamiento, pero
+    no se verificó un feed municipal reproducible para captura de proyectos.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

@@ -1,0 +1,29 @@
+slug: monteagudo
+nombre: Monteagudo
+provincia: Navarra
+comunidad_autonoma: navarra
+codigo_ine: '31173'
+portal:
+  base_url: https://ayuntamiento.monteagudo.es/
+  adapter: municipio.adapters.monteagudo:MonteagudoAyuntamientoAdapter
+  config: {}
+  notes: >-
+    Tablón oficial servido por la sede Gestiona municipal. No se ha verificado
+    un inventario municipal fiable de proyectos de planeamiento; la web enlaza
+    planes y documentos individuales, no un registro de expedientes.
+anuncios:
+  enabled: true
+  board_url: https://monteagudo.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público fiable de licencias concedidas.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    Sin feed fiable de expedientes/proyectos. La web municipal expone páginas
+    informativas y documentos puntuales, no un inventario público completo.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

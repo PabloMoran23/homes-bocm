@@ -1,0 +1,34 @@
+slug: valdefuentes
+nombre: Valdefuentes
+provincia: Cáceres
+comunidad_autonoma: extremadura
+codigo_ine: '10198'
+portal:
+  base_url: https://valdefuentes.sedelectronica.es
+  adapter: municipio.adapters.valdefuentes:ValdefuentesAyuntamientoAdapter
+  config:
+    ine_code: '10198'
+    evidence_dir: /home/pablo/.local/state/homes-luna-municipios/jobs/valdefuentes/2/workspace/evidence
+  notes: >-
+    Avisos en la sede Gestiona y archivo municipal histórico en valdefuentes.es.
+    El planeamiento se recoge por separado del registro oficial SITEX de la Junta
+    de Extremadura.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://valdefuentes.sedelectronica.es/board/
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  municipio_aliases:
+    - Valdefuentes
+  notes: >-
+    Registro oficial SITEX de la Junta de Extremadura. Seis figuras de planeamiento
+    inscritas; consultar RESEARCH.md para el inventario y los límites geométricos.
+licencias:
+  enabled: false
+  notes: No se verificó un registro público de licencias concedidas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

@@ -1,0 +1,26 @@
+slug: los-guajares
+nombre: Los Guájares
+provincia: Granada
+comunidad_autonoma: andalucia
+codigo_ine: '18906'
+portal:
+  base_url: https://losguajares.sedelectronica.es
+  adapter: municipio.adapters.los_guajares:LosGuajaresAdapter
+  config:
+    board_url: https://losguajares.sedelectronica.es/board/
+  notes: Tablón oficial Gestiona. No se ha verificado un inventario municipal vivo de actuaciones urbanísticas.
+anuncios:
+  enabled: true
+  board_url: https://losguajares.sedelectronica.es/board/
+  lector: adapter
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público y fiable de licencias concedidas.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: La página municipal de Plan de Ordenación Urbana ofrece únicamente un documento marcado “De prueba”; no constituye una fuente fiable de actuaciones urbanísticas inventariables.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

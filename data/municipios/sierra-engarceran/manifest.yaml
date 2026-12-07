@@ -1,0 +1,31 @@
+slug: sierra-engarceran
+nombre: Sierra Engarcerán
+provincia: Castellón
+comunidad_autonoma: comunidad-valenciana
+codigo_ine: '12105'
+portal:
+  base_url: https://sierraengarceran.sedelectronica.es
+  adapter: municipio.adapters.sierra_engarceran:SierraEngarceranAyuntamientoAdapter
+  config:
+    ine_code: '12105'
+  notes: >-
+    La web municipal de planeamiento oficial identificada no fue accesible al
+    lector público (HTTP 403). La ficha de planeamiento de MIVAU confirma PGOU
+    2009, pero no se verificó un feed municipal accesible para captura.
+anuncios:
+  enabled: true
+  board_url: https://sierraengarceran.sedelectronica.es/board/
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    Cobertura de planeamiento desactivada: la web municipal responde HTTP 403 y
+    no se verificó un feed oficial accesible. MIVAU cataloga un Plan General
+    aprobado en 2009, como referencia informativa, sin ingestión de proyecto.
+licencias:
+  enabled: false
+  notes: No se verificó un registro público de licencias concedidas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

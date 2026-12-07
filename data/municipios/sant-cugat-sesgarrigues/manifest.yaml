@@ -1,0 +1,35 @@
+slug: sant-cugat-sesgarrigues
+nombre: Sant Cugat Sesgarrigues
+provincia: Barcelona
+comunidad_autonoma: catalunya
+codigo_ine: '08206'
+portal:
+  base_url: https://www.santcugatsesgarrigues.cat
+  adapter: municipio.adapters.sant_cugat_sesgarrigues:SantCugatSesgarriguesAdapter
+  config:
+    id_ens: '820680001'
+    locale: ca
+    user_agent: homes-municipio-sant-cugat-sesgarrigues/1.0
+  notes: >-
+    El lector de anuncios consulta el e-Tauler oficial de AOC. Los expedientes
+    de planeamiento se capturan por separado desde la lista municipal de
+    aprobación de instrumentos urbanísticos.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://tauler.seu-e.cat/inici?idEns=820680001
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Lista municipal específica de aprobación de instrumentos de planeamiento,
+    separada del e-Tauler de anuncios. Se capturan los nueve expedientes enlazados;
+    el municipio no publica geometría fiable en esta fuente y la salida no está
+    preparada para publicación cartográfica.
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público municipal de licencias concedidas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

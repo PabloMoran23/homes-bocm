@@ -1,0 +1,25 @@
+slug: valdecaballeros
+nombre: Valdecaballeros
+provincia: Badajoz
+comunidad_autonoma: extremadura
+codigo_ine: '06137'
+portal:
+  base_url: https://valdecaballeros.es
+  adapter: municipio.adapters.valdecaballeros:ValdecaballerosAyuntamientoAdapter
+  config:
+    board_url: https://valdecaballeros.es/tablon.php
+    gestiona_board_url: https://valdecaballeros.sedelectronica.es/board/
+  notes: Captura el archivo municipal paginado y el tablón dedicado Gestiona.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://valdecaballeros.es/tablon.php
+licencias:
+  enabled: false
+proyectos:
+  enabled: false
+  notes: No se verificó un inventario o feed municipal fiable de planeamiento; la página de trámites solo describe servicios.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

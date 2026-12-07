@@ -1,0 +1,29 @@
+slug: benassal
+nombre: Benassal
+provincia: Castellón
+comunidad_autonoma: comunidad-valenciana
+codigo_ine: '12026'
+portal:
+  base_url: https://benassal.sedelectronica.es
+  adapter: municipio.adapters.benassal:BenassalAyuntamientoAdapter
+  config:
+    board_url: https://benassal.sedelectronica.es/board/
+    user_agent: homes-municipio-benassal/1.0
+  notes: >-
+    El tablón Gestiona público es la fuente municipal de anuncios. El lector
+    compartido recorre todas las páginas activas, conserva categoría/procedimiento
+    y deja la clasificación pendiente.
+anuncios:
+  enabled: true
+  board_url: https://benassal.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público de licencias concedidas.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se ha verificado un inventario municipal fiable de proyectos urbanísticos.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

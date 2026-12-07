@@ -1,0 +1,31 @@
+slug: illas
+nombre: Illas
+provincia: Asturias
+comunidad_autonoma: asturias
+codigo_ine: '33030'
+portal:
+  base_url: https://illas.sedelectronica.e-ayuntamiento.es
+  adapter: municipio.adapters.illas:IllasAyuntamientoAdapter
+  config:
+    board_url: https://illas.sedelectronica.e-ayuntamiento.es/tablondeanuncios/default.aspx
+  notes: >-
+    Tablón municipal oficial Sedipualb@. Planeamiento vigente consultable en el
+    Registro de Planeamiento y Gestión Urbanística del Principado; la salida de
+    proyectos no materializa aún su registro documental.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://illas.sedelectronica.e-ayuntamiento.es/tablondeanuncios/default.aspx
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    El RPGUR del Principado es un feed oficial y verificable; recoge el PGOU
+    vigente de Illas, expediente C-0158/07. Requiere implementar ingestión del
+    registro para producir proyectos normalizados.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

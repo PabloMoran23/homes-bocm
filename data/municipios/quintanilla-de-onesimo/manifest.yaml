@@ -1,0 +1,28 @@
+slug: quintanilla-de-onesimo
+nombre: Quintanilla de Onésimo
+provincia: Valladolid
+comunidad_autonoma: castilla-y-leon
+codigo_ine: '47129'
+portal:
+  base_url: https://quintanilladeonesimo.sedelectronica.es
+  adapter: municipio.adapters.quintanilla_de_onesimo:QuintanillaDeOnesimoAdapter
+  config:
+    board_url: https://quintanilladeonesimo.sedelectronica.es/board/
+  notes: >-
+    Avisos en la sede electrónica oficial (Gestiona); planeamiento municipal en el registro PLAU
+    de la Junta de Castilla y León, incluidos sus registros históricos.
+anuncios:
+  enabled: true
+  board_url: https://quintanilladeonesimo.sedelectronica.es/board/
+  lector: adapter
+licencias:
+  enabled: false
+  notes: No se verificó un registro público fiable de licencias.
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: Registro oficial de planeamiento PLAU de Castilla y León, específico para INE 47129.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

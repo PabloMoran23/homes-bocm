@@ -1,0 +1,28 @@
+slug: pinar
+nombre: Píñar
+provincia: Granada
+comunidad_autonoma: andalucia
+codigo_ine: '18159'
+portal:
+  base_url: https://pinar.es
+  adapter: municipio.adapters.pinar:PinarAyuntamientoAdapter
+  config: {}
+  notes: >-
+    Tablón municipal G·TABLÓN TA159 alojado por Diputación de Granada y archivo
+    público municipal. Avance PBOM documentado en la página municipal.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://moad.dipgra.es/moad/Gtablon_web-moad/index.htm?codOrganismo=TA159
+licencias:
+  enabled: false
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    La página de ordenación urbana anuncia memorias del Avance PBOM y documentos
+    en Transparencia; los planos se consultan en dependencias municipales.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

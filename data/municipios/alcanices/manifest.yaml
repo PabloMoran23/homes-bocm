@@ -1,0 +1,32 @@
+slug: alcanices
+nombre: Alcañices
+provincia: Zamora
+comunidad_autonoma: castilla-y-leon
+codigo_ine: '49003'
+portal:
+  base_url: https://alcanices.sedelectronica.es
+  adapter: municipio.adapters.alcanices:AlcanicesAyuntamientoAdapter
+  config:
+    board_url: https://alcanices.sedelectronica.es/board/
+    request_delay_s: 0.4
+    user_agent: homes-municipio-alcanices/1.0
+  notes: >-
+    Tablón oficial Gestiona y archivo PLAU de la Junta de Castilla y León para
+    planeamiento municipal; ambos se procesan por separado.
+anuncios:
+  enabled: true
+  board_url: https://alcanices.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se verificó un registro público municipal de licencias concedidas.
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    El archivo oficial PLAU de Castilla y León publica la relación municipal de
+    instrumentos urbanísticos con fechas y enlaces a documentos; la salida
+    comprende los registros de planeamiento que expone, sin geometría vinculada.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

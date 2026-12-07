@@ -1,0 +1,32 @@
+slug: fabara
+nombre: Fabara
+provincia: Zaragoza
+comunidad_autonoma: aragon
+codigo_ine: '50102'
+codigo_ine: '50102'
+portal:
+  base_url: https://fabara.sedelectronica.es
+  adapter: municipio.adapters.fabara:FabaraAyuntamientoAdapter
+  config:
+    board_url: https://fabara.sedelectronica.es/board/
+    user_agent: homes-municipio-fabara/1.0
+  notes: >-
+    Tablón oficial de la sede electrónica Gestiona. Se usa el lector compartido
+    con anuncios habilitados y sin filtros.
+anuncios:
+  enabled: true
+  board_url: https://fabara.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público completo de licencias concedidas.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    La web municipal ofrece una página informativa de Urbanismo con documentos
+    sueltos, pero no un inventario verificable de expedientes/proyectos. El PDSU
+    puede consultarse en esos documentos; no se presenta como feed de proyectos.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

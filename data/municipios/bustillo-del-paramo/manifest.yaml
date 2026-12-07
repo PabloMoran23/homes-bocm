@@ -1,0 +1,30 @@
+slug: bustillo-del-paramo
+nombre: Bustillo del Páramo
+provincia: León
+comunidad_autonoma: castilla-y-leon
+codigo_ine: '24026'
+portal:
+  base_url: https://aytobustillodelparamo.sedelectronica.es
+  adapter: municipio.adapters.bustillo_del_paramo:BustilloDelParamoAdapter
+  config:
+    board_url: https://aytobustillodelparamo.sedelectronica.es/board/
+    planning_url: https://www.aytobustillodelparamo.es/ayuntamiento/normativa-municipal/urbanismo/
+    request_delay_s: 0.35
+  notes: >-
+    Tablón municipal oficial en sede Gestiona. Planeamiento municipal vigente
+    publicado por el ayuntamiento; geometría por expediente no verificada.
+anuncios:
+  enabled: true
+  board_url: https://aytobustillodelparamo.sedelectronica.es/board/
+licencias:
+  enabled: false
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    La página municipal publica las Normas Urbanísticas Municipales definitivas
+    y enlaza su archivo oficial; salida limitada a ese instrumento.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

@@ -1,0 +1,38 @@
+slug: sarreaus
+nombre: Sarreaus
+provincia: Ourense
+comunidad_autonoma: galicia
+codigo_ine: '32078'
+portal:
+  base_url: https://concellosarreaus.sedelectronica.gal
+  adapter: municipio.adapters.sarreaus:SarreausAyuntamientoAdapter
+  config:
+    board_url: https://concellosarreaus.sedelectronica.gal/board/
+    municipal_archive_url: https://concellosarreaus.com/novas/
+    capture_evidence_dir: evidence
+    ine_code: '32078'
+    user_agent: homes-municipio-sarreaus/1.0
+  notes: >-
+    Notices are read from the complete public Gestiona board and the official
+    municipal website news archive; see RESEARCH.md for coverage and limits.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://concellosarreaus.sedelectronica.gal/board/
+  notes: >-
+    The adapter combines the shared Gestiona reader with every post in the
+    municipality's official public news archive.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No authoritative, public planning/project inventory was verified. The
+    municipal archive and board include individual planning-related notices,
+    which remain in anuncios; they do not establish a reliable planning feed.
+licencias:
+  enabled: false
+  notes: No reliable public register of granted building or activity licences was verified.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

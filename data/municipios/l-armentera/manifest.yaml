@@ -1,0 +1,30 @@
+slug: l-armentera
+nombre: "L'Armentera"
+codigo_ine: '17011'
+provincia: Girona
+comunidad_autonoma: catalunya
+portal:
+  base_url: https://armentera.cat
+  adapter: municipio.adapters.l_armentera:LArmenteraAyuntamientoAdapter
+  config: {}
+  notes: >-
+    Planejament urbanístic municipal públic verificat al web de l'Ajuntament.
+    Els anuncis es capturen de l'e-TAULER oficial AOC i del mirall municipal
+    d'edictes del BOP de Girona.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://tauler.seu-e.cat/inici?idEns=1701180001
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Inventari municipal oficial de documents vigents de planejament urbanístic;
+    sense dates de publicació ni geometries atribuïdes quan no hi consten.
+licencias:
+  enabled: false
+  notes: No s'ha verificat un registre públic fiable de llicències municipals.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

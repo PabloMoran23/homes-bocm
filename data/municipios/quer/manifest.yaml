@@ -1,0 +1,31 @@
+slug: quer
+nombre: Quer
+provincia: Guadalajara
+comunidad_autonoma: castilla-la-mancha
+codigo_ine: '19230'
+portal:
+  base_url: https://quer.sedelectronica.es
+  adapter: municipio.adapters.quer:QuerAyuntamientoAdapter
+  config:
+    board_url: https://quer.sedelectronica.es/board/
+    insecure_ssl: true
+    request_delay_s: 0.4
+    user_agent: homes-municipio-quer/1.0
+  notes: >-
+    El tablón oficial de la sede Gestiona se captura con el lector compartido.
+    No se ha verificado un inventario oficial fiable de expedientes de planeamiento.
+anuncios:
+  enabled: true
+  board_url: https://quer.sedelectronica.es/board/
+licencias:
+  enabled: false
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    Sin feed público verificable de proyectos o planeamiento municipal; el portal
+    de transparencia y la ficha de trámites no acreditan un inventario de expedientes.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false
