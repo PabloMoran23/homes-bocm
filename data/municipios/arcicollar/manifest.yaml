@@ -1,0 +1,23 @@
+slug: arcicollar
+nombre: Arcicóllar
+provincia: Toledo
+comunidad_autonoma: castilla-la-mancha
+codigo_ine: '45015'
+portal:
+  base_url: https://arcicollar.sedelectronica.es/board/
+  adapter: municipio.adapters.arcicollar:ArcicollarAyuntamientoAdapter
+  config:
+    board_url: https://arcicollar.sedelectronica.es/board/
+  notes: Captura de tablón Gestiona y archivos municipales oficiales del tablón web.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://arcicollar.sedelectronica.es/board/
+licencias:
+  enabled: false
+proyectos:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

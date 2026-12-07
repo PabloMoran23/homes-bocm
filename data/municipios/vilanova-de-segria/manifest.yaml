@@ -1,0 +1,32 @@
+slug: vilanova-de-segria
+nombre: Vilanova de Segrià
+provincia: Lleida
+comunidad_autonoma: catalunya
+codigo_ine: '25251'
+portal:
+  base_url: https://vilanovasegria.eadministracio.cat
+  adapter: municipio.adapters.vilanova_de_segria:VilanovaDeSegriaAdapter
+  config:
+    ine_code: '25251'
+    board_url: https://vilanovasegria.eadministracio.cat/board/
+    user_agent: homes-municipio-vilanova-de-segria/1.0
+  notes: >-
+    Captura municipal d'anuncis mitjançant el tauler oficial Gestiona. No s'ha
+    verificat cap inventari públic fiable de projectes de planejament.
+anuncios:
+  enabled: true
+  board_url: https://vilanovasegria.eadministracio.cat/board/
+licencias:
+  enabled: false
+  notes: No s'ha verificat un registre públic fiable de llicències concedides.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No s'ha verificat un inventari o feed municipal fiable de projectes de
+    planejament. Els anuncis urbanístics capturats al tauler es conserven a
+    anuncios i no es converteixen en projectes.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

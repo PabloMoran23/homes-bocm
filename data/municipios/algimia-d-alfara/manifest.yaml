@@ -1,0 +1,32 @@
+slug: algimia-d-alfara
+nombre: Algímia d'Alfara
+provincia: Valencia
+comunidad_autonoma: comunidad-valenciana
+codigo_ine: '46030'
+portal:
+  base_url: https://algimiadealfara.sede.dival.es
+  adapter: municipio.adapters.algimia_d_alfara:AlgimiaDAlfaraAdapter
+  config: {}
+  notes: >-
+    Sedipualb@ municipal e-office hosted by Diputació de València. The public
+    notice board contains planning notices, but no separate reliable planning
+    register was verified.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://algimiadealfara.sede.dival.es/tablondeanuncios/default.aspx
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No independent municipal planning/project inventory was verified. Planning
+    announcements published on the official notice board are captured through
+    anuncios; the general DOGV/BOP and procurement service are not municipal
+    board archives.
+licencias:
+  enabled: false
+  notes: No reliable public licence register was verified.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

@@ -1,0 +1,30 @@
+slug: esgos
+nombre: Esgos
+provincia: Ourense
+comunidad_autonoma: galicia
+codigo_ine: '32031'
+portal:
+  base_url: https://concelloesgos.sedelectronica.gal
+  adapter: municipio.adapters.esgos:EsgosAyuntamientoAdapter
+  config:
+    board_url: https://concelloesgos.sedelectronica.gal/board/
+    request_delay_s: 0.4
+  notes: >-
+    Tablón municipal oficial en la sede Gestiona; SIOTUGA publica el inventario
+    oficial del PXOM vigente y su documentación.
+anuncios:
+  enabled: true
+  board_url: https://concelloesgos.sedelectronica.gal/board/
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Feed oficial SIOTUGA: PXOM vigente de Esgos con fecha de aprobación y
+    documentación del plan. No se verificó un feed municipal aparte de proyectos
+    urbanísticos en tramitación.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

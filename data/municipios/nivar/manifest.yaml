@@ -1,0 +1,27 @@
+slug: nivar
+nombre: Nívar
+provincia: Granada
+comunidad_autonoma: andalucia
+codigo_ine: '18144'
+portal:
+  base_url: https://ayuntamientodenivar.sedelectronica.es
+  adapter: municipio.adapters.nivar:NivarAyuntamientoAdapter
+  config:
+    board_url: https://ayuntamientodenivar.sedelectronica.es/board/
+  notes: >-
+    Tablón oficial de la sede electrónica, Gestiona. No se verificó un inventario
+    público municipal fiable de proyectos de planeamiento; la captura de anuncios
+    cubre todos los avisos expuestos en el tablón.
+anuncios:
+  enabled: true
+  board_url: https://ayuntamientodenivar.sedelectronica.es/board/
+licencias:
+  enabled: false
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se encontró un feed municipal verificable de planeamiento publicado.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

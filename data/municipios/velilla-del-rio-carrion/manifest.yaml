@@ -1,0 +1,31 @@
+slug: velilla-del-rio-carrion
+nombre: Velilla del Río Carrión
+provincia: Palencia
+comunidad_autonoma: castilla-y-leon
+codigo_ine: '34199'
+portal:
+  base_url: https://velilladelriocarrion.sedelectronica.es
+  adapter: municipio.adapters.velilla_del_rio_carrion:VelillaDelRioCarrionAdapter
+  config:
+    ine_code: '34199'
+    request_delay_s: 0.1
+    user_agent: homes-municipio-velilla-del-rio-carrion/1.0
+    planning_url: https://servicios.jcyl.es/PlanPublica/lplanes.plau?municipio=3419910006901%20
+  notes: >-
+    Anuncios: tablón Gestiona más las listas archivadas de Urbanismo y de licencias
+    del sitio municipal. Planeamiento: archivo oficial PLAU de Castilla y León.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://velilladelriocarrion.sedelectronica.es/board/
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: Archivo de planeamiento oficial PLAU de Castilla y León, específico del municipio.
+licencias:
+  enabled: false
+  notes: No se verificó un registro público municipal de licencias concedidas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

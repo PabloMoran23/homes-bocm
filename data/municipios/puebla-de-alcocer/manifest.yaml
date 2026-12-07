@@ -1,0 +1,31 @@
+slug: puebla-de-alcocer
+nombre: Puebla de Alcocer
+provincia: Badajoz
+comunidad_autonoma: extremadura
+codigo_ine: '06102'
+portal:
+  base_url: https://puebladealcocer.es/
+  adapter: municipio.adapters.puebla_de_alcocer:PueblaDeAlcocerAdapter
+  config: {}
+  notes: >-
+    Captura de avisos de la sede Gestiona, el archivo municipal Bandos y Edictos
+    embebido de Bandomovil y la lista municipal de anuncios del BOP. El inventario
+    público oficial de planeamiento se recoge por separado desde SITEX.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://puebladealcocer.sedelectronica.es/board/
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Registro oficial de planeamiento urbanístico de la Junta de Extremadura
+    (SITEX), filtrado por Puebla de Alcocer. Incluye instrumentos vigentes, no
+    vigentes y en trámite expuestos en el catálogo, con sus documentos enlazados.
+licencias:
+  enabled: false
+  notes: No se verificó un registro público municipal de licencias concedidas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

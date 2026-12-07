@@ -1,0 +1,32 @@
+slug: arbizu
+nombre: Arbizu
+provincia: Navarra
+comunidad_autonoma: navarra
+codigo_ine: '31027'
+portal:
+  base_url: https://www.arbizu.eus
+  adapter: municipio.adapters.arbizu:ArbizuAyuntamientoAdapter
+  config:
+    board_url: https://arbizu.egoitzaelektronikoa.eus/board/
+    planning_url: https://www.arbizu.eus/eu/orria/hiri-antolamendurako-plan-orokorra-hapo
+    user_agent: homes-municipio-arbizu/1.0
+  notes: >-
+    Notices: complete public Gestiona notice board at the official electronic
+    office. Planning: municipal HAPO page and its linked plan documents.
+anuncios:
+  enabled: true
+  board_url: https://arbizu.egoitzaelektronikoa.eus/board/
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público fiable de licencias.
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Página municipal del HAPO con el plan, sus planos y el estudio ambiental.
+    Captura inventario documental sin geometría ni fechas de publicación
+    verificadas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

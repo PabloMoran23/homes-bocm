@@ -1,0 +1,30 @@
+slug: la-peza
+nombre: La Peza
+provincia: Granada
+comunidad_autonoma: andalucia
+codigo_ine: '18154'
+portal:
+  base_url: https://ayuntamientolapeza.com/
+  adapter: municipio.adapters.la_peza:LaPezaAyuntamientoAdapter
+  config:
+    ine_code: '18154'
+    user_agent: homes-municipio-la-peza/1.0
+  notes: >-
+    Tablón oficial en Gestiona; proyectos desactivados porque no se encontró
+    una fuente municipal fiable de expedientes de planeamiento publicados.
+anuncios:
+  enabled: true
+  board_url: https://lapeza.sedelectronica.es/board/
+licencias:
+  enabled: false
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    La Diputación de Granada informó de un PBOM en fase de avance, pero no se
+    localizó un registro municipal fiable de proyectos o expedientes consultable
+    que permita una captura de proyectos verificable.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

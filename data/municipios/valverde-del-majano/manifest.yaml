@@ -1,0 +1,32 @@
+slug: valverde-del-majano
+nombre: Valverde del Majano
+provincia: Segovia
+comunidad_autonoma: castilla-y-leon
+codigo_ine: '40216'
+portal:
+  base_url: https://valverdedelmajano.sedelectronica.es
+  adapter: municipio.adapters.valverde_del_majano:ValverdeDelMajanoAdapter
+  config:
+    ine_code: '40216'
+    user_agent: homes-municipio-valverde-del-majano/1.0
+  notes: >-
+    Sede oficial Gestiona. Se captura el tablón público completo mediante el lector
+    compartido. No se ha verificado un feed oficial de expedientes de planeamiento.
+anuncios:
+  enabled: true
+  board_url: https://valverdedelmajano.sedelectronica.es/board/
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No se ha encontrado un feed municipal verificable de proyectos o expedientes
+    urbanísticos. El PGOU vigente y sus publicaciones en BOCyL/boletines son
+    referencias documentales, no un registro de proyectos actuales; los anuncios
+    de planeamiento del tablón sí se capturan en anuncios.
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público de licencias concedidas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

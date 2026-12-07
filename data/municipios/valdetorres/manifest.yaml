@@ -1,0 +1,33 @@
+slug: valdetorres
+nombre: Valdetorres
+provincia: Badajoz
+comunidad_autonoma: extremadura
+codigo_ine: '06138'
+portal:
+  base_url: https://valdetorres.es
+  adapter: municipio.adapters.valdetorres:ValdetorresAyuntamientoAdapter
+  config:
+    ine_code: '06138'
+    user_agent: homes-municipio-valdetorres/1.0
+  notes: >-
+    Captura de los listados oficiales verificados: tablón Gestiona, archivo
+    municipal y su índice/archivo histórico con espejo Atom, página municipal
+    de ofertas laborales y archivo municipalizado del BOP enlazado desde el
+    ayuntamiento. No se halló un inventario de planeamiento separado.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://valdetorres.sedelectronica.es/board/
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No se encontró un inventario público fiable de proyectos o planeamiento
+    distinto de avisos puntuales del tablón y sus publicaciones en el BOP.
+licencias:
+  enabled: false
+  notes: No se verificó un registro público de licencias concedidas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

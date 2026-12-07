@@ -1,0 +1,21 @@
+# Nevada (Granada): research and capture notes
+
+## Official sources checked
+
+- **Current municipal electronic notice board:** [https://nevada.sedelectronica.es/board/](https://nevada.sedelectronica.es/board/). The public page is a Gestiona board. The adapter calls the shared `municipio.gestiona_board.read_board` reader, which follows its Wicket “Mostrar más” pagination. The live read on 2026-12-06 returned 8 notices on its first page, 0 pagination clicks, and no continuation control. The shared reader reported the current board complete.
+- **Dedicated municipal mirror at Diputación de Granada:** [https://moad.dipgra.es/moad/Gtablon_web-moad/index.htm?codOrganismo=TA903](https://moad.dipgra.es/moad/Gtablon_web-moad/index.htm?codOrganismo=TA903). The municipality's official website links to this page as “Tablón de Anuncios”; it displays “T.A. de Nevada”. Its public HTTP response loaded the RichFaces/JSF shell but contained an empty `idBandejaAnuncios:j_id104:tb` result table and a hidden pager. Since this does not establish an empty board or a complete archive, it is represented as a partial source and causes `truncated=true`. Its listing and pagination require an Ajax action not present in the accessible initial response.
+- **Municipal announcements archive:** [https://www.nevada.es/participacion/anuncios/](https://www.nevada.es/participacion/anuncios/). The official website exposed one archive list page (`data-numero-resultados=2`) with two detail pages and no next-page control. Both detail pages were fetched. Their original dates were parsed to ISO form; attachments were retained when exposed.
+- **Urban planning:** [https://www.nevada.es/ayuntamiento/plan-de-ordenacion-urbana/](https://www.nevada.es/ayuntamiento/plan-de-ordenacion-urbana/) points to transparency section [7.1 Planeamiento urbanístico](https://nevada.sedelectronica.es/transparency/8cbf3f9c-122f-4c2a-9e07-65bcbc40ad7f/), which reports two entries, alongside environmental plans and urban regulations. The public page did not expose a usable inventory of those entries in the response inspected. No reliable project feed was verified, so `proyectos.enabled=false`. Licences and schedule are disabled; no coordinates were inferred.
+- Useful separate publication source: [Boletín Oficial de la Provincia de Granada](https://bop.dipgra.es/). It carries Nevada notices, but is the general provincial gazette rather than a dedicated municipal issue archive, so it is outside this municipal capture. Independent procurement sources are likewise outside scope.
+
+## Live capture
+
+Ran `municipio.anuncios_runner.update` with the loaded manifest's `_output_dir` set to the supplied evidence directory. Capture time: **2026-12-06**. The resulting `evidence/anuncios.jsonl` has **10** notices: 8 from the live Gestiona board and 2 from the municipal website archive. The archive entries were distinct from the current board records. The Gestiona board contributed these source dates: 2026-09-28, 2026-10-29, 2026-10-31, 2026-11-09, 2026-11-16 and 2026-11-18; the archive supplied 2023-07-05 and 2023-07-13. All 10 records have an explicitly documented publication date.
+
+The eight Gestiona notices report the source category `Anuncios`, and retain procedure, expediente, title, description and official document-preview URL when supplied. Their procedures include Elecciones, Procedimiento Genérico, Modificaciones Presupuestarias, Padrón Municipal de Habitantes and Planificación y Ordenación de Personal. The two archive posts preserve their titles, dates, official detail URLs, descriptions and available attachments. The pipeline marks all records `pendiente` for subsequent classification.
+
+The capture state has `complete=false` because the dedicated MOAD mirror did not expose its list rows without its JSF Ajax search action. Thus the captures are useful but partial; no claim of an empty MOAD board is made. Evidence preserved under `evidence/`: initial HTML responses for the Gestiona board, MOAD page and municipal archive, both archive detail pages, and the runner's JSONL/state output.
+
+## Validation
+
+`/home/pablo/homes/artifacts/municipio-local-batches-20261107/venv/bin/python -m unittest municipio.test_nevada` passes 3 tests, covering a non-urbanism employment notice, a two-page Gestiona response, and ISO conversion of an archive publication date.

@@ -1,0 +1,28 @@
+slug: maruri-jatabe
+nombre: Maruri-Jatabe
+provincia: Bizkaia
+comunidad_autonoma: pais-vasco
+codigo_ine: '48061'
+portal:
+  base_url: https://www.maruri-jatabe.eus
+  adapter: municipio.adapters.maruri_jatabe:MaruriJatabeAdapter
+  config: {}
+  notes: >-
+    Tablón/feed público municipal y archivo oficial de Noticias en SharePoint;
+    proyectos desde la documentación oficial del PGOU.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://www.maruri-jatabe.eus/es-ES/Noticias/Paginas/default.aspx
+licencias:
+  enabled: false
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Documentación municipal del PGOU publicada en el sitio oficial. No se ha
+    verificado un inventario completo de licencias concedidas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

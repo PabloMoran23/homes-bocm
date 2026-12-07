@@ -1,0 +1,32 @@
+slug: boltana
+nombre: Boltaña
+provincia: Huesca
+comunidad_autonoma: aragon
+codigo_ine: '22066'
+portal:
+  base_url: https://boltana.sedelectronica.es
+  adapter: municipio.adapters.boltana:BoltanaAyuntamientoAdapter
+  config:
+    board_url: https://boltana.sedelectronica.es/board/
+  notes: >-
+    Tablón municipal oficial alojado en la sede electrónica Gestiona. Se usa el
+    lector Gestiona compartido para recorrer la lista completa. El inventario
+    municipal de planeamiento se expone en el Portal de Transparencia.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://boltana.sedelectronica.es/board/
+licencias:
+  enabled: false
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Inventario oficial de 7.1 Planeamiento Urbanístico del Portal de
+    Transparencia, enlazado desde la sección municipal PGOU. El listado se
+    pagina con «Mostrar más»; no aporta fechas ni geometrías y los expedientes
+    requieren abrir cada elemento para consultar sus documentos.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

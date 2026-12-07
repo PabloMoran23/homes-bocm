@@ -1,0 +1,29 @@
+slug: senyera
+nombre: Senyera
+provincia: Valencia
+comunidad_autonoma: comunidad-valenciana
+codigo_ine: '46227'
+portal:
+  base_url: https://senyera.sedelectronica.es
+  adapter: municipio.adapters.senyera:SenyeraAyuntamientoAdapter
+  config: {}
+  notes: >-
+    Seu electrònica Gestiona; anuncios leídos por el lector compartido. El
+    inventario de planeamiento oficial se sirve desde el registro de la Generalitat.
+anuncios:
+  enabled: true
+  board_url: https://senyera.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público completo de licencias concedidas.
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Inventario oficial de instrumentos de planeamiento de Senyera en el registro
+    autonómico de la Generalitat Valenciana. Se captura separado del tablón;
+    no aporta geometrías ni fechas explícitas en el índice.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

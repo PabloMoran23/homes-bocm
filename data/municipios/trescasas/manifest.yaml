@@ -1,0 +1,32 @@
+slug: trescasas
+nombre: Trescasas
+provincia: Segovia
+comunidad_autonoma: castilla-y-leon
+codigo_ine: '40207'
+portal:
+  base_url: https://aytotrescasas.sedelectronica.es
+  adapter: municipio.adapters.trescasas:TrescasasAyuntamientoAdapter
+  config:
+    board_url: https://aytotrescasas.sedelectronica.es/board/
+    urbanismo_url: https://www.aytotrescasas.es/organos-administrativos/secretaria/normativa-urbanistica/
+    user_agent: homes-municipio-trescasas/1.0
+  notes: >-
+    Tablón municipal oficial en sede Gestiona. Inventario de documentación de
+    planeamiento municipal en la web oficial del Ayuntamiento.
+anuncios:
+  enabled: true
+  board_url: https://aytotrescasas.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se verificó un registro público fiable de licencias concedidas.
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Inventario oficial de documentos de las Normas Urbanísticas Municipales.
+    Son documentos de planeamiento; la página no publica fechas de expediente
+    por documento ni geometrías vinculadas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

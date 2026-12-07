@@ -1,0 +1,23 @@
+slug: os-de-balaguer
+nombre: Os de Balaguer
+provincia: Lleida
+comunidad_autonoma: catalunya
+codigo_ine: '25156'
+portal:
+  base_url: https://www.osbalaguer.cat
+  adapter: municipio.adapters.os_de_balaguer:OsDeBalaguerAdapter
+  config: {}
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://tauler.seu-e.cat/inici?idEns=2515690004
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: POUM y documentación de planeamiento oficial disponibles en la web municipal y RPUC/MUC de la Generalitat.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

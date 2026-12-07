@@ -1,0 +1,31 @@
+slug: zarza-la-mayor
+nombre: Zarza la Mayor
+provincia: Cáceres
+comunidad_autonoma: extremadura
+codigo_ine: '10218'
+portal:
+  base_url: https://zarzalamayor.sedelectronica.es
+  adapter: municipio.adapters.zarza_la_mayor:ZarzaLaMayorAyuntamientoAdapter
+  config:
+    ine_code: '10218'
+    board_url: https://zarzalamayor.sedelectronica.es/board/
+  notes: >-
+    Tablón oficial Gestiona. No se verificó un inventario municipal fiable de
+    planeamiento vigente; el portal de urbanismo no publica entradas documentales.
+anuncios:
+  enabled: true
+  board_url: https://zarzalamayor.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se encontró un registro público fiable de licencias concedidas.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    El apartado municipal de Urbanismo, Obras públicas y Medioambiente solo
+    expone un enlace genérico de estudios de impacto ambiental; no hay un feed
+    verificable de instrumentos de planeamiento o proyectos municipales.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

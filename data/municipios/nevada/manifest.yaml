@@ -1,0 +1,27 @@
+slug: nevada
+nombre: Nevada
+codigo_ine: '18903'
+provincia: Granada
+comunidad_autonoma: andalucia
+portal:
+  base_url: https://nevada.sedelectronica.es
+  adapter: municipio.adapters.nevada:NevadaAyuntamientoAdapter
+  config:
+    board_url: https://nevada.sedelectronica.es/board/
+    mirror_url: https://moad.dipgra.es/moad/Gtablon_web-moad/index.htm?codOrganismo=TA903
+    request_delay_s: 0.4
+  notes: Captura el tablón Gestiona mediante el lector compartido y consulta el espejo municipal G·TABLÓN de Diputación de Granada.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://nevada.sedelectronica.es/board/
+licencias:
+  enabled: false
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: La página municipal de Plan de Ordenación Urbana y las categorías de transparencia remiten a contenido, pero no se verificó un inventario accesible y fiable de instrumentos o expedientes de planeamiento.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

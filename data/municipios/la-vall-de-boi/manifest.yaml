@@ -1,0 +1,33 @@
+slug: la-vall-de-boi
+nombre: La Vall de Boí
+provincia: Lleida
+comunidad_autonoma: catalunya
+codigo_ine: '25043'
+portal:
+  base_url: https://valldeboi.eadministracio.cat
+  adapter: municipio.adapters.la_vall_de_boi:LaVallDeBoiAdapter
+  config:
+    board_url: https://valldeboi.eadministracio.cat/board
+    user_agent: homes-municipio-la-vall-de-boi/1.0
+  notes: >-
+    Captura del tauler oficial Gestiona. El visor i la normativa urbanística
+    enllaçats pel municipi no ofereixen un feed municipal fiable de projectes;
+    los avisos se capturan desde el tablón con el lector compartido.
+anuncios:
+  enabled: true
+  board_url: https://valldeboi.eadministracio.cat/board
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No se ha verificado un feed público fiable de expedientes/proyectos. El
+    Ayuntamiento enlaza un visor de planeamiento y documentos de NNSS, que son
+    instrumentos normativos y no un registro de proyectos; cobertura de
+    proyectos urbanísticos no disponible.
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público de licencias concedidas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

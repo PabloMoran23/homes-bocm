@@ -1,0 +1,27 @@
+slug: alcolea-de-cinca
+nombre: Alcolea de Cinca
+provincia: Huesca
+comunidad_autonoma: aragon
+codigo_ine: '22017'
+portal:
+  base_url: https://alcoleadecinca.sedipualba.es/
+  adapter: municipio.adapters.alcolea_de_cinca:AlcoleaDeCincaAyuntamientoAdapter
+  config: {}
+  notes: >-
+    Tablón municipal oficial Sedipualba y archivo público de anuncios retirados
+    incluidos por el lector municipal. No se verificó un feed fiable de
+    planeamiento para este municipio.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://alcoleadecinca.sedipualba.es/tablondeanuncios/default.aspx
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se encontró un inventario o feed oficial fiable de planeamiento; la cobertura de anuncios urbanísticos corresponde al tablón municipal.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

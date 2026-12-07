@@ -1,0 +1,35 @@
+slug: san-asensio
+nombre: San Asensio
+provincia: La Rioja
+comunidad_autonoma: la-rioja
+codigo_ine: '26129'
+
+portal:
+  base_url: https://sanasensio.sedelectronica.es
+  adapter: municipio.adapters.san_asensio:SanAsensioAyuntamientoAdapter
+  config: {}
+  notes: >-
+    Tablón propio Gestiona y tablón oficial compartido de los municipios de
+    Ábalos, Briones, San Vicente de la Sonsierra y San Asensio. El lector
+    compartido recorre ambos listados; identifica registros municipales en el
+    tablón compartido por la mención explícita del municipio o por una actuación
+    expresamente conjunta.
+
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://sanasensio.sedelectronica.es/board/
+
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se verificó un feed municipal fiable y separado de planeamiento.
+
+licencias:
+  enabled: false
+
+schedule:
+  enabled: false
+
+geocode:
+  jitter_missing: false

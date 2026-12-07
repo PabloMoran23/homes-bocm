@@ -1,0 +1,34 @@
+slug: las-ventas-con-pena-aguilera
+nombre: Las Ventas con Peña Aguilera
+provincia: Toledo
+comunidad_autonoma: castilla-la-mancha
+codigo_ine: '45182'
+portal:
+  base_url: https://ventasconpenaaguilera.sedelectronica.es
+  adapter: municipio.adapters.las_ventas_con_pena_aguilera:LasVentasConPenaAguileraAdapter
+  config:
+    board_url: https://ventasconpenaaguilera.sedelectronica.es/board/
+  notes: >-
+    Captura del tablón Gestiona mediante el lector compartido y unión con el archivo
+    municipal de Bandos. No se verificó un inventario municipal actual de proyectos
+    urbanísticos que pueda alimentar la salida normal de proyectos.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://ventasconpenaaguilera.sedelectronica.es/board/
+  notes: >-
+    Tablón oficial Gestiona más el archivo municipal de Bandos en ventaspa.com/bandos/.
+licencias:
+  enabled: false
+  notes: No se verificó un registro público fiable de licencias.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    La web municipal publica información del Plan de Ordenación Municipal, pero no se
+    verificó un feed o inventario fiable de expedientes de planeamiento; no se habilita
+    captura de proyectos con cobertura inferida.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

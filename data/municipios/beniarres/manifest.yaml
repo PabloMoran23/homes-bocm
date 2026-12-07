@@ -1,0 +1,32 @@
+slug: beniarres
+nombre: Beniarrés
+provincia: Alicante
+comunidad_autonoma: comunidad-valenciana
+codigo_ine: '03028'
+portal:
+  base_url: https://beniarres.sedelectronica.es
+  adapter: municipio.adapters.beniarres:BeniarresAyuntamientoAdapter
+  config:
+    board_url: https://beniarres.sedelectronica.es/board/
+  notes: >-
+    Tablón municipal público de Gestiona. La sede principal redirige en bucle al
+    consultarla sin sesión; /board/ es accesible y enlazado desde la web oficial.
+    No se ha verificado un inventario municipal fiable de proyectos urbanísticos.
+anuncios:
+  enabled: true
+  board_url: https://beniarres.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público de licencias concedidas.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    La página municipal de Urbanismo enlaza documentos de planeamiento históricos,
+    pero no ofrece un inventario de proyectos vigente y actualizable. VAERSA ofrece
+    planificación forestal y territorial sectorial, no un registro fiable de
+    expedientes municipales. Se conserva el enlace como referencia en RESEARCH.md.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

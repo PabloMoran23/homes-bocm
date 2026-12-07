@@ -1,0 +1,26 @@
+slug: montesa
+nombre: Montesa
+provincia: Valencia
+comunidad_autonoma: comunidad-valenciana
+codigo_ine: '46174'
+portal:
+  base_url: https://montesa.sedelectronica.es
+  adapter: municipio.adapters.montesa:MontesaAyuntamientoAdapter
+  config:
+    board_url: https://montesa.sedelectronica.es/board/
+    planning_index_url: https://mediambient.gva.es/auto/urbanismo/reg-planeamiento/4%20VALENCIA/46174%20MONTESA/
+  notes: El tablón Gestiona usa el lector compartido; el registro autonómico enlazado desde Urbanisme sirve como fuente de instrumentos de planeamiento.
+anuncios:
+  enabled: true
+  board_url: https://montesa.sedelectronica.es/board/
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: Inventario de instrumentos con expediente en el Registro Autonómico de Instrumentos de Planeamiento Urbanístico de la Generalitat Valenciana, enlazado desde la página municipal de Urbanisme. Sin fechas o geometría inferidas.
+licencias:
+  enabled: false
+  notes: No se verificó un registro público municipal de licencias concedidas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

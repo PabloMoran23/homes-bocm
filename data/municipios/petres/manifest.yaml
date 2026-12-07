@@ -1,0 +1,22 @@
+slug: petres
+nombre: Petrés
+provincia: Valencia
+comunidad_autonoma: comunitat-valenciana
+codigo_ine: '46192'
+portal:
+  base_url: https://petres.sedelectronica.es/
+  adapter: municipio.adapters.petres:PetresAyuntamientoAdapter
+  config: {}
+anuncios:
+  enabled: true
+  board_url: https://petres.sedelectronica.es/board/
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se ha verificado un inventario municipal separado y fiable de proyectos urbanísticos; los anuncios urbanísticos se capturan íntegramente en el tablón oficial.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false
