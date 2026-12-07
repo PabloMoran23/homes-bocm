@@ -1,0 +1,27 @@
+slug: legazpi
+nombre: Legazpi
+provincia: Gipuzkoa
+comunidad_autonoma: pais-vasco
+codigo_ine: '20051'
+portal:
+  base_url: https://www.legazpi.eus
+  adapter: municipio.adapters.legazpi:LegazpiAyuntamientoAdapter
+  config: {}
+  notes: >-
+    Tablón oficial en la sede electrónica; lector propio para capturar todas las
+    categorías. El PGOU municipal se conserva como feed separado de proyectos.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://legazpi.egoitzaelektronikoa.eus/board
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: Página municipal del planeamiento y renovación del PGOU; cobertura de
+    inventario documental, sin geometría vinculada verificada.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

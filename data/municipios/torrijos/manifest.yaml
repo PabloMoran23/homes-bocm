@@ -1,0 +1,34 @@
+slug: torrijos
+nombre: Torrijos
+provincia: Toledo
+comunidad_autonoma: castilla-la-mancha
+codigo_ine: '45173'
+portal:
+  base_url: https://torrijos.toledo.gob.es
+  adapter: municipio.adapters.torrijos:TorrijosAyuntamientoAdapter
+  config:
+    board_url: https://torrijos.toledo.gob.es/eAdmin/Tablon.do?action=inicioTablon
+    evidence_dir: /home/pablo/.local/state/homes-luna-municipios/jobs/torrijos/1/workspace/evidence
+    user_agent: homes-municipio-torrijos/1.0
+  notes: >-
+    Tablón oficial de la sede electrónica eAdmin; recoge los anuncios vigentes
+    agrupados en Anuncios, Becas, Edictos, Multas, Procesos Selectivos y
+    Subvenciones. No se ha encontrado un índice público de archivo histórico.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://torrijos.toledo.gob.es/eAdmin/Tablon.do?action=inicioTablon
+licencias:
+  enabled: false
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    Sin feed municipal de planeamiento verificable y completo. El portal ofrece
+    documentos puntuales y el MIVAU publica inventario agregado de instrumentos
+    vigentes, pero no un feed de expedientes municipales. Se omite la captura de
+    proyectos en lugar de tratar una publicación aislada como inventario.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

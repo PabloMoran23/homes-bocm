@@ -1,0 +1,26 @@
+slug: alcarras
+nombre: Alcarràs
+provincia: Lleida
+comunidad_autonoma: catalunya
+codigo_ine: '25011'
+portal:
+  base_url: https://alcarras.eadministracio.cat
+  adapter: municipio.adapters.alcarras:AlcarrasAyuntamientoAdapter
+  config:
+    board_url: https://alcarras.eadministracio.cat/board/
+    request_delay_s: 0.4
+  notes: Tablón municipal oficial Gestiona. Planeamiento enlazado desde la sede-e municipal al RPUC de la Generalitat.
+anuncios:
+  enabled: true
+  board_url: https://alcarras.eadministracio.cat/board/
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público de licencias concedidas.
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: Página de transparencia municipal enlaza el planeamiento urbanístico oficial del RPUC.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

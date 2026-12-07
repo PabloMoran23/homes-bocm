@@ -1,0 +1,30 @@
+slug: silleda
+nombre: Silleda
+provincia: Pontevedra
+comunidad_autonoma: galicia
+codigo_ine: '36052'
+portal:
+  base_url: https://silleda.sedelectronica.gal
+  adapter: municipio.adapters.silleda:SilledaAyuntamientoAdapter
+  config:
+    user_agent: homes-municipio-silleda/1.0
+  notes: >-
+    Captura de anuncios en la sede electrónica y del archivo municipal de
+    boletines. La página oficial del PXOM aporta el inventario de planeamiento.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://silleda.sedelectronica.gal/board/
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Inventario oficial del PXOM vigente y sus documentos publicados. No se
+    publican geometrías de proyectos individuales en este feed.
+licencias:
+  enabled: false
+  notes: No se verificó un registro público completo de licencias concedidas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

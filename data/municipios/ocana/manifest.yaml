@@ -1,0 +1,24 @@
+slug: ocana
+nombre: Ocaña
+provincia: Toledo
+comunidad_autonoma: castilla-la-mancha
+codigo_ine: '45121'
+portal:
+  base_url: https://ocana.sedelectronica.es
+  adapter: municipio.adapters.ocana:OcanaAyuntamientoAdapter
+  config: {}
+  notes: Sede electrónica municipal Gestiona; tablón oficial de anuncios.
+anuncios:
+  enabled: true
+  board_url: https://ocana.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se verificó un registro público y fiable de licencias concedidas.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se verificó un inventario municipal independiente y fiable de proyectos de planeamiento; los anuncios de planeamiento que se publiquen en el tablón se capturan en anuncios.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

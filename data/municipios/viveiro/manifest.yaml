@@ -1,0 +1,24 @@
+slug: viveiro
+nombre: Viveiro
+provincia: Lugo
+comunidad_autonoma: galicia
+codigo_ine: '27066'
+portal:
+  base_url: https://viveiro.sedelectronica.es
+  adapter: municipio.adapters.viveiro:ViveiroAyuntamientoAdapter
+  config:
+    board_url: https://viveiro.sedelectronica.es/board/
+    user_agent: homes-municipio-viveiro/1.0
+anuncios:
+  enabled: true
+  board_url: https://viveiro.sedelectronica.es/board/
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se verificó un inventario oficial fiable de proyectos de planeamiento; la página de urbanismo municipal no expone un feed documental verificable.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

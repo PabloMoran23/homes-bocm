@@ -1,0 +1,31 @@
+slug: alcasser
+nombre: Alcàsser
+provincia: Valencia
+comunidad_autonoma: comunidad-valenciana
+codigo_ine: '46015'
+portal:
+  base_url: https://www.alcasser.es/es/pagina/area-urbanismo
+  adapter: municipio.adapters.alcasser:AlcasserAyuntamientoAdapter
+  config:
+    ine_code: '46015'
+    user_agent: homes-municipio-alcasser/1.0
+  notes: >-
+    Inventario oficial de planeamiento: página de Urbanismo y documentos públicos
+    del Plan General. No se verificaron geometrías ni coordenadas.
+anuncios:
+  enabled: true
+  board_url: https://alcasser.sedelectronica.es/board/
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    La web municipal publica el Plan General y documentos de ordenación. Se captura
+    el instrumento y sus documentos enlazados; no representa expedientes de obra ni
+    geometrias parcelarias.
+licencias:
+  enabled: false
+  notes: No se verificó un registro público de licencias concedidas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

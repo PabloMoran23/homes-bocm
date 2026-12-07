@@ -1,0 +1,26 @@
+slug: pilas
+nombre: Pilas
+provincia: Sevilla
+comunidad_autonoma: andalucia
+codigo_ine: '41075'
+portal:
+  base_url: https://pilas.sedelectronica.es
+  adapter: municipio.adapters.pilas:PilasAyuntamientoAdapter
+  config:
+    board_url: https://pilas.sedelectronica.es/board/
+  notes: >-
+    Tablón oficial en la sede electrónica Gestiona. No se ha verificado un feed
+    público fiable de planeamiento; la captura de anuncios es independiente.
+anuncios:
+  enabled: true
+  board_url: https://pilas.sedelectronica.es/board/
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se ha verificado una fuente pública fiable de planeamiento municipal.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

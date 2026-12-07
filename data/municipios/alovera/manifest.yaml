@@ -1,0 +1,31 @@
+slug: alovera
+nombre: Alovera
+provincia: Guadalajara
+comunidad_autonoma: castilla-la-mancha
+codigo_ine: '19024'
+portal:
+  base_url: https://alovera.sedelectronica.es
+  adapter: municipio.adapters.alovera:AloveraAyuntamientoAdapter
+  config:
+    board_url: https://alovera.sedelectronica.es/board/
+    request_delay_s: 0.4
+    user_agent: homes-municipio-anuncios-alovera/1.0
+  notes: Sede electrónica oficial Gestiona; anuncios leídos por municipio.gestiona_board.
+anuncios:
+  enabled: true
+  board_url: https://alovera.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público fiable de licencias concedidas.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    La página municipal de Urbanismo describe el POM vigente y ofrece información de
+    trámites, pero no expone un inventario estructurado fiable de expedientes de
+    planeamiento. Los anuncios urbanísticos publicados en la sede se capturan en
+    anuncios; no se convierten en un feed de proyectos.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

@@ -1,0 +1,20 @@
+# Antigua: official publications and planning coverage
+
+## Notice capture
+
+- Primary source: [Sede Electrónica de Antigua, Tablón de anuncios](https://antigua.sedelectronica.es/board/).
+- The board is an official Gestiona (`antigua.sedelectronica.es`) notice list. It exposes all current notices in one list and pages with its **Mostrar más** Wicket action. The adapter uses the shared `municipio.gestiona_board.read_board` reader, which retains source category, procedure, description, file/expediente, publication date, and preview-document URL. No category, subject, or date filtering is applied.
+- Live run: `municipio.anuncios_runner.update` with `manifest._output_dir` set to `evidence/`. It visited the initial board page and made one AJAX pagination request (2 pages total, 1 click), collected 16 unique notices, and reported `truncated: false` / `complete: true` for the exposed board. The evidence output is `evidence/anuncios.jsonl` and `evidence/anuncios_state.json`.
+- Every captured row had a title, expediente, procedure, original category, description field, publication date, and official document-preview URL. Publication dates present were 2025-01-08, 2026-09-14, 2026-11-05, 2026-11-16, 2026-11-19, 2026-11-24, 2026-12-02, 2026-12-03, and 2026-12-04. Categories in the captured rows were **Anuncios** (9), **Empleo Público** (3), **Ayudas y Subvenciones** (3), and **Bandos** (1). The capture includes employment, lost-property, subsidy, band, notarial/public-information and other notices; it is not limited to urbanism.
+- The [official transparency index for documents submitted to public information](https://transparencia.ayto-antigua.es/es/los-documentos-que-deban-ser-sometidos-un-periodo-informacion-publica-durante-su-tramitacion?field_date_value%5Bmax%5D=&field_date_value%5Bmin%5D=&items_per_page=5&name=&order=name&sort=asc) describes these documents as published on the municipal e-board while their exposure period is open and offers an older document list. A direct read of that index from the capture environment returned HTTP 404, so it was not treated as a second notice feed and no archive records were added. Its page also points back to the e-board. This is a supplemental historical document index, not a general archive of all notice-board records.
+- The [Cabildo de Fuerteventura's digital notice board](https://sede.cabildofuer.es/eAdmin/Tablon.do?action=inicioTablon) is a general Cabildo board, not a dedicated mirror of Antigua's board. It was not included. It may host notices from other authorities, including environmental proceedings; those are not municipal notices published by Antigua. The [BOP de Las Palmas](https://www.boplaspalmas.net/) and the [State public procurement platform](https://contrataciondelestado.es/) are separate general feeds, so they are not included in this municipal-board capture.
+
+## Planning and related portal checks
+
+- The [municipal Urbanismo page](https://ayto-antigua.es/urbanismo/) exposes application forms and general information, not a verifiable current planning/project inventory or a project feed. The official board above can carry individual planning notices, which are included in the all-subject capture.
+- The municipal site links to the [Perfil del Contratante](https://contrataciondelestado.es/), a separate procurement service. No dedicated municipal planning issue archive or reliable planning feed was verified. `proyectos.enabled` is therefore `false`; this is a lack of a verified planning inventory, not a claim that the municipality has no plans or projects.
+- No complete public licence register was verified. `licencias.enabled` and `schedule.enabled` remain `false`; `geocode.jitter_missing` is `false`.
+
+## Test evidence
+
+`/home/pablo/homes/artifacts/municipio-local-batches-20261107/venv/bin/python -m unittest municipio.test_antigua` passes. Tests cover a non-urbanism employment notice, original metadata/date normalization, shared-reader pagination over multiple pages, and adapter delegation.

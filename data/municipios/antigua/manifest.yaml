@@ -1,0 +1,31 @@
+slug: antigua
+nombre: Antigua
+provincia: Las Palmas
+comunidad_autonoma: canarias
+codigo_ine: '35003'
+portal:
+  base_url: https://antigua.sedelectronica.es
+  adapter: municipio.adapters.antigua:AntiguaAyuntamientoAdapter
+  config:
+    board_url: https://antigua.sedelectronica.es/board/
+    user_agent: homes-municipio-antigua/1.0
+  notes: >-
+    Avisos públicos capturados desde el tablón oficial de la sede Gestiona.
+    No se ha verificado un inventario municipal fiable de planeamiento; la
+    captura de anuncios incluye los avisos urbanísticos publicados en el tablón.
+anuncios:
+  enabled: true
+  board_url: https://antigua.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público y completo de licencias.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No se ha verificado un feed oficial municipal dedicado a proyectos o
+    planeamiento vigente; por ello no se mantiene una captura de proyectos.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

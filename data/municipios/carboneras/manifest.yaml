@@ -1,0 +1,31 @@
+slug: carboneras
+nombre: Carboneras
+provincia: Almería
+comunidad_autonoma: andalucia
+codigo_ine: '04032'
+portal:
+  base_url: https://carboneras.sedelectronica.es
+  adapter: municipio.adapters.carboneras:CarbonerasAyuntamientoAdapter
+  config:
+    board_url: https://carboneras.sedelectronica.es/board/
+  notes: >-
+    La sede Gestiona aporta el tablón vigente. El lector conserva también la vista
+    municipal histórica de la Red Provincial de Almería; su archivo oficial
+    respondió con acceso rechazado durante la revisión.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://carboneras.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se verificó un registro público municipal de licencias concedidas.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No se encontró un inventario municipal fiable de proyectos de planeamiento.
+    El planeamiento en curso y sus anuncios se capturan desde los tablones oficiales.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

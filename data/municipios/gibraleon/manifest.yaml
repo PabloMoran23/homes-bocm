@@ -1,0 +1,30 @@
+slug: gibraleon
+nombre: Gibraleón
+provincia: Huelva
+comunidad_autonoma: andalucia
+codigo_ine: '21035'
+portal:
+  base_url: https://gibraleon.sedelectronica.es
+  adapter: municipio.adapters.gibraleon:GibraleonAyuntamientoAdapter
+  config: {}
+  notes: >-
+    El tablón oficial usa Gestiona y se captura completo con el lector compartido.
+    La web de Urbanismo ofrece información y documentación estable, no un inventario
+    fiable de proyectos o publicaciones urbanísticas vigentes.
+anuncios:
+  enabled: true
+  board_url: https://gibraleon.sedelectronica.es/board/
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    La página municipal de Urbanismo ofrece información general y documentos de
+    planeamiento, pero no un feed fiable de expedientes o publicaciones urbanísticas
+    vigentes. No se genera un inventario de proyectos.
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público de licencias concedidas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

@@ -1,0 +1,32 @@
+slug: puigcerda
+nombre: Puigcerdà
+provincia: Girona
+comunidad_autonoma: catalunya
+codigo_ine: '17141'
+portal:
+  base_url: https://puigcerda.eadministracio.cat
+  adapter: municipio.adapters.puigcerda:PuigcerdaAyuntamientoAdapter
+  config:
+    board_url: https://puigcerda.eadministracio.cat/board/
+    user_agent: homes-municipio-puigcerda/1.0
+  notes: >-
+    Captura municipal de todos los anuncios públicos con el lector Gestiona
+    compartido. No se ha verificado un inventario municipal independiente de
+    proyectos urbanísticos con registros públicos estructurados.
+anuncios:
+  enabled: true
+  board_url: https://puigcerda.eadministracio.cat/board/
+licencias:
+  enabled: false
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No se ha verificado un feed fiable de proyectos urbanísticos municipales.
+    El ayuntamiento enlaza el Mapa Urbanístic de Catalunya de la Generalitat,
+    un visor cartográfico, y los anuncios urbanísticos se capturan por separado
+    desde el tablón oficial.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

@@ -1,0 +1,30 @@
+slug: illora
+nombre: Íllora
+provincia: Granada
+comunidad_autonoma: andalucia
+codigo_ine: '18102'
+portal:
+  base_url: https://illora.sedelectronica.es
+  adapter: municipio.adapters.illora:IlloraAyuntamientoAdapter
+  config:
+    ine_code: '18102'
+    user_agent: homes-municipio-illora/1.0
+  notes: >-
+    Tablón oficial servido por Gestiona; usa el lector compartido.
+anuncios:
+  enabled: true
+  board_url: https://illora.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público de licencias concedidas.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No se ha verificado un inventario municipal consultable y procesable de
+    proyectos de planeamiento. La Junta publica SITUA, pero no se obtuvo un
+    feed de Íllora que permita una captura fiable de instrumentos y documentos.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

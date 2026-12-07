@@ -1,0 +1,31 @@
+slug: mancha-real
+nombre: Mancha Real
+provincia: Jaén
+comunidad_autonoma: andalucia
+codigo_ine: '23058'
+portal:
+  base_url: https://manchareal.sedelectronica.es
+  adapter: municipio.adapters.mancha_real:ManchaRealAyuntamientoAdapter
+  config:
+    board_url: https://manchareal.sedelectronica.es/board/
+    request_delay_s: 0.4
+  notes: >-
+    Tablón oficial Gestiona. Se usa el lector común para recoger todas las
+    publicaciones y su paginación. SITUA identifica las NNSS vigentes, pero no
+    ofrece un inventario de expedientes municipales apto para el feed de proyectos.
+anuncios:
+  enabled: true
+  board_url: https://manchareal.sedelectronica.es/board/
+licencias:
+  enabled: false
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    Sin feed municipal de expedientes de planeamiento verificado. El visor
+    autonómico VITUA indica NNSS vigentes, pero es una ficha de planeamiento
+    general y no un inventario de proyectos publicados.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

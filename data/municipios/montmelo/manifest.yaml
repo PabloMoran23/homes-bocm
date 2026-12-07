@@ -1,0 +1,32 @@
+slug: montmelo
+nombre: Montmeló
+provincia: Barcelona
+comunidad_autonoma: catalunya
+codigo_ine: '08135'
+portal:
+  base_url: https://www.montmelo.cat
+  adapter: municipio.adapters.montmelo:MontmeloAyuntamientoAdapter
+  config:
+    ine_code: '08135'
+    board_url: https://ajuntamentdemontmelo.eadministracio.cat/board
+    request_delay_s: 0.2
+    archive_delay_s: 0.0
+    user_agent: homes-municipio-montmelo/1.0
+  notes: >-
+    Avisos en curso leídos con el lector Gestiona compartido desde el portal
+    e-Administració y unión con el archivo municipal histórico e-Tauler. El
+    POUM municipal está verificado como feed de planeamiento; la geometría de
+    los expedientes no se ha vinculado.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://ajuntamentdemontmelo.eadministracio.cat/board
+proyectos:
+  enabled: true
+  source: ayuntamiento
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

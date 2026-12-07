@@ -1,0 +1,24 @@
+slug: castalla
+nombre: Castalla
+provincia: Alicante
+comunidad_autonoma: comunidad-valenciana
+codigo_ine: '03053'
+portal:
+  base_url: https://carpeta.castalla.org/eAdmin/
+  adapter: municipio.adapters.castalla:CastallaAyuntamientoAdapter
+  config: {}
+  notes: Tablón electrónico oficial y página municipal de modificaciones del planeamiento.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://carpeta.castalla.org/eAdmin/Tablon.do?action=verAnuncios
+licencias:
+  enabled: false
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: Inventario oficial municipal de modificaciones del planeamiento; sin geometrías verificadas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

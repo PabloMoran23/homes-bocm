@@ -1,0 +1,31 @@
+slug: cangas-del-narcea
+nombre: Cangas del Narcea
+provincia: Asturias
+comunidad_autonoma: asturias
+codigo_ine: '33011'
+portal:
+  base_url: https://www.ayto-cnarcea.es
+  adapter: municipio.adapters.cangas_del_narcea:CangasDelNarceaAyuntamientoAdapter
+  config:
+    ine_code: '33011'
+  notes: >-
+    Avisos en la sede electrónica actual y tablón municipal histórico de OpenSiac.
+    Proyectos desde el Registro de Planeamiento y Gestión Urbanística del Principado;
+    sin geometría descargable verificada.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://cangasdelnarcea.sedelectronica.e-ayuntamiento.es/tablondeanuncios/default.aspx
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Registro oficial RPGUR del Principado enlazado desde el Ayuntamiento: instrumentos
+    vigentes y ficha de Normas Subsidiarias; geometría no disponible en la ficha extraída.
+licencias:
+  enabled: false
+  notes: No se verificó un registro público de licencias concedidas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

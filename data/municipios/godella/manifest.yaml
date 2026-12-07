@@ -1,0 +1,26 @@
+slug: godella
+nombre: Godella
+provincia: Valencia
+comunidad_autonoma: comunidad-valenciana
+codigo_ine: '46135'
+portal:
+  base_url: https://sede.godella.es
+  adapter: municipio.adapters.godella:GodellaAyuntamientoAdapter
+  config: {}
+  notes: >-
+    Tablón municipal Sedipualb@ consultado por lector propio; la sede no usa Gestiona.
+    El PGOU municipal publica un inventario oficial de instrumentos sin geometría.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://sede.godella.es/tablondeanuncios/default.aspx
+licencias:
+  enabled: false
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: Inventario municipal del PGOU vigente; fichas/documentos sin geometría de expedientes.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

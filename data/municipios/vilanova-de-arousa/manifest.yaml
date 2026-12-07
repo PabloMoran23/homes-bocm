@@ -1,0 +1,32 @@
+slug: vilanova-de-arousa
+nombre: Vilanova de Arousa
+provincia: Pontevedra
+comunidad_autonoma: galicia
+codigo_ine: '36061'
+portal:
+  base_url: https://vilanovadearousa.sedelectronica.gal
+  adapter: municipio.adapters.vilanova_de_arousa:VilanovaDeArousaAdapter
+  config:
+    ine_code: '36061'
+    user_agent: homes-municipio-vilanova-de-arousa/1.0
+  notes: >-
+    Planeamiento general vigente consultado en SIOTUGA: Normas subsidiarias
+    con aprobación indicada el 1997-03-14; sin geometrías ni proyectos
+    urbanísticos individuales verificados.
+anuncios:
+  enabled: true
+  board_url: https://vilanovadearousa.sedelectronica.gal/board/
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público municipal de licencias concedidas.
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Captura del instrumento general vigente del registro oficial SIOTUGA.
+    El registro no ofrece aquí expedientes individuales de proyectos ni
+    geometría verificada.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

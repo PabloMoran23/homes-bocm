@@ -1,0 +1,23 @@
+slug: as-pontes-de-garcia-rodriguez
+nombre: As Pontes de García Rodríguez
+provincia: A Coruña
+comunidad_autonoma: galicia
+codigo_ine: '15070'
+portal:
+  base_url: https://concello.aspontes.org
+  adapter: municipio.adapters.as_pontes_de_garcia_rodriguez:AsPontesAyuntamientoAdapter
+  config: {}
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://sede.aspontes.org/sxc/es/informacion/tablon/index.html
+licencias:
+  enabled: false
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se ha verificado un feed fiable de expedientes de planeamiento; la página municipal PXOM es una biblioteca documental, no un registro de proyectos.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false
