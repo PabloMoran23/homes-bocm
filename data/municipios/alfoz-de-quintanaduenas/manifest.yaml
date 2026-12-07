@@ -1,0 +1,31 @@
+slug: alfoz-de-quintanaduenas
+nombre: Alfoz de Quintanadueñas
+provincia: Burgos
+comunidad_autonoma: castilla-leon
+codigo_ine: '09907'
+portal:
+  base_url: https://alfozdequintanaduenas.sedelectronica.es
+  adapter: municipio.adapters.alfoz_de_quintanaduenas:AlfozDeQuintanaduenasAdapter
+  config:
+    board_url: https://alfozdequintanaduenas.sedelectronica.es/board/
+  notes: >-
+    Tablón oficial Gestiona. No se verificó un registro municipal de proyectos
+    o planeamiento con actualizaciones fiables; consultar los enlaces oficiales
+    de urbanismo y el registro autonómico de planeamiento.
+anuncios:
+  enabled: true
+  board_url: https://alfozdequintanaduenas.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se verificó un registro público de licencias concedidas.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    Sin feed fiable de proyectos/planeamiento con inventario vigente verificable.
+    La sede enlaza trámites y una ficha de transparencia, y el portal municipal
+    publica documentos de planeamiento aislados; no son un registro completo.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

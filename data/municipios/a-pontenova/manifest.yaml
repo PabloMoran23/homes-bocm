@@ -1,0 +1,28 @@
+slug: a-pontenova
+nombre: A Pontenova
+provincia: Lugo
+comunidad_autonoma: galicia
+codigo_ine: '27048'
+portal:
+  base_url: https://concellodapontenova.sedelectronica.es
+  adapter: municipio.adapters.a_pontenova:APontenovaAyuntamientoAdapter
+  config:
+    board_url: https://concellodapontenova.sedelectronica.es/board/
+    user_agent: homes-municipio-a-pontenova/1.0
+  notes: >-
+    Tablón oficial Gestiona capturado por el lector compartido. No se verificó un
+    feed municipal fiable de proyectos de planeamiento.
+anuncios:
+  enabled: true
+  board_url: https://concellodapontenova.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se verificó un registro público fiable de licencias.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se encontró un feed municipal fiable de proyectos de planeamiento.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

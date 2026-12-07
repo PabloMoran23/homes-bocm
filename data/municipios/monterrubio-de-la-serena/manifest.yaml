@@ -1,0 +1,31 @@
+slug: monterrubio-de-la-serena
+nombre: Monterrubio de la Serena
+provincia: Badajoz
+comunidad_autonoma: extremadura
+codigo_ine: '06087'
+portal:
+  base_url: https://monterrubiodelaserena.es
+  adapter: municipio.adapters.monterrubio_de_la_serena:MonterrubioDeLaSerenaAyuntamientoAdapter
+  config:
+    ine_code: '06087'
+    user_agent: homes-municipio-monterrubio-de-la-serena/1.0
+  notes: >-
+    Avisos: archivo municipal paginado (/tablon.php), lista municipal de anuncios
+    BOP (/bop.php) y tablón Gestiona de la sede electrónica (/board/). No se ha
+    verificado un inventario oficial de planeamiento/proyectos; las páginas de
+    ordenanzas y normas subsidiarias son información normativa estática, no un
+    feed fiable de expedientes de planeamiento.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://monterrubiodelaserena.sedelectronica.es/board/
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se encontró un feed fiable de proyectos o expedientes de planeamiento.
+geocode:
+  jitter_missing: false

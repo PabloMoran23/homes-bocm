@@ -1,0 +1,33 @@
+slug: sant-vicenc-de-torello
+nombre: Sant Vicenç de Torelló
+provincia: Barcelona
+comunidad_autonoma: catalunya
+codigo_ine: '08265'
+portal:
+  base_url: https://www.santvicencdetorello.cat
+  adapter: municipio.adapters.sant_vicenc_de_torello:SantVicencDeTorelloAdapter
+  config:
+    ine_code: '08265'
+    user_agent: homes-municipio-sant-vicenc-de-torello/1.0
+  notes: >-
+    Lectura de avisos de e-Tauler AOC y del tablón público Gestiona. El POUM
+    municipal enlaza el expediente oficial RPUC 230710; no se dispone de
+    geometría verificada para publicación cartográfica.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://tauler.seu-e.cat/inici?idEns=826520002
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Se captura el POUM vigente desde la página municipal enlazada al expediente
+    RPUC 230710. Es una ficha del instrumento, no un inventario de actuaciones
+    en curso; no se publica geometría sin una fuente cartográfica verificada.
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público completo de licencias concedidas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

@@ -1,0 +1,29 @@
+slug: el-palau-d-anglesola
+nombre: El Palau d'Anglesola
+provincia: Lleida
+comunidad_autonoma: catalunya
+codigo_ine: '25158'
+portal:
+  base_url: https://www.elpalaudanglesola.com
+  adapter: municipio.adapters.el_palau_d_anglesola:ElPalauDAnglesolaAyuntamientoAdapter
+  config:
+    ine_code: '25158'
+    request_delay_s: 0.4
+  notes: >-
+    Anuncios are read from the municipal Gestiona board with the shared reader
+    and unioned with the dedicated official AOC e-TAULER archive.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://elpalaudanglesola.eadministracio.cat/board/
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público fiable de licencias concedidas.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se ha verificado un feed fiable de expedientes de planeamiento; la cartografía informativa municipal no acredita un registro de proyectos.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

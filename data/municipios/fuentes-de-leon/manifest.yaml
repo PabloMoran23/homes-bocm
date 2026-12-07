@@ -1,0 +1,31 @@
+slug: fuentes-de-leon
+nombre: Fuentes de León
+provincia: Badajoz
+comunidad_autonoma: extremadura
+codigo_ine: '06055'
+portal:
+  base_url: https://fuentesdeleon.sedelectronica.es
+  adapter: municipio.adapters.fuentes_de_leon:FuentesDeLeonAdapter
+  config: {}
+  notes: >-
+    Tablón Gestiona complementado con el tablón público y RSS del Ayuntamiento
+    alojados por la Diputación de Badajoz. El registro SITEX de la Junta de
+    Extremadura aporta las figuras de planeamiento municipal.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://fuentesdeleon.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público municipal de licencias.
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Captura del registro oficial SITEX de la Junta de Extremadura, limitado a
+    filas cuyo ámbito es Fuentes de León. Se conservan la referencia, el estado,
+    la fecha explícita de depósito y el enlace oficial a la ficha.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

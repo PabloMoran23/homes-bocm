@@ -1,0 +1,23 @@
+slug: abadin
+nombre: Abadín
+provincia: Lugo
+comunidad_autonoma: galicia
+codigo_ine: '27001'
+portal:
+  base_url: https://abadin.sedelectronica.gal
+  adapter: municipio.adapters.abadin:AbadinAyuntamientoAdapter
+  config: {}
+  notes: Sede electrónica municipal Gestiona.
+anuncios:
+  enabled: true
+  board_url: https://abadin.sedelectronica.gal/board/
+licencias:
+  enabled: false
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se verificó un inventario o feed municipal fiable de planeamiento; la sede consultada ofrece el tablón general, no un registro de planeamiento.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

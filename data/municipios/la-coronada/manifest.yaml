@@ -1,0 +1,29 @@
+slug: la-coronada
+nombre: La Coronada
+provincia: Badajoz
+comunidad_autonoma: extremadura
+codigo_ine: '06039'
+portal:
+  base_url: https://lacoronada.sedelectronica.es
+  adapter: municipio.adapters.la_coronada:LaCoronadaAyuntamientoAdapter
+  config:
+    board_url: https://lacoronada.sedelectronica.es/board/
+  notes: >-
+    El tablón oficial usa Gestiona; anuncios los pagina el lector compartido.
+    No se verificó un inventario oficial vigente de planeamiento.
+anuncios:
+  enabled: true
+  board_url: https://lacoronada.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se verificó un registro público y completo de licencias.
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Inventario oficial autonómico SITEX de instrumentos de planeamiento por municipio.
+    Incluye figuras vigentes, en trámite y no vigentes publicadas en el resultado.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

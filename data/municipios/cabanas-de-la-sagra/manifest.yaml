@@ -1,0 +1,30 @@
+slug: cabanas-de-la-sagra
+nombre: Cabañas de la Sagra
+provincia: Toledo
+comunidad_autonoma: castilla-la-mancha
+codigo_ine: '45025'
+portal:
+  base_url: https://cabanasdelasagra.sedelectronica.es
+  adapter: municipio.adapters.cabanas_de_la_sagra:CabanasDeLaSagraAdapter
+  config:
+    ine_code: '45025'
+    user_agent: homes-municipio-cabanas-de-la-sagra/1.0
+  notes: >-
+    La sede electrónica municipal publica el tablón oficial en /board/.
+    No se ha verificado un inventario municipal vigente de proyectos de planeamiento.
+anuncios:
+  enabled: true
+  board_url: https://cabanasdelasagra.sedelectronica.es/board/
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No hay un feed oficial municipal verificable de proyectos o expedientes de
+    planeamiento. La referencia a Normas Subsidiarias vigentes y la biblioteca de
+    ordenanzas no constituyen un inventario de actuaciones de planeamiento.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

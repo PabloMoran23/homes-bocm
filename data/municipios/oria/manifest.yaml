@@ -1,0 +1,33 @@
+slug: oria
+nombre: Oria
+provincia: Almería
+comunidad_autonoma: andalucia
+codigo_ine: '04070'
+portal:
+  base_url: https://oria.sedelectronica.es
+  adapter: municipio.adapters.oria:OriaAyuntamientoAdapter
+  config:
+    board_url: https://oria.sedelectronica.es/board/
+    request_delay_s: 0.4
+    user_agent: homes-municipio-oria/1.0
+  notes: >-
+    Tablón municipal Gestiona público. No se verificó un inventario municipal
+    fiable de proyectos de planeamiento; la página de archivo alojada en oria.es
+    responde con rechazo de solicitud desde el capturador.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://oria.sedelectronica.es/board/
+licencias:
+  enabled: false
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No se verificó un feed municipal fiable de proyectos/planeamiento. El visor
+    autonómico de planeamiento es informativo y no proporciona un inventario
+    municipal extraíble de actuaciones.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

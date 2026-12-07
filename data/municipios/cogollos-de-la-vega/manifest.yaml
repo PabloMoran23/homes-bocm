@@ -1,0 +1,29 @@
+slug: cogollos-de-la-vega
+nombre: Cogollos de la Vega
+provincia: Granada
+comunidad_autonoma: andalucia
+codigo_ine: '18050'
+portal:
+  base_url: https://cogollosdelavega.es
+  adapter: municipio.adapters.cogollos_de_la_vega:CogollosDeLaVegaAyuntamientoAdapter
+  config: {}
+  notes: >-
+    El sitio municipal enlaza la sede Gestiona cogollosdelavega.sedelectronica.es.
+    No se encontró un inventario municipal fiable de proyectos de planeamiento.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://cogollosdelavega.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se verificó un registro público de licencias concedidas.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    La página municipal de Urbanismo solo ofrece atención y contacto, sin feed,
+    inventario de planeamiento ni expedientes verificables. Véase RESEARCH.md.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

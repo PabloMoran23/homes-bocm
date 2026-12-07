@@ -1,0 +1,26 @@
+slug: aia
+nombre: Aia
+provincia: Gipuzkoa
+comunidad_autonoma: pais-vasco
+codigo_ine: '20016'
+portal:
+  base_url: https://www.aia.eus
+  adapter: municipio.adapters.aia:AiaAyuntamientoAdapter
+  config: {}
+  notes: >-
+    El tablón oficial publica anuncios municipales con adjunto, pero no se ha
+    verificado un inventario municipal fiable y separado de planeamiento.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se encontró un feed municipal fiable y completo de planeamiento.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://www.aia.eus/es/iragarki-taula

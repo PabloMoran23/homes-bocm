@@ -1,0 +1,31 @@
+slug: el-bosque
+nombre: El Bosque
+provincia: Cádiz
+comunidad_autonoma: andalucia
+codigo_ine: '11011'
+portal:
+  base_url: https://elbosque.sedelectronica.es
+  adapter: municipio.adapters.el_bosque:ElBosqueAyuntamientoAdapter
+  config:
+    board_url: https://elbosque.sedelectronica.es/board/
+  notes: >-
+    Tablón oficial Gestiona. Planeamiento vigente indicado por Diputación como NN.SS.
+    2000; el repositorio PBOM consultado aún no publica documentos de planeamiento.
+anuncios:
+  enabled: true
+  board_url: https://elbosque.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se verificó un registro público fiable de licencias.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No se ha habilitado inventario de proyectos: el portal PBOM de Diputación lista
+    como pendientes todos los documentos del repositorio y declara que el material
+    allí alojado no es documentación oficial. El planeamiento vigente se consulta
+    en SITU@ de la Junta; no se encontró un feed municipal verificable de expedientes.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

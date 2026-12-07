@@ -1,0 +1,28 @@
+slug: cervera-del-rio-alhama
+nombre: Cervera del Río Alhama
+provincia: La Rioja
+comunidad_autonoma: la-rioja
+codigo_ine: '26047'
+portal:
+  base_url: https://cerveradelrioalhama.sedelectronica.es
+  adapter: municipio.adapters.cervera_del_rio_alhama:CerveraDelRioAlhamaAdapter
+  config:
+    ine_code: '26047'
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    El SIU oficial de La Rioja lista el PGM y modificaciones, pero el acceso
+    público directo probado devolvió HTTP 403 y el propio visor advierte que no
+    tiene validez jurídica y remite la aprobación definitiva al Ayuntamiento.
+    Se desactiva la extracción hasta poder consultar una fuente verificable.
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público municipal de licencias concedidas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false
+anuncios:
+  enabled: true
+  board_url: https://cerveradelrioalhama.sedelectronica.es/board/

@@ -1,0 +1,36 @@
+slug: puebla-de-don-fadrique
+nombre: Puebla de Don Fadrique
+provincia: Granada
+comunidad_autonoma: andalucia
+codigo_ine: '18164'
+portal:
+  base_url: https://puebladedonfadrique.sedelectronica.es
+  adapter: municipio.adapters.puebla_de_don_fadrique:PueblaDeDonFadriqueAdapter
+  config:
+    board_url: https://puebladedonfadrique.sedelectronica.es/board/
+    legacy_board_url: https://moad.dipgra.es/moad/Gtablon_web-moad/index.htm?codOrganismo=TA164
+    mirror_url: https://puebladedonfadrique.es/tablon.html
+    request_delay_s: 0.4
+  notes: >-
+    Captura el tablón vigente Gestiona, el archivo municipal dedicado G·TABLÓN
+    de Diputación de Granada y el reflejo informativo municipal de anuncios y
+    bandos. El espejo municipal muestra solo publicaciones recientes. No se ha
+    verificado un feed municipal fiable para proyectos de planeamiento.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://puebladedonfadrique.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se ha verificado un feed público fiable de licencias municipales.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No se ha verificado un feed municipal fiable de proyectos de planeamiento.
+    Las fuentes públicas consultadas identifican las NN.SS. vigentes, pero no
+    ofrecen un inventario municipal accesible de expedientes de planeamiento.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

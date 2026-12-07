@@ -1,0 +1,33 @@
+slug: torremejia
+nombre: Torremejía
+provincia: Badajoz
+comunidad_autonoma: extremadura
+codigo_ine: '06133'
+portal:
+  base_url: https://torremejia.es
+  adapter: municipio.adapters.torremejia:TorremejiaAyuntamientoAdapter
+  config:
+    board_url: https://torremejia.sedelectronica.es/board/
+    request_delay_s: 0.0
+  notes: >-
+    Avisos públicos del tablón oficial municipal servido por Diputación de Badajoz
+    y del tablón Gestiona de la sede electrónica; ambos se recorren sin filtros.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://torremejia.sedelectronica.es/board/
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No se encontró un inventario municipal vigente y estructurado de proyectos o
+    planeamiento. La web municipal conserva publicaciones históricas del Plan
+    General y la sede ofrece solicitudes, no un feed fiable de expedientes de
+    planeamiento. Los anuncios urbanísticos se capturan en anuncios.
+licencias:
+  enabled: false
+  notes: No se verificó un registro público de licencias concedidas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

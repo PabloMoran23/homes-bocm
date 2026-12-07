@@ -1,0 +1,28 @@
+slug: rodeiro
+nombre: Rodeiro
+provincia: Pontevedra
+comunidad_autonoma: galicia
+codigo_ine: '36047'
+portal:
+  base_url: https://www.rodeiro.gal
+  adapter: municipio.adapters.rodeiro:RodeiroAyuntamientoAdapter
+  config: {}
+  notes: >-
+    Tablón oficial ePublico en rodeiro.sedelectronica.gal; lector propio por no ser Gestiona.
+    Planeamiento: inventario oficial del PXOM municipal.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://rodeiro.sedelectronica.gal/board
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Se registra el PXOM publicado en la página municipal dedicada. No se verificó un inventario
+    público adicional de expedientes de desarrollo urbanístico ni geometría asociada.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

@@ -1,0 +1,38 @@
+slug: el-hoyo-de-pinares
+nombre: El Hoyo de Pinares
+provincia: Ávila
+comunidad_autonoma: castilla-y-leon
+codigo_ine: '05102'
+
+portal:
+  base_url: https://elhoyodepinares.sedelectronica.es
+  adapter: municipio.adapters.el_hoyo_de_pinares:ElHoyoDePinaresAyuntamientoAdapter
+  config:
+    board_url: https://elhoyodepinares.sedelectronica.es/board/
+    planning_url: https://servicios.jcyl.es/PlanPublica/searchVPubDocMuniPlau.do?bInfoPublica=N&provincia=05&municipio=102
+    user_agent: homes-municipio-el-hoyo-de-pinares/1.0
+  notes: >-
+    Anuncios: tablón oficial Gestiona. Planeamiento: Archivo de Planeamiento
+    Urbanístico y Ordenación del Territorio vigente de la Junta de Castilla y León.
+
+anuncios:
+  enabled: true
+  board_url: https://elhoyodepinares.sedelectronica.es/board/
+
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Archivo de Planeamiento Urbanístico y Ordenación del Territorio de Castilla
+    y León, enlazado desde la página municipal de Urbanismo; inventario oficial
+    de documentos de planeamiento y gestión para el municipio.
+
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público y fiable de licencias concedidas.
+
+schedule:
+  enabled: false
+
+geocode:
+  jitter_missing: false

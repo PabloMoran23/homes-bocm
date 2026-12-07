@@ -1,0 +1,31 @@
+slug: maella
+nombre: Maella
+provincia: Zaragoza
+comunidad_autonoma: aragon
+codigo_ine: '50152'
+portal:
+  base_url: https://maella.sedelectronica.es
+  adapter: municipio.adapters.maella:MaellaAyuntamientoAdapter
+  config:
+    board_url: https://maella.sedelectronica.es/board/
+  notes: >-
+    Tablón oficial público de la sede electrónica Gestiona. No se verificó un
+    inventario municipal fiable de planeamiento; la captura de anuncios es
+    independiente.
+anuncios:
+  enabled: true
+  board_url: https://maella.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se verificó un registro público fiable de licencias concedidas.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No se encontró un feed municipal verificable de planeamiento o proyectos;
+    las referencias a publicaciones urbanísticas en actas o en el BOPZ general
+    no constituyen un inventario municipal de planeamiento.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

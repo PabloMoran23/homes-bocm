@@ -1,0 +1,25 @@
+slug: la-puerta-de-segura
+nombre: La Puerta de Segura
+provincia: Jaén
+comunidad_autonoma: andalucia
+codigo_ine: '23072'
+portal:
+  base_url: https://lapuertadesegura.sedelectronica.es
+  adapter: municipio.adapters.la_puerta_de_segura:LaPuertaDeSeguraAyuntamientoAdapter
+  config:
+    board_url: https://lapuertadesegura.sedelectronica.es/board/
+  notes: Sede electrónica municipal oficial de Gestiona.
+anuncios:
+  enabled: true
+  board_url: https://lapuertadesegura.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: Sin registro público municipal verificado para este adaptador.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se verificó un inventario municipal fiable de planeamiento; la cobertura de proyectos no está habilitada.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false
