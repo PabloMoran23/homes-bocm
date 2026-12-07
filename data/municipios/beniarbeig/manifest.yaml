@@ -1,0 +1,33 @@
+slug: beniarbeig
+nombre: Beniarbeig
+provincia: Alicante
+comunidad_autonoma: comunitat-valenciana
+codigo_ine: '03026'
+portal:
+  base_url: https://beniarbeig.sedelectronica.es
+  adapter: municipio.adapters.beniarbeig:BeniarbeigAyuntamientoAdapter
+  config:
+    user_agent: homes-municipio-beniarbeig/1.0
+  notes: >-
+    Tablón Gestiona oficial y archivos municipales de documentos expuestos a
+    información pública y Bandos de Alcaldía. Planeamiento vigente documentado
+    en la web municipal: PGE y POP aprobados definitivamente; geometría no
+    vinculada a expedientes en este adaptador.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://beniarbeig.sedelectronica.es/board/
+  notes: >-
+    read_anuncios usa el lector compartido Gestiona para el tablón principal y
+    añade los dos archivos oficiales municipales del portal de transparencia.
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: Inventario oficial de PGE y POP; sin geometría de proyectos verificada.
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público municipal de licencias concedidas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

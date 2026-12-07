@@ -1,0 +1,31 @@
+slug: llorenc-del-penedes
+nombre: Llorenç del Penedès
+provincia: Tarragona
+comunidad_autonoma: catalunya
+codigo_ine: '43074'
+portal:
+  base_url: https://llorenc.cat
+  adapter: municipio.adapters.llorenc_del_penedes:LlorencDelPenedesAdapter
+  config:
+    request_delay_s: 0.4
+  notes: >-
+    Anuncios del tablón Gestiona en la sede electrónica y archivo histórico del
+    tablón municipal en Seu-e. El inventario municipal de planeamiento confirma
+    un expediente urbanístico, sin geometría vinculada verificada.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://llorenc.eadministracio.cat/board/
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Inventario oficial de Planejament urbanístic en Seu-e. Captura los registros
+    que el municipio publica en esa lista; las geometrías no están vinculadas.
+licencias:
+  enabled: false
+  notes: No se verificó un registro público fiable de licencias concedidas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

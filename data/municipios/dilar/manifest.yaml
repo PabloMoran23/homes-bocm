@@ -1,0 +1,31 @@
+slug: dilar
+nombre: Dílar
+provincia: Granada
+comunidad_autonoma: andalucia
+codigo_ine: '18068'
+portal:
+  base_url: https://dilar.sedelectronica.es
+  adapter: municipio.adapters.dilar:DilarAyuntamientoAdapter
+  config:
+    board_url: https://dilar.sedelectronica.es/board/
+  notes: >-
+    Anuncios de sede electrónica esPublico Gestiona mediante el lector compartido,
+    más archivo oficial de anuncios municipales. Planeamiento vigente documentado
+    en la web municipal; no se ha verificado un registro de licencias concedidas.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://dilar.sedelectronica.es/board/
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Captura del PGOU vigente y los documentos que la página oficial municipal
+    ofrece. No constituye un inventario de actuaciones de planeamiento en curso.
+licencias:
+  enabled: false
+  notes: No se ha localizado un registro público verificable de licencias concedidas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

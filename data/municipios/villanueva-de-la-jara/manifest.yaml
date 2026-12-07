@@ -1,0 +1,31 @@
+slug: villanueva-de-la-jara
+nombre: Villanueva de la Jara
+provincia: Cuenca
+comunidad_autonoma: castilla-la-mancha
+codigo_ine: '16251'
+portal:
+  base_url: https://www.villanuevadelajara.es
+  adapter: municipio.adapters.villanueva_de_la_jara:VillanuevaDeLaJaraAdapter
+  config:
+    board_url: https://villanuevadelajara.sedelectronica.es/board/
+    planning_url: https://villanuevadelajara.sedelectronica.es/transparency/f24bfb9b-1c1f-401c-9da3-4afe26444051/
+    user_agent: homes-municipio-villanueva-de-la-jara/1.0
+  notes: >-
+    Tablón oficial Gestiona. Planeamiento vigente/documentación del POM en el portal
+    municipal de transparencia; sin feed geográfico de actuaciones ni licencias.
+anuncios:
+  enabled: true
+  board_url: https://villanuevadelajara.sedelectronica.es/board/
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Feed municipal oficial de documentación del Plan de Ordenación Municipal (POM).
+    No se infieren fechas ni geometrías a partir de sus documentos.
+licencias:
+  enabled: false
+  notes: No se encontró un registro fiable y completo de licencias concedidas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

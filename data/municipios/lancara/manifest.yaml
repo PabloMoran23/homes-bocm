@@ -1,0 +1,23 @@
+slug: lancara
+nombre: Láncara
+provincia: Lugo
+comunidad_autonoma: galicia
+codigo_ine: '27026'
+portal:
+  base_url: https://lancara.sedelectronica.gal
+  adapter: municipio.adapters.lancara:LancaraAyuntamientoAdapter
+  config: {}
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://lancara.sedelectronica.gal/board
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se encontró un inventario municipal fiable de proyectos de planeamiento; la sección Urbanismo e Vivenda solo presenta servicios y trámites. Los anuncios urbanísticos que se publiquen en el tablón oficial sí se capturan.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

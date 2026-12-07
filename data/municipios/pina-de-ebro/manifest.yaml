@@ -1,0 +1,24 @@
+slug: pina-de-ebro
+nombre: Pina de Ebro
+provincia: Zaragoza
+comunidad_autonoma: aragon
+codigo_ine: '50208'
+portal:
+  base_url: https://pinaebro.sedelectronica.es
+  adapter: municipio.adapters.pina_de_ebro:PinaDeEbroAyuntamientoAdapter
+  config:
+    board_url: https://pinaebro.sedelectronica.es/board/
+  notes: Sede electrónica oficial Gestiona. No se ha verificado un inventario municipal fiable de planeamiento.
+anuncios:
+  enabled: true
+  board_url: https://pinaebro.sedelectronica.es/board/
+licencias:
+  enabled: false
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se ha podido verificar un feed público fiable de planeamiento o proyectos urbanísticos.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

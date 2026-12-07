@@ -1,0 +1,33 @@
+slug: castroverde
+nombre: Castroverde
+provincia: Lugo
+comunidad_autonoma: galicia
+codigo_ine: '27011'
+portal:
+  base_url: https://concellocastroverde.sedelectronica.es
+  adapter: municipio.adapters.castroverde:CastroverdeAyuntamientoAdapter
+  config:
+    board_url: https://concellocastroverde.sedelectronica.es/board/
+    request_delay_s: 0.4
+    ine_code: '27011'
+    planning_url: http://siotuga.xunta.gal/siotuga/inventario.php
+  notes: >-
+    Captura completa del taboleiro municipal activo con el lector Gestiona
+    compartido. La web municipal enlaza el inventario autonómico SIOTUGA, pero
+    no se verificó un feed municipal de expedientes de planeamiento utilizable.
+anuncios:
+  enabled: true
+  board_url: https://concellocastroverde.sedelectronica.es/board/
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Feed municipal SIOTUGA (Xunta de Galicia) enlazado desde la página oficial
+    de Urbanismo. Consulta por INE los instrumentos generales, de desarrollo,
+    históricos y de delimitación de núcleos rurales. No aporta geometría.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

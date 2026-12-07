@@ -1,0 +1,30 @@
+slug: ajofrin
+nombre: Ajofrín
+provincia: Toledo
+comunidad_autonoma: castilla-la-mancha
+codigo_ine: '45001'
+portal:
+  base_url: https://ajofrin.es
+  adapter: municipio.adapters.ajofrin:AjofrinAyuntamientoAdapter
+  config: {}
+  notes: >-
+    Planeamiento municipal publicado por el Ayuntamiento: página del POM aprobado en 2014
+    con enlaces a sus documentos. El tablón oficial de la sede Gestiona se lee con
+    el lector compartido.
+anuncios:
+  enabled: true
+  board_url: https://ajofrin.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se verificó un registro público fiable de licencias concedidas.
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Captura el POM municipal y los documentos que el Ayuntamiento publica como
+    planeamiento vigente; no se verificó un inventario de modificaciones o expedientes
+    urbanísticos activos adicional.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

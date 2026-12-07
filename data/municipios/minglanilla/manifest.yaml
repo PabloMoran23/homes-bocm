@@ -1,0 +1,31 @@
+slug: minglanilla
+nombre: Minglanilla
+provincia: Cuenca
+comunidad_autonoma: castilla-la-mancha
+codigo_ine: '16125'
+portal:
+  base_url: https://aytominglanilla.sedelectronica.es
+  adapter: municipio.adapters.minglanilla:MinglanillaAyuntamientoAdapter
+  config: {}
+  notes: >-
+    Tablón oficial en sede Gestiona. La web municipal alojada por Diputación
+    enlaza con la misma sede. No se ha verificado un inventario actualizable
+    de expedientes de planeamiento; el POM vigente se acredita en fuentes
+    regionales pero no se configura como feed de proyectos.
+anuncios:
+  enabled: true
+  board_url: https://aytominglanilla.sedelectronica.es/board/
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    Sin feed municipal fiable de proyectos/planeamiento identificado. La
+    documentación regional acredita el POM aprobado en 2008, pero no ofrece
+    un inventario municipal de expedientes vigentes o nuevos para captura.
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público de licencias concedidas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

@@ -1,0 +1,28 @@
+slug: carcastillo
+nombre: Carcastillo
+provincia: Navarra
+comunidad_autonoma: navarra
+codigo_ine: '31067'
+portal:
+  base_url: https://carcastillo.sedelectronica.es
+  adapter: municipio.adapters.carcastillo:CarcastilloAyuntamientoAdapter
+  config:
+    board_url: https://carcastillo.sedelectronica.es/board/
+  notes: >-
+    Tablón oficial municipal Gestiona. Se captura mediante el lector compartido.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No se ha verificado un inventario municipal fiable de proyectos de planeamiento;
+    no se generan proyectos desde anuncios del tablón.
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público fiable de licencias concedidas.
+anuncios:
+  enabled: true
+  board_url: https://carcastillo.sedelectronica.es/board/
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

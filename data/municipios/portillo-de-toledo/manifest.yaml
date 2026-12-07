@@ -1,0 +1,37 @@
+slug: portillo-de-toledo
+nombre: Portillo de Toledo
+provincia: Toledo
+comunidad_autonoma: castilla-la-mancha
+codigo_ine: '45134'
+
+portal:
+  base_url: https://portillodetoledo.sedelectronica.es
+  adapter: municipio.adapters.portillo_de_toledo:PortilloDeToledoAyuntamientoAdapter
+  config: {}
+  notes: >-
+    Tablón municipal oficial Gestiona. No se verificó un inventario municipal
+    público y mantenido de instrumentos o expedientes de planeamiento; la
+    publicación en el BOP de Toledo no constituye por sí misma un feed
+    municipal de proyectos.
+
+anuncios:
+  enabled: true
+  board_url: https://portillodetoledo.sedelectronica.es/board/
+
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    Sin feed municipal fiable de proyectos de planeamiento verificado. El POM
+    tiene referencias de publicación oficial, pero no se identificó un
+    inventario municipal público y actualizable para capturarlo como proyectos.
+
+licencias:
+  enabled: false
+  notes: No se verificó un registro público fiable de licencias concedidas.
+
+schedule:
+  enabled: false
+
+geocode:
+  jitter_missing: false

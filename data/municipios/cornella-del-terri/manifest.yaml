@@ -1,0 +1,26 @@
+slug: cornella-del-terri
+nombre: Cornellà del Terri
+provincia: Girona
+comunidad_autonoma: catalunya
+codigo_ine: '17056'
+portal:
+  base_url: https://cornelladelterri.cat
+  adapter: municipio.adapters.cornella_del_terri:CornellaDelTerriAdapter
+  config:
+    user_agent: homes-municipio-cornella-del-terri/1.0
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se verificó un inventario municipal fiable de expedientes de planeamiento; la página de edictos BOP mezcla materias y no constituye una capa de proyectos.
+licencias:
+  enabled: false
+  notes: No se verificó un registro público de licencias concedidas.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://cornelladelterri.cat/seu-electronica/edictes-bop/
+  notes: Captura la lista oficial municipal dedicada de edictos BOP; el tauler e-Seu dinámico no expone las filas en su respuesta pública HTML.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

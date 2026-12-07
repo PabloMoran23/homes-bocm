@@ -1,0 +1,30 @@
+slug: cartelle
+nombre: Cartelle
+provincia: Ourense
+comunidad_autonoma: galicia
+codigo_ine: '32020'
+portal:
+  base_url: https://cartelle.sedelectronica.gal
+  adapter: municipio.adapters.cartelle:CartelleAyuntamientoAdapter
+  config:
+    bandos_url: https://www.concellocartelle.es/cc/es/category/bandos/
+  notes: >-
+    Captura de anuncios do taboleiro municipal da sede electrónica e da categoría oficial
+    Bandos no sitio municipal. Non hai fonte de planeamento fiable verificada.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://cartelle.sedelectronica.gal/board/
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    SIOTUGA is the official planning inventory, but its Cartelle row reports Plan Básico
+    Autonómico and "Sin planeamiento general"; no municipal project records were exposed.
+    No project records are inferred from the older EidoLocal reference to provincial norms.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

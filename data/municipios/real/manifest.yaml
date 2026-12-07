@@ -1,0 +1,26 @@
+slug: real
+nombre: Real
+provincia: Valencia
+comunidad_autonoma: comunidad-valenciana
+codigo_ine: '46212'
+portal:
+  base_url: https://real.sedelectronica.es
+  adapter: municipio.adapters.real:RealAyuntamientoAdapter
+  config: {}
+  notes: >-
+    Sede Electrónica municipal oficial alojada en Gestiona. No se verificó un
+    feed público fiable de planeamiento; la captura de anuncios es independiente.
+anuncios:
+  enabled: true
+  board_url: https://real.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se verificó un registro público fiable de licencias.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se verificó un feed municipal fiable de planeamiento o proyectos.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

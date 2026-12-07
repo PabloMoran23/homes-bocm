@@ -1,0 +1,30 @@
+slug: portillo
+nombre: Portillo
+provincia: Valladolid
+comunidad_autonoma: castilla-y-leon
+codigo_ine: '47122'
+portal:
+  base_url: https://portillo.es
+  adapter: municipio.adapters.portillo:PortilloAyuntamientoAdapter
+  config:
+    user_agent: homes-municipio-portillo/1.0
+    planning_url: https://servicios.jcyl.es/PlanPublica/searchVPubDocMuniPlau.do?bInfoPublica=N&provincia=47&municipio=122
+  notes: >-
+    Anuncios por el lector Gestiona compartido desde el tablón oficial de la sede.
+    El archivo PLAU de Castilla y León publica el inventario municipal de planeamiento.
+anuncios:
+  enabled: true
+  board_url: https://portillo.sedelectronica.es/board/
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Inventario oficial de planeamiento PLAU para INE 47122; incluye registros históricos
+    y todas las páginas accesibles. Sin coordenadas publicadas en el inventario.
+licencias:
+  enabled: false
+  notes: No se verificó un registro público fiable de licencias concedidas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

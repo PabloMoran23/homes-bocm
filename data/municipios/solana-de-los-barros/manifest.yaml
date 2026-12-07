@@ -1,0 +1,39 @@
+slug: solana-de-los-barros
+nombre: Solana de los Barros
+provincia: Badajoz
+comunidad_autonoma: extremadura
+codigo_ine: '06126'
+
+portal:
+  base_url: https://solanadelosbarros.sedelectronica.es
+  adapter: municipio.adapters.solana_de_los_barros:SolanaDeLosBarrosAdapter
+  config:
+    board_url: https://solanadelosbarros.sedelectronica.es/board/
+    user_agent: homes-municipio-solana-de-los-barros/1.0
+    request_delay_s: 0.4
+  notes: >-
+    Tablón oficial de la Sede Electrónica Gestiona. No se ha verificado un feed
+    estructurado y fiable de planeamiento; ver RESEARCH.md.
+
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://solanadelosbarros.sedelectronica.es/board/
+
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No se encontró un feed municipal fiable y consultable de planeamiento o
+    proyectos. La sede referencia el Plan General Municipal, pero no ofrece un
+    inventario público de publicaciones con cobertura verificable.
+
+licencias:
+  enabled: false
+  notes: No se verificó un registro público y fiable de licencias concedidas.
+
+schedule:
+  enabled: false
+
+geocode:
+  jitter_missing: false

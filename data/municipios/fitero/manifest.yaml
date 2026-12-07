@@ -1,0 +1,30 @@
+slug: fitero
+nombre: Fitero
+provincia: Navarra
+comunidad_autonoma: navarra
+codigo_ine: '31105'
+portal:
+  base_url: https://fitero.es
+  adapter: municipio.adapters.fitero:FiteroAyuntamientoAdapter
+  config:
+    user_agent: homes-municipio-fitero/1.0
+  notes: >-
+    Captura municipal de todos los posts del archivo oficial Tablón y de los
+    avisos destacados de su página Tablón de Noticias.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://fitero.es/category/tablon/
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No se ha verificado un inventario municipal fiable y consultable de
+    expedientes de planeamiento; la página de noticias sobre el Plan General y
+    los avisos urbanísticos individuales no conforman un feed completo.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

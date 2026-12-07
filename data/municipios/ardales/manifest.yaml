@@ -1,0 +1,24 @@
+slug: ardales
+nombre: Ardales
+provincia: Málaga
+comunidad_autonoma: andalucia
+codigo_ine: '29018'
+portal:
+  base_url: https://sede.malaga.es/ardales/
+  adapter: municipio.adapters.ardales:ArdalesAyuntamientoAdapter
+  config: {}
+  notes: Sede electrónica oficial municipal alojada por la Diputación Provincial de Málaga.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://sede.malaga.es/ardales/tablon-de-anuncios/
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se verificó un inventario municipal fiable de proyectos de planeamiento; la página de transparencia es informativa y no expone un feed de expedientes.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

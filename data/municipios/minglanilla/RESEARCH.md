@@ -1,0 +1,20 @@
+# Minglanilla: fuentes oficiales y cobertura
+
+## Tablón y captura
+
+- Fuente primaria: [Tablón de anuncios de la sede electrónica](https://aytominglanilla.sedelectronica.es/board/), plataforma Gestiona. Se configuró `anuncios.enabled: true` con esta URL y se usó `municipio.gestiona_board.read_board` a través de `municipio.anuncios_runner.update`.
+- Fuente de acceso municipal alojada por Diputación: [Tablón de anuncios de Minglanilla](https://minglanilla.dipucuenca.es/index.php/joomla/2014-01-17-01-10-07). Su enlace «Tablón de Anuncios» lleva a `https://aytominglanilla.sedelectronica.es/info.0`; no publica una lista ni un archivo independiente.
+- La captura en vivo se guardó en `evidence/anuncios.jsonl` y `evidence/anuncios_state.json`. El lector visitó el listado oficial (una página, 0 clics «Más publicaciones»), capturó 5 avisos y declaró `complete: true`, `truncated: false`. No se encontró paginación o archivo expuesto en el tablón actual.
+- Los cinco avisos capturados son: «ANUNCIO DEFINITIVO ENCARGADO» (2026-11-30, expediente 257/2026); «ANUNCIO DEFINITIVO OPERARIO» (2026-11-30, 295/2026); «anuncio modificación bases ejecución presupuesto» (2026-11-09, 553/2026); «anuncio rpt» (2026-10-28, 488/2026); «ANUNCIO MODIFICACIÓN DE LA OFERTA DE EMPLEO PÚBLICO» (2026-06-11, 285/2026). Los cinco incluyen procedimiento y categoría; todos tienen descripción y URL de previsualización del documento. No se expuso fecha de fin ni adjuntos separados en las filas. El capturador conservó las categorías/procedimientos originales y asignó `clase: pendiente`.
+- Se revisó la [web municipal](https://minglanilla.es/), su [archivo de actualidad](https://minglanilla.es/noticias/) y la entrada [Anuncio de cobranza](https://minglanilla.es/anuncio-de-cobranza/). La actualidad mezcla noticias municipales generales; no se presenta como tablón oficial. El detalle de cobranza sí ofrece un PDF, pero no es un listado de tablón ni un archivo exhaustivo, así que no se mezcló con la captura del tablón. La página [Bandos](https://minglanilla.es/bandos/) no expuso una relación de documentos al consultarla. El área [Empleo público](https://minglanilla.es/empleo-publico/) es información de procesos y remite a publicaciones del BOP/sede; no es un feed de anuncios general.
+- La sección «Perfil del Contratante» de la web de Diputación enlaza con la [Plataforma de Contratación del Sector Público](https://contrataciondelestado.es/wps/poc?uri=deeplink%3AperfilContratante&idBp=DoqXkxEihCKmq21uxhbaVQ%3D%3D), que es un servicio independiente de contratación, fuera de esta captura. El BOP general de Cuenca también queda fuera; no se encontró un archivo de ediciones dedicado exclusivamente a Minglanilla.
+
+## Planeamiento y proyectos
+
+- La [Junta de Comunidades de Castilla-La Mancha conserva documentación de la sesión de la CPOTU de Cuenca de 24-03-2008](https://urbanismo.castillalamancha.es/sites/default/files/expedientes/CPUCU2008_03_24.pdf), donde se trata el POM de Minglanilla. El [inventario estatal de planeamiento municipal](https://cdn.mivau.gob.es/portal-web-mivau/urbanismo-suelo/planeamiento-urbanistico/Castilla-La%20Mancha.pdf) registra Minglanilla como Plan General, año 2008 (base actualizada a 2025-05-31).
+- Esas fuentes acreditan el instrumento vigente, pero no ofrecen un feed fiable de expedientes municipales nuevos, aprobaciones o proyectos actualizados para una captura normal. Por ello `proyectos.enabled: false`; no se fabricó un proyecto ni se asignó una fecha de publicación a partir del año del plan. No se verificó un registro público de licencias concedidas (`licencias.enabled: false`).
+
+## Validación
+
+- `python -m unittest municipio.test_minglanilla`: 2 pruebas correctas. Cubren la extracción de un aviso de empleo (no urbanismo), sus metadatos/fecha y la lectura de dos páginas con deduplicación.
+- La captura se ejecutó con `/home/pablo/homes/artifacts/municipio-local-batches-20261107/venv/bin/python`, usando `manifest._output_dir` apuntando a `evidence/`; resultado: `status: ok`, 5 filas, sin truncamiento.

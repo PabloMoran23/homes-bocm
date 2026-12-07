@@ -1,0 +1,24 @@
+slug: fuente-alamo
+nombre: Fuente-Álamo
+provincia: Albacete
+comunidad_autonoma: castilla-la-mancha
+codigo_ine: '02033'
+portal:
+  base_url: https://aytofuentealamo.es
+  adapter: municipio.adapters.fuente_alamo:FuenteAlamoAyuntamientoAdapter
+  config: {}
+  notes: Captura de tablón Sedipualba (listado vigente, archivo público y RSS).
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://fuente-alamo.sedipualba.es/tablondeanuncios/default.aspx
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se verificó un inventario municipal o registro fiable de proyectos de planeamiento; la página de normativa municipal contiene ordenanzas, no una fuente de expedientes de planeamiento.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

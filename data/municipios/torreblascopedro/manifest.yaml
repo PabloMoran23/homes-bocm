@@ -1,0 +1,32 @@
+slug: torreblascopedro
+nombre: Torreblascopedro
+provincia: Jaén
+comunidad_autonoma: andalucia
+codigo_ine: '23085'
+portal:
+  base_url: https://torreblascopedro.sedelectronica.es
+  adapter: municipio.adapters.torreblascopedro:TorreblascopedroAyuntamientoAdapter
+  config:
+    board_url: https://torreblascopedro.sedelectronica.es/board/
+    request_delay_s: 0.4
+    user_agent: homes-municipio-torreblascopedro/1.0
+  notes: >-
+    Tablón oficial Gestiona. Se utiliza municipio.gestiona_board para cargar las
+    publicaciones y su paginación Wicket.
+anuncios:
+  enabled: true
+  board_url: https://torreblascopedro.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se verificó un registro público y completo de licencias concedidas.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No se encontró un inventario oficial municipal verificable de proyectos o
+    planeamiento vigente. El tablón captura los anuncios urbanísticos publicados;
+    no se presenta como inventario de planeamiento.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

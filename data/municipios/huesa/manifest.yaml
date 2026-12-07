@@ -1,0 +1,31 @@
+slug: huesa
+nombre: Huesa
+provincia: Jaén
+comunidad_autonoma: andalucia
+codigo_ine: '23045'
+portal:
+  base_url: https://huesa.sedelectronica.es
+  adapter: municipio.adapters.huesa:HuesaAyuntamientoAdapter
+  config:
+    board_url: https://huesa.sedelectronica.es/board/
+    planning_url: https://www.huesa.es/blog/2026/03/10/titulo-de-prueba/
+  notes: >-
+    Tablón oficial Gestiona. El portal municipal publica además la ficha vigente
+    del Plan General de Urbanización; su captura de proyecto se conserva aparte.
+anuncios:
+  enabled: true
+  board_url: https://huesa.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se verificó un registro público de licencias concedidas.
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Feed municipal verificado: publicación del Plan General de Urbanización.
+    La página acredita la publicación, pero no enlaza los documentos del plan;
+    salida de inventario parcial sin geometría.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

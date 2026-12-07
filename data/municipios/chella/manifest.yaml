@@ -1,0 +1,23 @@
+slug: chella
+nombre: Chella
+codigo_ine: '46107'
+provincia: Valencia
+comunidad_autonoma: comunidad-valenciana
+portal:
+  base_url: https://www.chella.es/
+  adapter: municipio.adapters.chella:ChellaAyuntamientoAdapter
+  config: {}
+  notes: Sitio municipal; no se ha verificado un inventario oficial de planeamiento.
+anuncios:
+  enabled: true
+  board_url: https://chella.sedelectronica.es/board/
+licencias:
+  enabled: false
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: Sin un feed municipal de planeamiento/proyectos actual verificable; el tablón de anuncios se captura íntegramente por separado.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

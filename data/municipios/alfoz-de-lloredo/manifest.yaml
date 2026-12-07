@@ -1,0 +1,35 @@
+slug: alfoz-de-lloredo
+nombre: Alfoz de Lloredo
+codigo_ine: '39001'
+provincia: Cantabria
+comunidad_autonoma: cantabria
+portal:
+  base_url: https://alfozdelloredo.sedelectronica.es
+  adapter: municipio.adapters.alfoz_de_lloredo:AlfozDeLloredoAyuntamientoAdapter
+  config:
+    board_url: https://alfozdelloredo.sedelectronica.es/board/
+    user_agent: homes-municipio-alfoz-de-lloredo/1.0
+  notes: >-
+    El tablón oficial Gestiona se lee con municipio.gestiona_board. La web
+    municipal dispone de una etiqueta editorial «Anuncios», que no es un
+    segundo tablón oficial. El BOC general es un boletín provincial/autonómico
+    y no se captura como un feed dedicado municipal.
+anuncios:
+  enabled: true
+  board_url: https://alfozdelloredo.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público fiable de licencias concedidas.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    Sin feed municipal fiable de proyectos urbanísticos. La sede enlaza
+    documentos de planeamiento en Transparencia (carpeta 7.1) y Cantabria
+    dispone de AUCAN como archivo/visor de instrumentos, pero no se verificó
+    allí un feed de expedientes municipales activos. El anuncio actual de
+    modificación puntual permanece en el tablón general.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

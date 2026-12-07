@@ -1,0 +1,34 @@
+slug: almudevar
+nombre: Almudévar
+provincia: Huesca
+comunidad_autonoma: aragon
+codigo_ine: '22021'
+portal:
+  base_url: https://almudevar.sedelectronica.es
+  adapter: municipio.adapters.almudevar:AlmudevarAyuntamientoAdapter
+  config:
+    board_url: https://almudevar.sedelectronica.es/board/
+    request_delay_s: 0.1
+  notes: >-
+    Captura el tablón de la sede Gestiona con el lector compartido, el tablón
+    público municipal con paginación Liferay y el archivo municipal de ayudas
+    con sus páginas de detalle. No hay feed reproducible de expedientes de
+    planeamiento verificado.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://almudevar.sedelectronica.es/board/
+licencias:
+  enabled: false
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No se verificó un feed municipal reproducible de expedientes de planeamiento.
+    La página de Urbanismo municipal ofrece información general e impresos; la
+    consulta pública del SIUa revisada no proporcionó un inventario municipal
+    navegable que permita captura completa de proyectos.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false
