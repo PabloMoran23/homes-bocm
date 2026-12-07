@@ -1,0 +1,32 @@
+slug: torralba-de-calatrava
+nombre: Torralba de Calatrava
+provincia: Ciudad Real
+comunidad_autonoma: castilla-la-mancha
+codigo_ine: '13083'
+portal:
+  base_url: https://www.torralbadecalatrava.es
+  adapter: municipio.adapters.torralba_de_calatrava:TorralbaDeCalatravaAyuntamientoAdapter
+  config:
+    ine_code: '13083'
+    user_agent: homes-municipio-torralba/1.0
+    evidence_dir: /home/pablo/.local/state/homes-luna-municipios/jobs/torralba-de-calatrava/1/workspace/evidence
+  notes: >-
+    Anuncios: captura el archivo paginado del tablón municipal y el tablón de
+    edictos municipal de la Diputación (entidad 046). La sede electrónica
+    histórica torralbadecalatrava.sedelectronica.es está inactiva. No se verificó
+    un feed municipal fiable de planeamiento.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://www.torralbadecalatrava.es/ayuntamiento/tabl%C3%B3n-de-anuncios
+licencias:
+  enabled: false
+  notes: No se verificó un registro público y fiable de licencias.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se encontró un feed municipal fiable de planeamiento o proyectos urbanísticos.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

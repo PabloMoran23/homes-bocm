@@ -1,0 +1,31 @@
+slug: voto
+nombre: Voto
+provincia: Cantabria
+comunidad_autonoma: cantabria
+codigo_ine: '39102'
+portal:
+  base_url: https://ayuntamiento-voto.com
+  adapter: municipio.adapters.voto:VotoAyuntamientoAdapter
+  config:
+    user_agent: homes-municipio-voto/1.0
+  notes: >-
+    Captura de anuncios en el archivo municipal dedicado y en el tablón oficial
+    de la sede electrónica Gestiona.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://ayuntamiento-voto.com/category/tablon-de-anuncios/
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Se extraen los documentos de planeamiento publicados en la categoría
+    municipal Normativa. Los registros no aportan geometría verificada, por lo
+    que publication_ready permanece false.
+licencias:
+  enabled: false
+  notes: No se verificó un registro público de licencias concedidas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

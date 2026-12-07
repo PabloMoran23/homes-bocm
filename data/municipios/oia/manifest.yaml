@@ -1,0 +1,27 @@
+slug: oia
+nombre: Oia
+provincia: Pontevedra
+comunidad_autonoma: galicia
+codigo_ine: '36036'
+portal:
+  base_url: https://oia.sedelectronica.es
+  adapter: municipio.adapters.oia:OiaAyuntamientoAdapter
+  config: {}
+  notes: >-
+    Tablón oficial Gestiona. No se ha verificado un inventario municipal
+    público y fiable de expedientes de planeamiento; PXOM en tramitación y
+    la normativa municipal se publica en páginas/documentos, no como feed.
+anuncios:
+  enabled: true
+  board_url: https://oia.sedelectronica.es/board/
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se encontró un feed municipal fiable de proyectos de planeamiento.
+licencias:
+  enabled: false
+  notes: No se verificó un registro público de licencias concedidas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

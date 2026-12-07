@@ -1,0 +1,31 @@
+slug: aroche
+nombre: Aroche
+provincia: Huelva
+comunidad_autonoma: andalucia
+codigo_ine: '21008'
+portal:
+  base_url: https://aroche.es/
+  adapter: municipio.adapters.aroche:ArocheAyuntamientoAdapter
+  config:
+    board_url: https://aroche.sedelectronica.es/board/
+  notes: >-
+    La sede Gestiona publica el tablón municipal. No se ha verificado un inventario
+    público municipal fiable de proyectos de planeamiento; la página de Plano Urbano
+    solo ofrece cartografía general.
+anuncios:
+  enabled: true
+  board_url: https://aroche.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público municipal de licencias concedidas.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    Sin feed municipal verificable de proyectos de planeamiento. La sede ofrece
+    avisos urbanísticos, que se capturan íntegramente en anuncios; Plano Urbano es
+    cartografía sin inventario estructurado de expedientes.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

@@ -1,0 +1,29 @@
+slug: navarrete
+nombre: Navarrete
+provincia: La Rioja
+comunidad_autonoma: rioja
+codigo_ine: '26105'
+portal:
+  base_url: https://navarrete.sedelectronica.es
+  adapter: municipio.adapters.navarrete:NavarreteAyuntamientoAdapter
+  config:
+    board_url: https://navarrete.sedelectronica.es/board/
+  notes: >-
+    Anuncios: tablón Gestiona oficial. Planeamiento y proyectos: páginas de
+    Urbanismo y Plan General Municipal del Ayuntamiento.
+anuncios:
+  enabled: true
+  board_url: https://navarrete.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se encontró un registro público y fiable de licencias concedidas.
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Inventario público oficial de planeamiento en el sitio municipal: proyectos
+    de urbanismo y documentos de modificaciones del Plan General Municipal.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

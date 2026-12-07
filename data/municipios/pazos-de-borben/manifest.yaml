@@ -1,0 +1,27 @@
+slug: pazos-de-borben
+nombre: Pazos de Borbén
+provincia: Pontevedra
+comunidad_autonoma: galicia
+codigo_ine: '36037'
+portal:
+  base_url: https://pazosdeborben.sedelectronica.gal
+  adapter: municipio.adapters.pazos_de_borben:PazosDeBorbenAdapter
+  config: {}
+  notes: >-
+    Tablón oficial municipal en la sede electrónica Xestiona esPublico.
+    No se ha verificado un inventario municipal fiable de planeamiento; la
+    captura de anuncios es independiente de los anuncios BOPPO generales.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://pazosdeborben.sedelectronica.gal/board
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se encontró un feed municipal de planeamiento vigente, completo y verificable.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

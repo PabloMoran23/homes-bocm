@@ -1,0 +1,29 @@
+slug: galvez
+nombre: Gálvez
+provincia: Toledo
+comunidad_autonoma: castilla-la-mancha
+codigo_ine: '45067'
+portal:
+  base_url: https://galvez.sedelectronica.es
+  adapter: municipio.adapters.galvez:GalvezAyuntamientoAdapter
+  config:
+    sede_base: https://galvez.sedelectronica.es
+    board_url: https://galvez.sedelectronica.es/board/
+    municipal_board_url: https://ayto-galvez.es/ayuntamiento/tabl%C3%B3n-de-anuncios
+    user_agent: homes-municipio-galvez/1.0
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://galvez.sedelectronica.es/board/
+proyectos:
+  enabled: false
+  notes: >-
+    Sin feed municipal actual de planeamiento verificable; la base estatal de
+    planeamiento registra Normas Subsidiarias de 1992, pero no ofrece inventario
+    de proyectos o feed actual. No se inventan expedientes de proyecto.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

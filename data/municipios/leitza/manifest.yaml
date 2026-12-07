@@ -1,0 +1,32 @@
+slug: leitza
+nombre: Leitza
+provincia: Navarra
+comunidad_autonoma: navarra
+codigo_ine: '31149'
+portal:
+  base_url: https://www.leitza.eus
+  adapter: municipio.adapters.leitza:LeitzaAyuntamientoAdapter
+  config:
+    insecure_ssl: true
+    user_agent: homes-municipio-leitza/1.0
+  notes: >-
+    La sede oficial de ePublico responde en el tablón público, pero el host presenta
+    un certificado TLS no verificable en el entorno de captura. El lector compartido
+    usa la opción insecure_ssl para lectura pública.
+anuncios:
+  enabled: true
+  board_url: https://leitza.egoitzaelektronikoa.eus/board/
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No se encontró un feed municipal fiable de proyectos de planeamiento activos.
+    El SIUN del Gobierno de Navarra ofrece consulta de planeamiento aprobado y
+    documentación de referencia, no un inventario municipal de actuaciones en curso.
+licencias:
+  enabled: false
+  notes: No se verificó un registro público y fiable de licencias concedidas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

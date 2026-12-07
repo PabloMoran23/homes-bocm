@@ -1,0 +1,25 @@
+slug: velada
+nombre: Velada
+provincia: Toledo
+comunidad_autonoma: castilla-la-mancha
+codigo_ine: '45181'
+portal:
+  base_url: https://velada.sedelectronica.es
+  adapter: municipio.adapters.velada:VeladaAyuntamientoAdapter
+  config:
+    board_url: https://velada.sedelectronica.es/board/
+  notes: Sede electrónica oficial Gestiona. No se verificó un inventario municipal independiente de planeamiento.
+anuncios:
+  enabled: true
+  board_url: https://velada.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se verificó un registro público y fiable de licencias.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se verificó un feed municipal fiable de planeamiento o proyectos urbanísticos; se excluyen solicitudes y documentos puntuales que no acreditan un inventario de expedientes.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

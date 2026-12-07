@@ -1,0 +1,29 @@
+slug: alonsotegi
+nombre: Alonsotegi
+provincia: Bizkaia
+comunidad_autonoma: pais-vasco
+codigo_ine: '48912'
+portal:
+  base_url: https://www.alonsotegi.eus
+  adapter: municipio.adapters.alonsotegi:AlonsotegiAyuntamientoAdapter
+  config: {}
+  notes: >-
+    Tablones oficiales bilingües en el sitio municipal. El PGOU municipal ofrece
+    información verificable sobre su revisión/consulta pública.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://www.alonsotegi.eus/es-ES/Soy-de-alonsotegi/Tablondeanuncios/Paginas/default.aspx
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público y fiable de licencias.
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Página municipal del PGOU con la consulta y revisión del plan. No aporta
+    geometrías ni coordenadas de actuaciones concretas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

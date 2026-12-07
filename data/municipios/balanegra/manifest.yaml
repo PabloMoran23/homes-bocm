@@ -1,0 +1,26 @@
+slug: balanegra
+nombre: Balanegra
+codigo_ine: '04904'
+provincia: Almería
+comunidad_autonoma: andalucia
+portal:
+  base_url: https://balanegra.sedelectronica.es
+  adapter: municipio.adapters.balanegra:BalanegraAdapter
+  config:
+    board_url: https://balanegra.sedelectronica.es/board/
+  notes: Sede electrónica oficial; tablón Gestiona compartido.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://balanegra.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: Sin registro público fiable de licencias verificado.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se verificó un feed municipal fiable y estructurado de planeamiento; la página de urbanismo no acredita un inventario actualizable.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

@@ -1,0 +1,30 @@
+slug: tielmes
+nombre: Tielmes
+provincia: Madrid
+comunidad_autonoma: comunidad-madrid
+codigo_ine: '28146'
+portal:
+  base_url: https://www.tielmes.es
+  adapter: municipio.adapters.tielmes:TielmesAyuntamientoAdapter
+  config:
+    ine_code: '28146'
+  notes: >-
+    La sede municipal declara su tablón Gestiona como fuente oficial de anuncios.
+    El visor regional enlazado desde Normas urbanísticas solo acredita planeamiento
+    vigente; no se encontró un inventario municipal verificable de proyectos.
+anuncios:
+  enabled: true
+  board_url: https://tielmes.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se encontró un registro público y fiable de licencias concedidas.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    La web municipal enlaza el visor regional de planeamiento normativo vigente,
+    pero no ofrece un inventario de proyectos de desarrollo urbano verificable.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

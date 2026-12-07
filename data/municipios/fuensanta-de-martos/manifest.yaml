@@ -1,0 +1,31 @@
+slug: fuensanta-de-martos
+nombre: Fuensanta de Martos
+provincia: Jaén
+comunidad_autonoma: andalucia
+codigo_ine: '23034'
+portal:
+  base_url: https://fuensantademartos.es
+  adapter: municipio.adapters.fuensanta_de_martos:FuensantaDeMartosAdapter
+  config:
+    board_url: https://fuensantademartos.sedelectronica.es/board/
+    user_agent: homes-municipio-anuncios/1.0
+  notes: >-
+    Tablón municipal oficial en sede Gestiona. No se verificó un inventario municipal
+    vivo de proyectos urbanísticos distinto de los anuncios del tablón y del acceso
+    documental regional SITUA.
+anuncios:
+  enabled: true
+  board_url: https://fuensantademartos.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se verificó un registro público fiable de licencias concedidas.
+proyectos:
+  enabled: false
+  notes: >-
+    El portal municipal ofrece una página informativa de Urbanismo y SITUA de la
+    Junta permite consultar documentos de planeamiento; no se verificó un inventario
+    o feed municipal fiable de proyectos/expedientes para la salida normal de proyectos.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

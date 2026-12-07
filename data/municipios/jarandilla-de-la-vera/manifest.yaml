@@ -1,0 +1,27 @@
+slug: jarandilla-de-la-vera
+nombre: Jarandilla de la Vera
+provincia: Cáceres
+comunidad_autonoma: extremadura
+codigo_ine: '10105'
+portal:
+  base_url: https://jarandilladelavera.sedelectronica.es
+  adapter: municipio.adapters.jarandilla_de_la_vera:JarandillaDeLaVeraAyuntamientoAdapter
+  config:
+    board_url: https://jarandilladelavera.sedelectronica.es/board/
+    request_delay_s: 0.1
+    user_agent: homes-municipio-jarandilla-de-la-vera/1.0
+  notes: Sede municipal Gestiona; anuncios capturados mediante el lector compartido.
+anuncios:
+  enabled: true
+  board_url: https://jarandilladelavera.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público fiable de licencias.
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: Feed oficial de planeamiento SITEX; ficha municipal de la modificación NNSS.M-033. Sin geometría de expediente verificada.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

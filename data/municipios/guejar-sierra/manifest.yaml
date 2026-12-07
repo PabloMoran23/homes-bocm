@@ -1,0 +1,25 @@
+slug: guejar-sierra
+nombre: Güéjar Sierra
+provincia: Granada
+comunidad_autonoma: andalucia
+codigo_ine: '18094'
+portal:
+  base_url: https://guejarsierra.sedelectronica.es
+  adapter: municipio.adapters.guejar_sierra:GuejarSierraAyuntamientoAdapter
+  config: {}
+  notes: Sede electrónica oficial Gestiona; el lector compartido captura el tablón completo.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://guejarsierra.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público y fiable de licencias concedidas.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se ha encontrado un feed vigente y fiable de expedientes de planeamiento; la página municipal ofrece principalmente documentación normativa histórica.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

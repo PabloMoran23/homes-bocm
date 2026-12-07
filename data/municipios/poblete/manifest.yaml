@@ -1,0 +1,33 @@
+slug: poblete
+nombre: Poblete
+provincia: Ciudad Real
+comunidad_autonoma: castilla-la-mancha
+codigo_ine: '13064'
+
+portal:
+  base_url: https://poblete.es
+  adapter: municipio.adapters.poblete:PobleteAyuntamientoAdapter
+  config: {}
+
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://poblete.es/tablon-anuncios
+
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    The official Normas urbanísticas page is a collection of adopted plans and
+    regulations, not a reliable feed of active planning projects. Planning
+    announcements on the municipal board are captured in anuncios.
+
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público fiable de licencias.
+
+schedule:
+  enabled: false
+
+geocode:
+  jitter_missing: false

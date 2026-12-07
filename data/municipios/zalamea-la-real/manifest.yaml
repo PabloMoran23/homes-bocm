@@ -1,0 +1,36 @@
+slug: zalamea-la-real
+nombre: Zalamea la Real
+provincia: Huelva
+comunidad_autonoma: andalucia
+codigo_ine: '21078'
+
+portal:
+  base_url: https://zalamealareal.sedelectronica.es
+  adapter: municipio.adapters.zalamea_la_real:ZalameaLaRealAyuntamientoAdapter
+  config:
+    board_url: https://zalamealareal.sedelectronica.es/board/
+    request_delay_s: 0.4
+  notes: >-
+    Captura de anuncios mediante el tablón público Gestiona. No se verificó un
+    inventario municipal fiable de proyectos de planeamiento.
+
+anuncios:
+  enabled: true
+  board_url: https://zalamealareal.sedelectronica.es/board/
+
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No se encontró un feed municipal vigente y fiable de proyectos o
+    instrumentos de planeamiento; la página de Publicaciones Oficiales enlaza
+    categorías históricas sin un inventario actual comprobable.
+
+licencias:
+  enabled: false
+
+schedule:
+  enabled: false
+
+geocode:
+  jitter_missing: false

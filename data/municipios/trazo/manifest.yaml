@@ -1,0 +1,26 @@
+slug: trazo
+nombre: Trazo
+provincia: A Coruña
+comunidad_autonoma: galicia
+codigo_ine: '15086'
+portal:
+  base_url: https://www.concellodetrazo.es
+  adapter: municipio.adapters.trazo:TrazoAyuntamientoAdapter
+  config:
+    board_url: https://sede.concellodetrazo.es/sxc/es/informacion/tablon/index.html
+    user_agent: homes-municipio-trazo/1.0
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://sede.concellodetrazo.es/sxc/es/informacion/tablon/index.html
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: Inventario municipal de planeamiento de SIOTUGA (Xunta de Galicia), enlazado desde el Portal de Transparencia de Trazo.
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público de licencias concedidas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

@@ -1,0 +1,31 @@
+slug: burguillos-del-cerro
+nombre: Burguillos del Cerro
+provincia: Badajoz
+comunidad_autonoma: extremadura
+codigo_ine: '06022'
+portal:
+  base_url: https://burguillosdelcerro.sedelectronica.es
+  adapter: municipio.adapters.burguillos_del_cerro:BurguillosDelCerroAdapter
+  config:
+    board_url: https://burguillosdelcerro.sedelectronica.es/board/
+    planning_urls:
+      - https://sitex.juntaex.es/SITEX/ptofiguras/viewsigcat/35709
+      - https://sitex.juntaex.es/SITEX/ptofiguras/viewsigcat/38954
+  notes: >-
+    Tablón oficial público Gestiona leído por el lector compartido. SITEX (Junta de
+    Extremadura) ofrece registros dedicados de planeamiento municipal; se capturan
+    sus instrumentos enlazados sin inferir fechas ni geometrías.
+anuncios:
+  enabled: true
+  board_url: https://burguillosdelcerro.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público de licencias concedidas.
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: Feed público de planeamiento SITEX; inventario documental sin geometría vinculada.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

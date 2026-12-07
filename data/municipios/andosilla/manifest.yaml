@@ -1,0 +1,25 @@
+slug: andosilla
+nombre: Andosilla
+provincia: Navarra
+comunidad_autonoma: navarra
+codigo_ine: '31015'
+portal:
+  base_url: https://andosilla.net
+  adapter: municipio.adapters.andosilla:AndosillaAyuntamientoAdapter
+  config: {}
+anuncios:
+  enabled: true
+  board_url: https://andosilla.sedelectronica.es/board/
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No se ha verificado un inventario oficial fiable de expedientes de planeamiento
+    o proyectos urbanísticos. El portal municipal enlaza una ficha de transparencia
+    sobre la planta de biometano, pero no es un feed de planeamiento.

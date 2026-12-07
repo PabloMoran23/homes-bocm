@@ -1,0 +1,28 @@
+slug: begonte
+nombre: Begonte
+provincia: Lugo
+comunidad_autonoma: galicia
+codigo_ine: '27007'
+portal:
+  base_url: https://begonte.sedelectronica.es
+  adapter: municipio.adapters.begonte:BegonteAyuntamientoAdapter
+  config:
+    board_url: https://begonte.sedelectronica.es/board/
+    user_agent: homes-municipio-begonte/1.0
+  notes: >-
+    Tablón oficial Gestiona. Captura anuncios mediante lector compartido;
+    no se verificó un inventario municipal independiente de planeamiento.
+anuncios:
+  enabled: true
+  board_url: https://begonte.sedelectronica.es/board/
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se encontró un feed municipal de planeamiento fiable; los anuncios de urbanismo publicados en el tablón se capturan allí.
+licencias:
+  enabled: false
+  notes: No se verificó un registro público municipal de licencias.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

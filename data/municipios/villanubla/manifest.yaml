@@ -1,0 +1,28 @@
+slug: villanubla
+nombre: Villanubla
+provincia: Valladolid
+comunidad_autonoma: castilla-leon
+codigo_ine: '47217'
+portal:
+  base_url: https://villanubla.sedelectronica.es
+  adapter: municipio.adapters.villanubla:VillanublaAyuntamientoAdapter
+  config:
+    board_url: https://villanubla.sedelectronica.es/board/
+    user_agent: homes-municipio-villanubla/1.0
+  notes: >-
+    Tablón oficial en sede Gestiona. No se verificó un inventario municipal fiable
+    y separado de proyectos de planeamiento; la captura de anuncios sigue activa.
+anuncios:
+  enabled: true
+  board_url: https://villanubla.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se verificó un registro público fiable de licencias concedidas.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se localizó un inventario oficial fiable y separado de proyectos de planeamiento. Los anuncios urbanísticos publicados en el tablón de la sede sí se capturan íntegramente.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

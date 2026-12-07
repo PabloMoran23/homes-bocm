@@ -1,0 +1,29 @@
+slug: marcilla
+nombre: Marcilla
+provincia: Navarra
+comunidad_autonoma: navarra
+codigo_ine: '31163'
+portal:
+  base_url: https://marcilla.sedipualba.es
+  adapter: municipio.adapters.marcilla:MarcillaAyuntamientoAdapter
+  config:
+    user_agent: homes-municipio-marcilla/1.0
+licencias:
+  enabled: false
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Página municipal de transparencia con el Plan Especial de Huertas de Ocio
+    Tradicionales y sus documentos oficiales; sin geometría vinculada verificada.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://marcilla.sedipualba.es/tablondeanuncios/
+  notes: >-
+    Tablón electrónico Sedipualba. Incluye anuncios publicados y el histórico
+    público en /tablondeanuncios/default.aspx?pub=false.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

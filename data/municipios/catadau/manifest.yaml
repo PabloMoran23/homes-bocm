@@ -1,0 +1,30 @@
+slug: catadau
+nombre: Catadau
+provincia: Valencia
+comunidad_autonoma: comunitat-valenciana
+codigo_ine: '46093'
+portal:
+  base_url: https://catadau.sede.dival.es/
+  adapter: municipio.adapters.catadau:CatadauAyuntamientoAdapter
+  config: {}
+  notes: >-
+    Tablón oficial Sedipualba. El portal de transparencia mantiene documentos
+    de planeamiento, pero no se verificó un listado estructurado de expedientes
+    urbanísticos en curso para captura como proyectos.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://catadau.sede.dival.es/tablondeanuncios/
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    El portal de transparencia enlaza archivo documental de planeamiento y
+    normativa, no un feed fiable de actuaciones urbanísticas en curso; se
+    conservan esos enlaces de referencia en RESEARCH.md.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

@@ -1,0 +1,23 @@
+slug: la-vilavella
+nombre: la Vilavella
+provincia: Castellón
+comunidad_autonoma: comunidad-valenciana
+codigo_ine: '12136'
+portal:
+  base_url: https://lavilavella.sedelectronica.es
+  adapter: municipio.adapters.la_vilavella:LaVilavellaAyuntamientoAdapter
+  config: {}
+  notes: Sede electrónica Gestiona. Planeamiento general recogido por el registro urbanístico valenciano; no se ha verificado un inventario municipal vigente de proyectos concretos.
+anuncios:
+  enabled: true
+  board_url: https://lavilavella.sedelectronica.es/board/
+licencias:
+  enabled: false
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se encontró un feed fiable de proyectos urbanísticos municipales vigentes. Existe información del Plan General (1990) en registros regionales, pero el feed verificado es un catálogo de planeamiento y no un inventario de actuaciones/proyectos.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

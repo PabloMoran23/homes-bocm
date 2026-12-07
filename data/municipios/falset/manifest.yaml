@@ -1,0 +1,26 @@
+slug: falset
+nombre: Falset
+provincia: Tarragona
+comunidad_autonoma: catalunya
+codigo_ine: '43055'
+portal:
+  base_url: https://falset.eadministracio.cat
+  adapter: municipio.adapters.falset:FalsetAyuntamientoAdapter
+  config: {}
+  notes: >-
+    Seu electrònica municipal Gestiona. El tauler públic és la font dels anuncis.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No s'ha verificat un inventari municipal fiable de projectes o planejament;
+    el tauler oficial es captura íntegrament com a anuncis.
+licencias:
+  enabled: false
+  notes: No s'ha verificat un registre públic de llicències concedides.
+anuncios:
+  enabled: true
+  board_url: https://falset.eadministracio.cat/board/
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false
