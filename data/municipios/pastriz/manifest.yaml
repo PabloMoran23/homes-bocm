@@ -1,0 +1,30 @@
+slug: pastriz
+nombre: Pastriz
+provincia: Zaragoza
+comunidad_autonoma: aragon
+codigo_ine: '50203'
+portal:
+  base_url: https://pastriz.sedelectronica.es
+  adapter: municipio.adapters.pastriz:PastrizAyuntamientoAdapter
+  config:
+    board_url: https://pastriz.sedelectronica.es/board/
+  notes: >-
+    Captura de anuncios mediante el lector compartido Gestiona. No se ha
+    verificado un inventario oficial fiable de proyectos de planeamiento.
+anuncios:
+  enabled: true
+  board_url: https://pastriz.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público fiable de licencias concedidas.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No se ha encontrado un inventario oficial de proyectos o planeamiento
+    municipal con documentos listados; se conserva únicamente la captura general
+    del tablón de anuncios.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

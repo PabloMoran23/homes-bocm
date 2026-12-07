@@ -1,0 +1,25 @@
+slug: abenojar
+nombre: Abenójar
+provincia: Ciudad Real
+comunidad_autonoma: castilla-la-mancha
+codigo_ine: '13001'
+portal:
+  base_url: https://www.abenojar.es/
+  adapter: municipio.adapters.abenojar:AbenojarAyuntamientoAdapter
+  config: {}
+  notes: El único tablón municipal verificable es el eTablón dedicado de la Diputación; el feed de planeamiento no está acreditado.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://etablon.dipucr.es:4443/eTablon/tablon.jsf?entidad=104
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se encontró un inventario municipal público y fiable de expedientes de planeamiento/proyectos; el eTablón es la fuente de anuncios, no un registro de proyectos.
+licencias:
+  enabled: false
+  notes: No se verificó un registro público de licencias concedidas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

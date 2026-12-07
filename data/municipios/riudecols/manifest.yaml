@@ -1,0 +1,30 @@
+slug: riudecols
+nombre: Riudecols
+provincia: Tarragona
+comunidad_autonoma: catalunya
+codigo_ine: '43128'
+portal:
+  base_url: https://tauler.seu-e.cat/inici?idEns=4312860009
+  adapter: municipio.adapters.riudecols:RiudecolsAyuntamientoAdapter
+  config: {}
+  notes: >-
+    Avisos en e-TAULER de AOC; la sede electrónica municipal acredita este
+    tablón oficial. El lector conserva avisos activos e históricos.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://tauler.seu-e.cat/inici?idEns=4312860009
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público municipal de licencias.
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Inventario vigente consultado en RPUC de la Generalitat, el registro de
+    planeamiento enlazado desde la transparencia municipal. Incluye instrumentos
+    sin geometría disponible en esta captura.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

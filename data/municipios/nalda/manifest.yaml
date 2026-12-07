@@ -1,0 +1,26 @@
+slug: nalda
+nombre: Nalda
+provincia: La Rioja
+comunidad_autonoma: la-rioja
+codigo_ine: '26103'
+portal:
+  base_url: https://nalda.sedelectronica.es
+  adapter: municipio.adapters.nalda:NaldaAyuntamientoAdapter
+  config: {}
+anuncios:
+  enabled: true
+  board_url: https://nalda.sedelectronica.es/board/
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    Nalda figura en el SIU oficial de La Rioja, pero la consulta pública estuvo
+    bloqueada por la protección anti-bots durante la verificación y no se pudo
+    verificar una lista descargable con registros estables. El enlace se conserva
+    en RESEARCH.md; la captura de proyectos queda desactivada hasta poder verificarla.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

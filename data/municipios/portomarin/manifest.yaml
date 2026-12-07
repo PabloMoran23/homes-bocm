@@ -1,0 +1,31 @@
+slug: portomarin
+nombre: Portomarín
+provincia: Lugo
+comunidad_autonoma: galicia
+codigo_ine: '27049'
+portal:
+  base_url: https://portomarin.sedelectronica.gal
+  adapter: municipio.adapters.portomarin:PortomarinAyuntamientoAdapter
+  config:
+    user_agent: homes-municipio-portomarin/1.0
+  notes: >-
+    Tablón oficial municipal servido por Gestiona. No se ha verificado un registro
+    público municipal de expedientes de planeamiento; la captura de proyectos está
+    desactivada.
+anuncios:
+  enabled: true
+  board_url: https://portomarin.sedelectronica.gal/board/
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    SIOTUGA acredita las Normas subsidiarias de planeamiento de 1983, pero no se
+    verificó un feed público de expedientes o modificaciones municipales. No hay
+    cobertura de proyectos en esta captura.
+licencias:
+  enabled: false
+  notes: No se verificó un registro público fiable de licencias.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

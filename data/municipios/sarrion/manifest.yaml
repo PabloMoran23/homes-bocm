@@ -1,0 +1,28 @@
+slug: sarrion
+nombre: Sarrión
+provincia: Teruel
+comunidad_autonoma: aragon
+codigo_ine: '44210'
+portal:
+  base_url: https://sarrion.sedelectronica.es/
+  adapter: municipio.adapters.sarrion:SarrionAyuntamientoAdapter
+  config: {}
+  notes: >-
+    Official Gestiona electronic office. Capture all announcements from its
+    official board through the shared Gestiona reader.
+anuncios:
+  enabled: true
+  board_url: https://sarrion.sedelectronica.es/board/
+licencias:
+  enabled: false
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No reliable municipal planning feed with an independently maintained
+    planning inventory was verified. Planning notices published in the board
+    remain included in the all-subject announcement capture.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

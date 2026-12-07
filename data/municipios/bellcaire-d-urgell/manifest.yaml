@@ -1,0 +1,33 @@
+slug: bellcaire-d-urgell
+nombre: Bellcaire d'Urgell
+provincia: Lleida
+comunidad_autonoma: catalunya
+codigo_ine: '25047'
+portal:
+  base_url: https://bellcairedurgell.eadministracio.cat
+  adapter: municipio.adapters.bellcaire_d_urgell:BellcaireDUrgellAdapter
+  config:
+    ine_code: '25047'
+    user_agent: homes-municipio-anuncios/1.0
+  notes: >-
+    Captura municipal de anuncios a través del e-TAULER oficial AOC y del
+    tablón eadministracio. El archivo e-TAULER es legible; la página actual
+    eadministracio presenta un bucle de redirección en la lectura verificada.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://bellcairedurgell.eadministracio.cat/info.0
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No se verificó un feed municipal de proyectos urbanísticos con registros
+    descargables. La ficha de transparencia remite al RPUC y al MUC generales;
+    sus enlaces de búsqueda no constituyen un feed municipal verificable.
+licencias:
+  enabled: false
+  notes: No se verificó un registro público de licencias concedidas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

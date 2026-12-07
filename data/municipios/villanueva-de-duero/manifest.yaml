@@ -1,0 +1,29 @@
+slug: villanueva-de-duero
+nombre: Villanueva de Duero
+provincia: Valladolid
+comunidad_autonoma: castilla-y-leon
+codigo_ine: '47218'
+portal:
+  base_url: https://villanuevadeduero.sedelectronica.es
+  adapter: municipio.adapters.villanueva_de_duero:VillanuevaDeDueroAyuntamientoAdapter
+  config:
+    board_url: https://villanuevadeduero.sedelectronica.es/board/
+    user_agent: homes-municipio-villanueva-de-duero/1.0
+  notes: >-
+    Tablón oficial esPublico Gestiona. Inventario urbanístico oficial SiuCyL/PLAU.
+anuncios:
+  enabled: true
+  board_url: https://villanuevadeduero.sedelectronica.es/board/
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    SiuCyL publica un inventario oficial municipal con el instrumento general
+    y acceso al archivo documental PLAU de la Junta de Castilla y León.
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público fiable de licencias concedidas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

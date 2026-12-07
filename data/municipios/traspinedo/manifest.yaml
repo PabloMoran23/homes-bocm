@@ -1,0 +1,29 @@
+slug: traspinedo
+nombre: Traspinedo
+provincia: Valladolid
+comunidad_autonoma: castilla-leon
+codigo_ine: '47173'
+portal:
+  base_url: https://traspinedo.sedelectronica.es
+  adapter: municipio.adapters.traspinedo:TraspinedoAyuntamientoAdapter
+  config: {}
+  notes: >-
+    Tablón municipal oficial servido por Gestiona. La sede expone además un portal
+    de transparencia con carpetas documentales, pero no se verificó un inventario
+    público fiable de planeamiento urbanístico.
+anuncios:
+  enabled: true
+  board_url: https://traspinedo.sedelectronica.es/board/
+licencias:
+  enabled: false
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No se verificó un feed municipal fiable de planeamiento o proyectos. La sede
+    ofrece trámites urbanísticos y una carpeta de transparencia documental, pero
+    no una relación pública navegable de instrumentos vigentes o expedientes.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

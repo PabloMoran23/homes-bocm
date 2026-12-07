@@ -1,0 +1,33 @@
+slug: cabanas-raras
+nombre: Cabañas Raras
+provincia: León
+comunidad_autonoma: castilla-y-leon
+codigo_ine: '24027'
+portal:
+  base_url: https://cabanasraras.sedelectronica.es
+  adapter: municipio.adapters.cabanas_raras:CabanasRarasAyuntamientoAdapter
+  config:
+    ine_code: '24027'
+    board_url: https://cabanasraras.sedelectronica.es/board/
+    request_delay_s: 0.4
+  notes: >-
+    Official municipal e-Administration notice board is Gestiona; uses the shared
+    reader. The municipal planning-rules link exposes adopted rules, not an
+    ongoing project inventory.
+anuncios:
+  enabled: true
+  board_url: https://cabanasraras.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público de licencias concedidas.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    The municipal site links to the adopted Normas Urbanísticas Municipales, and
+    the Junta's PLAU is a document archive; neither is a reliable feed of current
+    municipal projects. No project inventory is exposed by the sources reviewed.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

@@ -1,0 +1,26 @@
+slug: figueruelas
+nombre: Figueruelas
+provincia: Zaragoza
+comunidad_autonoma: aragon
+codigo_ine: '50107'
+portal:
+  base_url: https://figueruelas.sedelectronica.es
+  adapter: municipio.adapters.figueruelas:FigueruelasAyuntamientoAdapter
+  config:
+    board_url: https://figueruelas.sedelectronica.es/board/
+    request_delay_s: 0.4
+  notes: Sede electrónica oficial esPublico Gestiona; anuncios leídos por el lector compartido.
+anuncios:
+  enabled: true
+  board_url: https://figueruelas.sedelectronica.es/board/
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se encontró un inventario oficial municipal de planeamiento; la página Urbanismo solo ofrece información general y no un feed fiable de expedientes.
+licencias:
+  enabled: false
+  notes: No se verificó un registro público y completo de licencias.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

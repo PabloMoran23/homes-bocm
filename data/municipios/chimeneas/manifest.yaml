@@ -1,0 +1,26 @@
+slug: chimeneas
+nombre: Chimeneas
+provincia: Granada
+comunidad_autonoma: andalucia
+codigo_ine: '18061'
+portal:
+  base_url: https://www.chimeneas.es/ayuntamiento/plan-de-ordenacion-urbana/
+  adapter: municipio.adapters.chimeneas:ChimeneasAyuntamientoAdapter
+  config: {}
+  notes: >-
+    Planeamiento vigente documentado en el portal municipal. Tablón oficial en
+    Gestiona; su lectura usa el lector compartido.
+anuncios:
+  enabled: true
+  board_url: https://chimeneas.sedelectronica.es/board/
+  lector: adapter
+licencias:
+  enabled: false
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: Inventario oficial de Normas Subsidiarias y su adaptación; no se infieren fechas ni geometría.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

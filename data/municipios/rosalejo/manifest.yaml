@@ -1,0 +1,26 @@
+slug: rosalejo
+nombre: Rosalejo
+provincia: Cáceres
+comunidad_autonoma: extremadura
+codigo_ine: '10901'
+portal:
+  base_url: https://rosalejo.sedelectronica.es
+  adapter: municipio.adapters.rosalejo:RosalejoAyuntamientoAdapter
+  config:
+    board_url: https://rosalejo.sedelectronica.es/board/
+    planning_url: https://sitex.juntaex.es/SITEX/ptofiguras/viewsigcat/37073
+  notes: Tablón Gestiona completo; captura unida también al archivo Liferay, limitado a 100 avisos.
+anuncios:
+  enabled: true
+  board_url: https://rosalejo.sedelectronica.es/board/
+  lector: adapter
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: Planeamiento oficial SITEX; PGM.M-001 capturado, inventario parcial pendiente de revisar otras fichas.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

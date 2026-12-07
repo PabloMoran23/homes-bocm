@@ -1,0 +1,29 @@
+slug: o-paramo
+nombre: O Páramo
+provincia: Lugo
+comunidad_autonoma: galicia
+codigo_ine: '27043'
+portal:
+  base_url: http://www.concellodeparamo.es
+  adapter: municipio.adapters.o_paramo:OParamoAyuntamientoAdapter
+  config: {}
+  notes: >-
+    The electronic seat is the primary announcements board. The municipal Edictos,
+    employment, and rules archives are captured as official mirrors; the seat is
+    currently inaccessible to the public reader and therefore leaves capture partial.
+proyectos:
+  enabled: true
+  source: Xunta de Galicia - SIOTUGA
+  notes: >-
+    SIOTUGA provides the Plan Básico Municipal and explicit approval date;
+    verified geometry is not available in this adapter.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://concellodeparamo.sedelectronica.gal/
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

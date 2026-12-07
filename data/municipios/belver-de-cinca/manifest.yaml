@@ -1,0 +1,30 @@
+slug: belver-de-cinca
+nombre: Belver de Cinca
+provincia: Huesca
+comunidad_autonoma: aragon
+codigo_ine: '22052'
+portal:
+  base_url: https://belverdecinca.sedipualba.es
+  adapter: municipio.adapters.belver_de_cinca:BelverDeCincaAyuntamientoAdapter
+  config:
+    user_agent: homes-municipio-belver-de-cinca/1.0
+    municipal_web_board_url: https://www.belverdecinca.es/tabl%C3%B3n-de-anuncios
+  notes: >-
+    Captura Sedipualba municipal board and its public retired-notice archive,
+    plus the municipality website's own public Tablón de anuncios archive.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://belverdecinca.sedipualba.es/tablondeanuncios/
+proyectos:
+  enabled: false
+  notes: >-
+    SIUa provides official planning instruments and a spatial viewer, but no
+    reliable feed of municipal project records. Planning publications remain
+    included in the unfiltered notice-board capture.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

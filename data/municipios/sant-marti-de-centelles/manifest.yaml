@@ -1,0 +1,30 @@
+slug: sant-marti-de-centelles
+nombre: Sant Martí de Centelles
+provincia: Barcelona
+comunidad_autonoma: catalunya
+codigo_ine: '08224'
+portal:
+  base_url: https://santmartidecentelles.eadministracio.cat
+  adapter: municipio.adapters.sant_marti_de_centelles:SantMartiDeCentellesAdapter
+  config:
+    ine_code: '08224'
+    request_delay_s: 0.1
+  notes: Seu electrònica municipal en Gestiona; el tauler sencer es llegeix amb el lector compartit.
+anuncios:
+  enabled: true
+  board_url: https://santmartidecentelles.eadministracio.cat/board/
+licencias:
+  enabled: false
+  notes: No s'ha verificat un registre públic complet de llicències concedides.
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  municipio_aliases:
+    - Sant Martí de Centelles
+  notes: >-
+    Inventari municipal disponible al Registre de planejament urbanístic de Catalunya (RPUC).
+    L'adaptador consulta el registre oficial i limita els resultats al municipi.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

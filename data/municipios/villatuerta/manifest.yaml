@@ -1,0 +1,25 @@
+slug: villatuerta
+nombre: Villatuerta
+provincia: Navarra
+comunidad_autonoma: navarra
+codigo_ine: '31257'
+portal:
+  base_url: https://sedeelectronica.villatuerta.es
+  adapter: municipio.adapters.villatuerta:VillatuertaAyuntamientoAdapter
+  config: {}
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://sedeelectronica.villatuerta.es/tablondeanuncios/default.aspx
+proyectos:
+  enabled: false
+  notes: >-
+    No se verificó un feed municipal fiable de proyectos de planeamiento; la
+    información publicada en el SIUN/Navarra no constituye un inventario
+    municipal verificable para extracción incremental.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

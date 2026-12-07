@@ -1,0 +1,23 @@
+slug: bolbaite
+nombre: Bolbaite
+provincia: Valencia
+comunidad_autonoma: comunidad-valenciana
+codigo_ine: '46073'
+portal:
+  base_url: https://bolbaite.sedelectronica.es
+  adapter: municipio.adapters.bolbaite:BolbaiteAyuntamientoAdapter
+  config: {}
+  notes: La sede electrónica municipal publica el tablón oficial.
+anuncios:
+  enabled: true
+  board_url: https://bolbaite.sedelectronica.es/board/
+licencias:
+  enabled: false
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se verificó un inventario o feed municipal fiable de expedientes de planeamiento; la web municipal enlaza Normas Subsidiarias en PDF, pero es documentación estática, no un feed de publicaciones.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

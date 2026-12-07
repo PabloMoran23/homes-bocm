@@ -1,0 +1,26 @@
+slug: atzeneta-del-maestrat
+nombre: Atzeneta del Maestrat
+provincia: Castellón
+comunidad_autonoma: comunidad-valenciana
+codigo_ine: '12001'
+portal:
+  base_url: https://www.atzenetadelmaestrat.es/
+  adapter: municipio.adapters.atzeneta_del_maestrat:AtzenetaDelMaestratAdapter
+  config:
+    request_delay_s: 0.4
+  notes: Sede electrónica oficial Gestiona. Se utiliza el lector compartido para recorrer el tablón completo.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://atzenetadelmaestrat.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se verificó un registro público de licencias concedidas.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: La web municipal publica documentos puntuales de planeamiento, incluido el PGOU de 2022, pero no se verificó un inventario o feed municipal fiable y actualizado de proyectos/planeamiento.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

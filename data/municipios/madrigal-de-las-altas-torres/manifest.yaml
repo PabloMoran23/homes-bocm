@@ -1,0 +1,31 @@
+slug: madrigal-de-las-altas-torres
+nombre: Madrigal de las Altas Torres
+provincia: Ávila
+comunidad_autonoma: castilla-y-leon
+codigo_ine: '05114'
+portal:
+  base_url: https://aytomadrigaldelasaltastorres.sedelectronica.es
+  adapter: municipio.adapters.madrigal_de_las_altas_torres:MadrigalDeLasAltasTorresAdapter
+  config:
+    board_url: https://aytomadrigaldelasaltastorres.sedelectronica.es/board/
+    request_delay_s: 0.4
+  notes: >-
+    Tablón municipal oficial en sede Gestiona. La web municipal expone páginas
+    adicionales de información pública y bandos, pero responde HTTP 403 a la
+    lectura automatizada directa; véase RESEARCH.md.
+anuncios:
+  enabled: true
+  board_url: https://aytomadrigaldelasaltastorres.sedelectronica.es/board/
+licencias:
+  enabled: false
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No se ha verificado un feed municipal fiable de proyectos/planeamiento
+    vigente. El archivo municipal de información pública contiene documentos
+    históricos, pero no se pudo validar su actualización por el HTTP 403.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

@@ -1,0 +1,36 @@
+slug: tuejar
+nombre: Tuéjar
+provincia: Valencia
+comunidad_autonoma: comunidad-valenciana
+codigo_ine: '46247'
+
+portal:
+  base_url: https://tuejar.sedelectronica.es
+  adapter: municipio.adapters.tuejar:TuejarAyuntamientoAdapter
+  config: {}
+  notes: >-
+    Tablón oficial en la sede electrónica Gestiona. No se verificó un inventario
+    público municipal de expedientes de planeamiento; la publicación oficial del
+    plan y el registro autonómico consultados no constituyen una fuente completa
+    de proyectos municipales.
+
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://tuejar.sedelectronica.es/board/
+
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    Sin un feed verificable de proyectos o expedientes municipales. La Generalitat
+    publica la aprobación del Plan General y la plataforma de planificación de
+    prevención de incendios recoge actuaciones LOTUP/PLQ, pero ninguna ofrece un
+    inventario completo de proyectos urbanísticos municipales.
+
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

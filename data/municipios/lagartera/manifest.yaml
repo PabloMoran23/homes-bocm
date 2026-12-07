@@ -1,0 +1,24 @@
+slug: lagartera
+nombre: Lagartera
+provincia: Toledo
+comunidad_autonoma: castilla-la-mancha
+codigo_ine: '45082'
+portal:
+  base_url: https://lagartera.sedelectronica.es
+  adapter: municipio.adapters.lagartera:LagarteraAyuntamientoAdapter
+  config:
+    board_url: https://lagartera.sedelectronica.es/board/
+  notes: Tablón oficial Gestiona. No se verificó un feed público municipal de planeamiento.
+anuncios:
+  enabled: true
+  board_url: https://lagartera.sedelectronica.es/board/
+licencias:
+  enabled: false
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se encontró un registro/feed oficial de expedientes de planeamiento explotable; la normativa vigente aparece en publicaciones históricas del BOP, que no constituyen un feed de proyectos actual.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false
