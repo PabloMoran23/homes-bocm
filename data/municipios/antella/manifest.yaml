@@ -1,0 +1,31 @@
+slug: antella
+nombre: Antella
+provincia: Valencia
+comunidad_autonoma: comunitat-valenciana
+codigo_ine: '46040'
+portal:
+  base_url: https://antella.sede.dival.es/
+  adapter: municipio.adapters.antella:AntellaAyuntamientoAdapter
+  config: {}
+  notes: >-
+    Seu municipal Sedipualb@ de la Diputació de València. El lector propi recorre
+    el tauler oficial i les seves pàgines; no hi ha un inventari municipal
+    verificat de projectes de planejament accessible com a feed.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://antella.sede.dival.es/tablondeanuncios/default.aspx
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público municipal de licencias.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No se ha verificado un feed público fiable de expedientes de planeamiento
+    municipal. El tablón captura anuncios de urbanismo, pero no se usa como
+    sustituto de un inventario normal de proyectos.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

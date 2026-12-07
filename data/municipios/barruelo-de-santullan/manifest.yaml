@@ -1,0 +1,24 @@
+slug: barruelo-de-santullan
+nombre: Barruelo de Santullán
+provincia: Palencia
+comunidad_autonoma: castilla-y-leon
+codigo_ine: '34027'
+portal:
+  base_url: https://barruelodesantullan.sedelectronica.es
+  adapter: municipio.adapters.barruelo_de_santullan:BarrueloDeSantullanAdapter
+  config: {}
+  notes: Tablón de sede Gestiona y listas oficiales de Bandos y Urbanismo en la web municipal alojada por Diputación de Palencia.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://barruelodesantullan.sedelectronica.es/board/
+licencias:
+  enabled: false
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: Inventario oficial de Urbanismo con categorías de documentación informativa, planeamiento en tramitación y cerrado; las tres listas se verificaron vacías en la captura inicial.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

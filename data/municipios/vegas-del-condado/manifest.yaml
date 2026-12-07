@@ -1,0 +1,30 @@
+slug: vegas-del-condado
+nombre: Vegas del Condado
+provincia: León
+comunidad_autonoma: castilla-y-leon
+codigo_ine: '24201'
+portal:
+  base_url: https://www.aytovegasdelcondado.es
+  adapter: municipio.adapters.vegas_del_condado:VegasDelCondadoAyuntamientoAdapter
+  config:
+    ine_code: '24201'
+    board_url: https://vegasdelcondado.sedelectronica.es/board/
+  notes: >-
+    Planeamiento municipal enlazado desde Normativa Urbanística; sin geometrías
+    verificadas. Tablón oficial Gestiona leído por el lector compartido.
+anuncios:
+  enabled: true
+  board_url: https://vegasdelcondado.sedelectronica.es/board/
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Documentos y archivos oficiales enlazados desde la página municipal de
+    Normativa Urbanística; fuentes auxiliares: archivo vigente y consulta de
+    información pública de Castilla y León. Sin geometría de actuaciones.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

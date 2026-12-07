@@ -1,0 +1,30 @@
+slug: rairiz-de-veiga
+nombre: Rairiz de Veiga
+provincia: Ourense
+comunidad_autonoma: galicia
+codigo_ine: '32067'
+portal:
+  base_url: https://rairizdeveiga.sedelectronica.gal
+  adapter: municipio.adapters.rairiz_de_veiga:RairizDeVeigaAyuntamientoAdapter
+  config: {}
+  notes: >-
+    Tablón oficial en la sede electrónica municipal de EidoLocal/esPublico;
+    anuncios recogidos por el lector Gestiona compartido desde /board/.
+    No se ha verificado un inventario municipal vigente de proyectos de
+    planeamiento, por lo que la captura normal de proyectos está desactivada.
+anuncios:
+  enabled: true
+  board_url: https://rairizdeveiga.sedelectronica.gal/board/
+licencias:
+  enabled: false
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    La ficha de EidoLocal consigna un PXOM aprobado y publicado en 2010,
+    pero no se localizó un feed/inventario municipal vigente de expedientes
+    o proyectos urbanísticos. Se desactiva la captura de proyectos.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

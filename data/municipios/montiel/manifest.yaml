@@ -1,0 +1,31 @@
+slug: montiel
+nombre: Montiel
+provincia: Ciudad Real
+comunidad_autonoma: castilla-la-mancha
+codigo_ine: '13057'
+portal:
+  base_url: https://ayuntamientodemontiel.sedelectronica.es
+  adapter: municipio.adapters.montiel:MontielAyuntamientoAdapter
+  config:
+    board_url: https://ayuntamientodemontiel.sedelectronica.es/board/
+  notes: >-
+    Capture de avisos de Gestiona, el archivo documental del portal municipal y
+    el listado municipal de Bandos y avisos, que enlaza a Montiel Informa.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://ayuntamientodemontiel.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público y completo de licencias.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    El archivo contiene documentos históricos de información pública del POM
+    de 2015 y 2017, pero no se ha verificado un feed vigente y fiable de
+    planeamiento o proyectos municipales.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

@@ -1,0 +1,32 @@
+slug: flaca
+nombre: Flaçà
+provincia: Girona
+comunidad_autonoma: catalunya
+codigo_ine: '17067'
+portal:
+  base_url: https://flaca.cat
+  adapter: municipio.adapters.flaca:FlacaAyuntamientoAdapter
+  config:
+    user_agent: homes-municipio-flaca/1.0
+  notes: >-
+    El e-TAULER oficial lo presta AOC (tauler.seu.cat) y expone listado paginado,
+    archivo y documentos públicos. La página municipal de Urbanisme enlaza el
+    RPUC de Catalunya y dos modificaciones del POUM.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://tauler.seu.cat/inici.do?idens=1706750006
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Inventario oficial de las dos modificaciones del POUM enlazadas por el
+    Ayuntamiento. RPUC es la consulta oficial de instrumentos vigentes; las
+    fichas de proyecto no contienen geometría verificada.
+licencias:
+  enabled: false
+  notes: No se verificó un registro público municipal de licencias concedidas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

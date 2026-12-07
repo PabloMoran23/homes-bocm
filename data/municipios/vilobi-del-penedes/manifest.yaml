@@ -1,0 +1,32 @@
+slug: vilobi-del-penedes
+nombre: Vilobí del Penedès
+provincia: Barcelona
+comunidad_autonoma: catalunya
+codigo_ine: '08304'
+portal:
+  base_url: https://www.vilobi.cat
+  adapter: municipio.adapters.vilobi_del_penedes:VilobiDelPenedesAdapter
+  config:
+    ine_code: '08304'
+    user_agent: homes-municipio-vilobi-del-penedes/1.0
+  notes: >-
+    L'e-Tauler AOC és el tauler oficial municipal, inclòs l'arxiu públic; la pàgina
+    municipal d'anuncis també publica un avís laboral propi. El POUM vigent consta
+    al RPUC. No s'ha verificat un registre públic de llicències concedides.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://tauler.seu.cat/v2/inici?idEns=830410007
+licencias:
+  enabled: false
+  notes: No s'ha verificat un registre públic de llicències concedides.
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    POUM vigent del RPUC, enllaçat des del portal de transparència municipal;
+    es conserva com a instrument de planejament, sense geometria verificada.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

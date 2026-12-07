@@ -1,0 +1,31 @@
+slug: galera
+nombre: Galera
+provincia: Granada
+comunidad_autonoma: andalucia
+codigo_ine: '18082'
+portal:
+  base_url: https://galera.sedelectronica.es
+  adapter: municipio.adapters.galera:GaleraAyuntamientoAdapter
+  config:
+    ine_code: '18082'
+    board_url: https://galera.sedelectronica.es/board/
+    request_delay_s: 0.4
+    user_agent: homes-municipio-galera/1.0
+  notes: >-
+    Avisos en el tablón oficial Gestiona. No se verificó un inventario municipal
+    fiable y autónomo de proyectos de planeamiento; la captura de anuncios es
+    la salida habilitada en este adaptador.
+anuncios:
+  enabled: true
+  board_url: https://galera.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se verificó un registro público fiable de licencias concedidas.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se verificó un feed municipal fiable de proyectos de planeamiento.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

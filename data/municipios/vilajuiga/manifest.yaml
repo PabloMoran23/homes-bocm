@@ -1,0 +1,25 @@
+slug: vilajuiga
+nombre: Vilajuïga
+provincia: Girona
+comunidad_autonoma: catalunya
+codigo_ine: '17223'
+portal:
+  base_url: https://www.vilajuiga.cat
+  adapter: municipio.adapters.vilajuiga:VilajuigaAyuntamientoAdapter
+  config: {}
+  notes: >-
+    Avisos en e-TAULER AOC municipal; POUM en la web municipal.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://tauler.seu-e.cat/inici?idEns=1722350006
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: POUM y documentos vigentes enlazados en la web municipal.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

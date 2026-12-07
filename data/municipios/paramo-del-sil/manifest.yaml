@@ -1,0 +1,30 @@
+slug: paramo-del-sil
+nombre: Páramo del Sil
+provincia: León
+comunidad_autonoma: castilla-y-leon
+codigo_ine: '24110'
+portal:
+  base_url: https://paramodelsil.es/
+  adapter: municipio.adapters.paramo_del_sil:ParamoDelSilAyuntamientoAdapter
+  config: {}
+  notes: >-
+    Avisos en la sede electrónica oficial Gestiona. No hay un registro público
+    fiable y estructurado de expedientes de planeamiento municipal.
+anuncios:
+  enabled: true
+  board_url: https://paramodelsil.sedelectronica.es/board/
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    La página municipal de Normas Urbanísticas enlaza normativa y planos
+    históricos, pero no ofrece un feed verificable de proyectos o expedientes
+    de planeamiento recientes. Se mantiene la página como referencia, sin
+    convertir esos documentos en una captura de proyectos.
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público de licencias concedidas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

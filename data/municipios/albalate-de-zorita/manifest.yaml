@@ -1,0 +1,24 @@
+slug: albalate-de-zorita
+nombre: Albalate de Zorita
+provincia: Guadalajara
+comunidad_autonoma: castilla-la-mancha
+codigo_ine: '19006'
+portal:
+  base_url: https://albalatedezorita.sedelectronica.es
+  adapter: municipio.adapters.albalate_de_zorita:AlbalateDeZoritaAyuntamientoAdapter
+  config:
+    board_url: https://albalatedezorita.sedelectronica.es/board/
+  notes: Tablón oficial público Gestiona; véase RESEARCH.md para alcance y cobertura.
+anuncios:
+  enabled: true
+  board_url: https://albalatedezorita.sedelectronica.es/board/
+licencias:
+  enabled: false
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se verificó un inventario o feed municipal fiable de planeamiento.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

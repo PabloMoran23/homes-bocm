@@ -1,0 +1,30 @@
+slug: horta-de-sant-joan
+nombre: Horta de Sant Joan
+provincia: Tarragona
+comunidad_autonoma: catalunya
+codigo_ine: '43071'
+portal:
+  base_url: https://hortadesantjoan.eadministracio.cat
+  adapter: municipio.adapters.horta_de_sant_joan:HortaDeSantJoanAdapter
+  config:
+    user_agent: homes-municipio-horta-de-sant-joan/1.0
+  notes: >-
+    The adapter delegates the municipal eAdministració Gestiona board to the
+    shared read-only reader. No reliable current planning feed was verified.
+anuncios:
+  enabled: true
+  board_url: https://hortadesantjoan.eadministracio.cat/board/
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público y fiable de licencias concedidas.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    The official transparency page for municipal works projects returns no
+    project records; the planning page is also descriptive/empty. No reliable
+    feed of current named planning or works projects was verified.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

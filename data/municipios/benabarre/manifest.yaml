@@ -1,0 +1,25 @@
+slug: benabarre
+nombre: Benabarre
+provincia: Huesca
+comunidad_autonoma: aragon
+codigo_ine: '22053'
+portal:
+  base_url: https://www.benabarre.es
+  adapter: municipio.adapters.benabarre:BenabarreAyuntamientoAdapter
+  config: {}
+  notes: La captura de anuncios combina la sede Gestiona y el archivo de tablón municipal.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://benabarre.sedelectronica.es/board/
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se ha verificado un inventario municipal fiable de proyectos urbanísticos en curso.
+licencias:
+  enabled: false
+  notes: No se ha localizado un registro público fiable de licencias concedidas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

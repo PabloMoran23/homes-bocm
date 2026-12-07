@@ -1,0 +1,28 @@
+slug: verges
+nombre: Verges
+provincia: Girona
+comunidad_autonoma: catalunya
+codigo_ine: '17211'
+portal:
+  base_url: https://verges.cat
+  adapter: municipio.adapters.verges:VergesAyuntamientoAdapter
+  config: {}
+  notes: >-
+    The municipal POUM has an official publication page and a dedicated RPUC
+    register record. Project output is a planning pointer without verified
+    geometry; announcement capture reads the AOC e-TAULER and its full archive.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://tauler.seu.cat/inici.do?idens=1721160009
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: POUM official municipal publication; no verified project geometry.
+licencias:
+  enabled: false
+  notes: No reliable public register of granted licences was verified.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

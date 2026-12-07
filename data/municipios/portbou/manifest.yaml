@@ -1,0 +1,33 @@
+slug: portbou
+nombre: Portbou
+provincia: Girona
+comunidad_autonoma: catalunya
+codigo_ine: '17138'
+portal:
+  base_url: https://seu-e.cat/ca/web/portbou
+  adapter: municipio.adapters.portbou:PortbouAyuntamientoAdapter
+  config:
+    ine_code: '17138'
+    evidence_dir: evidence
+    request_timeout_s: 30
+  notes: >-
+    El e-TAULER oficial AOC contiene tablón y archivo público; la web municipal
+    también expone un Tauler d'anuncis cuyo host no respondió a la captura.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No se ha verificado un inventario municipal fiable de proyectos de
+    planeamiento. El Tauler e-TAULER se captura como anuncio, pero no se usa
+    como feed de proyectos.
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público de licencias concedidas.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://tauler.seu-e.cat/inici?idEns=1713870005
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

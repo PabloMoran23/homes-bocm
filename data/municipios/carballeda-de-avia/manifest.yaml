@@ -1,0 +1,31 @@
+slug: carballeda-de-avia
+nombre: Carballeda de Avia
+provincia: Ourense
+comunidad_autonoma: galicia
+codigo_ine: '32018'
+portal:
+  base_url: https://carballedadeavia.sedelectronica.es
+  adapter: municipio.adapters.carballeda_de_avia:CarballedaDeAviaAdapter
+  config:
+    board_url: https://carballedadeavia.sedelectronica.es/board/
+  notes: >-
+    Tablón oficial en sede Gestiona. Planeamiento vigente documentado en el
+    catálogo oficial SIOTUGA de la Xunta de Galicia.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://carballedadeavia.sedelectronica.es/board/
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    El PXOM y sus documentos aprobados están disponibles en los registros
+    oficiales SIOTUGA/Xeocatalogo de la Xunta. No se halló un inventario
+    municipal separado de expedientes de planeamiento en curso.
+licencias:
+  enabled: false
+  notes: No se verificó un registro público fiable de licencias.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

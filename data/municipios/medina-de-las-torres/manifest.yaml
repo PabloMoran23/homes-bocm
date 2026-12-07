@@ -1,0 +1,23 @@
+slug: medina-de-las-torres
+nombre: Medina de las Torres
+provincia: Badajoz
+comunidad_autonoma: extremadura
+codigo_ine: '06081'
+portal:
+  base_url: https://medinadelastorres.com
+  adapter: municipio.adapters.medina_de_las_torres:MedinaDeLasTorresAdapter
+  config: {}
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://accede.dip-badajoz.es/portal/tablonVirtual.do?subseccion=TAB_EDIC&opc_id=175&pes_cod=9&ent_id=53&idioma=1
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se verificó un inventario municipal fiable y estructurado de planeamiento; la sección Urbanismo y Obras no expone un feed/archivo completo de expedientes de planeamiento.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

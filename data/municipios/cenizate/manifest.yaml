@@ -1,0 +1,28 @@
+slug: cenizate
+nombre: Cenizate
+provincia: Albacete
+comunidad_autonoma: castilla-la-mancha
+codigo_ine: '02026'
+portal:
+  base_url: https://cenizate.sedipualba.es
+  adapter: municipio.adapters.cenizate:CenizateAyuntamientoAdapter
+  config: {}
+  notes: >-
+    Tablón oficial Sedipualba y archivo municipal de anuncios. El feed público de
+    planeamiento regional aporta documentos oficiales de planeamiento; sin
+    geometría verificada.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://cenizate.sedipualba.es/tablondeanuncios/default.aspx
+licencias:
+  enabled: false
+  notes: No se verificó un registro público fiable de licencias.
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: Inventario de documentos oficiales de planeamiento regional; geometría no disponible.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

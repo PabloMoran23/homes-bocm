@@ -1,0 +1,29 @@
+slug: venta-del-moro
+nombre: Venta del Moro
+provincia: Valencia
+comunidad_autonoma: comunidad-valenciana
+codigo_ine: '46254'
+portal:
+  base_url: https://ventadelmoro.sedelectronica.es
+  adapter: municipio.adapters.venta_del_moro:VentaDelMoroAyuntamientoAdapter
+  config:
+    board_url: https://ventadelmoro.sedelectronica.es/board/
+  notes: >-
+    Tablón oficial Gestiona. Se captura el listado vigente completo con el lector
+    compartido. No se verificó un feed municipal fiable de planeamiento.
+anuncios:
+  enabled: true
+  board_url: https://ventadelmoro.sedelectronica.es/board/
+licencias:
+  enabled: false
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    Desactivado: no se encontró un inventario o feed público municipal fiable de
+    planeamiento; la sede publica procedimientos y los anuncios de exposición se
+    capturan en anuncios.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

@@ -1,0 +1,38 @@
+slug: valdepolo
+nombre: Valdepolo
+provincia: León
+comunidad_autonoma: castilla-y-leon
+codigo_ine: '24180'
+
+portal:
+  base_url: https://aytovaldepolo.sedelectronica.es
+  adapter: municipio.adapters.valdepolo:ValdepoloAyuntamientoAdapter
+  config:
+    board_url: https://aytovaldepolo.sedelectronica.es/board/
+    request_delay_s: 0.4
+    user_agent: homes-municipio-valdepolo/1.0
+  notes: >-
+    El lector combina el tablón vigente Gestiona con el archivo histórico municipal
+    enlazado desde la web del ayuntamiento.
+
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://aytovaldepolo.sedelectronica.es/board/
+
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Archivo PLAU de Castilla y León: inventario oficial municipal de instrumentos
+    de planeamiento; la salida cubre los registros indexados por PLAU.
+
+licencias:
+  enabled: false
+  notes: No se verificó un registro público de licencias concedidas.
+
+schedule:
+  enabled: false
+
+geocode:
+  jitter_missing: false

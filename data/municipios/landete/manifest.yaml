@@ -1,0 +1,23 @@
+slug: landete
+nombre: Landete
+provincia: Cuenca
+comunidad_autonoma: castilla-la-mancha
+codigo_ine: '16117'
+portal:
+  base_url: https://landete.sedelectronica.es
+  adapter: municipio.adapters.landete:LandeteAyuntamientoAdapter
+  config: {}
+  notes: Official municipal sede on Gestiona. No reliable municipality specific planning inventory identified.
+anuncios:
+  enabled: true
+  board_url: https://landete.sedelectronica.es/board/
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No reliable Landete-specific planning feed was identified. The regional planning authority describes Landete as a municipality without its own planning instrument; provincial subsidiary rules apply. This is coverage context, not a project feed.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

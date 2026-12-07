@@ -1,0 +1,30 @@
+slug: el-puente-del-arzobispo
+nombre: El Puente del Arzobispo
+provincia: Toledo
+comunidad_autonoma: castilla-la-mancha
+codigo_ine: '45138'
+portal:
+  base_url: https://www.bandomovil.com/web.php?municipio=puentedelarzobispo
+  adapter: municipio.adapters.el_puente_del_arzobispo:ElPuenteDelArzobispoAyuntamientoAdapter
+  config:
+    ine_code: '45138'
+    user_agent: homes-municipio-anuncios/1.0
+  notes: >-
+    Tablón/canal municipal publicado como archivo en Bandomovil. La sede
+    puente.toledo.gob.es, indicada por la ordenanza municipal, no resolvió DNS
+    durante la comprobación; véase RESEARCH.md.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://www.bandomovil.com/web.php?municipio=puentedelarzobispo
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se ha verificado un inventario o feed municipal fiable de planeamiento/proyectos.
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público fiable de licencias.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

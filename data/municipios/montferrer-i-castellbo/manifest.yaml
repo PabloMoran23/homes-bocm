@@ -1,0 +1,24 @@
+slug: montferrer-i-castellbo
+nombre: Montferrer i Castellbò
+provincia: Lleida
+comunidad_autonoma: catalunya
+codigo_ine: '25140'
+portal:
+  base_url: https://www.montferrercastellbo.cat
+  adapter: municipio.adapters.montferrer_i_castellbo:MontferrerICastellboAdapter
+  config: {}
+  notes: e-TAULER municipal oficial; planificació oficial al web municipal i RPUC.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://tauler.seu-e.cat/inici?idEns=2514030008
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: Feed oficial de planejament urbanístic municipal i RPUC.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

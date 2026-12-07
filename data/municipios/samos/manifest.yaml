@@ -1,0 +1,24 @@
+slug: samos
+nombre: Samos
+provincia: Lugo
+comunidad_autonoma: galicia
+codigo_ine: '27055'
+portal:
+  base_url: https://concellosamos.sedelectronica.gal
+  adapter: municipio.adapters.samos:SamosAyuntamientoAdapter
+  config: {}
+  notes: >-
+    Avisos en el tablón oficial de la sede esPublico Gestiona; inventario oficial
+    de planeamiento en SIOTUGA. No se verificó un registro público municipal de licencias.
+anuncios:
+  enabled: true
+  board_url: https://concellosamos.sedelectronica.gal/board/
+proyectos:
+  enabled: true
+  source: ayuntamiento
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

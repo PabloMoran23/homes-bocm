@@ -1,0 +1,24 @@
+slug: alcala-del-jucar
+nombre: Alcalá del Júcar
+provincia: Albacete
+comunidad_autonoma: castilla-la-mancha
+codigo_ine: '02007'
+portal:
+  base_url: https://alcaladeljucar.sedipualba.es
+  adapter: municipio.adapters.alcala_del_jucar:AlcalaDelJucarAdapter
+  config: {}
+  notes: Tablón oficial Sedipualba con listado vigente y archivo de publicaciones.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://alcaladeljucar.sedipualba.es/tablondeanuncios/default.aspx
+licencias:
+  enabled: false
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se encontró un feed municipal verificable de planeamiento; la página de normativa ofrece documentos dispersos, no un registro/publicación íntegra apta para captura periódica.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

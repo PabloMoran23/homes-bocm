@@ -1,0 +1,34 @@
+slug: a-capela
+nombre: A Capela
+provincia: A Coruña
+comunidad_autonoma: galicia
+codigo_ine: '15018'
+portal:
+  base_url: https://concellodacapela.es
+  adapter: municipio.adapters.a_capela:ACapelaAyuntamientoAdapter
+  config:
+    board_url: https://concellodacapela.sedelectronica.gal/board/
+    user_agent: homes-municipio-acapela/1.0
+  notes: >-
+    Anuncios: tablón Gestiona más los archivos oficiales de bandos, consulta
+    pública, contratación y convocatorias/axudas/subvencións del Concello.
+    No se ha verificado un feed municipal de expedientes de planeamiento.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://concellodacapela.sedelectronica.gal/board/
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público y completo de licencias concedidas.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    La web municipal publica el PXOM vigente y sus documentos, y SIOTUGA expone
+    planeamiento aprobado; no se ha localizado un feed municipal fiable de
+    expedientes de planeamiento en tramitación. El PXOM se conserva como contexto
+    documental, sin inventar una actualización de proyectos.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false
