@@ -1,0 +1,23 @@
+slug: rotova
+nombre: Ròtova
+provincia: Valencia
+comunidad_autonoma: comunidad-valenciana
+codigo_ine: '46218'
+portal:
+  base_url: https://rotova.sede.dival.es
+  adapter: municipio.adapters.rotova:RotovaAyuntamientoAdapter
+  config: {}
+  notes: Tablón municipal oficial alojado en la Diputació de València mediante Sedipualba.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://rotova.sede.dival.es/tablondeanuncios/default.aspx
+proyectos:
+  enabled: false
+  notes: No se verificó un inventario actual y fiable de planeamiento; la página municipal de urbanismo y su PGOU publicado son materiales informativos, no un registro vivo de proyectos.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

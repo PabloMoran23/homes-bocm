@@ -1,0 +1,34 @@
+slug: navas-del-madrono
+nombre: Navas del Madroño
+provincia: Cáceres
+comunidad_autonoma: extremadura
+codigo_ine: '10133'
+portal:
+  base_url: https://navasdelmadrono.sedelectronica.es
+  adapter: municipio.adapters.navas_del_madrono:NavasDelMadronoAyuntamientoAdapter
+  config:
+    board_url: https://navasdelmadrono.sedelectronica.es/board/
+    request_delay_s: 0.4
+    bandomovil_delay_s: 0.1
+  notes: >-
+    Tablón oficial Gestiona y canal municipal Bando Móvil con archivo público
+    paginado. El inventario oficial SITEX de Extremadura contiene el registro
+    municipal de instrumentos de planeamiento y figuras en trámite.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://navasdelmadrono.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se verificó un registro público fiable de licencias concedidas.
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Captura el registro oficial SITEX para Navas del Madroño más el PGM y el
+    Plan Territorial Tajo-Salor en trámite; incluye los trámites y documentos
+    enlazados. Sin geometría de proyectos verificada.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

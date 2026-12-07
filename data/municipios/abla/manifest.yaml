@@ -1,0 +1,29 @@
+slug: abla
+nombre: Abla
+provincia: Almería
+comunidad_autonoma: andalucia
+codigo_ine: '04001'
+portal:
+  base_url: https://ayuntamientodeabla.sedelectronica.es
+  adapter: municipio.adapters.abla:AblaAyuntamientoAdapter
+  config:
+    gestiona_board_url: https://ayuntamientodeabla.sedelectronica.es/board/
+    dipalme_board_url: https://www.dipalme.org/Servicios/Tablon/Tablon.nsf/VporEntidadCategoria?OpenView&Count=5000&ExpandView&RestrictToCategory=Ayuntamiento%20de%20Abla&Id=04001
+    dipalme_archive_url: https://www.dipalme.org/Servicios/Tablon/tablonarchivado.nsf/VporEntidadCategoria/?OpenView&Count=5000&ExpandView&RestrictToCategory=Ayuntamiento%20de%20Abla&Id=04001
+    dipalme_max_pages: 30
+  notes: Captura el tablón Gestiona y el tablón municipal dedicado de Dipalme. El BOPA general y el perfil provincial de contratación quedan fuera.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://ayuntamientodeabla.sedelectronica.es/board/
+  notes: Unión deduplicada del tablón oficial Gestiona y del espejo municipal dedicado de Dipalme, incluidos archivos cuando están accesibles.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se verificó un feed municipal fiable de publicaciones de planeamiento; la consulta oficial SITUA de la Junta es un sistema de consulta, no un flujo municipal de novedades automatizable en esta captura. Enlaces BOJA históricos no se usan como feed actual.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

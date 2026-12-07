@@ -1,0 +1,30 @@
+slug: chilluevar
+nombre: Chilluévar
+provincia: Jaén
+comunidad_autonoma: andalucia
+codigo_ine: '23030'
+portal:
+  base_url: https://chilluevar.sedelectronica.es
+  adapter: municipio.adapters.chilluevar:ChilluevarAyuntamientoAdapter
+  config: {}
+  notes: >-
+    Tablón municipal oficial alojado en la sede electrónica Gestiona. No se ha
+    verificado un inventario o feed municipal fiable de planeamiento para la
+    salida normal de proyectos.
+anuncios:
+  enabled: true
+  board_url: https://chilluevar.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público municipal de licencias.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    Sin feed municipal fiable verificado. La publicación del planeamiento
+    histórico en BOJA y los recursos generales de planeamiento no constituyen
+    un inventario municipal vigente para esta captura.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

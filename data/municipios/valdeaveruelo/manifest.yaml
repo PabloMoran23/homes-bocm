@@ -1,0 +1,32 @@
+slug: valdeaveruelo
+nombre: Valdeaveruelo
+provincia: Guadalajara
+comunidad_autonoma: castilla-la-mancha
+codigo_ine: '19300'
+portal:
+  base_url: https://valdeaveruelo.sedelectronica.es/
+  adapter: municipio.adapters.valdeaveruelo:ValdeaverueloAyuntamientoAdapter
+  config:
+    board_url: https://valdeaveruelo.sedelectronica.es/board/
+    request_delay_s: 0.4
+  notes: >-
+    Tablón oficial Gestiona leído por el lector compartido. El archivo municipal
+    valdeaveruelo.com/anuncios-y-bandos/ se encuentra vacío; no se ha verificado
+    un inventario municipal independiente de planeamiento.
+anuncios:
+  enabled: true
+  board_url: https://valdeaveruelo.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público de licencias concedidas.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No se ha encontrado un feed o inventario municipal de actuaciones de
+    planeamiento. La web oficial enlaza el POM actualizado en 2022, que es un
+    documento de referencia y no un feed de expedientes/proyectos.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

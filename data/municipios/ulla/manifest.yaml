@@ -1,0 +1,24 @@
+slug: ulla
+nombre: "Ullà"
+provincia: Girona
+comunidad_autonoma: catalunya
+codigo_ine: '17204'
+portal:
+  base_url: https://ajulla.org
+  adapter: municipio.adapters.ulla:UllaAyuntamientoAdapter
+  config: {}
+  notes: "Captura municipal de tauler i edictes. No s'ha verificat un feed de planejament executable."
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://ajulla.org/seu-electronica/tauler-danuncis-2/
+licencias:
+  enabled: false
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: "La seu enllaça ordenances urbanístiques i el Registre de Planejament Urbanístic de Catalunya, però no hi ha un inventari municipal fiable de projectes planejament accessible per captura automatitzada."
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

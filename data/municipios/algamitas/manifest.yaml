@@ -1,0 +1,30 @@
+slug: algamitas
+nombre: "Algámitas"
+provincia: Sevilla
+comunidad_autonoma: andalucia
+codigo_ine: '41008'
+portal:
+  base_url: https://algamitas.es
+  adapter: municipio.adapters.algamitas:AlgamitasAyuntamientoAdapter
+  config: {}
+  notes: >-
+    Tablón municipal eTablón INPRO y feed municipal específico de seguimiento del
+    Plan Básico de Ordenación Municipal. Licencias no habilitadas; no se ha
+    verificado un registro municipal de licencias.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://sede.algamitas.es/tablon-1.0/do/entradaPublica?ine=41008
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Inventario oficial PBOM. La paginación pública repite contenido y anuncia
+    páginas sucesivas indefinidamente; el adaptador conserva los documentos únicos
+    accesibles y marca el inventario como parcial.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

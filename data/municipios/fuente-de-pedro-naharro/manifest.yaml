@@ -1,0 +1,31 @@
+slug: fuente-de-pedro-naharro
+nombre: Fuente de Pedro Naharro
+provincia: Cuenca
+comunidad_autonoma: castilla-la-mancha
+codigo_ine: '16086'
+portal:
+  base_url: https://fuentedepedronaharro.sedelectronica.es
+  adapter: municipio.adapters.fuente_de_pedro_naharro:FuenteDePedroNaharroAyuntamientoAdapter
+  config:
+    board_url: https://fuentedepedronaharro.sedelectronica.es/board/
+    user_agent: homes-municipio-fuente-de-pedro-naharro/1.0
+  notes: >-
+    Tablón oficial Gestiona. Se usa el lector compartido con paginación completa.
+    No se ha verificado un inventario municipal fiable de proyectos de planeamiento.
+anuncios:
+  enabled: true
+  board_url: https://fuentedepedronaharro.sedelectronica.es/board/
+licencias:
+  enabled: false
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No se ha verificado un feed oficial municipal de proyectos urbanísticos con
+    documentos e inventario consultable. La información regional sobre expedientes
+    aislados no permite afirmar una cobertura fiable; el tablón captura los avisos
+    municipales publicados allí.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

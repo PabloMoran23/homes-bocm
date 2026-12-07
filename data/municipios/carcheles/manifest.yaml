@@ -1,0 +1,32 @@
+slug: carcheles
+nombre: Cárcheles
+provincia: Jaén
+comunidad_autonoma: andalucia
+codigo_ine: '23901'
+portal:
+  base_url: https://carcheles.sedelectronica.es
+  adapter: municipio.adapters.carcheles:CarchelesAyuntamientoAdapter
+  config:
+    board_url: https://carcheles.sedelectronica.es/board/
+    request_delay_s: 0.4
+    user_agent: homes-municipio-carcheles/1.0
+  notes: >-
+    Tablón oficial de la sede Gestiona. No se verificó un inventario municipal
+    público y estable de planeamiento; la página de Urbanismo no ofrece un feed
+    documental indexado.
+anuncios:
+  enabled: true
+  board_url: https://carcheles.sedelectronica.es/board/
+proyectos:
+  enabled: false
+  notes: >-
+    No se encontró un feed municipal fiable de proyectos o planeamiento con
+    registros accesibles e indexados. Los anuncios urbanísticos que aparezcan
+    en el tablón general sí se capturan como anuncios.
+licencias:
+  enabled: false
+  notes: No se verificó un registro público de licencias concedidas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

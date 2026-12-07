@@ -1,0 +1,25 @@
+slug: sariego
+nombre: Sariego
+provincia: Asturias
+comunidad_autonoma: asturias
+codigo_ine: '33065'
+portal:
+  base_url: https://www.sariego.org/urbanismo1
+  adapter: municipio.adapters.sariego:SariegoAyuntamientoAdapter
+  config:
+    ine_code: '33065'
+    user_agent: homes-municipio-sariego/1.0
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://sariego.sedelectronica.e-ayuntamiento.es/tablondeanuncios/default.aspx
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: El registro oficial del Principado identifica el PGO vigente; no se ha verificado un inventario municipal de proyectos urbanísticos con geometría.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

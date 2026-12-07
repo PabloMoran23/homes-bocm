@@ -1,0 +1,24 @@
+slug: sadaba
+nombre: Sádaba
+provincia: Zaragoza
+comunidad_autonoma: aragon
+codigo_ine: '50230'
+portal:
+  base_url: https://sadaba.sedelectronica.es
+  adapter: municipio.adapters.sadaba:SadabaAyuntamientoAdapter
+  config:
+    board_url: https://sadaba.sedelectronica.es/board/
+  notes: Tablón municipal oficial alojado en la sede electrónica Gestiona.
+anuncios:
+  enabled: true
+  board_url: https://sadaba.sedelectronica.es/board/
+licencias:
+  enabled: false
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se ha verificado un inventario o feed municipal fiable de planeamiento; la captura del tablón recoge anuncios municipales de todas las materias.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

@@ -1,0 +1,27 @@
+slug: mendigorria
+nombre: Mendigorria
+provincia: Navarra
+comunidad_autonoma: navarra
+codigo_ine: '31167'
+portal:
+  base_url: https://www.mendigorria.eus
+  adapter: municipio.adapters.mendigorria:MendigorriaAyuntamientoAdapter
+  config: {}
+  notes: >-
+    Tablón electrónico oficial Sedipualba. No se verificó un inventario municipal
+    independiente y fiable de proyectos de urbanismo; los avisos urbanísticos
+    del tablón se capturan en anuncios.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://sedeelectronica.mendigorria.es/tablondeanuncios/
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se encontró un feed municipal verificable de proyectos/planeamiento aparte del tablón, cuya cobertura va en anuncios.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

@@ -1,0 +1,32 @@
+slug: la-fuente-de-san-esteban
+nombre: La Fuente de San Esteban
+provincia: Salamanca
+comunidad_autonoma: castilla-y-leon
+codigo_ine: '37135'
+portal:
+  base_url: https://lafuentedesanesteban.sedelectronica.es
+  adapter: municipio.adapters.la_fuente_de_san_esteban:LaFuenteDeSanEstebanAdapter
+  config:
+    board_url: https://lafuentedesanesteban.sedelectronica.es/board/
+    user_agent: homes-municipio-la-fuente-de-san-esteban/1.0
+  notes: >-
+    Tablón oficial Gestiona, unido a la lista municipal específica de anuncios
+    alojada por la Diputación de Salamanca.
+anuncios:
+  enabled: true
+  board_url: https://lafuentedesanesteban.sedelectronica.es/board/
+  lector: adapter
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Normas Urbanísticas Municipales: aprobación definitiva municipal con fecha
+    explícita 2014-05-19, archivos asociados en el inventario urbanístico oficial
+    de la Diputación. Sin geometría de proyectos verificada.
+licencias:
+  enabled: false
+  notes: No se verificó un registro público fiable de licencias concedidas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

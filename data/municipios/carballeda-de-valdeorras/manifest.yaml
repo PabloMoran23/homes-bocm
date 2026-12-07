@@ -1,0 +1,26 @@
+slug: carballeda-de-valdeorras
+nombre: Carballeda de Valdeorras
+provincia: Ourense
+comunidad_autonoma: galicia
+codigo_ine: '32017'
+portal:
+  base_url: https://concellocarballedavaldeorras.com
+  adapter: municipio.adapters.carballeda_de_valdeorras:CarballedaDeValdeorrasAdapter
+  config: {}
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://concellocarballedavaldeorras.com/?page_id=723
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    The municipal site publishes individual works and planning-related notices,
+    but no reliable current planning feed or structured project archive was
+    verified. These notices remain in the full announcement capture.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

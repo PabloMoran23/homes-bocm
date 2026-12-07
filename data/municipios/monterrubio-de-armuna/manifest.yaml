@@ -1,0 +1,31 @@
+slug: monterrubio-de-armuna
+nombre: Monterrubio de Armuña
+provincia: Salamanca
+comunidad_autonoma: castilla-y-leon
+codigo_ine: '37202'
+portal:
+  base_url: https://monterrubiodearmuna.es
+  adapter: municipio.adapters.monterrubio_de_armuna:MonterrubioDeArmunaAdapter
+  config:
+    user_agent: homes-municipio-monterrubio/1.0
+  notes: >-
+    Captura de anuncios Gestiona y archivo público municipal. La página municipal
+    de urbanismo no ofrece un feed vigente legible con enlaces y fechas verificables.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://monterrubiodearmuna.sedelectronica.es/board/
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    Sin feed municipal fiable de proyectos: https://monterrubiodearmuna.es/urbanismo/
+    es una página estática de documentos normativos/urbanísticos sin enlaces de
+    documentos ni fechas estructuradas.
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público de licencias concedidas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

@@ -1,0 +1,32 @@
+slug: lezuza
+nombre: Lezuza
+provincia: Albacete
+comunidad_autonoma: castilla-la-mancha
+codigo_ine: '02043'
+portal:
+  base_url: https://lezuza.sedipualba.es
+  adapter: municipio.adapters.lezuza:LezuzaAyuntamientoAdapter
+  config:
+    capture_evidence_dir: /home/pablo/.local/state/homes-luna-municipios/jobs/lezuza/1/workspace/evidence
+    planning_inventory_url: https://urbanismo.castillalamancha.es/planeamiento/planeamiento-municipal/instrumento-planeamiento-municipal
+  notes: >-
+    Tablón municipal SediPualba activo, RSS y archivo público con 21 páginas a la
+    fecha de revisión. Proyectos usa el POM vigente del inventario de planeamiento
+    de la Junta; la ficha no contiene geometría parcelaria.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://lezuza.sedipualba.es/tablondeanuncios/default.aspx
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público municipal de licencias concedidas.
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    El inventario oficial de la Junta acredita el POM de Lezuza, aprobado en 2010;
+    solo se registra el instrumento general, sin geometría ni inventario de ámbitos.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

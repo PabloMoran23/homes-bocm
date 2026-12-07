@@ -1,0 +1,30 @@
+slug: alcaraz
+nombre: Alcaraz
+provincia: Albacete
+comunidad_autonoma: castilla-la-mancha
+codigo_ine: '02008'
+portal:
+  base_url: https://alcaraz.es/
+  adapter: municipio.adapters.alcaraz:AlcarazAyuntamientoAdapter
+  config: {}
+  notes: >-
+    Tablón municipal oficial alojado en Sedipualba. No se verificó un inventario
+    público y actualizado de expedientes urbanísticos para proyectos.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://alcaraz.sedipualba.es/tablondeanuncios/
+  notes: >-
+    Captura el archivo público de anuncios publicados, las páginas accesibles y
+    el RSS oficial; la portada municipal enlaza este tablón dedicado.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se encontró un feed municipal confiable de proyectos de planeamiento; la evidencia municipal describe las NNSS de 1994, pero no ofrece listado vigente de expedientes.
+licencias:
+  enabled: false
+  notes: No se verificó un registro público oficial de licencias.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

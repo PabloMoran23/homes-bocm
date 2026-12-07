@@ -1,0 +1,33 @@
+slug: la-parra
+nombre: La Parra
+provincia: Badajoz
+comunidad_autonoma: extremadura
+codigo_ine: '06099'
+portal:
+  base_url: https://laparra.sedelectronica.es
+  adapter: municipio.adapters.la_parra:LaParraAyuntamientoAdapter
+  config:
+    board_url: https://laparra.sedelectronica.es/board/
+    web_base: https://laparra.es
+    planning_register_url: https://sitex.juntaex.es/SITEX/ptofiguras/ripu
+    request_delay_s: 0.4
+    user_agent: homes-municipio-la-parra/1.0
+  notes: >-
+    Tablón Gestiona más Tablón municipal oficial alojado por Diputación de Badajoz;
+    anuncios BOP en la página municipal como espejo dedicado. SITEX es el registro
+    oficial extremeño de instrumentos de planeamiento.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://laparra.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se ha verificado un inventario público completo de licencias.
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: Registro oficial SITEX de instrumentos de planeamiento; se capturan sus fichas registrales, sin geometría.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

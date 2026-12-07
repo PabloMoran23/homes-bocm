@@ -1,0 +1,31 @@
+slug: castrelo-de-mino
+nombre: Castrelo de Miño
+provincia: Ourense
+comunidad_autonoma: galicia
+codigo_ine: '32022'
+portal:
+  base_url: https://www.castrelo.gal
+  adapter: municipio.adapters.castrelo_de_mino:CastreloDeMinoAyuntamientoAdapter
+  config:
+    user_agent: homes-municipio-castrelo-de-mino/1.0
+  notes: >-
+    Tablón municipal público de sedelectronica.gal. Planeamiento vigente e histórico
+    consultado en el inventario oficial SIOTUGA de la Xunta de Galicia.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://castrelo.sedelectronica.gal/board/
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público de licencias concedidas.
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Inventario oficial municipal SIOTUGA: planeamiento general, desarrollo,
+    histórico y delimitaciones de núcleos rurales. El inventario no aporta
+    geometría de proyecto verificable.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

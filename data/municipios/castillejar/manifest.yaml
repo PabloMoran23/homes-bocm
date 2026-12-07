@@ -1,0 +1,28 @@
+slug: castillejar
+nombre: Castilléjar
+provincia: Granada
+comunidad_autonoma: andalucia
+codigo_ine: '18045'
+portal:
+  base_url: https://castillejar.sedelectronica.es
+  adapter: municipio.adapters.castillejar:CastillejarAyuntamientoAdapter
+  config:
+    board_url: https://castillejar.sedelectronica.es/board/
+    request_delay_s: 0.4
+  notes: >-
+    Tablón oficial Gestiona leído por el lector compartido. No se verificó un
+    inventario fiable de planeamiento ni un registro público de licencias concedidas.
+anuncios:
+  enabled: true
+  board_url: https://castillejar.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se verificó un registro público fiable de licencias concedidas.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se verificó un feed municipal fiable de planeamiento/proyectos urbanísticos.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

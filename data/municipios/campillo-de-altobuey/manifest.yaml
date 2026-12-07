@@ -1,0 +1,33 @@
+slug: campillo-de-altobuey
+nombre: Campillo de Altobuey
+provincia: Cuenca
+comunidad_autonoma: castilla-la-mancha
+codigo_ine: '16042'
+portal:
+  base_url: https://campillodealtobuey.sedelectronica.es
+  adapter: municipio.adapters.campillo_de_altobuey:CampilloDeAltobueyAyuntamientoAdapter
+  config:
+    board_url: https://campillodealtobuey.sedelectronica.es/board/
+    planning_url: https://urbanismo.castillalamancha.es/acuerdos-expedientes
+    request_delay_s: 0.4
+  notes: >-
+    Avisos en el tablón oficial de la Sede Electrónica municipal (Gestiona).
+    Portal web municipal de urbanismo sin inventario publicado; sin feed fiable
+    de proyectos urbanísticos verificado.
+anuncios:
+  enabled: true
+  board_url: https://campillodealtobuey.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público municipal de licencias concedidas.
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Inventario oficial de expedientes de urbanismo de Castilla-La Mancha,
+    filtrado por población Campillo de Altobuey. No cubre proyectos sin acuerdo
+    publicado en ese archivo regional.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

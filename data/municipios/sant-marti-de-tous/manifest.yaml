@@ -1,0 +1,28 @@
+slug: sant-marti-de-tous
+nombre: Sant Martí de Tous
+provincia: Barcelona
+comunidad_autonoma: catalunya
+codigo_ine: '08226'
+portal:
+  base_url: https://www.tous.cat
+  adapter: municipio.adapters.sant_marti_de_tous:SantMartiDeTousAyuntamientoAdapter
+  config:
+    ine_code: '08226'
+  notes: >-
+    El e-Tauler AOC oficial proporciona avisos activos e históricos. El RPUC de
+    la Generalitat es la fuente verificada de planeamiento.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://tauler.seu-e.cat/inici?idEns=822640003
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: Generalitat RPUC, linked from municipal transparency; no verified project geometry.
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público de licencias concedidas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

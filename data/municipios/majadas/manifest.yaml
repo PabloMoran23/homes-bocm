@@ -1,0 +1,32 @@
+slug: majadas
+nombre: Majadas
+provincia: Cáceres
+comunidad_autonoma: extremadura
+codigo_ine: '10114'
+
+portal:
+  base_url: https://majadas.sedelectronica.es
+  adapter: municipio.adapters.majadas:MajadasAyuntamientoAdapter
+  config:
+    board_url: https://majadas.sedelectronica.es/board/
+  notes: >-
+    Tablón oficial Gestiona leído por el lector compartido. Planeamiento vigente
+    procedente del Registro de Instrumentos de Planeamiento de SITEX.
+
+anuncios:
+  enabled: true
+  board_url: https://majadas.sedelectronica.es/board/
+
+proyectos:
+  enabled: true
+  source: ayuntamiento
+
+licencias:
+  enabled: false
+  notes: No se verificó un registro público fiable de licencias.
+
+schedule:
+  enabled: false
+
+geocode:
+  jitter_missing: false

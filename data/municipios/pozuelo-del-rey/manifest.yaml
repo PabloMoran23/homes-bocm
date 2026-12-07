@@ -1,0 +1,24 @@
+slug: pozuelo-del-rey
+nombre: Pozuelo del Rey
+provincia: Madrid
+comunidad_autonoma: comunidad-madrid
+codigo_ine: '28116'
+portal:
+  base_url: https://pozuelodelrey.sedelectronica.es
+  adapter: municipio.adapters.pozuelo_del_rey:PozueloDelReyAyuntamientoAdapter
+  config:
+    board_url: https://pozuelodelrey.sedelectronica.es/board/
+    user_agent: homes-municipio-pozuelo-del-rey/1.0
+  notes: Tablón municipal Gestiona compartido. El visor SIT regional es referencia oficial de planeamiento; no se ha verificado un inventario municipal de proyectos urbanísticos ejecutables.
+anuncios:
+  enabled: true
+  board_url: https://pozuelodelrey.sedelectronica.es/board/
+proyectos:
+  enabled: false
+  notes: No se encontró un inventario municipal de proyectos urbanísticos. El Visor SIT de la Comunidad de Madrid permite consultar planeamiento vigente, pero no informa del grado de ejecución y no se usa como feed de proyectos.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

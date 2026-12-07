@@ -1,0 +1,35 @@
+slug: higuera-de-la-sierra
+nombre: Higuera de la Sierra
+codigo_ine: '21038'
+provincia: Huelva
+comunidad_autonoma: andalucia
+boletin_source_id: boja
+
+portal:
+  base_url: https://higueradelasierra.sedelectronica.es
+  adapter: municipio.adapters.higuera_de_la_sierra:HigueraDeLaSierraAdapter
+  config:
+    sede_base: https://higueradelasierra.sedelectronica.es
+    board_url: https://higueradelasierra.sedelectronica.es/board/
+    request_delay_s: 0.4
+    insecure_ssl: true
+    geometry: unavailable
+  notes: Sede electrónica municipal Gestiona; anuncios leídos por el lector compartido.
+
+anuncios:
+  enabled: true
+  board_url: https://higueradelasierra.sedelectronica.es/board/
+
+licencias:
+  enabled: false
+
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: Resoluciones ambientales de instrumentos urbanísticos de la Junta de Andalucía; no es un inventario de todos los instrumentos de planeamiento.
+
+schedule:
+  enabled: false
+
+geocode:
+  jitter_missing: false
