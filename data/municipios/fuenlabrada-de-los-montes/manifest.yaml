@@ -1,0 +1,23 @@
+slug: fuenlabrada-de-los-montes
+nombre: Fuenlabrada de los Montes
+provincia: Badajoz
+comunidad_autonoma: extremadura
+codigo_ine: '06051'
+portal:
+  base_url: https://fuenlabradadelosmontes.sedelectronica.es
+  adapter: municipio.adapters.fuenlabrada_de_los_montes:FuenlabradaDeLosMontesAdapter
+  config: {}
+  notes: Sede electrónica municipal Gestiona.
+anuncios:
+  enabled: true
+  board_url: https://fuenlabradadelosmontes.sedelectronica.es/board/
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: Registro oficial de planeamiento SITEX de la Junta de Extremadura.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

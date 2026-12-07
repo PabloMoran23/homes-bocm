@@ -1,0 +1,18 @@
+# Lekunberri — INE 31908
+
+Revisado el 2026-12-06. La captura primaria es el tablón oficial de la sede electrónica municipal:
+https://lekunberri.egoitzaelektronikoa.eus/board/
+
+## Anuncios oficiales
+
+La portada municipal https://www.lekunberri.eus/ enlaza «Iragarki Taula» directamente con la sede anterior. La página es el tablón Gestiona; se configura `anuncios.enabled: true` y se usa `municipio.gestiona_board.read_board`, que conserva todos los anuncios, categorías y procedimientos originales y sigue la paginación Wicket «Mostrar más» hasta el final o informa truncamiento. No se encontraron otros tablones municipales oficiales ni un archivo oficial de edictos separado. El tablón observado expone los anuncios que mantiene publicados, no un archivo histórico completo: anuncios ya retirados del tablero no son recuperables en esta captura. No se incluye el BON general ni la contratación independiente; ambos son feeds distintos, no réplicas dedicadas del tablón.
+
+Acceso público HTTP 200 comprobado el 2026-12-06. Lectura viva mediante el lector compartido: 2 avisos, 0 clics adicionales, `truncated=false`. Incluye «Auzitegi Epaimahaigaiak-Candidatura Jurado», categoría `Iragarkiak`, procedimiento `Procedimiento Genérico`, expediente `2/2025`, publicación 2025-01-02; y «Plan de Medidas antifraude Lekunberri», categoría `Iragarkiak`, procedimiento `El Pleno(e)n deialdia`, expediente `PLN/2023/8`, publicación 2023-08-28. El segundo es de gobernanza/anticorrupción y demuestra que la captura incluye avisos no urbanísticos. Ambas filas llevan enlace oficial de documento/preview. No hay fechas de fin ni adjuntos adicionales en las columnas listadas. La sección de anuncios del tablero no ofreció más páginas en esta lectura.
+
+## Planeamiento y otras fuentes
+
+La portada municipal ofrece un enlace «Hirigintza» al SIUN oficial del Gobierno de Navarra: https://administracionelectronica.navarra.es/SIUN_Consulta/Index.html. Se verificaron sus llamadas públicas `GET /api/Instrumentos/PG/municipio/false` y `GET /api/Instrumentos/15660`. La lista identifica un solo PGM vigente de Lekunberri, SIUN ID 15660; el detalle registra aprobación definitiva 2010-09-29 y enlaza planos y documentos (incluidas las normas urbanísticas). Se configura `proyectos.enabled: true` y la salida conserva este plan como proyecto vigente. Esto es un inventario del planeamiento general vigente, no un registro exhaustivo de modificaciones o expedientes en tramitación; las notificaciones de estos expedientes siguen cubiertas por el tablón/BON según se publiquen. El BON general es útil para consulta de acuerdos, pero no constituye el tablón municipal y no se incorpora al alcance de anuncios. `licencias.enabled: false` y `schedule.enabled: false`; no se verificó un registro público de licencias ni un calendario oficial reutilizable. SIUN aporta documentación y cartografía enlazada, pero no geometría vectorial capturable vinculada al registro; no se inventan coordenadas.
+
+## Validación y evidencia
+
+Pruebas deterministas: aviso de empleo con categoría y fecha, captura de dos páginas sin duplicados y transformación del registro SIUN vigente con fecha documentada. Ejecutadas con el intérprete solicitado mediante `python -m unittest municipio.test_lekunberri`. La captura viva de anuncios se ejecutó con `municipio.anuncios_runner.update` y `manifest._output_dir` apuntando a `evidence/`; produjo 2 filas, 0 páginas adicionales, `complete=true`, IDs estables, categorías/procedimientos/expedientes y fechas arriba detalladas. El archivo JSONL y el estado de la corrida se preservan en `evidence/`. No se escribieron servicios externos.

@@ -1,0 +1,32 @@
+slug: oimbra
+nombre: Oímbra
+codigo_ine: '32053'
+provincia: Ourense
+comunidad_autonoma: galicia
+portal:
+  base_url: https://www.oimbra.gal
+  adapter: municipio.adapters.oimbra:OimbraAyuntamientoAdapter
+  config:
+    request_delay_s: 0.1
+  notes: >-
+    Avisos: tablón Gestiona oficial y archivo municipal Bandos Municipais.
+    Planeamiento: SIOTUGA es el inventario oficial enlazado, pero la consulta
+    verificable no presenta expedientes de Oímbra en una lectura pública directa.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://oimbra.sedelectronica.gal/board/
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No se habilita salida de proyectos: el enlace oficial al inventario SIOTUGA
+    requiere consulta interactiva y no expone registros de planeamiento de
+    Oímbra en la página pública recuperada. La web municipal sí enlaza al PXOM,
+    pero no se verificó un feed público fiable de expedientes.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

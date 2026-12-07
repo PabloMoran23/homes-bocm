@@ -1,0 +1,29 @@
+slug: san-justo-de-la-vega
+nombre: San Justo de la Vega
+provincia: León
+comunidad_autonoma: castilla-leon
+codigo_ine: '24148'
+portal:
+  base_url: https://sanjustodelavega.sedelectronica.es
+  adapter: municipio.adapters.san_justo_de_la_vega:SanJustoDeLaVegaAdapter
+  config:
+    board_url: https://sanjustodelavega.sedelectronica.es/board/
+  notes: >-
+    Tablón oficial en sede Gestiona, unido al archivo de anuncios de la web municipal.
+anuncios:
+  enabled: true
+  board_url: https://sanjustodelavega.sedelectronica.es/board/
+  lector: adapter
+licencias:
+  enabled: false
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Archivo oficial de Planeamiento Urbanístico y Ordenación del Territorio de
+    Castilla y León filtrado por el municipio INE 24148; incluye instrumentos,
+    fechas de publicación/acuerdo y enlaces documentales cuando están expuestos.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

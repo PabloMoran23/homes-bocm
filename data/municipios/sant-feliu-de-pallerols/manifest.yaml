@@ -1,0 +1,31 @@
+slug: sant-feliu-de-pallerols
+nombre: Sant Feliu de Pallerols
+provincia: Girona
+comunidad_autonoma: catalunya
+codigo_ine: '17161'
+portal:
+  base_url: https://santfeliudepallerols.cat
+  adapter: municipio.adapters.sant_feliu_de_pallerols:SantFeliuDePallerolsAdapter
+  config:
+    ine_code: '17161'
+  notes: >-
+    Publicacions municipals capturades del e-TAULER AOC (actius i històrics) i del
+    llistat municipal dedicat d'edicions del BOP de Girona. El POUM vigent es
+    consulta al Registre de planejament urbanístic de Catalunya (RPUC).
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://tauler.seu-e.cat/inici?idEns=1716160009
+licencias:
+  enabled: false
+  notes: No s'ha verificat un registre públic de llicències concedides.
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Inventari municipal d'instruments urbanístics registrats i vigents a RPUC;
+    inclou modificacions i instruments derivats. La font no publica geometria.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

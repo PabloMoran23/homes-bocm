@@ -1,0 +1,29 @@
+slug: belmonte
+nombre: Belmonte
+provincia: Cuenca
+comunidad_autonoma: castilla-la-mancha
+codigo_ine: '16033'
+portal:
+  base_url: https://belmonte.sedelectronica.es/
+  adapter: municipio.adapters.belmonte:BelmonteAyuntamientoAdapter
+  config: {}
+  notes: Sede electrónica Gestiona. Planeamiento municipal específico no expuesto como feed fiable.
+anuncios:
+  enabled: true
+  board_url: https://belmonte.sedelectronica.es/board/
+  lector: adapter
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No se ha verificado un feed oficial municipal de proyectos o modificaciones de
+    planeamiento. La Junta publica información general provincial y dispone de un
+    visor, pero no se identificó un inventario municipal consultable y actualizado
+    para Belmonte. La web municipal devuelve HTTP 403 en las páginas revisadas.
+licencias:
+  enabled: false
+  notes: No se verificó un registro público y fiable de licencias municipales.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

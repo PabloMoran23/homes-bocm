@@ -1,0 +1,31 @@
+slug: riosa
+nombre: Riosa
+provincia: Asturias
+comunidad_autonoma: asturias
+codigo_ine: '33058'
+portal:
+  base_url: https://www.ayuntamientoriosa.com
+  adapter: municipio.adapters.riosa:RiosaAyuntamientoAdapter
+  config:
+    planning_url: https://www.ayuntamientoriosa.com/normativa-urbanistica
+    ine_code: '33058'
+  notes: >-
+    Inventario oficial municipal de normativa urbanística con enlace al Plan
+    General de Ordenación y Catálogo Urbanístico. El Registro de Planeamiento
+    del Principado es un espejo oficial útil, pero su host público no resolvió
+    durante la comprobación.
+anuncios:
+  enabled: true
+  board_url: https://riosa.sedelectronica.es/board/
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Se captura el instrumento de planeamiento vigente enlazado desde la página
+    municipal. No se asigna fecha ni geometría porque la página no las acredita.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

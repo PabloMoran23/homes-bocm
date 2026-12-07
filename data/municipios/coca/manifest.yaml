@@ -1,0 +1,33 @@
+slug: coca
+nombre: Coca
+provincia: Segovia
+comunidad_autonoma: castilla-y-leon
+codigo_ine: '40057'
+portal:
+  base_url: https://coca.sedelectronica.es
+  adapter: municipio.adapters.coca:CocaAyuntamientoAdapter
+  config:
+    user_agent: homes-municipio-coca/1.0
+  notes: >-
+    Sede municipal Gestiona con tablón general y tablones por categoría enlazados
+    desde el mapa del sitio. Sin inventario municipal fiable de planeamiento.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://coca.sedelectronica.es/board/
+  notes: >-
+    Lectura de la unión del tablón general y todos los tablones por categoría
+    enlazados en el mapa del sitio; usa el lector Gestiona compartido para paginar.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No se verificó un inventario o feed municipal fiable y completo de proyectos
+    urbanísticos. El tablón captura avisos urbanísticos como anuncios, pero no es
+    un inventario de proyectos; por ello no se genera proyectos.jsonl.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

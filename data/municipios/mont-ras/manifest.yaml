@@ -1,0 +1,30 @@
+slug: mont-ras
+nombre: Mont-ras
+provincia: Girona
+comunidad_autonoma: catalunya
+codigo_ine: '17110'
+portal:
+  base_url: https://mont-ras.cat
+  adapter: municipio.adapters.mont_ras:MontRasAyuntamientoAdapter
+  config:
+    ine_code: '17110'
+    user_agent: homes-municipio-mont-ras/1.0
+  notes: >-
+    Une el e-Tauler AOC con su histórico, el archivo de edictes de Seu-e.cat y
+    el espejo municipal de edictes del BOP de Girona. El espacio municipal del
+    POUM constituye el feed de planeamiento.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://tauler.seu.cat/inici.do?idens=1711000000
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público completo de licencias concedidas.
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: POUM municipal en redacción, con documentación oficial pública; sin geometrías verificadas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

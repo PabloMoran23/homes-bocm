@@ -1,0 +1,30 @@
+slug: santiurde-de-toranzo
+nombre: Santiurde de Toranzo
+provincia: Cantabria
+comunidad_autonoma: cantabria
+codigo_ine: '39078'
+portal:
+  base_url: https://www.ayto-santiurde.com
+  adapter: municipio.adapters.santiurde_de_toranzo:SantiurdeDeToranzoAyuntamientoAdapter
+  config: {}
+  notes: >-
+    Tablón municipal archivado en la web oficial y tablón electrónico de la sede
+    SimplificaCloud. La sede muestra anuncios vigentes y se captura junto con
+    el archivo web municipal.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://www.ayto-santiurde.com/ayuntamiento/actualidad-municipal/tablon-de-anuncios/
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    La web ofrece un documento estático de avance del PGOU y planos, no un
+    inventario fiable y actualizado de expedientes/proyectos. No se configura
+    una captura de proyectos hasta que exista un feed municipal verificable.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

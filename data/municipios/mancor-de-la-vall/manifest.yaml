@@ -1,0 +1,29 @@
+slug: mancor-de-la-vall
+nombre: Mancor de la Vall
+provincia: Illes Balears
+comunidad_autonoma: illes-balears
+codigo_ine: '07034'
+portal:
+  base_url: https://ajmancordelavall.net
+  adapter: municipio.adapters.mancor_de_la_vall:MancorDeLaVallAyuntamientoAdapter
+  config: {}
+  notes: >-
+    Planeamiento municipal: página oficial de la aprobación provisional de la
+    modificación puntual núm. 3 de las NNSS. No se verificó un registro público
+    de licencias concedidas.
+anuncios:
+  enabled: true
+  board_url: https://mancordelavall.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se verificó un registro público de licencias concedidas.
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Página municipal de planeamiento: modificación puntual núm. 3 de las NNSS
+    en aprobación provisional. Sin geometría de proyectos verificada.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

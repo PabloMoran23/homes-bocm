@@ -1,0 +1,25 @@
+slug: istan
+nombre: Istán
+provincia: Málaga
+comunidad_autonoma: andalucia
+codigo_ine: '29061'
+portal:
+  base_url: https://sede.malaga.es/istan
+  adapter: municipio.adapters.istan:IstanAyuntamientoAdapter
+  config:
+    user_agent: homes-municipio-istan/1.0
+  notes: Sede electrónica y tablón dedicado municipal alojados por la Diputación de Málaga.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://sede.malaga.es/istan/tablon-de-anuncios/
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se verificó un feed municipal fiable y consultable de expedientes de planeamiento; la consulta autonómica de planeamiento no equivale a un feed municipal de proyectos.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

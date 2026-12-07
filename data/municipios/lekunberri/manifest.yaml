@@ -1,0 +1,22 @@
+slug: lekunberri
+nombre: Lekunberri
+provincia: Navarra
+comunidad_autonoma: navarra
+codigo_ine: '31908'
+portal:
+  base_url: https://www.lekunberri.eus
+  adapter: municipio.adapters.lekunberri:LekunberriAyuntamientoAdapter
+  config: {}
+anuncios:
+  enabled: true
+  board_url: https://lekunberri.egoitzaelektronikoa.eus/board/
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: SIUN del Gobierno de Navarra publica el PGM vigente por municipio; no expone en este registro expedientes municipales en curso.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

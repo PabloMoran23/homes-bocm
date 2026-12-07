@@ -1,0 +1,29 @@
+slug: arenas-de-iguna
+nombre: Arenas de Iguña
+provincia: Cantabria
+comunidad_autonoma: cantabria
+codigo_ine: '39004'
+portal:
+  base_url: https://aytoarenasdeiguna.org
+  adapter: municipio.adapters.arenas_de_iguna:ArenasDeIgunaAdapter
+  config: {}
+  notes: >-
+    El tablón oficial de la sede Gestiona se captura con el lector compartido.
+    No se ha verificado un inventario municipal fiable de expedientes de planeamiento.
+anuncios:
+  enabled: true
+  board_url: https://arenasdeiguna.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público fiable de licencias concedidas.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No se ha localizado un inventario municipal fiable de proyectos o expedientes
+    de planeamiento para extracción estructurada. La página municipal de ordenanzas
+    y los documentos patrimoniales no forman un feed de planeamiento.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

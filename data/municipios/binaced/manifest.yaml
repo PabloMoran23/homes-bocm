@@ -1,0 +1,31 @@
+slug: binaced
+nombre: Binaced
+provincia: Huesca
+comunidad_autonoma: aragon
+codigo_ine: '22060'
+portal:
+  base_url: https://binaced.sedipualba.es/
+  adapter: municipio.adapters.binaced:BinacedAyuntamientoAdapter
+  config:
+    user_agent: homes-municipio-binaced/1.0
+  notes: >-
+    El tablón Gestiona legado está inactivo. Se consulta el tablón público actual
+    Sedipualba y el tablón de anuncios municipal, incluidos sus archivos públicos.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    El ayuntamiento enlaza el archivo urbanístico SIUa de Aragón, pero la consulta
+    verificada devuelve únicamente una aplicación sin inventario legible; no hay
+    un feed fiable de proyectos que permita producir registros sin inventarlos.
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público de licencias concedidas.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://binaced.sedipualba.es/tablondeanuncios/default.aspx
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

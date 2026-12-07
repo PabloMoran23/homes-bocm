@@ -1,0 +1,32 @@
+slug: ribadedeva
+nombre: Ribadedeva
+codigo_ine: '33055'
+provincia: Asturias
+comunidad_autonoma: asturias
+portal:
+  base_url: https://www.ribadedeva.es
+  adapter: municipio.adapters.ribadedeva:RibadedevaAyuntamientoAdapter
+  config:
+    ine_code: '33055'
+    request_delay_s: 0.4
+  notes: >-
+    Notices combine the live Gestiona board with the official legacy municipal
+    announcements archive. Current planning instruments come from the Principality's
+    public Registro de Planeamiento y Gestión Urbanística.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://ribadedeva.sedelectronica.es/board/
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Uses the Principality of Asturias public RPGUR register filtered to current
+    Ribadedeva instruments; no geometry is inferred.
+licencias:
+  enabled: false
+  notes: No separate verified public register of granted municipal licences.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

@@ -1,0 +1,30 @@
+slug: viver
+nombre: Viver
+provincia: Castellón
+comunidad_autonoma: comunidad-valenciana
+codigo_ine: '12140'
+portal:
+  base_url: https://viver.es/pgou/
+  adapter: municipio.adapters.viver:ViverAyuntamientoAdapter
+  config:
+    ine_code: '12140'
+    user_agent: homes-municipio-viver/1.0
+  notes: >-
+    El portal municipal publica el PGOU de Viver y sus documentos oficiales; el
+    adaptador mantiene el instrumento general como salida de planeamiento.
+anuncios:
+  enabled: true
+  board_url: https://viver.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público de licencias concedidas.
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    El feed verificado es el PGOU municipal aprobado en 2018, no un registro
+    exhaustivo de actuaciones o modificaciones posteriores.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

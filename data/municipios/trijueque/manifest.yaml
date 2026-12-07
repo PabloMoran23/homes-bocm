@@ -1,0 +1,37 @@
+slug: trijueque
+nombre: Trijueque
+provincia: Guadalajara
+comunidad_autonoma: castilla-la-mancha
+codigo_ine: '19290'
+
+portal:
+  base_url: https://trijueque.sedelectronica.es
+  adapter: municipio.adapters.trijueque:TrijuequeAyuntamientoAdapter
+  config:
+    board_url: https://trijueque.sedelectronica.es/board/
+    request_delay_s: 0.4
+  notes: >-
+    Tablón formal Gestiona más el archivo de Tablón publicado en la web municipal.
+    No se ha verificado un inventario oficial de planeamiento independiente.
+
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://trijueque.sedelectronica.es/board/
+
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    Desactivado: no se ha verificado una fuente municipal fiable de proyectos o
+    planeamiento con inventario público. El tablón captura avisos urbanísticos
+    cuando se publican, pero no sustituye un feed de planeamiento.
+
+licencias:
+  enabled: false
+
+schedule:
+  enabled: false
+
+geocode:
+  jitter_missing: false

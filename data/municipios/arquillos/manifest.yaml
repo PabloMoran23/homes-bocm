@@ -1,0 +1,30 @@
+slug: arquillos
+nombre: Arquillos
+provincia: Jaén
+comunidad_autonoma: andalucia
+codigo_ine: '23008'
+portal:
+  base_url: https://arquillos.sedelectronica.es
+  adapter: municipio.adapters.arquillos:ArquillosAyuntamientoAdapter
+  config: {}
+  notes: >-
+    Tablón oficial Gestiona en /board/. No se verificó un inventario municipal
+    público y fiable de planeamiento; la web municipal no ofrece un feed y la sede
+    antigua redirige a la actual.
+anuncios:
+  enabled: true
+  board_url: https://arquillos.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se verificó un registro público fiable de licencias municipales.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No se encontró un feed municipal fiable y consultable de planeamiento o
+    proyectos urbanísticos. La sede ofrece trámites de urbanismo, pero no un
+    inventario de publicaciones; la web municipal no enlaza un feed de planeamiento.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

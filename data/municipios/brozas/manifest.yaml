@@ -1,0 +1,30 @@
+slug: brozas
+nombre: Brozas
+provincia: Cáceres
+comunidad_autonoma: extremadura
+codigo_ine: '10032'
+portal:
+  base_url: https://www.brozas.es
+  adapter: municipio.adapters.brozas:BrozasAyuntamientoAdapter
+  config:
+    user_agent: homes-municipio-brozas/1.0
+  notes: >-
+    Captura de anuncios en la sede electrónica Gestiona y del archivo oficial
+    Tablón de Anuncios del portal municipal.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://brozas.sedelectronica.es/board/
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No se ha verificado un inventario municipal fiable de expedientes de
+    planeamiento o proyectos. El portal ofrece información estática de
+    urbanismo y un enlace al PGOU, pero no un feed de publicaciones urbanísticas.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

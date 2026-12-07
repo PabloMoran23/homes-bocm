@@ -1,0 +1,29 @@
+slug: darro
+nombre: Darro
+provincia: Granada
+comunidad_autonoma: andalucia
+codigo_ine: '18063'
+portal:
+  base_url: https://darro.sedelectronica.es
+  adapter: municipio.adapters.darro:DarroAyuntamientoAdapter
+  config:
+    ine_code: '18063'
+    board_url: https://darro.sedelectronica.es/board/
+    user_agent: homes-municipio-darro/1.0
+  notes: >-
+    La sede Gestiona proporciona el tablón municipal oficial. No se verificó un
+    feed fiable de planeamiento ni un registro público municipal de licencias.
+anuncios:
+  enabled: true
+  board_url: https://darro.sedelectronica.es/board/
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se encontró un feed municipal fiable de proyectos o planeamiento.
+licencias:
+  enabled: false
+  notes: No se verificó un registro público municipal de licencias.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

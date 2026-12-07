@@ -1,0 +1,28 @@
+slug: aliseda
+nombre: Aliseda
+provincia: Cáceres
+comunidad_autonoma: extremadura
+codigo_ine: '10018'
+portal:
+  base_url: https://aliseda.sedelectronica.es
+  adapter: municipio.adapters.aliseda:AlisedaAyuntamientoAdapter
+  config:
+    board_url: https://aliseda.sedelectronica.es/board/
+    request_delay_s: 0.4
+  notes: Tablón oficial en sede electrónica Gestiona.
+anuncios:
+  enabled: true
+  board_url: https://aliseda.sedelectronica.es/board/
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    SITEX y DOE publican información oficial de planeamiento; SITEX ofrece una
+    ficha de figuras urbanísticas pero no se ha verificado un inventario municipal
+    completo y descargable para alimentar proyectos sin omisiones.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

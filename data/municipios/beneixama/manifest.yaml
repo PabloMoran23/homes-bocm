@@ -1,0 +1,30 @@
+slug: beneixama
+nombre: Beneixama
+provincia: Alicante
+comunidad_autonoma: comunitat-valenciana
+codigo_ine: '03023'
+portal:
+  base_url: https://beneixama.sedelectronica.es
+  adapter: municipio.adapters.beneixama:BeneixamaAyuntamientoAdapter
+  config:
+    board_url: https://beneixama.sedelectronica.es/board/
+  notes: >-
+    Tablón oficial público servido por esPublico Gestiona; lector compartido.
+    No se ha verificado un inventario municipal fiable y actualizado de proyectos urbanísticos.
+anuncios:
+  enabled: true
+  board_url: https://beneixama.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público y exhaustivo de licencias concedidas.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No se ha localizado un feed oficial vigente de planeamiento o proyectos. Los documentos
+    municipales localizados son documentos históricos y anuncios individuales; no constituyen
+    un inventario fiable y actualizado de proyectos.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

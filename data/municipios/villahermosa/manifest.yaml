@@ -1,0 +1,28 @@
+slug: villahermosa
+nombre: Villahermosa
+provincia: Ciudad Real
+comunidad_autonoma: castilla-la-mancha
+codigo_ine: '13089'
+portal:
+  base_url: https://www.villahermosa.es
+  adapter: municipio.adapters.villahermosa:VillahermosaAyuntamientoAdapter
+  config:
+    request_delay_s: 0.4
+  notes: >-
+    Fuentes oficiales: sede electrónica Gestiona, Tablón Informativo municipal y archivo
+    municipal de documentos de planeamiento.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://villahermosa.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se verificó un registro público fiable de licencias concedidas.
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: Inventario oficial municipal de Normas Subsidiarias, modificaciones y planos de planeamiento; no aporta geometría ni fechas salvo las expresamente indicadas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

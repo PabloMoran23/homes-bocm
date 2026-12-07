@@ -1,0 +1,29 @@
+slug: polopos
+nombre: Polopos
+provincia: Granada
+comunidad_autonoma: andalucia
+codigo_ine: '18162'
+portal:
+  base_url: https://polopos.sedelectronica.es
+  adapter: municipio.adapters.polopos:PoloposAyuntamientoAdapter
+  config:
+    board_url: https://polopos.sedelectronica.es/board/
+    user_agent: homes-municipio-polopos/1.0
+  notes: >-
+    La sede Gestiona es el tablón oficial municipal; el sitio municipal enlaza a este.
+    No se ha verificado un inventario o feed fiable de expedientes de planeamiento.
+anuncios:
+  enabled: true
+  board_url: https://polopos.sedelectronica.es/board/
+licencias:
+  enabled: false
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    Sin feed o inventario público verificable de proyectos/planeamiento; la página
+    informativa de ordenación urbana no expone un conjunto de expedientes capturable.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false
