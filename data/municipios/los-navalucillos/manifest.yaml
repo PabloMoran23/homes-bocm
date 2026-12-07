@@ -1,0 +1,25 @@
+slug: los-navalucillos
+nombre: Los Navalucillos
+provincia: Toledo
+comunidad_autonoma: castilla-la-mancha
+codigo_ine: '45113'
+portal:
+  base_url: https://losnavalucillos.sedipualba.es/
+  adapter: municipio.adapters.los_navalucillos:LosNavalucillosAyuntamientoAdapter
+  config: {}
+  notes: Sede electrónica oficial Sedipualba.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://losnavalucillos.sedipualba.es/tablondeanuncios/
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se verificó un inventario municipal fiable y estructurado de planeamiento; los anuncios urbanísticos se capturan en su tablón oficial.
+licencias:
+  enabled: false
+  notes: No se verificó un registro público de licencias.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

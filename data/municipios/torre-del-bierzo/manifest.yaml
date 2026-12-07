@@ -1,0 +1,35 @@
+slug: torre-del-bierzo
+nombre: Torre del Bierzo
+provincia: León
+comunidad_autonoma: castilla-y-leon
+codigo_ine: '24170'
+portal:
+  base_url: https://torredelbierzo.sedelectronica.es
+  adapter: municipio.adapters.torre_del_bierzo:TorreDelBierzoAyuntamientoAdapter
+  config:
+    board_url: https://torredelbierzo.sedelectronica.es/board/
+    planning_url: https://torredelbierzo.sedelectronica.es/transparency/5329d8f4-fbae-4a2b-bb96-443cfa7c14b7/
+    municipal_home: https://torredelbierzo.es/
+    user_agent: homes-municipio-torre-del-bierzo/1.0
+  notes: >-
+    Tablón oficial Gestiona capturado con el lector compartido. El Ayuntamiento
+    enlaza además un directorio dedicado de planeamiento urbanístico desde su
+    web municipal.
+anuncios:
+  enabled: true
+  board_url: https://torredelbierzo.sedelectronica.es/board/
+  lector: adapter
+licencias:
+  enabled: false
+  notes: No se verificó un registro público fiable de licencias.
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Directorio municipal de transparencia de planeamiento: dos registros de
+    Normas Urbanísticas Municipales. No publica geometrías y el HTML público
+    no expone enlaces directos a sus documentos; publication_ready false.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

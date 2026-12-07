@@ -1,0 +1,32 @@
+slug: a-pobra-de-trives
+nombre: A Pobra de Trives
+provincia: Ourense
+comunidad_autonoma: galicia
+codigo_ine: '32063'
+portal:
+  base_url: https://apobradetrives.sedelectronica.es
+  adapter: municipio.adapters.a_pobra_de_trives:APobraDeTrivesAdapter
+  config:
+    board_url: https://apobradetrives.sedelectronica.es/board/
+    request_delay_s: 0.4
+  notes: >-
+    Tablón principal Gestiona y archivo municipal espejado en EidoLocal; ambos se
+    capturan en anuncios. Inventario oficial EidoLocal de Normas Subsidiarias
+    para proyectos, sin geometría vinculada.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://apobradetrives.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público de licencias concedidas.
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    EidoLocal documenta las Normas Subsidiarias de Planeamento aprobadas el
+    1994-07-12 y enlaza el inventario oficial SIOTUGA. No se verificó geometría.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

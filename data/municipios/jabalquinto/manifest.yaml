@@ -1,0 +1,25 @@
+slug: jabalquinto
+nombre: Jabalquinto
+codigo_ine: '23049'
+provincia: Jaén
+comunidad_autonoma: andalucia
+portal:
+  base_url: https://www.jabalquinto.es/
+  adapter: municipio.adapters.jabalquinto:JabalquintoAyuntamientoAdapter
+  config:
+    board_url: https://jabalquinto.sedelectronica.es/board/
+    request_delay_s: 0.1
+  notes: Tablón oficial en sede electrónica municipal Gestiona.
+anuncios:
+  enabled: true
+  board_url: https://jabalquinto.sedelectronica.es/board/
+licencias:
+  enabled: false
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se ha verificado un inventario o feed municipal fiable de planeamiento; la cobertura de proyectos no está habilitada.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

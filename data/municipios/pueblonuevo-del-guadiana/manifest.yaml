@@ -1,0 +1,29 @@
+slug: pueblonuevo-del-guadiana
+nombre: Pueblonuevo del Guadiana
+provincia: Badajoz
+comunidad_autonoma: extremadura
+codigo_ine: '06902'
+portal:
+  base_url: https://pueblonuevodelguadiana.sedelectronica.es
+  adapter: municipio.adapters.pueblonuevo_del_guadiana:PueblonuevoDelGuadianaAdapter
+  config:
+    board_url: https://pueblonuevodelguadiana.sedelectronica.es/board/
+    user_agent: homes-municipio-pueblonuevo-del-guadiana/1.0
+  notes: >-
+    Tablón oficial servido por Gestiona; se captura mediante el lector compartido.
+    El sitio municipal publica además noticias y documentos de transparencia,
+    que no son un archivo del tablón.
+anuncios:
+  enabled: true
+  board_url: https://pueblonuevodelguadiana.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público fiable de licencias.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se ha verificado un inventario o feed municipal fiable de planeamiento.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

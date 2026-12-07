@@ -1,0 +1,31 @@
+slug: artziniega
+nombre: Artziniega
+provincia: Álava
+comunidad_autonoma: pais-vasco
+codigo_ine: '01004'
+portal:
+  base_url: https://artziniegakoudala.eus
+  adapter: municipio.adapters.artziniega:ArtziniegaAyuntamientoAdapter
+  config: {}
+  notes: >-
+    The municipal eXperta board URL is currently returning HTTP 404. The adapter
+    reads the official BOTHA search archive as a fallback and marks captures
+    incomplete while the active board is unavailable.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://udalenegoitza.araba.eus/experta/artziniega
+licencias:
+  enabled: false
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No reliable public planning feed could be verified: the municipal eXperta
+    service returned HTTP 404 and the official website blocked anonymous access.
+    The 2024 PGOU advance page and BOTHA issue are useful links, but do not expose
+    a dependable current planning feed for routine updates.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

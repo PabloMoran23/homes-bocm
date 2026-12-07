@@ -1,0 +1,29 @@
+slug: huetor-de-santillan
+nombre: Huétor de Santillán
+provincia: Granada
+comunidad_autonoma: andalucia
+codigo_ine: '18099'
+portal:
+  base_url: https://huetordesantillan.sedelectronica.es
+  adapter: municipio.adapters.huetor_de_santillan:HuetorDeSantillanAyuntamientoAdapter
+  config: {}
+  notes: >-
+    Tablón municipal oficial alojado en la sede Gestiona. No se verificó un inventario
+    público fiable de planeamiento; la sección Urbanismo y Vivienda de la sede contiene
+    trámites, no un registro de publicaciones o instrumentos aprobados.
+anuncios:
+  enabled: true
+  board_url: https://huetordesantillan.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se verificó un registro público fiable de licencias concedidas.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    Sin feed fiable de planeamiento municipal verificado. La ficha de Urbanismo y
+    Vivienda de la sede expone formularios de trámite, no un inventario de planes.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

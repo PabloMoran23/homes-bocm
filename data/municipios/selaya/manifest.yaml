@@ -1,0 +1,35 @@
+slug: selaya
+nombre: Selaya
+provincia: Cantabria
+comunidad_autonoma: cantabria
+codigo_ine: '39082'
+portal:
+  base_url: https://aytoselaya.org
+  adapter: municipio.adapters.selaya:SelayaAyuntamientoAdapter
+  config:
+    user_agent: homes-municipio-selaya/1.0
+    timeout: 30
+    max_pages: 100
+  notes: >-
+    Captura el tablón de edictos complementario de la sede electrónica y el
+    archivo público Noticias del ayuntamiento. AUCAN y la web municipal ofrecen
+    documentación del planeamiento vigente, pero no se verificó un inventario
+    fiable y actualizado de expedientes de planeamiento.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://sedeselaya.simplificacloud.com/ABSIS/EAD/WebsPublicacion/eMiservicio/castellano/Externos/ASP/enlacesPortada/EnlacesPortadaSede.asp?enlacePortada=tablon
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No se encontró un feed municipal o autonómico de expedientes urbanísticos
+    activos que se pueda actualizar como inventario. La web municipal enlaza el
+    archivo AUCAN y documenta las NNSS de 1997 y el CESR aprobado en 2014.
+licencias:
+  enabled: false
+  notes: No se verificó un registro público de licencias concedidas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

@@ -1,0 +1,30 @@
+slug: salas-de-los-infantes
+nombre: Salas de los Infantes
+provincia: Burgos
+comunidad_autonoma: castilla-y-leon
+codigo_ine: '09330'
+portal:
+  base_url: https://www.salasdelosinfantes.net
+  adapter: municipio.adapters.salas_de_los_infantes:SalasDeLosInfantesAyuntamientoAdapter
+  config:
+    user_agent: homes-municipio-salas-de-los-infantes/1.0
+    planning_url: https://www.salasdelosinfantes.net/ayuntamiento/reglamentos-y-ordenanzas
+  notes: >-
+    Municipal official site with six-page archive of regulations and urban-planning
+    documents; Gestiona notice board is at salasdelosinfantes.sedelectronica.es.
+anuncios:
+  enabled: true
+  board_url: https://salasdelosinfantes.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No reliable public register of granted licences verified.
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Captures the municipality's explicit urban-planning documents from its official
+    paginated regulations archive. Existing instruments only; dates are not inferred.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

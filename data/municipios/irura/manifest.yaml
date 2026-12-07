@@ -1,0 +1,26 @@
+slug: irura
+nombre: Irura
+provincia: Gipuzkoa
+comunidad_autonoma: pais-vasco
+codigo_ine: '20046'
+portal:
+  base_url: https://www.irura.eus
+  adapter: municipio.adapters.irura:IruraAyuntamientoAdapter
+  config: {}
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No se ha verificado un inventario o feed continuo de planeamiento; la página
+    municipal del tablón incluye avisos puntuales y se captura íntegramente en anuncios.
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público fiable de licencias.
+schedule:
+  enabled: false
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://www.irura.eus/es/iragarki-taula
+geocode:
+  jitter_missing: false

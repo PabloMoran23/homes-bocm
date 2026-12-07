@@ -1,0 +1,26 @@
+slug: oliana
+nombre: Oliana
+provincia: Lleida
+comunidad_autonoma: catalunya
+codigo_ine: '25149'
+portal:
+  base_url: https://www.ajuntamentoliana.cat
+  adapter: municipio.adapters.oliana:OlianaAyuntamientoAdapter
+  config: {}
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://tauler.seu-e.cat/inici?idEns=2514970005
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    El e-office enlaza el RPUC de la Generalitat para consultar normativa y planes,
+    pero no se verificó un feed estructurado de publicaciones de proyectos. La
+    captura de anuncios incluye los edictos urbanísticos publicados en el e-TAULER.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

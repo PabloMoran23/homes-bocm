@@ -1,0 +1,31 @@
+slug: chelva
+nombre: Chelva
+provincia: Valencia
+comunidad_autonoma: comunitat-valenciana
+codigo_ine: '46106'
+portal:
+  base_url: https://chelva.sedelectronica.es
+  adapter: municipio.adapters.chelva:ChelvaAyuntamientoAdapter
+  config:
+    board_url: https://chelva.sedelectronica.es/board/
+  notes: >-
+    Tablón oficial Gestiona. La sede principal muestra seis avisos activos en la
+    captura inicial; no ofrece enlace a archivo histórico. No se verificó un feed
+    fiable de proyectos urbanísticos municipales.
+anuncios:
+  enabled: true
+  board_url: https://chelva.sedelectronica.es/board/
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    Desactivado: la ficha oficial de planificación de VAERSA indica que el
+    instrumento LOTUP de Chelva sigue en tramitación, pero no expone un inventario
+    fiable de proyectos urbanísticos. La sede y el BOPV publican hitos sueltos;
+    no constituyen un feed de proyectos. Revisar si aparece un registro accesible.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

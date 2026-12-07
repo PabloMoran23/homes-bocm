@@ -1,0 +1,31 @@
+slug: hazas-de-cesto
+nombre: Hazas de Cesto
+provincia: Cantabria
+comunidad_autonoma: cantabria
+codigo_ine: '39031'
+portal:
+  base_url: https://aytohazasdecesto.es
+  adapter: municipio.adapters.hazas_de_cesto:HazasDeCestoAyuntamientoAdapter
+  config:
+    board_url: https://hazasdecesto.sedelectronica.es/board/
+    request_delay_s: 0.4
+  notes: >-
+    Captura de avisos une el tablón vigente Gestiona y el archivo oficial municipal
+    Bandos y Anuncios. El inventario de Normas Subsidiarias constituye la fuente
+    municipal de planeamiento; no aporta geometría ni fechas de aprobación en la
+    página verificada.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://hazasdecesto.sedelectronica.es/board/
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: Inventario municipal de Normas Subsidiarias; no incluye geometría.
+licencias:
+  enabled: false
+  notes: No se verificó un registro público municipal de licencias concedidas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

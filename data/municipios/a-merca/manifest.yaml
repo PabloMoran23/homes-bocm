@@ -1,0 +1,31 @@
+slug: a-merca
+nombre: A Merca
+provincia: Ourense
+comunidad_autonoma: galicia
+codigo_ine: '32047'
+portal:
+  base_url: https://amerca.sedelectronica.gal
+  adapter: municipio.adapters.a_merca:AMercaAyuntamientoAdapter
+  config:
+    user_agent: homes-municipio-a-merca/1.0
+  notes: >-
+    Tablón oficial Gestiona leído por el lector compartido. El inventario oficial
+    SIOTUGA acredita el PXOM municipal vigente; no se geocodifica sin geometría
+    verificada.
+anuncios:
+  enabled: true
+  board_url: https://amerca.sedelectronica.gal/board/
+licencias:
+  enabled: false
+  notes: No se verificó un registro público de licencias concedidas.
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Incluye el instrumento de planeamiento general acreditado por el inventario
+    oficial SIOTUGA. No representa un inventario de obras municipales ni aporta
+    geometría de proyectos.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

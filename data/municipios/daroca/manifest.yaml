@@ -1,0 +1,29 @@
+slug: daroca
+nombre: Daroca
+provincia: Zaragoza
+comunidad_autonoma: aragon
+codigo_ine: '50094'
+portal:
+  base_url: https://daroca.sedelectronica.es/
+  adapter: municipio.adapters.daroca:DarocaAyuntamientoAdapter
+  config: {}
+  notes: >-
+    Tablón oficial de la sede Gestiona. La web municipal publica documentación
+    del PGOU, pero no se ha verificado un inventario o feed fiable de expedientes
+    urbanísticos actuales.
+anuncios:
+  enabled: true
+  board_url: https://daroca.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público fiable de licencias concedidas.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    La página de Urbanismo publica documentos del PGOU, no un feed fiable de
+    publicaciones o expedientes actuales de planeamiento.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

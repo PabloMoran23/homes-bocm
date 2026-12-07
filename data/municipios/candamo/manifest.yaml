@@ -1,0 +1,24 @@
+slug: candamo
+nombre: Candamo
+provincia: Asturias
+comunidad_autonoma: asturias
+codigo_ine: '33010'
+portal:
+  base_url: https://www.candamo.es
+  adapter: municipio.adapters.candamo:CandamoAyuntamientoAdapter
+  config: {}
+  notes: Tablón Sedipualb@ y archivo legado identificados en la sede electrónica municipal.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://candamo.sedelectronica.e-ayuntamiento.es/tablondeanuncios/
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se encontró un inventario municipal fiable de proyectos o planeamiento; la publicación urbanística detectada queda capturada en anuncios.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

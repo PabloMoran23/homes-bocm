@@ -1,0 +1,27 @@
+slug: villaseca-de-la-sagra
+nombre: Villaseca de la Sagra
+provincia: Toledo
+comunidad_autonoma: castilla-la-mancha
+codigo_ine: '45196'
+portal:
+  base_url: https://villasecadelasagra.sedelectronica.es
+  adapter: municipio.adapters.villaseca_de_la_sagra:VillasecaDeLaSagraAdapter
+  config: {}
+  notes: >-
+    Captura de avisos del tablón general Gestiona. No se ha verificado un inventario
+    municipal separado y fiable de proyectos de planeamiento.
+anuncios:
+  enabled: true
+  board_url: https://villasecadelasagra.sedelectronica.es/board/
+licencias:
+  enabled: false
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No se encontró un feed municipal fiable de proyectos o instrumentos de planeamiento;
+    el tablón publica avisos y expedientes, pero no constituye un inventario de proyectos.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

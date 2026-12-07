@@ -1,0 +1,34 @@
+slug: navalcan
+nombre: Navalcán
+provincia: Toledo
+comunidad_autonoma: castilla-la-mancha
+codigo_ine: '45110'
+portal:
+  base_url: https://navalcan.sedelectronica.es
+  adapter: municipio.adapters.navalcan:NavalcanAyuntamientoAdapter
+  config:
+    board_url: https://navalcan.sedelectronica.es/board/
+    user_agent: homes-municipio-navalcan/1.0
+  notes: >-
+    El tablón oficial de la sede Gestiona es la fuente municipal de anuncios.
+    No se ha verificado un inventario municipal fiable de proyectos urbanísticos
+    vigentes; el PDSU publicado es inicial y fuentes oficiales posteriores indican
+    que el municipio carece actualmente de planeamiento urbanístico aprobado.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://navalcan.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público de licencias concedidas.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    Cobertura de proyectos desactivada: la documentación municipal consultada
+    corresponde a un PDSU en tramitación inicial, no a un feed fiable de proyectos
+    vigentes; el aviso municipal de 2025 indica que Navalcán carece de planeamiento.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

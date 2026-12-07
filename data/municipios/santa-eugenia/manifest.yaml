@@ -1,0 +1,32 @@
+slug: santa-eugenia
+nombre: Santa Eugènia
+provincia: Illes Balears
+comunidad_autonoma: illes-balears
+codigo_ine: '07053'
+portal:
+  base_url: https://ajsantaeugenia.net
+  adapter: municipio.adapters.santa_eugenia:SantaEugeniaAyuntamientoAdapter
+  config: {}
+  notes: >-
+    Tablón oficial en la sede electrónica Gestiona. La web municipal ofrece
+    documentación urbanística estática, pero no un registro actualizado y
+    verificable de expedientes de planeamiento en curso.
+anuncios:
+  enabled: true
+  board_url: https://ajsantaeugenia.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público de licencias concedidas.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No hay un feed fiable de expedientes de planeamiento vigentes. La página
+    municipal de instrumentos en trámite enlaza un PDF estático fechado en
+    2021 que enumera planes/documentos, mientras la normativa vigente enlaza
+    normas adoptadas; ninguna fuente funciona como inventario actualizable de
+    casos. Se conserva el tablón de anuncios como captura de publicaciones.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

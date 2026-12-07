@@ -1,0 +1,32 @@
+slug: belmonte-de-tajo
+nombre: Belmonte de Tajo
+provincia: Madrid
+comunidad_autonoma: comunidad-madrid
+codigo_ine: '28019'
+portal:
+  base_url: https://belmontedetajo.sedelectronica.es
+  adapter: municipio.adapters.belmonte_de_tajo:BelmonteDeTajoAyuntamientoAdapter
+  config:
+    user_agent: homes-municipio-belmonte-de-tajo/1.0
+  notes: >-
+    No se ha verificado un inventario municipal fiable de expedientes de planeamiento
+    o proyectos urbanísticos. La web municipal ofrece ordenanzas y bandos, pero no
+    un registro de actuaciones urbanísticas.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://belmontedetajo.sedelectronica.es/board/
+  notes: >-
+    Unión del tablón Gestiona completo mediante el lector compartido y el archivo
+    oficial de Bandos e Informas del Ayuntamiento.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se localizó un feed público fiable de planeamiento o proyectos municipales.
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público fiable de licencias concedidas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

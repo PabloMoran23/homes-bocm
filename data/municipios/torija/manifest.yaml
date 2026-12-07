@@ -1,0 +1,27 @@
+slug: torija
+nombre: Torija
+provincia: Guadalajara
+comunidad_autonoma: castilla-la-mancha
+codigo_ine: '19274'
+portal:
+  base_url: https://torija.sedelectronica.es
+  adapter: municipio.adapters.torija:TorijaAyuntamientoAdapter
+  config:
+    board_url: https://torija.sedelectronica.es/board/
+  notes: >-
+    El tablón oficial de la sede electrónica es Gestiona. No se verificó un feed
+    público municipal de planeamiento; la web municipal publica información y
+    documentos, pero no un inventario fiable y completo de expedientes de planeamiento.
+anuncios:
+  enabled: true
+  board_url: https://torija.sedelectronica.es/board/
+licencias:
+  enabled: false
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se encontró un feed municipal público, estructurado y verificable de planeamiento.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

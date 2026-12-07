@@ -1,0 +1,22 @@
+slug: les-preses
+nombre: Les Preses
+provincia: Girona
+comunidad_autonoma: catalunya
+codigo_ine: '17139'
+portal:
+  base_url: https://lespreses.cat
+  adapter: municipio.adapters.les_preses:LesPresesAyuntamientoAdapter
+  config: {}
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://tauler.seu-e.cat/inici?idEns=1713900000
+proyectos:
+  enabled: false
+  notes: No reliable complete municipal planning feed verified for extraction.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

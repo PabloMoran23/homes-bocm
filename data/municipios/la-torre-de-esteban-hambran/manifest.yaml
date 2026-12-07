@@ -1,0 +1,28 @@
+slug: la-torre-de-esteban-hambran
+nombre: La Torre de Esteban Hambrán
+provincia: Toledo
+comunidad_autonoma: castilla-la-mancha
+codigo_ine: '45171'
+portal:
+  base_url: https://latorredestebanhambran.sedelectronica.es
+  adapter: municipio.adapters.la_torre_de_esteban_hambran:LaTorreDeEstebanHambranAdapter
+  config:
+    board_url: https://latorredestebanhambran.sedelectronica.es/board/
+  notes: >-
+    Captura de anuncios habilitada desde el tablón público Gestiona. No se ha
+    verificado un inventario municipal fiable de planeamiento; la web municipal
+    publica noticias por secciones, no un registro íntegro de expedientes.
+anuncios:
+  enabled: true
+  board_url: https://latorredestebanhambran.sedelectronica.es/board/
+licencias:
+  enabled: false
+proyectos:
+  enabled: false
+  notes: >-
+    Sin feed o inventario oficial fiable verificado para planeamiento/proyectos;
+    anuncios y documentos urbanísticos del tablón quedan cubiertos por anuncios.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

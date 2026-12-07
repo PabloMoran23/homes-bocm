@@ -1,0 +1,29 @@
+slug: cendea-de-olza
+nombre: Cendea de Olza / Oltza Zendea
+provincia: Navarra
+comunidad_autonoma: navarra
+codigo_ine: '31193'
+portal:
+  base_url: https://ayuntamientoolza.sedelectronica.es
+  adapter: municipio.adapters.cendea_de_olza:CendeaDeOlzaAdapter
+  config:
+    board_url: https://ayuntamientoolza.sedelectronica.es/board/
+  notes: >-
+    Tablón municipal oficial servido por esPublico Gestiona; anuncios leídos por
+    municipio.gestiona_board. No se verificó un inventario oficial de proyectos
+    urbanísticos que funcione como feed activo estructurado. La transparencia
+    municipal sí publica información y documentos de planeamiento, pero no un
+    feed activo de expedientes con actualizaciones verificables.
+anuncios:
+  enabled: true
+  board_url: https://ayuntamientoolza.sedelectronica.es/board/
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se encontró un feed municipal de expedientes urbanísticos verificable y estructurado; no se inventa un inventario. La transparencia publica información y documentos de planeamiento, pero no un feed activo de proyectos.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false
