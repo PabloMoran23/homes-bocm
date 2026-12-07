@@ -1,0 +1,33 @@
+slug: olost
+nombre: Olost
+provincia: Barcelona
+comunidad_autonoma: catalunya
+codigo_ine: '08149'
+portal:
+  base_url: https://www.olost.cat
+  adapter: municipio.adapters.olost:OlostAyuntamientoAdapter
+  config:
+    user_agent: homes-municipio-olost/1.0
+  notes: >-
+    Captura de avisos en el e-TAULER oficial AOC y en la página municipal de
+    anuncios. La búsqueda oficial RPUC fue examinada; su respuesta pública de
+    consulta básica no respetó el código de Olost y devolvió expedientes de otros
+    municipios, por lo que no se habilita una salida de proyectos inventada.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://tauler.seu-e.cat/inici?idEns=814960009
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    El RPUC enlazado desde la sede es la fuente oficial de planeamiento, pero la
+    búsqueda pública verificada devolvió 16 registros de otros municipios para
+    el código INE 08149; no se pudo verificar una lista de expedientes de Olost.
+licencias:
+  enabled: false
+  notes: No se verificó un registro público fiable de licencias concedidas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

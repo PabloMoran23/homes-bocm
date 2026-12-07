@@ -1,0 +1,33 @@
+slug: la-pedraja-de-portillo
+nombre: La Pedraja de Portillo
+provincia: Valladolid
+comunidad_autonoma: castilla-y-leon
+codigo_ine: '47111'
+
+portal:
+  base_url: https://lapedrajadeportillo.sedelectronica.es
+  adapter: municipio.adapters.la_pedraja_de_portillo:LaPedrajaDePortilloAdapter
+  config:
+    board_url: https://lapedrajadeportillo.sedelectronica.es/board/
+    request_delay_s: 0.4
+    planning_url: "https://servicios.jcyl.es/PlanPublica/searchVPubDocMuniPlau.do?provincia=47&municipio=111&bInfoPublica=N"
+  notes: Sede electrónica Gestiona y archivo municipalizado de planeamiento PLAU de Castilla y León.
+
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://lapedrajadeportillo.sedelectronica.es/board/
+
+licencias:
+  enabled: false
+
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: Archivo oficial PLAU, consulta específica para La Pedraja de Portillo, con paginación.
+
+schedule:
+  enabled: false
+
+geocode:
+  jitter_missing: false

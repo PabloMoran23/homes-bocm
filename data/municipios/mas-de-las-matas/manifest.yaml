@@ -1,0 +1,29 @@
+slug: mas-de-las-matas
+nombre: Mas de las Matas
+provincia: Teruel
+comunidad_autonoma: aragon
+codigo_ine: '44145'
+portal:
+  base_url: https://masdelasmatas.sedelectronica.es
+  adapter: municipio.adapters.mas_de_las_matas:MasDeLasMatasAyuntamientoAdapter
+  config:
+    board_url: https://masdelasmatas.sedelectronica.es/board/
+    request_delay_s: 0.4
+  notes: >-
+    El tablón oficial de la sede Gestiona es la fuente municipal de anuncios.
+    No se ha verificado un inventario oficial municipal de planeamiento; la sede
+    enlaza trámites urbanísticos, no un feed fiable de instrumentos o proyectos.
+anuncios:
+  enabled: true
+  board_url: https://masdelasmatas.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público fiable de licencias concedidas.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se ha verificado un feed oficial municipal de planeamiento o proyectos urbanísticos.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

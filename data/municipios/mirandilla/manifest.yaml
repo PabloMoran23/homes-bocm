@@ -1,0 +1,31 @@
+slug: mirandilla
+nombre: Mirandilla
+provincia: Badajoz
+comunidad_autonoma: extremadura
+codigo_ine: '06084'
+portal:
+  base_url: https://mirandilla.es
+  adapter: municipio.adapters.mirandilla:MirandillaAyuntamientoAdapter
+  config:
+    user_agent: homes-municipio-mirandilla/1.0
+  notes: >-
+    Tablón oficial municipal alojado en la sede electrónica de Diputación de
+    Badajoz; planeamiento vigente contrastado en SITEX. La geometría del plan
+    no está disponible en el registro consultado.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://accede.dip-badajoz.es/portal/noEstatica.do?opc_id=268&pes_cod=7&ent_id=1&idioma=1
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Se conserva el Plan General Municipal vigente documentado por SITEX. Es un
+    registro de planeamiento, no un inventario de actuaciones con geometría.
+licencias:
+  enabled: false
+  notes: No se verificó un registro público fiable de licencias concedidas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

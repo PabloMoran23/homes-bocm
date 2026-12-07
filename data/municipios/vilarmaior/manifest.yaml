@@ -1,0 +1,35 @@
+slug: vilarmaior
+nombre: Vilarmaior
+provincia: A Coruña
+comunidad_autonoma: galicia
+codigo_ine: '15091'
+portal:
+  base_url: https://sede.vilarmaior.es
+  adapter: municipio.adapters.vilarmaior:VilarmaiorAyuntamientoAdapter
+  config:
+    board_url: https://sede.vilarmaior.es/sxc/es/informacion/tablon/index.html
+    evidence_dir: /home/pablo/.local/state/homes-luna-municipios/jobs/vilarmaior/1/workspace/evidence
+    request_delay_s: 0.1
+  notes: >-
+    Tablón público de la sede electrónica municipal, alojado en la plataforma de
+    administración electrónica de la Diputación de A Coruña. El lector conserva
+    las 100 entradas listadas y señala truncamiento porque la sede remite a su
+    buscador para anuncios anteriores.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://sede.vilarmaior.es/sxc/es/informacion/tablon/index.html
+licencias:
+  enabled: false
+  notes: No se verificó un registro público de licencias concedidas.
+proyectos:
+  enabled: false
+  notes: >-
+    No se verificó un inventario municipal de actuaciones de planeamiento en
+    curso. El PXOM vigente y anuncios urbanísticos se publican en fuentes
+    documentales distintas; la captura completa del tablón los conserva como
+    anuncios, sin presentarlos como un feed estructurado de proyectos.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

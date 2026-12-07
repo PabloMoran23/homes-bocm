@@ -1,0 +1,26 @@
+slug: hueneja
+nombre: Huéneja
+provincia: Granada
+comunidad_autonoma: andalucia
+codigo_ine: '18097'
+portal:
+  base_url: https://hueneja.es
+  adapter: municipio.adapters.hueneja:HuenejaAyuntamientoAdapter
+  config:
+    board_url: https://hueneja.sedelectronica.es/board/
+  notes: Captura el tablón de la sede Gestiona y la sección oficial municipal de anuncios.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://hueneja.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público y fiable de licencias.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: La página municipal de ordenación urbana no expone un inventario o feed fiable de expedientes de planeamiento.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

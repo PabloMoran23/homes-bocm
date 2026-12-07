@@ -1,0 +1,33 @@
+slug: niguelas
+nombre: Nigüelas
+provincia: Granada
+comunidad_autonoma: andalucia
+codigo_ine: '18143'
+portal:
+  base_url: https://niguelas.sedelectronica.es
+  adapter: municipio.adapters.niguelas:NiguelasAyuntamientoAdapter
+  config:
+    board_url: https://niguelas.sedelectronica.es/board/
+    user_agent: homes-municipio-niguelas/1.0
+  notes: >-
+    Tablón oficial de anuncios de la sede electrónica Gestiona. No se ha
+    verificado un inventario municipal de actuaciones/proyectos urbanísticos;
+    la captura de anuncios es independiente.
+anuncios:
+  enabled: true
+  board_url: https://niguelas.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público y fiable de licencias concedidas.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No se ha localizado un feed municipal fiable de proyectos urbanísticos en
+    curso. La sede ofrece la solicitud de licencia y la Junta publica instrumentos
+    de planeamiento; ninguno acredita un inventario operativo de proyectos con
+    geometría. El tablón de anuncios se captura aparte.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

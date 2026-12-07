@@ -1,0 +1,23 @@
+slug: sesma
+nombre: Sesma
+provincia: Navarra
+comunidad_autonoma: navarra
+codigo_ine: '31224'
+portal:
+  base_url: https://aytosesma.sedelectronica.es/
+  adapter: municipio.adapters.sesma:SesmaAyuntamientoAdapter
+  config: {}
+  notes: Sede electrónica oficial; el tablón público está servido por Gestiona.
+anuncios:
+  enabled: true
+  board_url: https://aytosesma.sedelectronica.es/board/
+licencias:
+  enabled: false
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se ha verificado un inventario municipal actual de publicaciones de planeamiento con cobertura consultable por expediente. El inventario regional de planeamiento y el BON sirven como referencias, no como feed de avisos municipales.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

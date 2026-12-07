@@ -1,0 +1,24 @@
+slug: buger
+nombre: Búger
+provincia: Illes Balears
+comunidad_autonoma: illes-balears
+codigo_ine: '07009'
+portal:
+  base_url: https://ajbuger.net
+  adapter: municipio.adapters.buger:BugerAyuntamientoAdapter
+  config: {}
+  notes: Captura de anuncios en la sede electrónica y archivo municipal.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://buger.sedelectronica.es/board/
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se verificó un inventario municipal fiable de expedientes de planeamiento; la página de anuncios no constituye un feed de planeamiento.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

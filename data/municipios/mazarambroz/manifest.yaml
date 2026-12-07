@@ -1,0 +1,30 @@
+slug: mazarambroz
+nombre: Mazarambroz
+provincia: Toledo
+comunidad_autonoma: castilla-la-mancha
+codigo_ine: '45096'
+portal:
+  base_url: https://mazarambroz.net
+  adapter: municipio.adapters.mazarambroz:MazarambrozAyuntamientoAdapter
+  config: {}
+  notes: >-
+    El lector de anuncios combina el archivo completo del tablón municipal y la sede
+    electrónica Gestiona. No se verificó un inventario municipal fiable de proyectos
+    de planeamiento; la sección Urbanismo no publica un registro estructurado.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://mazarambroz.net/ayuntamiento/administracion-y-gestion/tablon-de-anuncios
+licencias:
+  enabled: false
+  notes: No se verificó un registro público de licencias concedidas.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No se encontró un inventario municipal fiable de proyectos de planeamiento activo.
+    La web ofrece páginas informativas y documentos sueltos, no un registro integral.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

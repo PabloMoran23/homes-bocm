@@ -1,0 +1,27 @@
+slug: montemolin
+nombre: Montemolín
+provincia: Badajoz
+comunidad_autonoma: extremadura
+codigo_ine: '06086'
+portal:
+  base_url: https://montemolin.es
+  adapter: municipio.adapters.montemolin:MontemolinAyuntamientoAdapter
+  config: {}
+  notes: >-
+    Tablón municipal oficial completo en montemolin.es; no se ha verificado un
+    feed público fiable de proyectos de planeamiento.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://montemolin.es/tablon.php?ini=0
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público fiable de licencias concedidas.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No reliable public municipal planning feed verified; no project inventory inferred.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

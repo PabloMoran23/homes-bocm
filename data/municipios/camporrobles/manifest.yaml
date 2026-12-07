@@ -1,0 +1,33 @@
+slug: camporrobles
+nombre: Camporrobles
+provincia: Valencia
+comunidad_autonoma: comunitat-valenciana
+codigo_ine: '46080'
+
+portal:
+  base_url: https://camporrobles.sedelectronica.es
+  adapter: municipio.adapters.camporrobles:CamporroblesAyuntamientoAdapter
+  config:
+    board_url: https://camporrobles.sedelectronica.es/board/
+    request_delay_s: 0.4
+    user_agent: homes-municipio-camporrobles/1.0
+  notes: Tablón oficial Gestiona leído por el lector compartido; planeamiento en el registro oficial REPLA de la Generalitat Valenciana.
+
+anuncios:
+  enabled: true
+  board_url: https://camporrobles.sedelectronica.es/board/
+
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: Inventario documental oficial del Registro Autonómico de Instrumentos de Planeamiento Urbanístico de la Generalitat Valenciana.
+
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público y fiable de licencias concedidas.
+
+schedule:
+  enabled: false
+
+geocode:
+  jitter_missing: false

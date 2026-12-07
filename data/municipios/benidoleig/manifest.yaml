@@ -1,0 +1,35 @@
+slug: benidoleig
+nombre: Benidoleig
+provincia: Alicante
+comunidad_autonoma: comunidad-valenciana
+codigo_ine: '03030'
+portal:
+  base_url: https://www.benidoleig.es
+  adapter: municipio.adapters.benidoleig:BenidoleigAyuntamientoAdapter
+  config:
+    ine_code: '03030'
+    board_url: https://benidoleig.sedelectronica.es/board/
+    request_delay_s: 0.4
+    user_agent: homes-municipio-benidoleig/1.0
+  notes: >-
+    Captura de anuncios en el tablón oficial Gestiona y el archivo municipal
+    dedicado Tablón de Anuncios. El ayuntamiento enlaza ambos desde su web.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://benidoleig.sedelectronica.es/board/
+licencias:
+  enabled: false
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No se encontró un registro municipal fiable de proyectos urbanísticos o
+    expedientes de planeamiento. La página municipal publica documentos de las
+    Normas Subsidiarias, pero es una colección documental estática, no un feed
+    de proyectos; la ficha regional consultada es de planificación forestal y
+    no aporta un inventario municipal de actuaciones urbanísticas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

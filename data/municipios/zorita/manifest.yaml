@@ -1,0 +1,28 @@
+slug: zorita
+nombre: Zorita
+provincia: Cáceres
+comunidad_autonoma: extremadura
+codigo_ine: '10219'
+portal:
+  base_url: https://zorita.sedelectronica.es
+  adapter: municipio.adapters.zorita:ZoritaAyuntamientoAdapter
+  config:
+    board_url: https://zorita.sedelectronica.es/board/
+  notes: >-
+    Tablón oficial EsPublico Gestiona; anuncios se capturan con el lector común.
+    No se verificó un inventario municipal fiable de planeamiento.
+anuncios:
+  enabled: true
+  board_url: https://zorita.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se verificó un registro público fiable de licencias.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se encontró un inventario público municipal fiable de planeamiento;
+    revisar fuentes municipales/Diputación si se publica uno.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

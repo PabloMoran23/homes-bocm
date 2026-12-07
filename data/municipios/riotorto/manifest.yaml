@@ -1,0 +1,31 @@
+slug: riotorto
+nombre: Riotorto
+provincia: Lugo
+comunidad_autonoma: galicia
+codigo_ine: '27054'
+portal:
+  base_url: https://concelloderiotorto.gal
+  adapter: municipio.adapters.riotorto:RiotortoAyuntamientoAdapter
+  config:
+    user_agent: homes-municipio-riotorto/1.0
+  notes: >-
+    Anuncios: tablón oficial de la sede electrónica y archivo municipal de
+    Documentación Online. Planeamiento: inventario oficial SIOTUGA de la Xunta
+    con el PBM, un plan especial y tres instrumentos históricos.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://riotorto.sedelectronica.gal/board/
+licencias:
+  enabled: false
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Feed oficial SIOTUGA/Xunta. Incluye instrumentos generales, de desarrollo
+    e históricos registrados para Riotorto; no se ha verificado geometría
+    municipal vinculada a cada registro.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

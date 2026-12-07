@@ -1,0 +1,32 @@
+slug: cuerva
+nombre: Cuerva
+provincia: Toledo
+comunidad_autonoma: castilla-la-mancha
+codigo_ine: '45055'
+portal:
+  base_url: https://cuerva.es
+  adapter: municipio.adapters.cuerva:CuervaAyuntamientoAdapter
+  config:
+    board_url: https://cuerva.sedelectronica.es/board/
+    request_delay_s: 0.4
+  notes: >-
+    Captura de anuncios une el tablón vigente de la sede Gestiona y el archivo
+    público municipal de avisos; el archivo se recorre por la API pública de WordPress.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://cuerva.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público de licencias concedidas.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    El sitio municipal no mantiene un inventario actual y consultable de expedientes
+    de planeamiento. La Junta publica documentos puntuales y las Normas Subsidiarias
+    de 1997, pero no se ha verificado un feed fiable de proyectos vigentes.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

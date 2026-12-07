@@ -1,0 +1,35 @@
+slug: palomeque
+nombre: Palomeque
+provincia: Toledo
+comunidad_autonoma: castilla-la-mancha
+codigo_ine: '45127'
+portal:
+  base_url: https://ayuntamientodepalomeque.es
+  adapter: municipio.adapters.palomeque:PalomequeAyuntamientoAdapter
+  config:
+    user_agent: homes-municipio-palomeque/1.0
+    evidence_dir: evidence/source-pages
+  notes: >-
+    Captura municipal del tablón y del archivo de bandos. La sede electrónica
+    anunciada por el ayuntamiento no resuelve públicamente; se usa el tablón
+    municipal web oficial y sus categorías de archivo expuestas.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://palomeque.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se verificó un registro público de licencias concedidas.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    La web indica que el POM iniciado en 2005 no cuenta con aprobación inicial
+    y publica documentos informativos, pero no ofrece un feed fiable de
+    expedientes de planeamiento/proyectos municipales con actos y fechas
+    estructurados. Se mantiene la captura de anuncios, incluidos los avisos
+    urbanísticos que aparezcan en las listas oficiales.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

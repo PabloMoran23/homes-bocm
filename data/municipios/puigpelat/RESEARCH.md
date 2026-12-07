@@ -1,0 +1,23 @@
+# Puigpelat: sources and capture
+
+## Official notice sources
+
+- **AOC e-tauler**, the official municipal notice board linked from the town website: [board](https://tauler.seu-e.cat/inici?idEns=4311910007). The legacy `tauler.seu.cat/inici.do?idens=4311910007` address redirects to the current host. Its public API is `https://tauler.seu-e.cat/api/edictes?ens=4311910007&locale=ca`; the listing defaults to ten rows, so the adapter explicitly requests pages of 100 and state `0` to include both active and historic notices. It follows the API's reported total and reads each notice's public detail for its published document links and references.
+- **Municipal transparency archive** hosted by Diputació de Barcelona's Seu-e service: [Tauler d'edictes i anuncis](https://seu-e.cat/ca/web/puigpelat/govern-obert-i-transparencia/accio-de-govern-i-normativa/accio-de-govern-i-grups-politics/tauler-d-edictes-i-anuncis). The adapter reads every row in its notice table and the linked static archive articles, merging duplicate titles while retaining archive document URLs.
+- The town's [Tauler d'Anuncis page](https://puigpelat.altanet.org/tauler-danuncis) and [Tràmits en línia page](https://www.puigpelat.altanet.org/tramits-en-linia-0) point to the AOC board. The linked [Perfil del Contractant](https://pdc.diputaciodetarragona.cat/puigpelat/pdc/) is a separate procurement service; the general [BOPT](https://dipta.cat/bopt) is not a dedicated municipal board/archive. Neither is included in this capture.
+
+The capture does not filter by topic, status, date, origin, or category. Historic and active e-tauler notices are included, including board entries whose original classification says they came from outside the municipality. AOC's original document classifications, status tags, description, publication/withdrawal dates, notice ID and links to the notice and published documents are preserved where exposed. The Seu-e archive adds notices absent from the e-tauler listing and provides municipal document URLs, dates, descriptions, and expediente values where its table exposes them.
+
+## Planning and other feeds
+
+The Generalitat's [RPUC](https://territori.gencat.cat/ca/06_territori_i_urbanisme/urbanisme/registre_de_planejament_urbanistic_de_catalunya_intern/) is the official planning register and is linked by Puigpelat's [Normativa urbanística page](https://www.puigpelat.altanet.org/normativa-urbanistica) and [Seu-e urbanism page](https://seu-e.cat/ca/web/puigpelat/govern-obert-i-transparencia/accio-de-govern-i-normativa/urbanisme). The register identifies the currently applicable *Text refós de la 2a revisió de les Normes Subsidiàries de Planejament de Puigpelat*; the [official RPUC document](https://planejamenturbanisme.territori.gencat.cat/RPUC-portal/rest/consulta/documents?documentId=273128&downloadType=1&idioma=ca) says it was approved 2002-03-20 and published 2006-11-20. The planning output records this verified instrument without fabricated geometry or coordinates. It is not a complete inventory of individual works or licences.
+
+No public register of granted works/activity licences was verified. Therefore licences are disabled. The notice capture itself includes urbanism notices from the board.
+
+## Live capture evidence
+
+The capture was run with `municipio.anuncios_runner.update` and the manifest output directory set to `evidence/`. See [`evidence/anuncios.jsonl`](../../../evidence/anuncios.jsonl) and [`evidence/anuncios_state.json`](../../../evidence/anuncios_state.json). The state file gives the capture timestamp, two pagination advances (three e-tauler list pages), 278 union records, and `complete: true`. The list API reported 276 e-tauler notices; the municipal Seu-e table/archive was also read and contributed the remaining nonduplicate items. Public detail pages were requested for each e-tauler notice. No page, detail request, or source failed in the successful capture.
+
+The available date span in the captured records is 2017-01-13 through 2026-12-02. Publication date is exposed on 277 records and withdrawal/end date on 275. A description is present on 277; original classification is exposed on 276; public document or attachment links are available on all 278. The source does not expose a structured expediente on every item; an explicit expediente is retained when it appears in the source table or description (24 records in this snapshot). Missing source dates and coordinates are left empty.
+
+The evidence is a live snapshot, not a claim that the board's historic archive extends before the earliest date returned by the AOC API. All pages exposed by the source at capture time were retrieved; no known partial coverage remains.

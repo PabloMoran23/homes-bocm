@@ -1,0 +1,24 @@
+slug: castro-caldelas
+nombre: Castro Caldelas
+provincia: Ourense
+comunidad_autonoma: galicia
+codigo_ine: '32023'
+portal:
+  base_url: https://castrocaldelas.sedelectronica.gal
+  adapter: municipio.adapters.castro_caldelas:CastroCaldelasAdapter
+  config:
+    board_url: https://castrocaldelas.sedelectronica.gal/board/
+  notes: Sede electrónica oficial esPublico Gestiona; tablón municipal capturado por el lector compartido.
+anuncios:
+  enabled: true
+  board_url: https://castrocaldelas.sedelectronica.gal/board/
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se verificó un inventario o feed municipal público y fiable de planeamiento; la sede enlaza servicios generales pero no expone en ellos un catálogo de proyectos urbanísticos.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

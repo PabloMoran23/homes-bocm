@@ -1,0 +1,32 @@
+slug: tora
+nombre: Torà
+provincia: Lleida
+comunidad_autonoma: catalunya
+codigo_ine: '25223'
+
+portal:
+  base_url: https://tora.eadministracio.cat
+  adapter: municipio.adapters.tora:ToraAyuntamientoAdapter
+  config:
+    ine_code: '25223'
+    user_agent: homes-municipio-tora/1.0
+  notes: >-
+    Tablón oficial en Gestiona. Planejament urbanístic apunta a RPUC y MUC
+    de la Generalitat, sin un inventario municipal consultable y verificable.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://tora.eadministracio.cat/board/
+licencias:
+  enabled: false
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    La sede enlaza al RPUC y al MUC de la Generalitat, pero no ofrece un feed
+    municipal verificable de expedientes de planeamiento; no se inventa una
+    salida de proyectos.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

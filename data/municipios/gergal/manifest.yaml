@@ -1,0 +1,30 @@
+slug: gergal
+nombre: Gérgal
+provincia: Almería
+comunidad_autonoma: andalucia
+codigo_ine: '04050'
+portal:
+  base_url: https://sede.gergal.es
+  adapter: municipio.adapters.gergal:GergalAyuntamientoAdapter
+  config: {}
+  notes: >-
+    Captura de avisos del tablón público de la sede electrónica; también se
+    consultan el tablón categorizado y su histórico municipal alojados en
+    CMSDIPRO de Diputación de Almería.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://sede.gergal.es/board
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No se verificó un inventario fiable de planeamiento separado de los anuncios.
+    Los documentos urbanísticos encontrados son publicaciones aisladas y no
+    acreditan un feed completo de proyectos.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

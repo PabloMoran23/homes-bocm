@@ -1,0 +1,27 @@
+slug: puigpelat
+nombre: Puigpelat
+provincia: Tarragona
+comunidad_autonoma: catalunya
+codigo_ine: '43119'
+portal:
+  base_url: https://www.puigpelat.altanet.org
+  adapter: municipio.adapters.puigpelat:PuigpelatAyuntamientoAdapter
+  config:
+    user_agent: homes-municipio-puigpelat/1.0
+  notes: >-
+    Captura e-tauler AOC i arxiu municipal de transparència Seu-e.cat. El RPUC
+    de la Generalitat publica les Normes Subsidiàries vigents; no s'han verificat
+    geometries associades a projectes concrets.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://tauler.seu-e.cat/inici?idEns=4311910007
+proyectos:
+  enabled: true
+  source: rpuc
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

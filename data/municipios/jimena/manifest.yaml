@@ -1,0 +1,37 @@
+slug: jimena
+nombre: Jimena
+provincia: Jaén
+comunidad_autonoma: andalucia
+codigo_ine: '23052'
+
+portal:
+  base_url: https://jimena.sedelectronica.es
+  adapter: municipio.adapters.jimena:JimenaAyuntamientoAdapter
+  config: {}
+  notes: >-
+    Tablón oficial alojado en Gestiona; anuncios capturados por el lector compartido.
+    No se ha verificado un inventario municipal completo y vigente de proyectos de
+    planeamiento, por lo que la salida de proyectos permanece desactivada.
+
+anuncios:
+  enabled: true
+  board_url: https://jimena.sedelectronica.es/board/
+
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No se localizó un feed municipal fiable de proyectos urbanísticos. La sede ofrece
+    el tablón general y la página municipal de transparencia remite a la consulta de
+    planeamiento de la Junta de Andalucía, pero no publica un inventario completo y
+    actualizable. Los anuncios urbanísticos del tablón sí se capturan junto con todos
+    los demás anuncios.
+
+licencias:
+  enabled: false
+
+schedule:
+  enabled: false
+
+geocode:
+  jitter_missing: false

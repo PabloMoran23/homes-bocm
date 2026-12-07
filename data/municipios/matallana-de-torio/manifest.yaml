@@ -1,0 +1,26 @@
+slug: matallana-de-torio
+nombre: Matallana de Torío
+codigo_ine: '24098'
+provincia: León
+comunidad_autonoma: castilla-y-leon
+portal:
+  base_url: https://aytomatallanadetorio.sedelectronica.es
+  adapter: municipio.adapters.matallana_de_torio:MatallanaDeTorioAyuntamientoAdapter
+  config:
+    board_url: https://aytomatallanadetorio.sedelectronica.es/board/
+    request_delay_s: 0.1
+  notes: Tablón oficial municipal Gestiona; la web municipal remite al mismo tablón.
+anuncios:
+  enabled: true
+  board_url: https://aytomatallanadetorio.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público fiable de licencias concedidas.
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: Inventario oficial SIUCyL de planeamiento vigente; refleja las NUT provinciales aplicables, no expedientes municipales activos.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

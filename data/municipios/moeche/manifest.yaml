@@ -1,0 +1,30 @@
+slug: moeche
+nombre: Moeche
+provincia: A Coruña
+comunidad_autonoma: galicia
+codigo_ine: '15049'
+portal:
+  base_url: https://moeche.sedelectronica.gal
+  adapter: municipio.adapters.moeche:MoecheAyuntamientoAdapter
+  config:
+    user_agent: homes-municipio-moeche/1.0
+  notes: >-
+    Anuncios en el tablón oficial de la sede electrónica (lector Gestiona
+    compartido). Planeamiento general contrastado con el inventario SIOTUGA.
+anuncios:
+  enabled: true
+  board_url: https://moeche.sedelectronica.gal/board
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público fiable de licencias concedidas.
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Captura el instrumento de planeamiento general y su aprobación según
+    SIOTUGA, con documentación enlazada por el Concello. Sin geometría de
+    actuaciones individuales.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

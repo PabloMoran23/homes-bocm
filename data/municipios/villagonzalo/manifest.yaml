@@ -1,0 +1,30 @@
+slug: villagonzalo
+nombre: Villagonzalo
+provincia: Badajoz
+comunidad_autonoma: extremadura
+codigo_ine: '06151'
+portal:
+  base_url: https://ayuntamientodevillagonzalo.sedelectronica.es
+  adapter: municipio.adapters.villagonzalo:VillagonzaloAyuntamientoAdapter
+  config:
+    user_agent: homes-municipio-villagonzalo/1.0
+  notes: >-
+    Tablón oficial Gestiona leído por el lector compartido. No se verificó un
+    inventario municipal independiente de instrumentos o proyectos urbanísticos.
+anuncios:
+  enabled: true
+  board_url: https://ayuntamientodevillagonzalo.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se verificó un registro público de licencias concedidas.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    La sede anuncia una sección «Urbanismo y Vivienda», pero su enlace público
+    usa una ruta de sesión opaca y no se verificó un inventario o registro
+    fiable de proyectos de planeamiento; no se generan proyectos sin fuente.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

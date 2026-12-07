@@ -1,0 +1,22 @@
+slug: campotejar
+nombre: Campotéjar
+provincia: Granada
+comunidad_autonoma: andalucia
+codigo_ine: '18038'
+portal:
+  base_url: https://campotejar.sedelectronica.es/
+  adapter: municipio.adapters.campotejar:CampotejarAyuntamientoAdapter
+  config:
+    board_url: https://campotejar.sedelectronica.es/board/
+anuncios:
+  enabled: true
+  board_url: https://campotejar.sedelectronica.es/board/
+proyectos:
+  enabled: false
+  source: unavailable
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false
