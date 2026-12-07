@@ -1,0 +1,33 @@
+slug: almoster
+nombre: Almoster
+provincia: Tarragona
+comunidad_autonoma: catalunya
+codigo_ine: '43011'
+portal:
+  base_url: https://almoster.cat
+  adapter: municipio.adapters.almoster:AlmosterAyuntamientoAdapter
+  config:
+    board_url: https://tauler.seu-e.cat/inici?idEns=4301150006
+    municipal_board_url: https://almoster.cat/taulell-anuncis/
+    entity_code: '4301150006'
+  notes: >-
+    Anuncios: e-TAULER AOC con archivo paginado y Taulell municipal WordPress;
+    captura completa sin filtros. Planeamiento municipal enlaza el RPUC catalán
+    y MUC; licencias y calendario sin registro público verificado.
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público fiable de licencias.
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Fuente oficial de planeamiento: RPUC de la Generalitat filtrado para Almoster
+    (43011), enlazado desde la página de Urbanisme de la Seu-e municipal.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://tauler.seu-e.cat/inici?idEns=4301150006

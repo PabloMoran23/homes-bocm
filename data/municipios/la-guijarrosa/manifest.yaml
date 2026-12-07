@@ -1,0 +1,34 @@
+slug: la-guijarrosa
+nombre: La Guijarrosa
+provincia: Córdoba
+comunidad_autonoma: andalucia
+codigo_ine: '14902'
+portal:
+  base_url: https://sede.eprinsa.es/guijarro
+  adapter: municipio.adapters.la_guijarrosa:LaGuijarrosaAyuntamientoAdapter
+  config:
+    board_url: https://sede.eprinsa.es/guijarro/tablon-de-edictos
+  notes: >-
+    Tablón municipal oficial Eprinsa, operado por la Diputación de Córdoba. El
+    antiguo host Gestiona no está operativo; la sede pública actual ofrece
+    anuncios vigentes y archivo de caducados. No se verificó un feed municipal
+    de proyectos urbanísticos con publicaciones actualizables.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://sede.eprinsa.es/guijarro/tablon-de-edictos
+licencias:
+  enabled: false
+  notes: No se verificó un registro público y fiable de licencias concedidas.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    El sitio municipal y fuentes oficiales enlazan documentos históricos de
+    planeamiento, pero no se verificó una lista pública municipal de proyectos
+    en tramitación con actualizaciones. Las publicaciones urbanísticas que sí
+    aparezcan en el tablón de edictos se capturan allí sin filtrar.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

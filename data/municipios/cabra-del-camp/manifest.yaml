@@ -1,0 +1,29 @@
+slug: cabra-del-camp
+nombre: Cabra del Camp
+provincia: Tarragona
+comunidad_autonoma: catalunya
+codigo_ine: '43036'
+portal:
+  base_url: https://seu-e.cat/ca/web/cabradelcamp
+  adapter: municipio.adapters.cabra_del_camp:CabraDelCampAyuntamientoAdapter
+  config:
+    user_agent: homes-municipio-cabra-del-camp/1.0
+  notes: >-
+    Captura el e-TAULER oficial (AOC) con históricos y el archivo municipal Altanet.
+    El registro RPUC oficial se consulta por municipio para los proyectos.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://tauler.seu-e.cat/inici?idEns=4303630008
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: Registro RPUC oficial filtrado por municipio. Los resultados incluyen
+    planes locales y territoriales relacionados; geometría no expuesta en las
+    respuestas públicas verificadas.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

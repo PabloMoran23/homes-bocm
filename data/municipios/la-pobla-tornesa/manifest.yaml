@@ -1,0 +1,24 @@
+slug: la-pobla-tornesa
+nombre: la Pobla Tornesa
+provincia: Castellón
+comunidad_autonoma: comunitat-valenciana
+codigo_ine: '12094'
+portal:
+  base_url: https://lapoblatornesa.sedelectronica.es
+  adapter: municipio.adapters.la_pobla_tornesa:LaPoblaTornesaAdapter
+  config:
+    board_url: https://lapoblatornesa.sedelectronica.es/board/
+  notes: Tablón público oficial de la sede electrónica, servido por Gestiona.
+anuncios:
+  enabled: true
+  board_url: https://lapoblatornesa.sedelectronica.es/board/
+licencias:
+  enabled: false
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se encontró un inventario municipal fiable de proyectos urbanísticos. La ficha de planeamiento de la Generalitat acredita estado/documentación de instrumentos, pero no ofrece un feed de proyectos municipales.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

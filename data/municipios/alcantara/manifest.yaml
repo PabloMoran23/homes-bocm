@@ -1,0 +1,29 @@
+slug: alcantara
+nombre: Alcántara
+provincia: Cáceres
+comunidad_autonoma: extremadura
+codigo_ine: '10008'
+portal:
+  base_url: https://alcantara.sedelectronica.es
+  adapter: municipio.adapters.alcantara:AlcantaraAyuntamientoAdapter
+  config:
+    ine_code: '10008'
+    board_url: https://alcantara.sedelectronica.es/board/
+  notes: >-
+    El tablón oficial usa Gestiona y se captura con el lector compartido. SITEX
+    publica el inventario municipal de instrumentos de planeamiento; la captura
+    de proyectos conserva el estado y las fechas que ese registro acredita.
+anuncios:
+  enabled: true
+  board_url: https://alcantara.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se ha verificado un inventario público de licencias concedidas.
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: Inventario oficial municipal de planeamiento en SITEX, separado del tablón de anuncios.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

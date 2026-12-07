@@ -1,0 +1,32 @@
+slug: boveda
+nombre: Bóveda
+provincia: Lugo
+comunidad_autonoma: galicia
+codigo_ine: '27008'
+portal:
+  base_url: https://concellodeboveda.sedelectronica.es
+  adapter: municipio.adapters.boveda:BovedaAyuntamientoAdapter
+  config:
+    board_url: https://concellodeboveda.sedelectronica.es/board/
+    user_agent: homes-municipio-boveda/1.0
+  notes: >-
+    Tablón municipal oficial gestionado por esPublico Gestiona; se captura con
+    municipio.gestiona_board compartido. El plan urbanístico en tramitación se
+    registra desde la base oficial de evaluación ambiental de la Xunta.
+anuncios:
+  enabled: true
+  board_url: https://concellodeboveda.sedelectronica.es/board/
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Incluye el Plan xeral de ordenación municipal de Bóveda (0490/2008),
+    publicado en el inventario oficial de planes en tramitación de la Xunta.
+    La ficha figura «En curso» y expone documentos del procedimiento ambiental;
+    no aporta geometría ni fechas de aprobación municipal.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

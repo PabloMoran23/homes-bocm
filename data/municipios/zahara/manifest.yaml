@@ -1,0 +1,26 @@
+slug: zahara
+nombre: Zahara
+provincia: Cádiz
+comunidad_autonoma: andalucia
+codigo_ine: '11042'
+portal:
+  base_url: https://zahara.sedelectronica.es/board/
+  adapter: municipio.adapters.zahara:ZaharaAyuntamientoAdapter
+  config: {}
+  notes: Sede electrónica Gestiona. Se utiliza el lector compartido del tablón.
+anuncios:
+  enabled: true
+  board_url: https://zahara.sedelectronica.es/board/
+licencias:
+  enabled: false
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    Sin feed fiable de planeamiento: la página provincial dedicada al PBOM
+    deja los documentos oficiales pendientes y declara que su material no es
+    documentación oficial.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

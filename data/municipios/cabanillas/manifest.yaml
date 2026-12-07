@@ -1,0 +1,29 @@
+slug: cabanillas
+nombre: Cabanillas
+provincia: Navarra
+comunidad_autonoma: navarra
+codigo_ine: '31062'
+portal:
+  base_url: https://cabanillas.sedelectronica.es
+  adapter: municipio.adapters.cabanillas:CabanillasAyuntamientoAdapter
+  config:
+    board_url: https://cabanillas.sedelectronica.es/board/
+    municipal_board_url: https://www.cabanillas.es/tablon-de-anuncios/
+    planning_url: https://www.cabanillas.es/urbanismo-municipal/
+    request_delay_s: 0.1
+  notes: >-
+    Anuncios: tablón Gestiona y archivo municipal de noticias del tablón, con
+    todas sus páginas. Planeamiento: inventario urbanístico municipal.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://cabanillas.sedelectronica.es/board/
+licencias:
+  enabled: false
+proyectos:
+  enabled: true
+  source: ayuntamiento
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

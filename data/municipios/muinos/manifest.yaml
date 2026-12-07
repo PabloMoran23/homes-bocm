@@ -1,0 +1,28 @@
+slug: muinos
+nombre: Muíños
+provincia: Ourense
+comunidad_autonoma: galicia
+codigo_ine: '32051'
+portal:
+  base_url: https://concellomuinos.sedelectronica.gal
+  adapter: municipio.adapters.muinos:MuinosAyuntamientoAdapter
+  config:
+    user_agent: homes-municipio-muinos/1.0
+  notes: >-
+    Usa el inventario oficial SIOTUGA enlazado desde Urbanismo; la página
+    municipal de proyectos no es un inventario de instrumentos urbanísticos.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://concellomuinos.sedelectronica.gal/board/
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público fiable de licencias concedidas.
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: SIOTUGA expone el inventario oficial de planeamiento municipal, enlazado desde la página municipal de Urbanismo.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

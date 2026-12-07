@@ -1,0 +1,29 @@
+slug: riopar
+nombre: Riópar
+provincia: Albacete
+comunidad_autonoma: castilla-la-mancha
+codigo_ine: '02067'
+portal:
+  base_url: https://riopar.sedipualba.es
+  adapter: municipio.adapters.riopar:RioparAyuntamientoAdapter
+  config:
+    board_url: https://riopar.sedipualba.es/tablondeanuncios/default.aspx
+  notes: >-
+    Tablón municipal oficial alojado en Sedipualba; el lector une el listado público
+    y su RSS. No se verificó un feed municipal de planeamiento: el POM enlazado en
+    la web municipal describe normas subsidiarias provinciales aplicables mientras
+    se aprueba el plan, pero no es un feed de expedientes activos.
+licencias:
+  enabled: false
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: Sin feed municipal fiable de proyectos/planeamiento activos verificado.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://riopar.sedipualba.es/tablondeanuncios/default.aspx
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

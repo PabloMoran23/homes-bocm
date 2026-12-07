@@ -1,0 +1,38 @@
+slug: cuevas-bajas
+nombre: Cuevas Bajas
+codigo_ine: '29047'
+provincia: Málaga
+comunidad_autonoma: andalucia
+
+portal:
+  base_url: https://cuevasbajas.sedelectronica.es
+  adapter: municipio.adapters.cuevas_bajas:CuevasBajasAyuntamientoAdapter
+  config:
+    user_agent: homes-municipio-cuevas-bajas/1.0
+  notes: >-
+    Tablón municipal oficial Gestiona. Planeamiento: registro DAEPu de la Junta
+    de Andalucía, expediente ambiental del PGOU de Cuevas Bajas.
+
+anuncios:
+  enabled: true
+  board_url: https://cuevasbajas.sedelectronica.es/board/
+
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  municipio_aliases:
+    - Cuevas Bajas
+  notes: >-
+    Captura de expedientes de evaluación ambiental de planeamiento en DAEPu
+    (Junta de Andalucía), fuente oficial y dedicada; no representa todos los
+    instrumentos urbanísticos municipales ni publica geometría.
+
+licencias:
+  enabled: false
+  notes: No se verificó un registro público fiable de licencias concedidas.
+
+schedule:
+  enabled: false
+
+geocode:
+  jitter_missing: false

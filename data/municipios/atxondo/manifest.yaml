@@ -1,0 +1,35 @@
+slug: atxondo
+nombre: Atxondo
+provincia: Bizkaia
+comunidad_autonoma: pais-vasco
+codigo_ine: '48091'
+portal:
+  base_url: https://www.atxondo.eus
+  adapter: municipio.adapters.atxondo:AtxondoAyuntamientoAdapter
+  config:
+    user_agent: homes-municipio-atxondo/1.0
+  notes: >-
+    Public SharePoint municipal site. The HAPO 2022 page and its linked
+    documentation provide the verified planning feed; project geometry is not
+    published in this source.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://egoitza.atxondo.eus/es-ES/Mi-Ciudad/
+  notes: >-
+    The municipal public site exposes no notice-board list in its public
+    SharePoint inventory. The official electronic-office entry redirects
+    unauthenticated access to sign-in. Capture includes the reachable official
+    employment, ordinance and plenary-convocation archives and flags this board
+    gap as partial; it does not substitute the general Boletín Oficial de Bizkaia.
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: Official municipal HAPO 2022 and linked planning documentation.
+licencias:
+  enabled: false
+  notes: No verifiable public register of granted licences was identified.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

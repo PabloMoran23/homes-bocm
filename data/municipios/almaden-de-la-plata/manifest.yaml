@@ -1,0 +1,31 @@
+slug: almaden-de-la-plata
+nombre: Almadén de la Plata
+provincia: Sevilla
+comunidad_autonoma: andalucia
+codigo_ine: '41009'
+portal:
+  base_url: https://almadendelaplata.es
+  adapter: municipio.adapters.almaden_de_la_plata:AlmadenDeLaPlataAyuntamientoAdapter
+  config: {}
+  notes: >-
+    Captura municipal de avisos en el tablón web y su archivo paginado, junto con
+    el eTablón municipal de INPRO alojado en la Diputación de Sevilla. La
+    transparencia municipal publica los documentos del planeamiento vigente,
+    pero no se verificó un feed actualizado de proyectos urbanísticos.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://almadendelaplata.es/es/ayuntamiento/tablon-de-anuncios/
+licencias:
+  enabled: false
+proyectos:
+  enabled: false
+  notes: >-
+    Sin feed fiable de expedientes de planeamiento en curso. El portal de
+    transparencia conserva el PGOU-Adaptación y las Normas Subsidiarias como
+    documentos de consulta, pero no ofrece un inventario actualizable de
+    actuaciones/proyectos.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

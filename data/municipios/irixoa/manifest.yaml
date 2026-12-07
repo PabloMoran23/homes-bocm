@@ -1,0 +1,28 @@
+slug: irixoa
+nombre: Irixoa
+provincia: A Coruña
+comunidad_autonoma: galicia
+codigo_ine: '15039'
+portal:
+  base_url: https://sede.irixoa.es
+  adapter: municipio.adapters.irixoa:IrixoaAyuntamientoAdapter
+  config: {}
+  notes: >-
+    Tablón oficial SXC municipal alojado pola Deputación da Coruña. El adaptador
+    captura el archivo público en castellano y gallego y deduplica por documento.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://sede.irixoa.es/sxc/es/informacion/tablon/
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    Non se verificou unha fonte pública municipal fiable de inventario ou expedientes
+    de planeamento. O tablón xeral captura os anuncios relacionados co urbanismo.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

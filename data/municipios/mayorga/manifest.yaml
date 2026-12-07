@@ -1,0 +1,33 @@
+slug: mayorga
+nombre: Mayorga
+provincia: Valladolid
+comunidad_autonoma: castilla-y-leon
+codigo_ine: '47084'
+portal:
+  base_url: https://mayorga.sedelectronica.es
+  adapter: municipio.adapters.mayorga:MayorgaAyuntamientoAdapter
+  config:
+    board_url: https://mayorga.sedelectronica.es/board/
+    user_agent: homes-municipio-mayorga/1.0
+    bopva_mayorga_feed_url: https://bop.sede.diputaciondevalladolid.es/buscarenbop/-/resultado-busqueda/rss?jsonDataAsHash=eyJvcmdhbmlzbW8iOiIxNDAifQ%3D%3D
+  notes: >-
+    El tablón oficial usa Gestiona y se captura con el lector compartido.
+    No se ha verificado un inventario municipal independiente de planeamiento.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://mayorga.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público y completo de licencias concedidas.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No se ha localizado un feed municipal fiable de instrumentos o expedientes
+    de planeamiento. Las publicaciones urbanísticas del tablón general se capturan
+    en anuncios y no se reutilizan como inventario de proyectos.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

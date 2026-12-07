@@ -1,0 +1,33 @@
+slug: fuerte-del-rey
+nombre: Fuerte del Rey
+provincia: Jaén
+comunidad_autonoma: andalucia
+codigo_ine: '23035'
+
+portal:
+  base_url: https://www.fuertedelrey.es
+  adapter: municipio.adapters.fuerte_del_rey:FuerteDelReyAyuntamientoAdapter
+  config:
+    ine_code: '23035'
+    user_agent: homes-municipio-fuerte-del-rey/1.0
+  notes: >-
+    La sede enlazada por el Ayuntamiento ofrece el tablón público Gestiona.
+    No se verificó un inventario oficial fiable de proyectos urbanísticos.
+
+anuncios:
+  enabled: true
+  board_url: https://fuertedelrey.sedelectronica.es/board/
+
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    Cobertura no disponible: las páginas públicas verificadas de sede y web
+    municipal no exponen un inventario de planeamiento o proyectos urbanísticos.
+licencias:
+  enabled: false
+  notes: No se verificó un registro público fiable de licencias concedidas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

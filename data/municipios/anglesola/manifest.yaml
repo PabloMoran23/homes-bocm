@@ -1,0 +1,26 @@
+slug: anglesola
+nombre: Anglesola
+provincia: Lleida
+comunidad_autonoma: catalunya
+codigo_ine: '25027'
+portal:
+  base_url: https://www.anglesola.cat
+  adapter: municipio.adapters.anglesola:AnglesolaAyuntamientoAdapter
+  config: {}
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://tauler.seu.cat/inici.do?idens=2502730008
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Inventari municipal recuperat del Registre de Planejament Urbanístic de Catalunya
+    (RPUC), enllaçat des de la Seu-e municipal.
+licencias:
+  enabled: false
+  notes: No s'ha verificat un registre municipal fiable de llicències atorgades.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

@@ -1,0 +1,31 @@
+slug: relleu
+nombre: Relleu
+provincia: Alicante
+comunidad_autonoma: comunidad-valenciana
+codigo_ine: '03112'
+portal:
+  base_url: https://relleu.sedelectronica.es
+  adapter: municipio.adapters.relleu:RelleuAyuntamientoAdapter
+  config:
+    board_url: https://relleu.sedelectronica.es/board/
+    request_delay_s: 0.4
+  notes: >-
+    Tablón oficial Gestiona capturado por el lector compartido. La web municipal
+    publica documentos del planeamiento general, pero no se verificó un feed
+    vivo de expedientes de planeamiento.
+anuncios:
+  enabled: true
+  board_url: https://relleu.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se verificó un inventario público de licencias concedidas.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    Hay documentación estática del planeamiento general, no un inventario o feed
+    verificable de proyectos y modificaciones urbanísticas publicados.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

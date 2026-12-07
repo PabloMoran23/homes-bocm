@@ -1,0 +1,25 @@
+slug: albocasser
+nombre: Albocàsser
+provincia: Castellón
+comunidad_autonoma: comunidad-valenciana
+codigo_ine: '12003'
+portal:
+  base_url: https://albocasser.sedelectronica.es/
+  adapter: municipio.adapters.albocasser:AlbocasserAyuntamientoAdapter
+  config:
+    board_url: https://albocasser.sedelectronica.es/board/
+  notes: Sede electrónica municipal Gestiona.
+anuncios:
+  enabled: true
+  board_url: https://albocasser.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público y exhaustivo de licencias.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se ha verificado un feed oficial municipal de planeamiento; la captura de anuncios conserva cualquier anuncio urbanístico que se publique en el tablón.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

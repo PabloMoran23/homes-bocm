@@ -1,0 +1,28 @@
+slug: rios
+nombre: Riós
+provincia: Ourense
+comunidad_autonoma: galicia
+codigo_ine: '32071'
+portal:
+  base_url: https://concelloderios.sedelectronica.gal
+  adapter: municipio.adapters.rios:RiosAyuntamientoAdapter
+  config:
+    user_agent: homes-municipio-rios/1.0
+  notes: >-
+    Tablón oficial da sede electrónica e arquivos municipais de Bandos e Edictos.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://concelloderios.sedelectronica.gal/board
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Inventario oficial SIOTUGA: PXOM de Riós, aprobado definitivamente
+    o 2001-11-30. Fonte de planeamento separada do taboleiro de anuncios.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

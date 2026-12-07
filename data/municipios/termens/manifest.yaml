@@ -1,0 +1,25 @@
+slug: termens
+nombre: Térmens
+provincia: Lleida
+comunidad_autonoma: catalunya
+codigo_ine: '25220'
+portal:
+  base_url: https://termens.eadministracio.cat
+  adapter: municipio.adapters.termens:TermensAyuntamientoAdapter
+  config: {}
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://termens.eadministracio.cat/board/
+proyectos:
+  enabled: true
+  source: RPUC
+  notes: >-
+    POUM vigente incluido en el registro oficial de planeamiento de Catalunya.
+    La captura registra el plan vigente; no se ha verificado geometría parcelaria.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

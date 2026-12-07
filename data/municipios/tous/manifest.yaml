@@ -1,0 +1,33 @@
+slug: tous
+nombre: Tous
+provincia: Valencia
+comunidad_autonoma: comunidad-valenciana
+codigo_ine: '46246'
+portal:
+  base_url: https://ayuntamientotous.sedelectronica.es
+  adapter: municipio.adapters.tous:TousAyuntamientoAdapter
+  config:
+    board_url: https://ayuntamientotous.sedelectronica.es/board/
+    evidence_dir: /home/pablo/.local/state/homes-luna-municipios/jobs/tous/1/workspace/evidence
+    request_delay_s: 0.4
+  notes: >-
+    Tablón municipal oficial Gestiona. Planeamiento: transparencia municipal
+    ofrece archivo de documentos por carpetas, pero no se verificó un inventario
+    fiable y enumerado de expedientes de planeamiento en tramitación.
+anuncios:
+  enabled: true
+  board_url: https://ayuntamientotous.sedelectronica.es/board/
+licencias:
+  enabled: false
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No se ha verificado un feed fiable de expedientes urbanísticos activos.
+    La sede municipal ofrece carpetas documentales de planeamiento histórico;
+    el visor oficial de planeamiento GVA es útil como referencia, pero no se
+    verificó una lista pública municipal de proyectos actuales apta para captura.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

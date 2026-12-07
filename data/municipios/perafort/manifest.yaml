@@ -1,0 +1,31 @@
+slug: perafort
+nombre: Perafort
+provincia: Tarragona
+comunidad_autonoma: catalunya
+codigo_ine: '43103'
+portal:
+  base_url: https://perafort.eadministracio.cat
+  adapter: municipio.adapters.perafort:PerafortAyuntamientoAdapter
+  config:
+    ine_code: '43103'
+    user_agent: homes-municipio-perafort/1.0
+  notes: >-
+    La seu eAdministration publica el tauler oficial. El visor RPUC està disponible
+    com a aplicació Angular, però no s'ha verificat un feed de projectes extraïble.
+anuncios:
+  enabled: true
+  board_url: https://perafort.eadministracio.cat/board/
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    La transparència municipal enllaça al RPUC i al MUC. La consulta del RPUC
+    retorna només el shell Angular en lectura automatitzada; no s'ha pogut verificar
+    un feed complet i llegible de projectes. Cobertura de projectes desactivada.
+licencias:
+  enabled: false
+  notes: No s'ha verificat un registre públic de llicències concedides.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

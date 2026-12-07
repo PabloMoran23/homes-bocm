@@ -1,0 +1,32 @@
+slug: la-vall-de-bianya
+nombre: La Vall de Bianya
+provincia: Girona
+comunidad_autonoma: catalunya
+codigo_ine: '17208'
+portal:
+  base_url: https://valldebianya.cat
+  adapter: municipio.adapters.la_vall_de_bianya:LaVallDeBianyaAyuntamientoAdapter
+  config:
+    user_agent: homes-municipio-la-vall-de-bianya/1.0
+  notes: >-
+    El lector recorre las páginas vigentes e históricas del e-TAULER. En la
+    captura verificada, el detalle de un edicto de 2018 devuelve HTTP 403; se
+    conservan su listado y evidencia firmada. El sitio municipal enlaza además
+    al RPUC y publica documentos PAE alojados en la Diputació de Girona.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://tauler.seu-e.cat/inici?idEns=1720820002
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Incluye los proyectos PAE publicados en la página municipal de urbanismo y
+    sus documentos alojados en la Diputació de Girona. El enlace oficial al RPUC
+    permite consultar el planeamiento urbanístico vigente y sus modificaciones.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

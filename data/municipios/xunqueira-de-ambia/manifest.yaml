@@ -1,0 +1,28 @@
+slug: xunqueira-de-ambia
+nombre: Xunqueira de Ambía
+provincia: Ourense
+comunidad_autonoma: galicia
+codigo_ine: '32036'
+portal:
+  base_url: https://www.xunqueiradeambia.org
+  adapter: municipio.adapters.xunqueira_de_ambia:XunqueiraDeAmbiaAyuntamientoAdapter
+  config:
+    board_url: https://xunqueiradeambia.sedelectronica.es/board/
+    user_agent: homes-municipio-xunqueira-de-ambia/1.0
+  notes: >-
+    Planeamiento general PGOM aprobado en 2005, pero no se verificó un feed municipal
+    público, actualizado y estructurado de proyectos/planeamiento.
+anuncios:
+  enabled: true
+  board_url: https://xunqueiradeambia.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se verificó un registro público fiable de licencias concedidas.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se identificó un feed público municipal fiable de proyectos urbanísticos; el PGOM de 2005 no constituye un inventario vigente de proyectos.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false
