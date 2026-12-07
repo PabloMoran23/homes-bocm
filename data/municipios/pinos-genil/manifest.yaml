@@ -1,0 +1,24 @@
+slug: pinos-genil
+nombre: Pinos Genil
+provincia: Granada
+comunidad_autonoma: andalucia
+codigo_ine: '18157'
+portal:
+  base_url: https://pinosgenil.sedelectronica.es
+  adapter: municipio.adapters.pinos_genil:PinosGenilAyuntamientoAdapter
+  config:
+    board_url: https://pinosgenil.sedelectronica.es/board/
+  notes: Tablón oficial municipal en Gestiona; la web municipal redirige al mismo tablón.
+anuncios:
+  enabled: true
+  board_url: https://pinosgenil.sedelectronica.es/board/
+licencias:
+  enabled: false
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se ha verificado un feed fiable de publicaciones de planeamiento; la página municipal solo ofrece documentos estáticos del plan/reparcelación.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

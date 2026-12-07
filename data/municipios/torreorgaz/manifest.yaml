@@ -1,0 +1,25 @@
+slug: torreorgaz
+nombre: Torreorgaz
+provincia: Cáceres
+comunidad_autonoma: extremadura
+codigo_ine: '10193'
+portal:
+  base_url: https://torreorgaz.sedelectronica.es
+  adapter: municipio.adapters.torreorgaz:TorreorgazAyuntamientoAdapter
+  config: {}
+  notes: >-
+    Tablón municipal oficial Gestiona. Inventario oficial de planeamiento obtenido
+    del SITEX de la Junta de Extremadura.
+anuncios:
+  enabled: true
+  board_url: https://torreorgaz.sedelectronica.es/board/
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: Inventario de instrumentos y trámites del Plan General Municipal en SITEX.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

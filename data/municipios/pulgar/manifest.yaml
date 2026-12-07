@@ -1,0 +1,30 @@
+slug: pulgar
+nombre: Pulgar
+provincia: Toledo
+comunidad_autonoma: castilla-la-mancha
+codigo_ine: '45140'
+portal:
+  base_url: https://www.ayuntamientopulgar.es
+  adapter: municipio.adapters.pulgar:PulgarAyuntamientoAdapter
+  config: {}
+  notes: >-
+    Archivo público de publicaciones municipales identificado en /blog/.
+    La sede Diputación pulgar.toledo.gob.es no expone tablón en /board/ y su
+    módulo de noticias devuelve 0 resultados en la comprobación realizada.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://www.ayuntamientopulgar.es/blog/
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No se ha verificado un inventario municipal fiable de planeamiento ni un
+    feed geográfico de actuaciones; el archivo de publicaciones no acredita
+    geometrías ni funciona como feed de proyectos.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

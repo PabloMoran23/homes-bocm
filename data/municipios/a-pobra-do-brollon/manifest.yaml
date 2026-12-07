@@ -1,0 +1,30 @@
+slug: a-pobra-do-brollon
+nombre: A Pobra do Brollón
+provincia: Lugo
+comunidad_autonoma: galicia
+codigo_ine: '27047'
+portal:
+  base_url: https://concellodapobradobrollon.gal
+  adapter: municipio.adapters.a_pobra_do_brollon:APobraDoBrollonAyuntamientoAdapter
+  config: {}
+  notes: >-
+    Anuncios completos na sede electrónica oficial (Gestiona). Non se verificou
+    unha fonte municipal completa e fiable de planeamento urbanístico.
+anuncios:
+  enabled: true
+  board_url: https://concelloapobradobrollon.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público fiable de licencias.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No se ha verificado un inventario oficial y fiable de planeamiento o
+    proyectos urbanísticos. La sede ofrece el tablón general; el BOP de Lugo es
+    una publicación provincial general y no sustituye un feed municipal de
+    planeamiento.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

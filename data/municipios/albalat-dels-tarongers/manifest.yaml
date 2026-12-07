@@ -1,0 +1,32 @@
+slug: albalat-dels-tarongers
+nombre: Albalat dels Tarongers
+provincia: Valencia
+comunidad_autonoma: comunidad-valenciana
+codigo_ine: '46010'
+portal:
+  base_url: https://www.albalatdelstarongers.es
+  adapter: municipio.adapters.albalat_dels_tarongers:AlbalatDelsTarongersAyuntamientoAdapter
+  config:
+    board_url: https://albalatdelstarongers.sedelectronica.es/board/
+    request_delay_s: 0.4
+    user_agent: homes-municipio-albalat-dels-tarongers/1.0
+  notes: >-
+    Anuncios: tablón Gestiona y archivo municipal de Exposición Pública.
+    Planeamiento: inventario documental de la página municipal de Urbanismo;
+    no se infieren fechas ni geometrías.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://albalatdelstarongers.sedelectronica.es/board/
+licencias:
+  enabled: false
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Inventario oficial de documentos urbanísticos municipales; publicación
+    histórica/documental sin geometrías ni fechas inferidas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

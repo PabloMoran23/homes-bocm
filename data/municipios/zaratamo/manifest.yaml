@@ -1,0 +1,29 @@
+slug: zaratamo
+nombre: Zaratamo
+provincia: Bizkaia
+comunidad_autonoma: pais-vasco
+codigo_ine: '48097'
+portal:
+  base_url: https://www.zaratamo.eus
+  adapter: municipio.adapters.zaratamo:ZaratamoAyuntamientoAdapter
+  config:
+    user_agent: homes-municipio-zaratamo/1.0
+  notes: >-
+    No se ha verificado un registro público fiable de proyectos de planeamiento;
+    la web municipal ofrece información general pero no una relación de expedientes
+    con información suficiente para captura de proyectos.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://www.zaratamo.eus/es-ES/Tramites/tablonanuncios/ayuntamiento/
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público fiable de licencias concedidas.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se ha verificado un feed oficial de proyectos urbanísticos publicables.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

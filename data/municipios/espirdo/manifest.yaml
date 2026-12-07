@@ -1,0 +1,32 @@
+slug: espirdo
+nombre: Espirdo
+provincia: Segovia
+comunidad_autonoma: castilla-leon
+codigo_ine: '40077'
+portal:
+  base_url: https://espirdo.sedelectronica.es
+  adapter: municipio.adapters.espirdo:EspirdoAyuntamientoAdapter
+  config: {}
+  notes: >-
+    Tablón oficial Gestiona. No se ha verificado un inventario municipal
+    confiable de planeamiento; la categoría de transparencia de urbanismo es
+    un archivo documental amplio, no un registro específico de proyectos.
+anuncios:
+  enabled: true
+  board_url: https://espirdo.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público y completo de licencias.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No se ha verificado un feed confiable de planeamiento municipal. La sede
+    muestra una categoría amplia de transparencia de urbanismo (37 documentos
+    al revisar el 2026-12-06), sin que se haya comprobado que forme un inventario
+    de proyectos o avisos urbanísticos. Se conserva el tablón general de
+    anuncios mediante anuncios_update.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

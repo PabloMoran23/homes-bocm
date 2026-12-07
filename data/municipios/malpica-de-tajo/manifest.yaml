@@ -1,0 +1,30 @@
+slug: malpica-de-tajo
+nombre: Malpica de Tajo
+provincia: Toledo
+comunidad_autonoma: castilla-la-mancha
+codigo_ine: '45089'
+portal:
+  base_url: https://malpicadetajo.sedelectronica.es
+  adapter: municipio.adapters.malpica_de_tajo:MalpicaDeTajoAyuntamientoAdapter
+  config:
+    board_url: https://malpicadetajo.sedelectronica.es/board/
+  notes: >-
+    Sede municipal Gestiona. Se utiliza el lector compartido para capturar todos
+    los avisos expuestos en el tablón, sin filtros temáticos.
+anuncios:
+  enabled: true
+  board_url: https://malpicadetajo.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público fiable de licencias concedidas.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No se ha verificado un feed oficial y fiable de expedientes/proyectos de
+    planeamiento municipal. La documentación normativa publicada en DOCM y los
+    anuncios puntuales del tablón no constituyen un inventario de proyectos.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

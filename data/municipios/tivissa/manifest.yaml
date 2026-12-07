@@ -1,0 +1,28 @@
+slug: tivissa
+nombre: Tivissa
+provincia: Tarragona
+comunidad_autonoma: catalunya
+codigo_ine: '43150'
+portal:
+  base_url: https://tivissa.eadministracio.cat
+  adapter: municipio.adapters.tivissa:TivissaAyuntamientoAdapter
+  config:
+    board_url: https://tivissa.eadministracio.cat/board/
+  notes: >-
+    Tablón oficial esPublico Gestiona; planeamiento enlazado desde el sitio municipal
+    y el RPUC de la Generalitat.
+anuncios:
+  enabled: true
+  board_url: https://tivissa.eadministracio.cat/board/
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Existe una página municipal de urbanismo/POUM y referencias al RPUC; capture de
+    anuncios no incorpora proyectos georreferenciados.
+geocode:
+  jitter_missing: false

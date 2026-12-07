@@ -1,0 +1,30 @@
+slug: montanchez
+nombre: Montánchez
+provincia: Cáceres
+comunidad_autonoma: extremadura
+codigo_ine: '10126'
+portal:
+  base_url: https://montanchez.sedelectronica.es
+  adapter: municipio.adapters.montanchez:MontanchezAyuntamientoAdapter
+  config:
+    board_url: https://montanchez.sedelectronica.es/board/
+  notes: >-
+    Captura de anuncios mediante el lector Gestiona compartido. No se ha
+    verificado un inventario municipal independiente de proyectos urbanísticos.
+anuncios:
+  enabled: true
+  board_url: https://montanchez.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público fiable de licencias concedidas.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No se ha verificado un feed fiable de proyectos municipales separado del
+    tablón. El DOE y el BOP de Cáceres son boletines generales y no se capturan
+    como feeds de proyectos municipales.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

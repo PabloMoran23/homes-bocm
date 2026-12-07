@@ -1,0 +1,30 @@
+slug: loranca-de-tajuna
+nombre: Loranca de Tajuña
+provincia: Guadalajara
+comunidad_autonoma: castilla-la-mancha
+codigo_ine: '19160'
+portal:
+  base_url: https://lorancadetajuna.sedelectronica.es
+  adapter: municipio.adapters.loranca_de_tajuna:LorancaDeTajunaAyuntamientoAdapter
+  config:
+    user_agent: homes-municipio-loranca-de-tajuna/1.0
+  notes: >-
+    Tablón oficial Gestiona. Se habilita el lector compartido y se usa su URL
+    oficial. La web municipal conserva además un archivo separado de anuncios,
+    bandos y edictos. No se halló un inventario municipal fiable de proyectos
+    urbanísticos publicado como feed.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://lorancadetajuna.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se verificó un registro público completo de licencias concedidas.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se verificó un feed municipal fiable de planeamiento o proyectos.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

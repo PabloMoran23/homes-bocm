@@ -1,0 +1,31 @@
+slug: oliva-de-merida
+nombre: Oliva de Mérida
+provincia: Badajoz
+comunidad_autonoma: extremadura
+codigo_ine: '06094'
+portal:
+  base_url: https://olivademerida.sedelectronica.es
+  adapter: municipio.adapters.oliva_de_merida:OlivaDeMeridaAyuntamientoAdapter
+  config:
+    ine_code: '06094'
+    user_agent: homes-municipio-oliva-de-merida/1.0
+  notes: >-
+    Anuncios: tablón Gestiona oficial. Planeamiento: registro SITEX de la Junta de
+    Extremadura, consultado por instrumentos y sus expedientes/documentos.
+anuncios:
+  enabled: true
+  board_url: https://olivademerida.sedelectronica.es/board/
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Feed oficial SITEX de la Junta de Extremadura para instrumentos urbanísticos
+    de Oliva de Mérida. Registra instrumentos y trámites; no ofrece geometría
+    comprobada.
+licencias:
+  enabled: false
+  notes: No se verificó un registro público municipal de licencias concedidas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

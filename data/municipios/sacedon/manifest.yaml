@@ -1,0 +1,30 @@
+slug: sacedon
+nombre: Sacedón
+provincia: Guadalajara
+comunidad_autonoma: castilla-la-mancha
+codigo_ine: '19245'
+portal:
+  base_url: https://sacedon.es
+  adapter: municipio.adapters.sacedon:SacedonAyuntamientoAdapter
+  config:
+    ine_code: '19245'
+    user_agent: homes-municipio-sacedon/1.0
+  notes: >-
+    Captura de avisos del archivo municipal y del tablón vigente Gestiona.
+    Sin feed público verificado de expedientes de planeamiento; la captura de
+    anuncios incluye los avisos urbanísticos publicados en ambos tablones.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://sacedon.sedelectronica.es/board/
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se verificó un feed municipal fiable de proyectos de planeamiento; no se generan proyectos desde anuncios.
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público municipal de licencias concedidas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

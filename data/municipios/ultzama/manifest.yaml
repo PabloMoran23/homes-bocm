@@ -1,0 +1,23 @@
+slug: ultzama
+nombre: Ultzama
+provincia: Navarra
+comunidad_autonoma: navarra
+codigo_ine: '31236'
+portal:
+  base_url: https://ultzama.eus
+  adapter: municipio.adapters.ultzama:UltzamaAyuntamientoAdapter
+  config: {}
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://ultzama.egoitzaelektronikoa.eus/board/
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se verificó un inventario municipal fiable de proyectos de planeamiento; la página de transparencia es un archivo de publicaciones, no un registro de proyectos con geometría.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

@@ -1,0 +1,27 @@
+slug: biescas
+nombre: Biescas
+provincia: Huesca
+comunidad_autonoma: aragon
+codigo_ine: '22059'
+portal:
+  base_url: https://www.biescas.es
+  adapter: municipio.adapters.biescas:BiescasAyuntamientoAdapter
+  config:
+    user_agent: homes-municipio-biescas/1.0
+    insecure_ssl: true
+  notes: >-
+    El PGOU municipal está publicado en la web oficial. Sin geometría de proyectos
+    verificada; la salida de planeamiento conserva publication_ready false.
+anuncios:
+  enabled: true
+  board_url: https://biescas.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se verificó un registro público fiable de licencias concedidas.
+proyectos:
+  enabled: true
+  source: ayuntamiento
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

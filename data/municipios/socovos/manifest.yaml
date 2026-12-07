@@ -1,0 +1,30 @@
+slug: socovos
+nombre: Socovos
+provincia: Albacete
+comunidad_autonoma: castilla-la-mancha
+codigo_ine: '02072'
+portal:
+  base_url: https://socovos.es
+  adapter: municipio.adapters.socovos:SocovosAyuntamientoAdapter
+  config:
+    board_url: https://socovos.sedipualba.es/tablondeanuncios/
+  notes: >-
+    Tablón municipal oficial Sedipualb@ con archivo público paginado; se captura
+    también el índice municipal Anuncios. No se verificó un feed de planeamiento.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://socovos.sedipualba.es/tablondeanuncios/
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No se encontró un feed municipal fiable y actualizado de expedientes de
+    planeamiento. La sede incluye documentos urbanísticos históricos, no un
+    inventario de actuaciones de planeamiento.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

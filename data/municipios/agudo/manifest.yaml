@@ -1,0 +1,26 @@
+slug: agudo
+nombre: Agudo
+provincia: Ciudad Real
+comunidad_autonoma: castilla-la-mancha
+codigo_ine: '13002'
+portal:
+  base_url: https://agudo.sedelectronica.es
+  adapter: municipio.adapters.agudo:AgudoAyuntamientoAdapter
+  config:
+    board_url: https://agudo.sedelectronica.es/board/
+  notes: >-
+    Tablón municipal oficial Gestiona. No se verificó un registro público
+    sistemático de planeamiento; la cobertura de proyectos queda desactivada.
+anuncios:
+  enabled: true
+  board_url: https://agudo.sedelectronica.es/board/
+licencias:
+  enabled: false
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se verificó un feed o inventario municipal fiable de proyectos de planeamiento.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

@@ -1,0 +1,31 @@
+slug: cuevas-del-becerro
+nombre: Cuevas del Becerro
+provincia: Málaga
+comunidad_autonoma: andalucia
+codigo_ine: '29048'
+portal:
+  base_url: https://cuevasdelbecerro.sedelectronica.es
+  adapter: municipio.adapters.cuevas_del_becerro:CuevasDelBecerroAdapter
+  config:
+    board_url: https://cuevasdelbecerro.sedelectronica.es/board/
+  notes: >-
+    Sede municipal esPublico Gestiona. Se usa el lector compartido del tablón;
+    no se ha verificado un archivo público separado ni una fuente municipal de
+    proyectos que pueda mantenerse como feed automático.
+anuncios:
+  enabled: true
+  board_url: https://cuevasdelbecerro.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público de licencias concedidas.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No se configura captura automática: SITUA de la Junta permite consulta
+    documental del planeamiento, pero no se verificó un feed municipal
+    automático fiable para proyectos en este trabajo.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

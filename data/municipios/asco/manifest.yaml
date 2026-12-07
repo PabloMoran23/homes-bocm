@@ -1,0 +1,34 @@
+slug: asco
+nombre: Ascó
+provincia: Tarragona
+comunidad_autonoma: catalunya
+codigo_ine: '43019'
+portal:
+  base_url: https://asco.eadministracio.cat
+  adapter: municipio.adapters.asco:AscoAyuntamientoAdapter
+  config:
+    board_url: https://asco.eadministracio.cat/board/
+    etaler_base_url: https://tauler.seu-e.cat
+    etaler_ens_id: '4301920002'
+    request_timeout: 30
+  notes: >-
+    Tablón principal Gestiona y archivo e-TAULER de la Generalitat enlazados desde
+    la página municipal de Tauler d'Anuncis.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://asco.eadministracio.cat/board/
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público fiable de licencias.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No se ha verificado un feed municipal fiable y estructurado de expedientes de
+    planeamiento. La captura de anuncios conserva las exposiciones urbanísticas,
+    pero no sustituye un feed de proyectos.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

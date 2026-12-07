@@ -1,0 +1,33 @@
+slug: albesa
+nombre: Albesa
+provincia: Lleida
+comunidad_autonoma: catalunya
+codigo_ine: '25008'
+portal:
+  base_url: https://albesa.eadministracio.cat
+  adapter: municipio.adapters.albesa:AlbesaAyuntamientoAdapter
+  config:
+    board_url: https://albesa.eadministracio.cat/board
+    user_agent: homes-municipio-albesa/1.0
+  notes: >-
+    Tablón municipal oficial esPublico Gestiona. Se captura el listado completo
+    del tablón en vigor; la web municipal también enlaza el tablón electrónico.
+    El visor urbanístico publica cartografía y normativa vigente, no un registro
+    fiable de proyectos urbanísticos municipales.
+anuncios:
+  enabled: true
+  board_url: https://albesa.eadministracio.cat/board
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público fiable de licencias concedidas.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No se ha localizado un inventario municipal fiable de proyectos urbanísticos.
+    La página de Información Urbanística enlaza visores de cartografía y
+    planeamiento vigente, que no constituyen un feed de proyectos.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

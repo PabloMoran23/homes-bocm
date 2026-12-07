@@ -1,0 +1,26 @@
+slug: ivars-d-urgell
+nombre: Ivars d'Urgell
+provincia: Lleida
+comunidad_autonoma: catalunya
+codigo_ine: '25113'
+portal:
+  base_url: https://ivarsurgell.ddl.net
+  adapter: municipio.adapters.ivars_d_urgell:IvarsDUrgellAyuntamientoAdapter
+  config: {}
+  notes: >-
+    Inventari municipal d'informació urbanística i projectes publicats al portal
+    oficial de la Diputació de Lleida. No s'ha verificat un registre estructurat
+    d'expedients urbanístics; la cobertura de projectes és documental.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://ivarsdurgell.eadministracio.cat/board
+licencias:
+  enabled: false
+proyectos:
+  enabled: true
+  source: ayuntamiento
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false
