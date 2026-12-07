@@ -1,0 +1,23 @@
+slug: higuera-de-vargas
+nombre: Higuera de Vargas
+provincia: Badajoz
+comunidad_autonoma: extremadura
+codigo_ine: '06066'
+portal:
+  base_url: https://www.higueradevargas.org/
+  adapter: municipio.adapters.higuera_de_vargas:HigueraDeVargasAdapter
+  config: {}
+  notes: La sede electrónica municipal publica el tablón oficial.
+anuncios:
+  enabled: true
+  board_url: https://higueradevargas.sedelectronica.es/board/
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se ha verificado un inventario municipal fiable de expedientes o instrumentos urbanísticos publicado como feed.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

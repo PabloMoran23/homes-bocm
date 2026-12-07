@@ -1,0 +1,29 @@
+slug: almoharin
+nombre: Almoharín
+provincia: Cáceres
+comunidad_autonoma: extremadura
+codigo_ine: '10020'
+portal:
+  base_url: https://www.almoharin.es/tablon-de-anuncios/
+  adapter: municipio.adapters.almoharin:AlmoharinAyuntamientoAdapter
+  config:
+    sede_board_url: https://almoharin.sedelectronica.es/board/
+    request_delay_s: 0.1
+  notes: >-
+    Captura el tablón web municipal y la sede Gestiona. No se verificó un inventario
+    público municipal de planeamiento; la página de urbanismo enlaza publicaciones
+    puntuales, no un registro fiable de proyectos.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://www.almoharin.es/tablon-de-anuncios/
+licencias:
+  enabled: false
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se localizó un feed municipal fiable de proyectos o planeamiento.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

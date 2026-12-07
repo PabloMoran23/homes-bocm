@@ -1,0 +1,24 @@
+slug: la-riera-de-gaia
+nombre: La Riera de Gaià
+provincia: Tarragona
+comunidad_autonoma: catalunya
+codigo_ine: '43126'
+portal:
+  base_url: https://www.rieradegaia.cat/serveis/urbanisme/
+  adapter: municipio.adapters.la_riera_de_gaia:LaRieraDeGaiaAyuntamientoAdapter
+  config: {}
+  notes: >-
+    Inventari municipal de planejament vigent publicat pel POUM i enllaçat al
+    RPUC de la Generalitat. Les llicències no disposen d'un registre públic verificat.
+anuncios:
+  enabled: true
+  board_url: https://ajuntamentlarieradegaia.eadministracio.cat/board/
+licencias:
+  enabled: false
+proyectos:
+  enabled: true
+  source: ayuntamiento
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

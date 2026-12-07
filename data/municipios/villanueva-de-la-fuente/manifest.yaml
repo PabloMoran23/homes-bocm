@@ -1,0 +1,41 @@
+slug: villanueva-de-la-fuente
+nombre: Villanueva de la Fuente
+provincia: Ciudad Real
+comunidad_autonoma: castilla-la-mancha
+codigo_ine: '13092'
+portal:
+  base_url: https://villanuevadelafuente.sedelectronica.es
+  adapter: municipio.adapters.villanueva_de_la_fuente:VillanuevaDeLaFuenteAdapter
+  config:
+    board_url: https://villanuevadelafuente.sedelectronica.es/board/
+    request_delay_s: 0.1
+    timeout_s: 30
+    max_archive_pages: 100
+    archive_urls:
+      - https://villanuevadelafuente.es/administracion-municipal/bandos/
+      - https://villanuevadelafuente.es/administracion-municipal/ordenanzas/ordenanzas-fiscales/
+      - https://villanuevadelafuente.es/administracion-municipal/ordenanzas/ordenanzas-generales/
+      - https://villanuevadelafuente.es/ayuntamiento/empleo/empleo-publico/
+      - https://villanuevadelafuente.es/ayuntamiento/empleo/empleo-privado/
+      - https://villanuevadelafuente.es/ayuntamiento/empleo/subvenciones-ayudas/
+      - https://villanuevadelafuente.es/ayuntamiento/empleo/subvenciones-ayudas/becas/
+      - https://villanuevadelafuente.es/ayuntamiento/empleo/licitaciones/
+  notes: >-
+    Publicaciones municipales capturadas desde el tablón oficial Gestiona y sus
+    archivos municipales temáticos. Sin inventario oficial de planeamiento
+    verificado.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://villanuevadelafuente.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se ha verificado un inventario público completo de licencias.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se ha encontrado un inventario o feed oficial fiable de expedientes de planeamiento.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

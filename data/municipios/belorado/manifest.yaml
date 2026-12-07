@@ -1,0 +1,25 @@
+slug: belorado
+nombre: Belorado
+provincia: Burgos
+comunidad_autonoma: castilla_y_leon
+codigo_ine: '09048'
+portal:
+  base_url: https://www.aytobelorado.org
+  adapter: municipio.adapters.belorado:BeloradoAyuntamientoAdapter
+  config:
+    ine_code: '09048'
+    user_agent: homes-municipio-belorado/1.0
+  notes: Captura de tablón oficial Gestiona y archivo municipal dedicado de anuncios.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://belorado.sedelectronica.es/board/
+proyectos:
+  enabled: false
+  notes: No se verificó un feed público fiable de planeamiento; la página de urbanismo no acredita un registro de proyectos vigente.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

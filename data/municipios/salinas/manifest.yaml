@@ -1,0 +1,29 @@
+slug: salinas
+nombre: Salinas
+provincia: Alicante
+comunidad_autonoma: comunidad-valenciana
+codigo_ine: '03116'
+portal:
+  base_url: https://www.salinas.es
+  adapter: municipio.adapters.salinas:SalinasAyuntamientoAdapter
+  config:
+    user_agent: homes-municipio-salinas/1.0
+  notes: >-
+    Anuncios completos desde el tablón oficial de Gestiona. No hay un feed
+    municipal fiable de planeamiento: las páginas enlazadas por Urbanismo
+    apuntan a un servidor legado que no respondió.
+anuncios:
+  enabled: true
+  board_url: https://salinas.sedelectronica.es/board/
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    Sin feed verificable: la página municipal de Urbanismo enlaza planeamiento
+    vigente y en tramitación en un host IP legado que agotó el tiempo de espera.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

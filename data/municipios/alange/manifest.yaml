@@ -1,0 +1,24 @@
+slug: alange
+nombre: Alange
+provincia: Badajoz
+comunidad_autonoma: extremadura
+codigo_ine: '06004'
+portal:
+  base_url: https://accede.dip-badajoz.es/portal/entidades.do?ent_id=16&idioma=1
+  adapter: municipio.adapters.alange:AlangeAyuntamientoAdapter
+  config:
+    user_agent: homes-municipio-alange/1.0
+licencias:
+  enabled: false
+proyectos:
+  enabled: true
+  source: sitex_ripu
+  notes: Inventario oficial de instrumentos vigentes en SITEX; incluye PGM y modificaciones, no geometrías de proyectos.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://accede.dip-badajoz.es/portal/noEstatica.do?opc_id=268&pes_cod=-1&ent_id=16&idioma=1

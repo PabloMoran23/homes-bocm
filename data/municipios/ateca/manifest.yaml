@@ -1,0 +1,31 @@
+slug: ateca
+nombre: Ateca
+provincia: Zaragoza
+comunidad_autonoma: aragon
+codigo_ine: '50038'
+portal:
+  base_url: https://ateca.sedelectronica.es
+  adapter: municipio.adapters.ateca:AtecaAyuntamientoAdapter
+  config:
+    board_url: https://ateca.sedelectronica.es/board/
+    request_delay_s: 0.1
+    user_agent: homes-municipio-ateca/1.0
+  notes: >-
+    Sede electrónica oficial de Ateca y tablón municipal Gestiona.
+anuncios:
+  enabled: true
+  board_url: https://ateca.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público fiable de licencias.
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Inventario del instrumento municipal de Normas Subsidiarias enlazado por
+    el Ayuntamiento al archivo oficial SIUa. No es un registro de expedientes
+    urbanísticos individuales; los anuncios de estos se capturan desde el tablón.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

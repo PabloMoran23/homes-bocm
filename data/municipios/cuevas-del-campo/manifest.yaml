@@ -1,0 +1,33 @@
+slug: cuevas-del-campo
+nombre: Cuevas del Campo
+provincia: Granada
+comunidad_autonoma: andalucia
+codigo_ine: '18912'
+portal:
+  base_url: https://ayuntamientodecuevasdelcampo.sedelectronica.es
+  adapter: municipio.adapters.cuevas_del_campo:CuevasDelCampoAyuntamientoAdapter
+  config:
+    board_url: https://ayuntamientodecuevasdelcampo.sedelectronica.es/board/
+    request_delay_s: 0.4
+    user_agent: homes-municipio-cuevas-del-campo/1.0
+  notes: >-
+    Avisos: tablón Gestiona y sección Anuncios de la web municipal. La sección
+    web está limitada a las publicaciones que expone en su página pública.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://ayuntamientodecuevasdelcampo.sedelectronica.es/board/
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    La página municipal de Plan de ordenación urbana solo expone documentación
+    estática (incluida una memoria justificativa), sin inventario fiable de
+    expedientes de planeamiento o proyectos municipales.
+licencias:
+  enabled: false
+  notes: No se encontró un registro público fiable de licencias concedidas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

@@ -1,0 +1,30 @@
+slug: villaralbo
+nombre: Villaralbo
+provincia: Zamora
+comunidad_autonoma: castilla-y-leon
+codigo_ine: '49261'
+portal:
+  base_url: https://villaralbo.sedelectronica.es
+  adapter: municipio.adapters.villaralbo:VillaralboAyuntamientoAdapter
+  config:
+    board_url: https://villaralbo.sedelectronica.es/board/
+  notes: >-
+    Tablón oficial Gestiona capturado por municipio.gestiona_board. No se ha
+    verificado un inventario oficial de expedientes de planeamiento.
+anuncios:
+  enabled: true
+  board_url: https://villaralbo.sedelectronica.es/board/
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No se ha localizado un feed público fiable de proyectos o expedientes de
+    planeamiento; la página de normativa publica documentos normativos, no un
+    inventario actualizado de proyectos.
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público de licencias concedidas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

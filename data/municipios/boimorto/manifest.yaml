@@ -1,0 +1,28 @@
+slug: boimorto
+nombre: Boimorto
+provincia: A Coruña
+comunidad_autonoma: galicia
+codigo_ine: '15010'
+portal:
+  base_url: https://sede.boimorto.es/sxc/gl/
+  adapter: municipio.adapters.boimorto:BoimortoAyuntamientoAdapter
+  config: {}
+  notes: >-
+    Tablón oficial municipal alojado en la plataforma de la Diputación de A Coruña.
+    El adaptador consulta el archivo por años. El inventario municipal del PGOM
+    constituye la fuente verificada de planeamiento.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://sede.boimorto.es/sxc/es/informacion/tablon/index.html
+licencias:
+  enabled: false
+  notes: No se verificó un registro público y fiable de licencias concedidas.
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: Inventario publicado del PGOM municipal; sin geometrias ni expedientes de ejecución asociados en el inventario.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

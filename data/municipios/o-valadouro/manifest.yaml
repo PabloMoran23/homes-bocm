@@ -1,0 +1,29 @@
+slug: o-valadouro
+nombre: O Valadouro
+provincia: Lugo
+comunidad_autonoma: galicia
+codigo_ine: '27063'
+portal:
+  base_url: https://www.valadouro.gal
+  adapter: municipio.adapters.o_valadouro:OValadouroAyuntamientoAdapter
+  config:
+    ine_code: '27063'
+    user_agent: homes-municipio-o-valadouro/1.0
+  notes: >-
+    Feed municipal de planificación verificado: página del PXOM en elaboración
+    con documentación de inicio para evaluación ambiental estratégica; sin
+    geometría publicada verificada. La captura de anuncios usa el tablón
+    completo Gestiona de la sede electrónica municipal.
+anuncios:
+  enabled: true
+  board_url: https://valadouro.sedelectronica.es/board/
+proyectos:
+  enabled: true
+  source: ayuntamiento
+licencias:
+  enabled: false
+  notes: No se verificó un registro público de licencias concedidas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

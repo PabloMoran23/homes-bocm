@@ -1,0 +1,39 @@
+slug: el-burgo
+nombre: El Burgo
+provincia: Málaga
+comunidad_autonoma: andalucia
+codigo_ine: '29031'
+
+portal:
+  base_url: https://elburgo.sedelectronica.es
+  adapter: municipio.adapters.el_burgo:ElBurgoAyuntamientoAdapter
+  config:
+    board_url: https://elburgo.sedelectronica.es/board/
+    request_delay_s: 0.4
+    user_agent: homes-municipio-el-burgo/1.0
+  notes: >-
+    Sede electrónica municipal Gestiona. Se captura el tablón oficial completo
+    mediante el lector compartido.
+
+anuncios:
+  enabled: true
+  board_url: https://elburgo.sedelectronica.es/board/
+
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No se verificó un inventario municipal fiable y actualizado de proyectos o
+    actuaciones de planeamiento. La referencia histórica al PGOU inicial de
+    2018 en BOJA no acredita un feed vigente; el BOP provincial general queda
+    fuera de esta captura.
+
+licencias:
+  enabled: false
+  notes: No se verificó un registro público municipal de licencias.
+
+schedule:
+  enabled: false
+
+geocode:
+  jitter_missing: false

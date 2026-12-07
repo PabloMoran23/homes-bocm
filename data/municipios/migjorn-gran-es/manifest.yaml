@@ -1,0 +1,35 @@
+slug: migjorn-gran-es
+nombre: "Migjorn Gran, Es"
+provincia: Illes Balears
+comunidad_autonoma: illes-balears
+codigo_ine: '07902'
+portal:
+  base_url: https://www.ajmigjorngran.org
+  adapter: municipio.adapters.migjorn_gran_es:MigjornGranAyuntamientoAdapter
+  config: {}
+  notes: >-
+    Captura municipal del tauler de anuncios. El lector suma los listados de empleo
+    y de información general expuestos en la misma página. El espejo oficial de
+    Carpeta Ciutadana se consulta, pero el acceso anónimo verificado redirige en
+    bucle. No se verificó un feed municipal de planeamiento.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://www.ajmigjorngran.org/es/Tablon_de_anuncios/3146
+  notes: >-
+    Tauler municipal; incluye avisos, empleo e información varia. El espejo de
+    edictos del Consell Insular se intenta como fuente adicional y puede fallar.
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Inventario oficial de instrumentos de planeamiento vigentes del MUIB,
+    enlazado desde la página municipal de Planejament urbanístic. Se captura
+    aparte del tablón; no es un feed de modificaciones en curso ni aporta
+    geometrías vinculadas. Los anuncios de planeamiento sí quedan en anuncios.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

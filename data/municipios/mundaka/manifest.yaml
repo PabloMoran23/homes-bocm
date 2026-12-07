@@ -1,0 +1,24 @@
+slug: mundaka
+nombre: Mundaka
+provincia: Bizkaia
+comunidad_autonoma: pais-vasco
+codigo_ine: '48068'
+portal:
+  base_url: https://www.mundaka.eus
+  adapter: municipio.adapters.mundaka:MundakaAyuntamientoAdapter
+  config: {}
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://www.mundaka.eus/sitemap.xml
+  notes: Captura el archivo público de Noticias del sitio municipal mediante su sitemap. No equivale a un tablón de edictos dedicado.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se verificó un feed municipal fiable de expedientes de planeamiento; la normativa y publicaciones de urbanismo disponibles en el BOB no constituyen un feed de proyectos.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

@@ -1,0 +1,26 @@
+slug: la-secuita
+nombre: La Secuita
+provincia: Tarragona
+comunidad_autonoma: catalunya
+codigo_ine: '43144'
+portal:
+  base_url: https://lasecuita.eadministracio.cat
+  adapter: municipio.adapters.la_secuita:LaSecuitaAyuntamientoAdapter
+  config:
+    user_agent: homes-municipio-la-secuita/1.0
+  notes: >-
+    Avisos en el tauler oficial Gestiona. Planeamiento oficial en el RPUC de la Generalitat.
+anuncios:
+  enabled: true
+  board_url: https://lasecuita.eadministracio.cat/board/
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público fiable de licencias concedidas.
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: Planeamiento oficial consultable en el RPUC de la Generalitat de Catalunya.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

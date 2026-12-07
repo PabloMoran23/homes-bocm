@@ -1,0 +1,30 @@
+slug: canillas-de-aceituno
+nombre: Canillas de Aceituno
+provincia: Málaga
+comunidad_autonoma: andalucia
+codigo_ine: '29033'
+portal:
+  base_url: https://canillasdeaceituno.sedelectronica.es
+  adapter: municipio.adapters.canillas_de_aceituno:CanillasDeAceitunoAdapter
+  config: {}
+  notes: >-
+    Tablón oficial de anuncios de la sede electrónica Gestiona. No se ha
+    verificado un inventario oficial actualizado que sirva como feed municipal
+    de planeamiento.
+anuncios:
+  enabled: true
+  board_url: https://canillasdeaceituno.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público municipal de licencias.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    Sin feed municipal fiable de planeamiento verificado. El instrumento
+    urbanístico vigente identificado en fuentes oficiales es histórico, no un
+    inventario actualizado de publicaciones/proyectos.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

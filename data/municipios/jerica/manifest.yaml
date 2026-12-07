@@ -1,0 +1,29 @@
+slug: jerica
+nombre: Jérica
+provincia: Castellón
+comunidad_autonoma: comunitat-valenciana
+codigo_ine: '12071'
+portal:
+  base_url: https://www.jerica.es
+  adapter: municipio.adapters.jerica:JericaAyuntamientoAdapter
+  config:
+    user_agent: homes-municipio-jerica/1.0
+  notes: >-
+    Tablón oficial en Gestiona. Planeamiento documentado en las páginas municipales
+    del Plan General y la redelimitación de la UE 7.
+anuncios:
+  enabled: true
+  board_url: https://jerica.sedelectronica.es/board/
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Incluye el Plan General municipal y la redelimitación de la UE 7, con documentos
+    oficiales publicados por el Ayuntamiento. Sin geometría de proyectos verificada.
+licencias:
+  enabled: false
+  notes: No se verificó un registro público fiable de licencias concedidas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

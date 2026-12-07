@@ -1,0 +1,31 @@
+slug: pinofranqueado
+nombre: Pinofranqueado
+provincia: Cáceres
+comunidad_autonoma: extremadura
+codigo_ine: '10146'
+portal:
+  base_url: https://pinofranqueado.sedelectronica.es
+  adapter: municipio.adapters.pinofranqueado:PinofranqueadoAyuntamientoAdapter
+  config:
+    user_agent: homes-municipio-pinofranqueado/1.0
+  notes: >-
+    Anuncios capturados de todos los resultados del tablón oficial Gestiona.
+    El Plan General Municipal vigente se mantiene como proyecto desde la ficha
+    individual del registro autonómico SITEX.
+anuncios:
+  enabled: true
+  board_url: https://pinofranqueado.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se verificó un registro público y fiable de licencias concedidas.
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Ficha vigente del Plan General Municipal en el registro oficial SITEX.
+    Es una captura de planeamiento vigente, no un registro general de proyectos
+    municipales ni una fuente de geometría verificada.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

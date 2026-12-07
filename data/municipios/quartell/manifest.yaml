@@ -1,0 +1,28 @@
+slug: quartell
+nombre: Quartell
+provincia: Valencia
+comunidad_autonoma: comunitat-valenciana
+codigo_ine: '46103'
+portal:
+  base_url: https://quartell.sedelectronica.es
+  adapter: municipio.adapters.quartell:QuartellAyuntamientoAdapter
+  config: {}
+  notes: >-
+    Tablón municipal oficial Gestiona. No se verificó un inventario de planeamiento
+    distinto del tablón general.
+anuncios:
+  enabled: true
+  board_url: https://quartell.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se verificó un registro público fiable de licencias.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No se verificó un feed municipal de planeamiento/proyectos separado del tablón
+    general; los anuncios urbanísticos se capturan en anuncios.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

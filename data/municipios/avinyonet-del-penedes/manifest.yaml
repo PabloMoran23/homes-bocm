@@ -1,0 +1,32 @@
+slug: avinyonet-del-penedes
+nombre: Avinyonet del Penedès
+provincia: Barcelona
+comunidad_autonoma: catalunya
+codigo_ine: '08013'
+portal:
+  base_url: https://www.avinyonet.org
+  adapter: municipio.adapters.avinyonet_del_penedes:AvinyonetDelPenedesAdapter
+  config:
+    user_agent: homes-municipio-anuncios/1.0
+    request_delay_s: 0.15
+  notes: >-
+    Captura de avisos en e-TAULER AOC. Inventario municipal de planeamiento y
+    proyectos en páginas oficiales alojadas por la Diputació de Barcelona.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://tauler.seu-e.cat/inici?idEns=801370005
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Inventario oficial de documentos urbanísticos municipales (POUM y anexos,
+    modificaciones, planes directores, catálogos y proyectos/obras). Se
+    capturan enlaces y títulos; no se publican fechas ni geometrías verificadas.
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público municipal de licencias concedidas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

@@ -1,0 +1,34 @@
+slug: aranga
+nombre: Aranga
+provincia: A Coruña
+comunidad_autonoma: galicia
+codigo_ine: '15003'
+portal:
+  base_url: https://aranga.gal
+  adapter: municipio.adapters.aranga:ArangaAyuntamientoAdapter
+  config:
+    board_url: https://sede.aranga.gal/sxc/gl/informacion/tablon/
+    request_delay_s: 0
+  notes: >-
+    Captura total de avisos del taboleiro da sede electrónica y del archivo
+    municipal Taboleiro de anuncios. El proyecto urbanístico se documenta por
+    separado desde el PXOM municipal.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://sede.aranga.gal/sxc/gl/informacion/tablon/
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Feed documental verificado: PXOM municipal y modificación puntual SUND I3
+    aprobada en 2021. No publica geometría de expedientes ni un registro de
+    proyectos urbanísticos en tramitación; el registro de proyectos contiene
+    la actuación de planeamiento oficial documentada.
+licencias:
+  enabled: false
+  notes: No se encontró un registro público y fiable de licencias concedidas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false
