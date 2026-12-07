@@ -65,6 +65,15 @@ class AnunciosPostgresTest(unittest.TestCase):
             cur.execute("SELECT titulo, clase, clase_regla, visible_radar FROM homes.anuncio WHERE id = 'gestiona-1'")
             self.assertEqual(cur.fetchone(), ("Nuevo título", "planeamiento", "manual", True))
 
+    def test_researched_class_survives_a_refresh_pending_classification(self) -> None:
+        anuncios.save_anuncios("x", [_rec(1, clase="expropiacion", clase_regla="investigacion")],
+                               complete=True, conn=self.conn)
+        anuncios.save_anuncios("x", [_rec(1, clase="pendiente", clase_version=None)],
+                               complete=True, conn=self.conn)
+        with self.conn.cursor() as cur:
+            cur.execute("SELECT clase, clase_regla FROM homes.anuncio WHERE id = 'gestiona-1'")
+            self.assertEqual(cur.fetchone(), ("expropiacion", "investigacion"))
+
 
 if __name__ == "__main__":
     unittest.main()

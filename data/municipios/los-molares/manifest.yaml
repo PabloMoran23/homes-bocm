@@ -1,0 +1,28 @@
+slug: los-molares
+nombre: Los Molares
+provincia: Sevilla
+comunidad_autonoma: andalucia
+codigo_ine: '41063'
+portal:
+  base_url: https://sede.losmolares.es
+  adapter: municipio.adapters.los_molares:LosMolaresAyuntamientoAdapter
+  config:
+    user_agent: homes-municipio-los-molares/1.0
+  notes: >-
+    El tablón oficial de INPRO se captura mediante lector propio. No se encontró un
+    feed municipal público de planeamiento; proyectos desactivados.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://sede.losmolares.es/tablon-1.0/do/entradaPublica?ine=41063
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se verificó un feed público fiable de proyectos de planeamiento; el tablón general se captura en anuncios.
+licencias:
+  enabled: false
+  notes: No se verificó un registro público fiable de licencias concedidas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false
