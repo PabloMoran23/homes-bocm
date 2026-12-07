@@ -1,0 +1,25 @@
+slug: torrenueva
+nombre: Torrenueva
+provincia: Ciudad Real
+comunidad_autonoma: castilla-la-mancha
+codigo_ine: '13085'
+portal:
+  base_url: https://torrenueva.sedelectronica.es
+  adapter: municipio.adapters.torrenueva:TorrenuevaAyuntamientoAdapter
+  config:
+    board_url: https://torrenueva.sedelectronica.es/board/
+  notes: Captura de tablón Gestiona y archivo municipal Publicaciones Municipales.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://torrenueva.sedelectronica.es/board/
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se verificó un inventario o feed fiable de planeamiento; la página de Urbanismo municipal presenta noticias de proyectos, no un registro de instrumentos.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

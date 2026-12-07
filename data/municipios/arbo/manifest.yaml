@@ -1,0 +1,32 @@
+slug: arbo
+nombre: Arbo
+provincia: Pontevedra
+comunidad_autonoma: galicia
+codigo_ine: '36001'
+portal:
+  base_url: https://concellodearbo.sedelectronica.gal
+  adapter: municipio.adapters.arbo:ArboAyuntamientoAdapter
+  config:
+    user_agent: homes-municipio-arbo/1.0
+  notes: >-
+    Publicaciones capturadas desde o taboleiro actual da sede electrónica e o
+    arquivo histórico do taboleiro municipal. Non se verificou un inventario
+    público fiable de expedientes de planeamento para a saída de proxectos.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://concellodearbo.sedelectronica.gal/board/
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    A web municipal enlaza información do PXOM, pero non ofrece un feed fiable
+    de expedientes/proxectos urbanísticos con rexistros completos; non se emiten
+    proxectos a partir de documentos estáticos ou ligazóns illadas.
+licencias:
+  enabled: false
+  notes: No se verificó un registro público fiable de licencias concedidas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

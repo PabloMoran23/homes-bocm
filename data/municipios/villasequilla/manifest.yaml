@@ -1,0 +1,27 @@
+slug: villasequilla
+nombre: Villasequilla
+provincia: Toledo
+comunidad_autonoma: castilla-la-mancha
+codigo_ine: '45197'
+portal:
+  base_url: https://www.villasequilla.com
+  adapter: municipio.adapters.villasequilla:VillasequillaAyuntamientoAdapter
+  config: {}
+  notes: >-
+    Captura el tablón oficial de Gestiona y el archivo público Bandomóvil enlazado
+    por el Ayuntamiento. No se identificó un feed oficial fiable de planeamiento.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://ayuntamientodevillasequilla.sedelectronica.es/board/
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se encontró un feed oficial fiable de planeamiento o proyectos urbanísticos.
+licencias:
+  enabled: false
+  notes: No se verificó un registro público de licencias concedidas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

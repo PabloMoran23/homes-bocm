@@ -1,0 +1,30 @@
+slug: bedmar-y-garciez
+nombre: Bedmar y Garcíez
+provincia: Jaén
+comunidad_autonoma: andalucia
+codigo_ine: '23902'
+portal:
+  base_url: https://bedmargarciez.sedelectronica.es
+  adapter: municipio.adapters.bedmar_y_garciez:BedmarYGarciezAyuntamientoAdapter
+  config:
+    ine_code: '23902'
+  notes: >-
+    El sitio municipal identifica la sede electrónica y su tablón Gestiona como
+    fuente oficial de avisos. No se verificó un inventario municipal de
+    planeamiento vigente.
+anuncios:
+  enabled: true
+  board_url: https://bedmargarciez.sedelectronica.es/board/
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    Desactivado: la sección municipal de Urbanismo no tiene publicaciones y no
+    se encontró un inventario público verificable de planeamiento/proyectos.
+licencias:
+  enabled: false
+  notes: No se verificó un registro público de licencias.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

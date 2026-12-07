@@ -1,0 +1,28 @@
+slug: sant-llorenc-d-hortons
+nombre: Sant Llorenç d'Hortons
+provincia: Barcelona
+comunidad_autonoma: catalunya
+codigo_ine: '08222'
+portal:
+  base_url: https://www.ajhortons.cat
+  adapter: municipio.adapters.sant_llorenc_d_hortons:SantLlorencDHortonsAdapter
+  config:
+    ine_code: '08222'
+    user_agent: homes-municipio-08222/1.0
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://tauler.seu-e.cat/inici?idEns=822270005
+proyectos:
+  enabled: false
+  notes: >-
+    The municipality points to the Generalitat RPUC and MUC for planning. These
+    official registers are useful links, but no reliable machine-readable
+    municipal project feed was verified for ingestion.
+licencias:
+  enabled: false
+  notes: No verified public register of granted licences.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

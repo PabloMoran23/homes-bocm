@@ -1,0 +1,28 @@
+slug: fontanar
+nombre: Fontanar
+provincia: Guadalajara
+comunidad_autonoma: castilla-la-mancha
+codigo_ine: '19117'
+portal:
+  base_url: https://fontanar.sedelectronica.es
+  adapter: municipio.adapters.fontanar:FontanarAyuntamientoAdapter
+  config:
+    user_agent: homes-municipio-fontanar/1.0
+  notes: >-
+    Tablón oficial en Gestiona. Proyectos urbanísticos capturados desde el registro
+    público regional de Programas de Actuación Urbanizadora de Guadalajara.
+anuncios:
+  enabled: true
+  board_url: https://fontanar.sedelectronica.es/board/
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Cobertura del registro regional de PAU que contiene expedientes de Fontanar;
+    no es un inventario de licencias ni una geometría de proyectos.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

@@ -1,0 +1,26 @@
+slug: deifontes
+nombre: Deifontes
+provincia: Granada
+comunidad_autonoma: andalucia
+codigo_ine: '18066'
+portal:
+  base_url: https://ayuntamientodeifontes.sedelectronica.es
+  adapter: municipio.adapters.deifontes:DeifontesAyuntamientoAdapter
+  config:
+    board_url: https://ayuntamientodeifontes.sedelectronica.es/board/
+    request_delay_s: 0.1
+  notes: Sede electrónica municipal Gestiona; anuncios leídos por el lector compartido.
+anuncios:
+  enabled: true
+  board_url: https://ayuntamientodeifontes.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público y exhaustivo de licencias.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: La sede muestra una sección de transparencia con un apartado de proyectos en tramitación, pero el inventario detallado no es una lista pública verificable desde el acceso consultado. No se afirma cobertura de proyectos.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

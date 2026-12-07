@@ -1,0 +1,26 @@
+slug: santiago-pontones
+nombre: Santiago-Pontones
+provincia: Jaén
+comunidad_autonoma: andalucia
+codigo_ine: '23904'
+portal:
+  base_url: https://santiagopontones.sedelectronica.es
+  adapter: municipio.adapters.santiago_pontones:SantiagoPontonesAdapter
+  config:
+    board_url: https://santiagopontones.sedelectronica.es/board/
+    user_agent: homes-municipio-santiago-pontones/1.0
+  notes: Tablón oficial Gestiona. No hay un inventario municipal fiable de proyectos urbanísticos.
+anuncios:
+  enabled: true
+  board_url: https://santiagopontones.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público y completo de licencias.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se ha localizado un feed municipal fiable y actualizado de proyectos o planeamiento. La página municipal de Urbanismo no publica entradas; el inventario general de Diputación no ofrece un feed municipal verificado.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

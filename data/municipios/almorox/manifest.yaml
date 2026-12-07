@@ -1,0 +1,28 @@
+slug: almorox
+nombre: Almorox
+provincia: Toledo
+comunidad_autonoma: castilla-la-mancha
+codigo_ine: '45013'
+portal:
+  base_url: https://almorox.sedelectronica.es
+  adapter: municipio.adapters.almorox:AlmoroxAyuntamientoAdapter
+  config: {}
+  notes: >-
+    Tablón municipal oficial en la Sede Electrónica Gestiona. No se verificó un
+    inventario municipal fiable de proyectos de planeamiento.
+anuncios:
+  enabled: true
+  board_url: https://almorox.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se verificó un registro público y fiable de licencias.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    La sede anuncia una categoría de transparencia de urbanismo con 0 elementos;
+    no se localizó otro inventario oficial municipal de planeamiento.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

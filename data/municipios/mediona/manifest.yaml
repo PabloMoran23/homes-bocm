@@ -1,0 +1,26 @@
+slug: mediona
+nombre: Mediona
+provincia: Barcelona
+comunidad_autonoma: catalunya
+codigo_ine: '08122'
+portal:
+  base_url: https://seu-e.cat/ca/web/mediona
+  adapter: municipio.adapters.mediona:MedionaAyuntamientoAdapter
+  config: {}
+  notes: Seu electrònica municipal en seu-e.cat; e-TAULER oficial AOC dedicat al municipi.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://tauler.seu-e.cat/inici?idEns=812280001
+  notes: Captura llistats d'anuncis vigents i arxiu històric públic e-TAULER.
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: Registre oficial de planejament urbanístic i POUM al portal de transparència; sense geometria publicada.
+licencias:
+  enabled: false
+  notes: No s'ha verificat un registre públic fiable de llicències concedides.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

@@ -1,0 +1,25 @@
+slug: gallur
+nombre: Gallur
+provincia: Zaragoza
+comunidad_autonoma: aragon
+codigo_ine: '50118'
+portal:
+  base_url: https://gallur.es
+  adapter: municipio.adapters.gallur:GallurAyuntamientoAdapter
+  config: {}
+  notes: Captura de tablón Gestiona y archivo municipal oficial; no se ha verificado un feed fiable de planeamiento.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://gallur.sedelectronica.es/board/
+  notes: Une el tablón Gestiona y el archivo paginado Tablón Municipal de gallur.es.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se ha encontrado un inventario o feed municipal fiable de proyectos de planeamiento; la cobertura de anuncios oficiales permanece en anuncios.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

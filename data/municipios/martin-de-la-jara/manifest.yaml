@@ -1,0 +1,22 @@
+slug: martin-de-la-jara
+nombre: Martín de la Jara
+provincia: Sevilla
+comunidad_autonoma: andalucia
+codigo_ine: '41062'
+portal:
+  base_url: https://martindelajara.sedelectronica.es
+  adapter: municipio.adapters.martin_de_la_jara:MartinDeLaJaraAdapter
+  config: {}
+anuncios:
+  enabled: true
+  board_url: https://martindelajara.sedelectronica.es/board/
+licencias:
+  enabled: false
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se verificó un inventario municipal fiable de planeamiento/proyectos; la sede consultada es un tablón de anuncios, no un feed específico de planeamiento.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

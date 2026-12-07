@@ -1,0 +1,30 @@
+slug: camprodon
+nombre: Camprodon
+provincia: Girona
+comunidad_autonoma: catalunya
+codigo_ine: '17039'
+portal:
+  base_url: https://www.camprodon.cat/ajuntament/gestio-municipal/pla-general-urbanistic/
+  adapter: municipio.adapters.camprodon:CamprodonAyuntamientoAdapter
+  config:
+    user_agent: homes-municipio-camprodon/1.0
+  notes: >-
+    Planejament municipal publicat al web municipal i enllaçat a l'expedient oficial
+    RPUC 267837. L'adaptador conserva el registre del PGOU vigent sense inventar
+    geometria ni dates d'aprovació.
+anuncios:
+  enabled: true
+  board_url: https://camprodon.eadministracio.cat/board/
+licencias:
+  enabled: false
+  notes: No s'ha verificat un registre públic fiable de llicències concedides.
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Registre de planejament verificat: PGOU municipal amb expedient RPUC 267837;
+    captura el document vigent i els enllaços oficials, sense coordenades ni geometria.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

@@ -1,0 +1,26 @@
+slug: funes
+nombre: Funes
+provincia: Navarra
+comunidad_autonoma: navarra
+codigo_ine: '31107'
+portal:
+  base_url: https://funes.sedelectronica.es/
+  adapter: municipio.adapters.funes:FunesAyuntamientoAdapter
+  config: {}
+anuncios:
+  enabled: true
+  board_url: https://funes.sedelectronica.es/board/
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No se ha verificado un inventario municipal fiable de expedientes de
+    planeamiento o proyectos con registros estructurados. La sede publica
+    anuncios urbanísticos dentro del tablón general, que se capturan como
+    anuncios y no se convierten en registros de proyectos.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

@@ -1,0 +1,30 @@
+slug: el-bonillo
+nombre: El Bonillo
+provincia: Albacete
+comunidad_autonoma: castilla-la-mancha
+codigo_ine: '02019'
+portal:
+  base_url: https://elbonillo.sedipualba.es
+  adapter: municipio.adapters.el_bonillo:ElBonilloAyuntamientoAdapter
+  config:
+    evidence_dir: /home/pablo/.local/state/homes-luna-municipios/jobs/el-bonillo/1/workspace/evidence
+    request_delay_s: 0.15
+  notes: >-
+    Planeamiento identificado en el documento oficial POM. No se halló un feed
+    público de expedientes de planeamiento; la captura de anuncios es independiente.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://elbonillo.sedipualba.es/tablondeanuncios/default.aspx
+licencias:
+  enabled: false
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    The official site links the POM document, but no reliable public feed of
+    planning cases/projects was found. See RESEARCH.md.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

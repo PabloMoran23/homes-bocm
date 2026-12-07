@@ -1,0 +1,28 @@
+slug: lerma
+nombre: Lerma
+provincia: Burgos
+comunidad_autonoma: castilla-y-leon
+codigo_ine: '09194'
+portal:
+  base_url: https://lerma.sedelectronica.es
+  adapter: municipio.adapters.lerma:LermaAyuntamientoAdapter
+  config: {}
+  notes: >-
+    La sede electrónica municipal publica el tablón oficial de anuncios Gestiona.
+    No se ha verificado un inventario municipal de planeamiento fiable y estructurado.
+anuncios:
+  enabled: true
+  board_url: https://lerma.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público y completo de licencias concedidas.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    La web municipal ofrece información y documentos urbanísticos, pero no se verificó
+    un feed fiable de instrumentos o expedientes de planeamiento para captura normal.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

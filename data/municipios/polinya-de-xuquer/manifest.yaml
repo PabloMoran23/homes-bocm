@@ -1,0 +1,28 @@
+slug: polinya-de-xuquer
+nombre: Polinyà de Xúquer
+provincia: Valencia
+comunidad_autonoma: comunidad-valenciana
+codigo_ine: '46197'
+portal:
+  base_url: https://polinyadexuquer.sedelectronica.es
+  adapter: municipio.adapters.polinya_de_xuquer:PolinyaDeXuquerAyuntamientoAdapter
+  config: {}
+anuncios:
+  enabled: true
+  board_url: https://polinyadexuquer.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público y fiable de licencias concedidas.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    Cobertura no configurada: los enlaces municipales de planeamiento apuntan a
+    una página de consultas previas y a las Normas Subsidiarias, pero no se ha
+    podido verificar un feed municipal fiable de proyectos urbanísticos. Los
+    anuncios urbanísticos publicados por el ayuntamiento se capturan en el
+    tablón oficial.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

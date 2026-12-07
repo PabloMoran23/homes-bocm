@@ -1,0 +1,33 @@
+slug: ugijar
+nombre: Ugíjar
+provincia: Granada
+comunidad_autonoma: andalucia
+codigo_ine: '18182'
+portal:
+  base_url: https://ugijar.sedelectronica.es
+  adapter: municipio.adapters.ugijar:UgijarAyuntamientoAdapter
+  config:
+    board_url: https://ugijar.sedelectronica.es/board/
+    request_delay_s: 0.1
+  notes: >-
+    Anuncios: tablón oficial de la sede electrónica Gestiona. El portal municipal
+    enlaza también el G·TABLÓN TA182 de la Diputación de Granada, su réplica
+    dedicada a Ugíjar.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://ugijar.sedelectronica.es/board/
+licencias:
+  enabled: false
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No se encontró un inventario municipal fiable de proyectos de planeamiento.
+    La página municipal de Plan de Ordenación Urbana muestra un documento rotulado
+    «de Prueba» cuyo enlace apunta a un archivo de Agrón, por lo que no se usa
+    como feed de proyectos.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

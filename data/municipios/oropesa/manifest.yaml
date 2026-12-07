@@ -1,0 +1,35 @@
+slug: oropesa
+nombre: Oropesa
+provincia: Toledo
+comunidad_autonoma: castilla-la-mancha
+codigo_ine: '45125'
+portal:
+  base_url: https://oropesadetoledo.sedelectronica.es
+  adapter: municipio.adapters.oropesa:OropesaAyuntamientoAdapter
+  config:
+    board_url: https://oropesadetoledo.sedelectronica.es/board/
+    request_delay_s: 0.4
+    user_agent: homes-municipio-oropesa/1.0
+  notes: >-
+    Anuncios: tablón oficial de la sede electrónica Gestiona. No hay un registro
+    público municipal de licencias verificado. La web municipal ordinaria no
+    respondió durante la investigación; se encontró el POM vigente, pero no un
+    feed público y actualizado de expedientes de planeamiento.
+anuncios:
+  enabled: true
+  board_url: https://oropesadetoledo.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se verificó un registro público fiable de licencias concedidas.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    Se localizó el Plan de Ordenación Municipal aprobado en 2019, pero no un
+    feed municipal actualizado de proyectos o expedientes de planeamiento. La
+    sede electrónica anuncia los expedientes vigentes en el tablón general;
+    estos se capturan como anuncios sin duplicarlos como proyectos.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

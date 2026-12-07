@@ -1,0 +1,35 @@
+slug: setenil-de-las-bodegas
+nombre: Setenil de las Bodegas
+provincia: Cádiz
+comunidad_autonoma: andalucia
+codigo_ine: '11034'
+portal:
+  base_url: https://setenildelasbodegas.sedelectronica.es
+  adapter: municipio.adapters.setenil_de_las_bodegas:SetenilDeLasBodegasAdapter
+  config:
+    board_url: https://setenildelasbodegas.sedelectronica.es/board/
+    user_agent: homes-municipio-setenil/1.0
+  notes: >-
+    Avisos en la sede Gestiona y archivo municipal de tablón en Phoca Download.
+    Planeamiento general vigente PGOU 2006; PBOM en redacción con documentos
+    publicados en la página específica de Diputación de Cádiz.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://setenildelasbodegas.sedelectronica.es/board/
+  notes: >-
+    Une el tablón vigente Gestiona, el listado municipal de Tablón de anuncios
+    y todas las páginas de sus categorías de archivo en la web municipal.
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    PBOM de Setenil alojado por la Diputación de Cádiz: documento de Información
+    y Diagnóstico y cartografía vinculada. Planeamiento vigente PGOU 2006.
+    No se ha verificado un inventario municipal de licencias.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

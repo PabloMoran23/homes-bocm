@@ -1,0 +1,26 @@
+slug: monreal-del-campo
+nombre: Monreal del Campo
+provincia: Teruel
+comunidad_autonoma: aragon
+codigo_ine: '44153'
+portal:
+  base_url: https://monrealdelcampo.sedelectronica.es
+  adapter: municipio.adapters.monreal_del_campo:MonrealDelCampoAdapter
+  config:
+    board_url: https://monrealdelcampo.sedelectronica.es/board/
+    insecure_ssl: true
+    request_delay_s: 0.4
+  notes: Sede electrónica oficial esPublico Gestiona; avisos leídos mediante el lector compartido.
+anuncios:
+  enabled: true
+  board_url: https://monrealdelcampo.sedelectronica.es/board/
+licencias:
+  enabled: false
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se verificó un inventario municipal independiente ni un feed oficial de planeamiento; la cobertura de publicaciones se limita al tablón oficial de la sede.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

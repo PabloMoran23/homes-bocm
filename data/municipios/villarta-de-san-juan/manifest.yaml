@@ -1,0 +1,35 @@
+slug: villarta-de-san-juan
+nombre: Villarta de San Juan
+provincia: Ciudad Real
+comunidad_autonoma: castilla-la-mancha
+codigo_ine: '13097'
+portal:
+  base_url: https://www.villartadesanjuan.es
+  adapter: municipio.adapters.villarta_de_san_juan:VillartaDeSanJuanAyuntamientoAdapter
+  config:
+    user_agent: homes-municipio-villarta-de-san-juan/1.0
+    request_delay_s: 0.4
+  notes: >-
+    Tablón oficial Gestiona más el archivo público del tablón de la web municipal.
+    Inventario oficial de planeamiento: Plan de Ordenación Municipal/Normas Subsidiarias;
+    sin geometría georreferenciada verificada.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://villartadesanjuan.sedelectronica.es/board/
+  notes: >-
+    El lector usa municipio.gestiona_board para el tablón principal y añade las páginas
+    públicas paginadas de https://villartadesanjuan.es/tablon-anuncios.
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público completo de licencias concedidas.
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Plan municipal publicado en la web oficial como Normas Subsidiarias. Se conserva
+    como inventario de planeamiento sin inventar fecha de aprobación ni coordenadas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

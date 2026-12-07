@@ -1,0 +1,34 @@
+slug: molvizar
+nombre: Molvízar
+provincia: Granada
+comunidad_autonoma: andalucia
+codigo_ine: '18133'
+portal:
+  base_url: https://molvizar.sedelectronica.es
+  adapter: municipio.adapters.molvizar:MolvizarAyuntamientoAdapter
+  config:
+    board_url: https://molvizar.sedelectronica.es/board/
+    request_delay_s: 0.4
+  notes: >-
+    El tablón oficial usa Gestiona y se captura íntegramente mediante el lector
+    compartido. El sitio municipal publica un espejo de los avisos recientes y
+    enlaza al mismo tablón. No se verificó un inventario municipal fiable de
+    instrumentos/proyectos urbanísticos actuales.
+anuncios:
+  enabled: true
+  board_url: https://molvizar.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se verificó un registro público fiable de licencias concedidas.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No se verificó un feed municipal fiable de planeamiento o proyectos activos.
+    La sede y el BOJA histórico acreditan publicaciones, pero no ofrecen un
+    inventario actualizado utilizable como feed. El tablón captura los avisos
+    urbanísticos que se publiquen allí.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

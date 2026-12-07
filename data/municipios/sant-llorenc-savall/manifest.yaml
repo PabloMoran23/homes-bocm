@@ -1,0 +1,30 @@
+slug: sant-llorenc-savall
+nombre: Sant Llorenç Savall
+provincia: Barcelona
+comunidad_autonoma: catalunya
+codigo_ine: '08223'
+portal:
+  base_url: https://www.savall.cat
+  adapter: municipio.adapters.sant_llorenc_savall:SantLlorencSavallAyuntamientoAdapter
+  config:
+    user_agent: homes-municipio-sant-llorenc-savall/1.0
+    request_delay_s: 0.05
+  notes: >-
+    Anuncis capturats del tauler municipal e-Tauler AOC dedicat. Planeamiento
+    general consultat al registre oficial RPUC de la Generalitat.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://tauler.seu-e.cat/inici?idEns=822330008
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Document de planejament general localitzat al RPUC; inventari històric
+    complet de modificacions i projectes no extret.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

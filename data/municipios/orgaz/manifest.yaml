@@ -1,0 +1,30 @@
+slug: orgaz
+nombre: Orgaz
+provincia: Toledo
+comunidad_autonoma: castilla-la-mancha
+codigo_ine: '45124'
+portal:
+  base_url: https://ayto-orgaz.es/
+  adapter: municipio.adapters.orgaz:OrgazAyuntamientoAdapter
+  config: {}
+  notes: >-
+    Tablón oficial en sedeorgaz.eadministracion.es; el lector municipal combina
+    el tablón con las listas oficiales de información pública, licitaciones,
+    adjudicaciones, empleo, becas y ayudas del sitio municipal.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://sedeorgaz.eadministracion.es/
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No se verificó un inventario municipal oficial y actualizado de expedientes
+    urbanísticos. La web municipal expone normativa/documentos históricos, no un
+    feed fiable de planeamiento vigente.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

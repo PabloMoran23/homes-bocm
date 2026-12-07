@@ -1,0 +1,30 @@
+slug: ribamontan-al-monte
+nombre: Ribamontán al Monte
+provincia: Cantabria
+comunidad_autonoma: cantabria
+codigo_ine: '39062'
+portal:
+  base_url: https://ribamontanalmonte.sedelectronica.es
+  adapter: municipio.adapters.ribamontan_al_monte:RibamontanAlMonteAyuntamientoAdapter
+  config: {}
+  notes: >-
+    Sede electrónica Gestiona. Se captura el tablón de anuncios municipal con
+    el lector compartido. El adaptador consulta además GEVAMUR, fuente pública
+    regional filtrable por Ribamontán al Monte, para expedientes urbanísticos.
+anuncios:
+  enabled: true
+  board_url: https://ribamontanalmonte.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se verificó un registro público y fiable de licencias concedidas.
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Inventario público GEVAMUR de expedientes urbanísticos del municipio. Recoge
+    casos CROTU y no CROTU con datos visibles, documentos y referencias al BOC;
+    no expone geometría y varios expedientes muestran solo un número como título.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

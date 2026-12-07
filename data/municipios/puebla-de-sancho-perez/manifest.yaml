@@ -1,0 +1,31 @@
+slug: puebla-de-sancho-perez
+nombre: Puebla de Sancho Pérez
+provincia: Badajoz
+comunidad_autonoma: extremadura
+codigo_ine: '06108'
+portal:
+  base_url: https://puebladesanchoperez.com/
+  adapter: municipio.adapters.puebla_de_sancho_perez:PueblaDeSanchoPerezAyuntamientoAdapter
+  config:
+    ine_code: '06108'
+    board_url: https://puebladesanchoperez.sedelectronica.es/board/
+    user_agent: homes-municipio-puebla-de-sancho-perez/1.0
+  notes: >-
+    La sede electrónica municipal Gestiona es el tablón oficial de anuncios.
+    No se ha verificado un inventario oficial de proyectos urbanísticos con
+    expedientes individualizados; la web municipal solo enlaza noticias y anuncios.
+anuncios:
+  enabled: true
+  board_url: https://puebladesanchoperez.sedelectronica.es/board/
+licencias:
+  enabled: false
+proyectos:
+  enabled: false
+  notes: >-
+    No se encontró un feed municipal verificable de proyectos o planeamiento
+    con expedientes publicables. Captura de proyectos desactivada; el tablón
+    general de anuncios se captura íntegramente por separado.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

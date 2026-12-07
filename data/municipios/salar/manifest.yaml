@@ -1,0 +1,23 @@
+slug: salar
+nombre: Salar
+provincia: Granada
+comunidad_autonoma: andalucia
+codigo_ine: '18171'
+portal:
+  base_url: https://salar.sedelectronica.es
+  adapter: municipio.adapters.salar:SalarAyuntamientoAdapter
+  config:
+    board_url: https://salar.sedelectronica.es/board/
+  notes: El tablón oficial de Gestiona es la fuente municipal de anuncios generales y de los avisos urbanísticos publicados; no se ha verificado un inventario municipal independiente de planeamiento.
+anuncios:
+  enabled: true
+  board_url: https://salar.sedelectronica.es/board/
+proyectos:
+  enabled: false
+  notes: No se ha localizado un inventario oficial municipal de proyectos urbanísticos consultable y actualizado. Los avisos de exposición pública que aparecen en la sede se capturan en anuncios.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

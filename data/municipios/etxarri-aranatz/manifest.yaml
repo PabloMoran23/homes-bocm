@@ -1,0 +1,29 @@
+slug: etxarri-aranatz
+nombre: Etxarri Aranatz
+provincia: Navarra
+comunidad_autonoma: navarra
+codigo_ine: '31084'
+portal:
+  base_url: https://etxarriaranatz.egoitzaelektronikoa.eus
+  adapter: municipio.adapters.etxarri_aranatz:EtxarriAranatzAyuntamientoAdapter
+  config:
+    board_url: https://etxarriaranatz.egoitzaelektronikoa.eus/board/
+  notes: >-
+    Tablón oficial esPublico Gestiona; lector compartido y unión con los archivos
+    municipales públicos de documentos y boletines.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://etxarriaranatz.egoitzaelektronikoa.eus/board/
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Inventario oficial de planeamiento: categoría municipal “PEAU. Aprobación
+    inicial de la modificación del Plan Urbanístico Municipal” (documentos/30).
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false
