@@ -1,0 +1,28 @@
+slug: segura-de-la-sierra
+nombre: Segura de la Sierra
+provincia: Jaén
+comunidad_autonoma: andalucia
+codigo_ine: '23081'
+portal:
+  base_url: https://seguradelasierra.org
+  adapter: municipio.adapters.segura_de_la_sierra:SeguraDeLaSierraAyuntamientoAdapter
+  config:
+    ine_code: '23081'
+    user_agent: homes-municipio-segura-de-la-sierra/1.0
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Inventario público de planeamiento del portal de transparencia de la sede;
+    no aporta geometría ni fechas de aprobación por registro.
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público completo de licencias concedidas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://seguradelasierra.sedelectronica.es/board

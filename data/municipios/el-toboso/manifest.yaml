@@ -1,0 +1,30 @@
+slug: el-toboso
+nombre: El Toboso
+provincia: Toledo
+comunidad_autonoma: castilla-la-mancha
+codigo_ine: '45167'
+portal:
+  base_url: https://eltoboso.es
+  adapter: municipio.adapters.el_toboso:ElTobosoAyuntamientoAdapter
+  config:
+    board_url: https://eltoboso.sedelectronica.es/board/
+  notes: >-
+    El tablón oficial usa Gestiona y se captura con el lector compartido.
+    No se verificó un inventario oficial de planeamiento independiente.
+anuncios:
+  enabled: true
+  board_url: https://eltoboso.sedelectronica.es/board/
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No se encontró un inventario fiable y dedicado de planeamiento vigente en
+    la web municipal ni un listado público separado en la sede; los anuncios
+    urbanísticos que se publiquen en el tablón quedan cubiertos por anuncios.
+licencias:
+  enabled: false
+  notes: No se verificó un registro público de licencias concedidas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

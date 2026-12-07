@@ -1,0 +1,29 @@
+slug: pozo-de-guadalajara
+nombre: Pozo de Guadalajara
+provincia: Guadalajara
+comunidad_autonoma: castilla-la-mancha
+codigo_ine: '19225'
+portal:
+  base_url: https://pozodeguadalajara.sedelectronica.es
+  adapter: municipio.adapters.pozo_de_guadalajara:PozoDeGuadalajaraAyuntamientoAdapter
+  config:
+    board_url: https://pozodeguadalajara.sedelectronica.es/board/
+    request_delay_s: 0.4
+  notes: >-
+    Avisos en curso leídos mediante Gestiona compartido y archivo municipal
+    completo paginado en la web oficial. Sin feed municipal fiable de
+    planeamiento verificado.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://pozodeguadalajara.sedelectronica.es/board/
+licencias:
+  enabled: false
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se encontró un inventario oficial y fiable de proyectos o planeamiento publicable.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

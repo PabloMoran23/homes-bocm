@@ -1,0 +1,32 @@
+slug: mansilla-de-las-mulas
+nombre: Mansilla de las Mulas
+provincia: León
+comunidad_autonoma: castilla-y-leon
+codigo_ine: '24094'
+portal:
+  base_url: https://ayto-mansilla.sedelectronica.es/
+  adapter: municipio.adapters.mansilla_de_las_mulas:MansillaDeLasMulasAdapter
+  config:
+    ine_code: '24094'
+    request_delay_s: 0.1
+  notes: >-
+    El tablero oficial Gestiona se captura mediante municipio.gestiona_board.
+    El inventario regional PLAU de la Junta de Castilla y León publica los
+    instrumentos vigentes de Mansilla de las Mulas y sus documentos PDF.
+anuncios:
+  enabled: true
+  board_url: https://ayto-mansilla.sedelectronica.es/board/
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Inventario oficial PLAU de la Junta de Castilla y León, filtrado por León
+    (24) y Mansilla de las Mulas (094), que expone instrumentos urbanísticos
+    vigentes, fechas y ficheros PDF.
+licencias:
+  enabled: false
+  notes: No se verificó un registro público municipal de licencias concedidas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

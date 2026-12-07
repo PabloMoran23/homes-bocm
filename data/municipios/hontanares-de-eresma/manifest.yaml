@@ -1,0 +1,31 @@
+slug: hontanares-de-eresma
+nombre: Hontanares de Eresma
+provincia: Segovia
+comunidad_autonoma: castilla-y-leon
+codigo_ine: '40101'
+portal:
+  base_url: https://hontanaresdeeresma.sedelectronica.es
+  adapter: municipio.adapters.hontanares_de_eresma:HontanaresDeEresmaAyuntamientoAdapter
+  config:
+    ine_code: '40101'
+    board_url: https://hontanaresdeeresma.sedelectronica.es/board/
+  notes: >-
+    Tablón oficial Gestiona capturado por el lector compartido. No se verificó
+    un inventario municipal fiable de proyectos urbanísticos.
+anuncios:
+  enabled: true
+  board_url: https://hontanaresdeeresma.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se verificó un registro público y fiable de licencias concedidas.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No se encontró un inventario municipal fiable de proyectos urbanísticos.
+    Publicaciones individuales de planeamiento en boletines generales no
+    constituyen un feed municipal de proyectos.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

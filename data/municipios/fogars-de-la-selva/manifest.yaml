@@ -1,0 +1,30 @@
+slug: fogars-de-la-selva
+nombre: Fogars de la Selva
+provincia: Barcelona
+comunidad_autonoma: catalunya
+codigo_ine: '08082'
+portal:
+  base_url: https://www.fogarsdelaselva.cat
+  adapter: municipio.adapters.fogars_de_la_selva:FogarsDeLaSelvaAyuntamientoAdapter
+  config:
+    ine_code: '08082'
+    user_agent: homes-municipio-fogars-de-la-selva/1.0
+  notes: >-
+    Anuncios are read from the municipal AOC e-Tauler and its public archive.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No separate reliable municipal planning feed was verified. Planning notices
+    published on the official e-Tauler are included in the all-subject notice capture.
+licencias:
+  enabled: false
+  notes: No separate public register of licences was verified.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://tauler.seu-e.cat/inici?idEns=808260009

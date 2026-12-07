@@ -1,0 +1,26 @@
+slug: ataun
+nombre: Ataun
+provincia: Gipuzkoa
+comunidad_autonoma: pais-vasco
+codigo_ine: '20015'
+portal:
+  base_url: https://www.ataun.eus
+  adapter: municipio.adapters.ataun:AtaunAyuntamientoAdapter
+  config: {}
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://erakunde.egoitza.gipuzkoa.eus/?De=01515
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No se ha verificado un inventario municipal fiable de proyectos de planeamiento
+    con detalle suficiente para captura normalizada. Las páginas informativas y de
+    actualidad no se consideran un feed de planeamiento.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

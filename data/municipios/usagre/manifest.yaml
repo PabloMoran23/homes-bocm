@@ -1,0 +1,32 @@
+slug: usagre
+nombre: Usagre
+provincia: Badajoz
+comunidad_autonoma: extremadura
+codigo_ine: '06136'
+portal:
+  base_url: https://ayuntamientodeusagre.com/
+  adapter: municipio.adapters.usagre:UsagreAyuntamientoAdapter
+  config:
+    user_agent: homes-municipio-usagre/1.0
+  notes: >-
+    Tablón oficial en sede Gestiona. No se ha configurado un inventario de
+    proyectos: el portal municipal de transparencia verificado devuelve 403 y
+    no se ha validado una consulta completa y estable de proyectos en SITEX.
+anuncios:
+  enabled: true
+  board_url: https://usagre.sedelectronica.es/board/
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No se ha verificado un feed completo de proyectos municipales. El SITEX de
+    la Junta de Extremadura contiene expedientes de planeamiento de Usagre y se
+    cita como referencia en RESEARCH.md, pero no se ha confirmado un listado
+    exhaustivo estable para ingesta.
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público de licencias concedidas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

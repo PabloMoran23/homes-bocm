@@ -1,0 +1,27 @@
+slug: navalafuente
+nombre: Navalafuente
+provincia: Madrid
+comunidad_autonoma: comunidad-madrid
+codigo_ine: '28094'
+portal:
+  base_url: https://www.navalafuente.org
+  adapter: municipio.adapters.navalafuente:NavalafuenteAyuntamientoAdapter
+  config:
+    user_agent: homes-municipio-navalafuente/1.0
+  notes: >-
+    Captura las categorías municipales Tablón municipal y Bandos, el archivo
+    municipal Publicaciones en Boletines Oficiales y el tablón activo de la sede.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://www.navalafuente.org/ciudadanos/tablon-municipal/
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: Documentación municipal del Avance del PGOU publicada en la página de Urbanismo; sin geometría vinculada.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

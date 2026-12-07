@@ -1,0 +1,25 @@
+slug: castellar-de-santiago
+nombre: Castellar de Santiago
+provincia: Ciudad Real
+comunidad_autonoma: castilla-la-mancha
+codigo_ine: '13033'
+portal:
+  base_url: https://castellardesantiago.sedelectronica.es
+  adapter: municipio.adapters.castellar_de_santiago:CastellarDeSantiagoAdapter
+  config: {}
+anuncios:
+  enabled: true
+  board_url: https://castellardesantiago.sedelectronica.es/board/
+licencias:
+  enabled: false
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No se ha verificado un inventario oficial de proyectos urbanísticos con
+    expedientes individualizados; la sede publica anuncios, pero no un feed de
+    planeamiento o proyectos distinto del tablón general.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

@@ -1,0 +1,27 @@
+slug: guadalupe
+nombre: Guadalupe
+provincia: Cáceres
+comunidad_autonoma: extremadura
+codigo_ine: '10087'
+portal:
+  base_url: https://guadalupe.sedelectronica.es
+  adapter: municipio.adapters.guadalupe:GuadalupeAyuntamientoAdapter
+  config:
+    board_url: https://guadalupe.sedelectronica.es/board/
+    user_agent: homes-municipio-guadalupe/1.0
+  notes: >-
+    Tablón oficial Gestiona. Planeamiento municipal localizado en el registro
+    SITEX de Extremadura; la ficha es de consulta pública.
+anuncios:
+  enabled: true
+  board_url: https://guadalupe.sedelectronica.es/board/
+licencias:
+  enabled: false
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: Ficha municipal PGM del Registro SITEX de Extremadura.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

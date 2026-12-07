@@ -1,0 +1,28 @@
+slug: riotuerto
+nombre: Riotuerto
+provincia: Cantabria
+comunidad_autonoma: cantabria
+codigo_ine: '39064'
+portal:
+  base_url: https://aytoriotuerto.es/urbanismo/
+  adapter: municipio.adapters.riotuerto:RiotuertoAyuntamientoAdapter
+  config: {}
+  notes: >-
+    Inventario oficial municipal de documentos de planeamiento; la captura de
+    anuncios usa el tablón público Gestiona.
+anuncios:
+  enabled: true
+  board_url: https://riotuerto.sedelectronica.es/board/
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Inventario documental oficial de Planeamiento Urbanístico en el Portal de
+    Transparencia; los registros no aportan fechas ni geometría.
+licencias:
+  enabled: false
+  notes: No se verificó un registro público de licencias concedidas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

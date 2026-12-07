@@ -1,0 +1,23 @@
+slug: campillo-de-arenas
+nombre: Campillo de Arenas
+provincia: Jaén
+comunidad_autonoma: andalucia
+codigo_ine: '23019'
+portal:
+  base_url: https://campillodearenas.es/
+  adapter: municipio.adapters.campillo_de_arenas:CampilloDeArenasAyuntamientoAdapter
+  config: {}
+  notes: El tablón oficial usa Gestiona; el inventario de proyectos separado toma el expediente PBOM del registro oficial DAEPu de la Junta de Andalucía.
+anuncios:
+  enabled: true
+  board_url: https://campillodearenas.sedelectronica.es/board/
+licencias:
+  enabled: false
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: Registro oficial DAEPu de evaluación ambiental del PBOM; un expediente publicado verificado, no un archivo exhaustivo de todo el planeamiento municipal.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

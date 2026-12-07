@@ -1,0 +1,33 @@
+slug: tibi
+nombre: Tibi
+provincia: Alicante
+comunidad_autonoma: comunidad-valenciana
+codigo_ine: '03129'
+portal:
+  base_url: https://www.tibi.es
+  adapter: municipio.adapters.tibi:TibiAyuntamientoAdapter
+  config:
+    sede_base: https://tibi.sedelectronica.es
+    board_url: https://tibi.sedelectronica.es/board/
+    urbanismo_url: https://www.tibi.es/informacion/urbanismo/
+    user_agent: homes-municipio-tibi/1.0
+  notes: >-
+    El tablón oficial de la sede Gestiona se captura íntegro con el lector compartido.
+    La web municipal mantiene un inventario oficial de planeamiento y proyectos.
+anuncios:
+  enabled: true
+  board_url: https://tibi.sedelectronica.es/board/
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Inventario oficial de planeamiento y actuaciones urbanísticas en la página municipal
+    de Urbanismo. No incorpora geometría parcelaria ni equivale a un registro completo
+    de todas las obras privadas.
+licencias:
+  enabled: false
+  notes: No se encontró un registro público fiable de licencias concedidas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

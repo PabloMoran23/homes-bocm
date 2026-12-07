@@ -1,0 +1,26 @@
+slug: granen
+nombre: Grañén
+provincia: Huesca
+comunidad_autonoma: aragon
+codigo_ine: '22116'
+portal:
+  base_url: https://granen.sedipualba.es/
+  adapter: municipio.adapters.granen:GranenAyuntamientoAdapter
+  config: {}
+  notes: >-
+    Tablón municipal oficial Sedipualba: anuncios vigentes y archivo Anuncios publicados.
+    No se verificó un inventario municipal fiable de planeamiento.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://granen.sedipualba.es/tablondeanuncios/
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se encontró una fuente oficial municipal fiable que exponga un inventario de planeamiento; la página de noticias no equivale a un feed de instrumentos.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

@@ -1,0 +1,40 @@
+slug: noalejo
+nombre: Noalejo
+provincia: Jaén
+comunidad_autonoma: andalucia
+codigo_ine: '23064'
+
+portal:
+  base_url: https://noalejo.sedelectronica.es
+  adapter: municipio.adapters.noalejo:NoalejoAyuntamientoAdapter
+  config:
+    ine_code: '23064'
+    board_url: https://noalejo.sedelectronica.es/board/
+    user_agent: homes-municipio-noalejo/1.0
+  notes: >-
+    Tablón oficial Gestiona. Se captura íntegramente mediante el lector compartido.
+    Sin inventario municipal actual de planeamiento; la captura de anuncios conserva
+    las publicaciones urbanísticas del tablón.
+
+anuncios:
+  enabled: true
+  board_url: https://noalejo.sedelectronica.es/board/
+
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No se ha verificado un inventario actual y completo de planeamiento municipal.
+    La Diputación de Jaén publica un inventario urbanístico fechado en diciembre de
+    2024, pero no ofrece garantías de actualidad para el seguimiento incremental.
+    Las publicaciones urbanísticas vigentes se conservan en anuncios.
+
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público fiable de licencias concedidas.
+
+schedule:
+  enabled: false
+
+geocode:
+  jitter_missing: false

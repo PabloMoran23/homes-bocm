@@ -1,0 +1,32 @@
+slug: mora-de-rubielos
+nombre: Mora de Rubielos
+provincia: Teruel
+comunidad_autonoma: aragon
+codigo_ine: '44158'
+portal:
+  base_url: https://moraderubielos.sedelectronica.es
+  adapter: municipio.adapters.mora_de_rubielos:MoraDeRubielosAyuntamientoAdapter
+  config:
+    board_url: https://moraderubielos.sedelectronica.es/board/
+    user_agent: homes-municipio-mora-de-rubielos/1.0
+  notes: >-
+    Gestiona es la fuente municipal de publicaciones oficiales; el lector compartido
+    captura el tablón completo. No se verificó un feed fiable de planeamiento.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://moraderubielos.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se verificó un registro público fiable de licencias concedidas.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No se encontró un inventario municipal o feed oficial fiable de proyectos de
+    planeamiento. La portada municipal enlaza el tablón y un Bando, pero no ofrece
+    un inventario urbanístico verificable; no se generan proyectos inferidos.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

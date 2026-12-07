@@ -1,0 +1,33 @@
+slug: alp
+nombre: Alp
+provincia: Girona
+comunidad_autonoma: catalunya
+codigo_ine: '17006'
+portal:
+  base_url: https://alp2500.cat
+  adapter: municipio.adapters.alp:AlpAyuntamientoAdapter
+  config:
+    ine_code: '17006'
+    user_agent: homes-municipio-alp/1.0
+  notes: >-
+    El tauler oficial AOC e-TAULER mantiene anuncios vigentes e históricos. La
+    página municipal Edictes es un espejo dedicado de anuncios del BOP de Girona.
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público y exhaustivo de licencias concedidas.
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  municipio_aliases:
+    - Alp
+  notes: >-
+    Inventario oficial municipal de planeamiento: Pla Intermunicipal de la
+    Cerdanya y POUM en aprobación inicial, enlazados a RPUC/Seu-e.cat.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://tauler.seu-e.cat/inici?idEns=1700620002
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

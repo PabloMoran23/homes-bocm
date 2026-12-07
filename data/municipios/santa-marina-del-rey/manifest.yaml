@@ -1,0 +1,30 @@
+slug: santa-marina-del-rey
+nombre: Santa Marina del Rey
+provincia: León
+comunidad_autonoma: castilla-y-leon
+codigo_ine: '24159'
+portal:
+  base_url: https://www.aytosantamarinadelrey.es
+  adapter: municipio.adapters.santa_marina_del_rey:SantaMarinaDelReyAyuntamientoAdapter
+  config:
+    user_agent: homes-municipio-santa-marina-del-rey/1.0
+  notes: >-
+    Tablón oficial Gestiona más archivo municipal paginado de bandos y anuncios;
+    proyectos recoge el inventario oficial autonómico de planeamiento con documentos históricos.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://aytosantamarinadelrey.sedelectronica.es/board
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Inventario oficial del Archivo de Planeamiento Urbanístico de Castilla y León,
+    incluyendo registros históricos explícitamente ofrecidos por la fuente.
+licencias:
+  enabled: false
+  notes: No se verificó un registro público de licencias concedidas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

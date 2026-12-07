@@ -1,0 +1,27 @@
+slug: madrigalejo
+nombre: Madrigalejo
+provincia: Cáceres
+comunidad_autonoma: extremadura
+codigo_ine: '10112'
+portal:
+  base_url: https://madrigalejo.sedelectronica.es
+  adapter: municipio.adapters.madrigalejo:MadrigalejoAyuntamientoAdapter
+  config: {}
+  notes: >-
+    Tablón oficial Gestiona en /board/, leído por el lector compartido.
+    Planeamiento vigente consultado en el Registro de Instrumentos de
+    Planeamiento de SITEX (Junta de Extremadura).
+anuncios:
+  enabled: true
+  board_url: https://madrigalejo.sedelectronica.es/board/
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: Inventario oficial de figuras vigentes de planeamiento municipal en SITEX.
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público y fiable de licencias concedidas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

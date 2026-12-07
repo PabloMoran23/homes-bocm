@@ -1,0 +1,33 @@
+slug: zaldibia
+nombre: Zaldibia
+provincia: Gipuzkoa
+comunidad_autonoma: pais-vasco
+codigo_ine: '20078'
+portal:
+  base_url: https://udal.egoitza.gipuzkoa.eus/WAS/AYTO/USCServicioCiudadanoVer15WEB/home.do?De=CA078
+  adapter: municipio.adapters.zaldibia:ZaldibiaAyuntamientoAdapter
+  config:
+    user_agent: homes-municipio-zaldibia/1.0
+  notes: >-
+    Captura municipal desde la sede electrónica dedicada alojada por la Diputación
+    Foral de Gipuzkoa. Las licitaciones del perfil del contratante son una fuente
+    externa independiente.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://erakunde.egoitza.gipuzkoa.eus/?De=07815
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público fiable de licencias concedidas.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No se ha verificado un inventario municipal navegable y fiable de expedientes
+    urbanísticos. La web municipal zaldibia.eus publica documentos y enlaces
+    puntuales, pero no una relación estable de proyectos; el boletín provincial
+    general queda fuera de esta captura.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

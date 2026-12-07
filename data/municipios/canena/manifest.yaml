@@ -1,0 +1,35 @@
+slug: canena
+nombre: Canena
+provincia: Jaén
+comunidad_autonoma: andalucia
+codigo_ine: '23020'
+
+portal:
+  base_url: https://canena.sedelectronica.es
+  adapter: municipio.adapters.canena:CanenaAyuntamientoAdapter
+  config: {}
+  notes: >-
+    La sede electrónica municipal publica el tablón oficial de anuncios en
+    Gestiona. No se verificó un inventario municipal fiable de expedientes de
+    planeamiento para extracción de proyectos.
+
+anuncios:
+  enabled: true
+  board_url: https://canena.sedelectronica.es/board/
+
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    Sin un feed municipal verificable de planeamiento; la categoría Urbanismo
+    del catálogo de trámites no es un inventario de actuaciones o expedientes.
+
+licencias:
+  enabled: false
+  notes: No se verificó un registro público de licencias concedidas.
+
+schedule:
+  enabled: false
+
+geocode:
+  jitter_missing: false

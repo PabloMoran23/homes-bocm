@@ -1,0 +1,35 @@
+slug: cumbres-mayores
+nombre: Cumbres Mayores
+provincia: Huelva
+comunidad_autonoma: andalucia
+codigo_ine: '21029'
+
+portal:
+  base_url: https://cumbresmayores.sedelectronica.es
+  adapter: municipio.adapters.cumbres_mayores:CumbresMayoresAdapter
+  config: {}
+  notes: >-
+    El tablón oficial usa eSpublico Gestiona; anuncios se leen con el lector
+    compartido. No se verificó un inventario municipal de planeamiento accesible.
+
+anuncios:
+  enabled: true
+  board_url: https://cumbresmayores.sedelectronica.es/board/
+
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No se ha verificado un feed público fiable de expedientes de planeamiento.
+    El sitio municipal informa que el nuevo Plan Básico de Ordenación Urbana
+    está en tramitación, pero no ofrece un inventario de proyectos documentales.
+
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público de licencias concedidas.
+
+schedule:
+  enabled: false
+
+geocode:
+  jitter_missing: false

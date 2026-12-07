@@ -1,0 +1,29 @@
+slug: cifuentes
+nombre: Cifuentes
+provincia: Guadalajara
+comunidad_autonoma: castilla-la-mancha
+codigo_ine: '19086'
+portal:
+  base_url: https://www.cifuentes.es
+  adapter: municipio.adapters.cifuentes:CifuentesAyuntamientoAdapter
+  config:
+    user_agent: homes-municipio-cifuentes/1.0
+  notes: >-
+    Captura de anuncios de la sede Gestiona y del archivo de anuncios del Portal Local de Transparencia municipal.
+    La Junta de Comunidades ofrece información general de planeamiento y documentación del planeamiento vigente,
+    pero no se verificó un feed fiable de proyectos urbanísticos municipales.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://cifuentes.sedelectronica.es/board/
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se encontró un feed municipal fiable de proyectos urbanísticos; se excluye el visor regional y el catálogo estático de normas de la salida de proyectos.
+licencias:
+  enabled: false
+  notes: No se verificó un registro público de licencias concedidas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false
