@@ -1,0 +1,25 @@
+slug: villanueva-mesia
+nombre: Villanueva Mesía
+provincia: Granada
+comunidad_autonoma: andalucia
+codigo_ine: '18188'
+portal:
+  base_url: https://villanuevamesia.sedelectronica.es/
+  adapter: municipio.adapters.villanueva_mesia:VillanuevaMesiaAdapter
+  config: {}
+  notes: >-
+    Tablón oficial Gestiona. No se verificó un inventario municipal fiable de
+    planeamiento; la web municipal independiente está en construcción.
+anuncios:
+  enabled: true
+  board_url: https://villanuevamesia.sedelectronica.es/board/
+licencias:
+  enabled: false
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se encontró un feed municipal verificable de planeamiento; cobertura de proyectos desactivada.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

@@ -1,0 +1,27 @@
+slug: benferri
+nombre: Benferri
+provincia: Alicante
+comunidad_autonoma: comunidad-valenciana
+codigo_ine: '03025'
+portal:
+  base_url: https://www.benferri.es
+  adapter: municipio.adapters.benferri:BenferriAyuntamientoAdapter
+  config:
+    user_agent: homes-municipio-benferri/1.0
+  notes: >-
+    Captura de anuncios por el lector Gestiona compartido desde el tablón oficial.
+    Proyectos: registro municipal de Programas y AIU, sin geometría verificada.
+anuncios:
+  enabled: true
+  board_url: https://benferri.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público de licencias concedidas.
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: Registro municipal de Programas y AIU; inventario pequeño y sin geometría vinculada.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

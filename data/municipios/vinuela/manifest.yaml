@@ -1,0 +1,33 @@
+slug: vinuela
+nombre: Viñuela
+provincia: Málaga
+comunidad_autonoma: andalucia
+codigo_ine: '29099'
+portal:
+  base_url: https://lavinuela.sedelectronica.es
+  adapter: municipio.adapters.vinuela:VinuelaAyuntamientoAdapter
+  config:
+    ine_code: '29099'
+    user_agent: homes-municipio-vinuela/1.0
+  notes: >-
+    El tablón oficial de la sede Gestiona es la fuente municipal de anuncios.
+    La captura de proyectos se limita al registro oficial de resoluciones de
+    evaluación ambiental de planeamiento de la Junta de Andalucía.
+anuncios:
+  enabled: true
+  board_url: https://lavinuela.sedelectronica.es/board/
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Cobertura limitada al registro oficial de resoluciones de evaluación
+    ambiental estratégica de planeamiento de la Junta de Andalucía. Se verificó
+    el expediente del PBOM de Viñuela; el registro no es un inventario municipal
+    completo de proyectos.
+licencias:
+  enabled: false
+  notes: No se verificó un registro público municipal de licencias concedidas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

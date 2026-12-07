@@ -1,0 +1,40 @@
+slug: comillas
+nombre: Comillas
+provincia: Cantabria
+comunidad_autonoma: cantabria
+codigo_ine: '39024'
+
+portal:
+  base_url: https://comillas.sedelectronica.es
+  adapter: municipio.adapters.comillas:ComillasAyuntamientoAdapter
+  config:
+    board_url: https://comillas.sedelectronica.es/board/
+    user_agent: homes-municipio-comillas/1.0
+  notes: >-
+    Tablón oficial Gestiona capturado con el lector compartido. El archivo municipal
+    de documentos de planeamiento es una biblioteca de instrumentos y no un registro
+    completo y actualizado de proyectos/expedientes urbanísticos.
+
+anuncios:
+  enabled: true
+  board_url: https://comillas.sedelectronica.es/board/
+
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No se ha verificado un inventario municipal fiable de proyectos urbanísticos.
+    La página de Documentos ofrece instrumentos de planeamiento descargables, pero
+    declara estar pendiente de contenido y no constituye una relación completa de
+    proyectos en trámite. Los avisos urbanísticos que se publiquen en el tablón se
+    capturan como anuncios.
+
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público de licencias concedidas.
+
+schedule:
+  enabled: false
+
+geocode:
+  jitter_missing: false

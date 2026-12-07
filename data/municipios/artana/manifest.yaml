@@ -1,0 +1,33 @@
+slug: artana
+nombre: Artana
+provincia: Castellón
+comunidad_autonoma: comunidad-valenciana
+codigo_ine: '12016'
+portal:
+  base_url: https://artana.sedelectronica.es
+  adapter: municipio.adapters.artana:ArtanaAyuntamientoAdapter
+  config:
+    board_url: https://artana.sedelectronica.es/board/
+    request_delay_s: 0.4
+    user_agent: homes-municipio-artana/1.0
+  notes: >-
+    Tablón municipal oficial Gestiona. Se utiliza municipio.gestiona_board para
+    recorrer todas las páginas accesibles; no se encontró un archivo histórico
+    independiente. Ver RESEARCH.md.
+anuncios:
+  enabled: true
+  board_url: https://artana.sedelectronica.es/board/
+licencias:
+  enabled: false
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No se ha verificado un inventario municipal fiable de proyectos urbanísticos.
+    La ficha pública regional de planificación se limita a planificación forestal
+    y declara LOTUP en tramitación; los anuncios urbanísticos se capturan en el
+    tablón oficial.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

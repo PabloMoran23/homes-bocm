@@ -1,0 +1,23 @@
+slug: valldemossa
+nombre: Valldemossa
+provincia: Illes Balears
+comunidad_autonoma: illes-balears
+codigo_ine: '07063'
+portal:
+  base_url: https://valldemossa.sedelectronica.es
+  adapter: municipio.adapters.valldemossa:ValldemossaAyuntamientoAdapter
+  config: {}
+  notes: Seu Electrònica municipal Gestiona; anuncios capturados por el lector compartido.
+anuncios:
+  enabled: true
+  board_url: https://valldemossa.sedelectronica.es/board/
+licencias:
+  enabled: false
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se ha verificado un inventario municipal fiable de proyectos urbanísticos activos; el archivo municipal ofrece documentos de planeamiento estáticos, no un feed de expedientes.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

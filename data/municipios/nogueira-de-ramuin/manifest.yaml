@@ -1,0 +1,34 @@
+slug: nogueira-de-ramuin
+nombre: Nogueira de Ramuín
+provincia: Ourense
+comunidad_autonoma: galicia
+codigo_ine: '32052'
+
+portal:
+  base_url: https://nogueiraderamuin.sedelectronica.es
+  adapter: municipio.adapters.nogueira_de_ramuin:NogueiraDeRamuinAyuntamientoAdapter
+  config:
+    board_url: https://nogueiraderamuin.sedelectronica.es/board/
+  notes: >-
+    El planeamiento general está verificado en SIOTUGA (Xunta de Galicia). No se
+    dispone de geometría municipal de proyectos comprobada.
+
+anuncios:
+  enabled: true
+  board_url: https://nogueiraderamuin.sedelectronica.es/board/
+
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  municipio_aliases:
+    - Nogueira de Ramuín
+
+licencias:
+  enabled: false
+  notes: No se verificó un registro público fiable de licencias concedidas.
+
+schedule:
+  enabled: false
+
+geocode:
+  jitter_missing: false

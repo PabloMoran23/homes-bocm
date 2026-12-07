@@ -1,0 +1,24 @@
+slug: onzonilla
+nombre: Onzonilla
+provincia: León
+comunidad_autonoma: castilla-leon
+codigo_ine: '24105'
+portal:
+  base_url: https://ayuntamientodeonzonilla.sedelectronica.es
+  adapter: municipio.adapters.onzonilla:OnzonillaAyuntamientoAdapter
+  config: {}
+  notes: Captura de anuncios desde el tablón oficial Gestiona. No hay un inventario municipal fiable de proyectos de planeamiento concretos.
+anuncios:
+  enabled: true
+  board_url: https://ayuntamientodeonzonilla.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público fiable de licencias concedidas.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se encontró un feed municipal fiable de proyectos o expedientes de planeamiento concretos; la página de planeamiento disponible informa sobre el marco urbanístico, no publica un registro extraíble de proyectos.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

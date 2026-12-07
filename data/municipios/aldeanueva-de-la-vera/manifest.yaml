@@ -1,0 +1,29 @@
+slug: aldeanueva-de-la-vera
+nombre: Aldeanueva de la Vera
+provincia: Cáceres
+comunidad_autonoma: extremadura
+codigo_ine: '10014'
+portal:
+  base_url: https://aldeanuevadelavera.sedelectronica.es
+  adapter: municipio.adapters.aldeanueva_de_la_vera:AldeanuevaDeLaVeraAyuntamientoAdapter
+  config:
+    board_url: https://aldeanuevadelavera.sedelectronica.es/board/
+    user_agent: homes-municipio-aldeanueva-de-la-vera/1.0
+  notes: >-
+    Gestiona municipal e-sede; anuncios capturados desde el tablón oficial.
+    No se ha verificado un feed público fiable de proyectos urbanísticos.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://aldeanuevadelavera.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público fiable de licencias concedidas.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se ha verificado un feed público fiable de planeamiento/proyectos; no se sintetizan expedientes de publicaciones generales.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

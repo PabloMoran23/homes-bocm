@@ -1,0 +1,30 @@
+slug: bienvenida
+nombre: Bienvenida
+provincia: Badajoz
+comunidad_autonoma: extremadura
+codigo_ine: '06020'
+portal:
+  base_url: https://ayuntamientodebienvenida.es/
+  adapter: municipio.adapters.bienvenida:BienvenidaAyuntamientoAdapter
+  config: {}
+  notes: >-
+    Tablón oficial en la sede electrónica Gestiona. No se ha localizado un
+    inventario municipal fiable de expedientes de planeamiento en curso.
+anuncios:
+  enabled: true
+  board_url: https://bienvenida.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público de licencias concedidas.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No se ha localizado un feed municipal fiable de expedientes urbanísticos en
+    curso. La base estatal MIVAU y el visor SITEX acreditan las Normas
+    Subsidiarias vigentes, pero son inventarios/visores de planeamiento, no un
+    inventario público de nuevos expedientes municipales.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

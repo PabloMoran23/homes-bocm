@@ -1,0 +1,24 @@
+slug: santo-tome
+nombre: Santo Tomé
+provincia: Jaén
+comunidad_autonoma: andalucia
+codigo_ine: '23080'
+portal:
+  base_url: https://www.santotome.es/ayuntamiento/areas/urbanismo/
+  adapter: municipio.adapters.santo_tome:SantoTomeAyuntamientoAdapter
+  config: {}
+  notes: El portal municipal publica información de área, sin un inventario verificable de planeamiento; la captura de anuncios usa la sede electrónica oficial Gestiona.
+anuncios:
+  enabled: true
+  board_url: https://santotome.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se verificó un registro público municipal de licencias.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se encontró un feed municipal confiable de planeamiento o proyectos urbanísticos.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

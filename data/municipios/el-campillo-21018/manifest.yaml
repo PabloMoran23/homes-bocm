@@ -1,0 +1,24 @@
+slug: el-campillo-21018
+nombre: El Campillo
+provincia: Huelva
+comunidad_autonoma: andalucia
+codigo_ine: '21018'
+portal:
+  base_url: https://elcampillo.sedelectronica.es
+  adapter: municipio.adapters.el_campillo_21018:ElCampilloAyuntamientoAdapter
+  config: {}
+anuncios:
+  enabled: true
+  board_url: https://elcampillo.sedelectronica.es/board/
+licencias:
+  enabled: false
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    The municipal PGOU page exposes no documents or planning records; the transparency
+    indicator asserts publication but links to no plan. No reliable planning feed verified.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

@@ -1,0 +1,26 @@
+slug: puigpunyent
+nombre: Puigpunyent
+provincia: Illes Balears
+comunidad_autonoma: illes-balears
+codigo_ine: '07045'
+portal:
+  base_url: https://puigpunyent.sedelectronica.es
+  adapter: municipio.adapters.puigpunyent:PuigpunyentAyuntamientoAdapter
+  config:
+    board_url: https://puigpunyent.sedelectronica.es/board/
+    request_delay_s: 0.4
+    user_agent: homes-municipio-puigpunyent/1.0
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público de licencias concedidas.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se ha verificado un inventario municipal fiable de expedientes de planeamiento/proyectos; el archivo documental de urbanismo publica documentos de normativa, no un registro de expedientes.
+anuncios:
+  enabled: true
+  board_url: https://puigpunyent.sedelectronica.es/board/
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

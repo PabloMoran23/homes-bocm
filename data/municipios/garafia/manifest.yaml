@@ -1,0 +1,30 @@
+slug: garafia
+nombre: Garafía
+provincia: Santa Cruz de Tenerife
+comunidad_autonoma: canarias
+codigo_ine: '38016'
+portal:
+  base_url: https://www.garafia.es
+  adapter: municipio.adapters.garafia:GarafiaAyuntamientoAdapter
+  config:
+    user_agent: homes-municipio-garafia/1.0
+  notes: >-
+    Los anuncios se capturan desde el tablón oficial de la sede Gestiona.
+    El inventario de planeamiento procede del conjunto oficial de datos SITCAN.
+anuncios:
+  enabled: true
+  board_url: https://garafia.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público completo de licencias concedidas.
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Inventario oficial de planeamiento de Canarias (SITCAN), que lista tres
+    instrumentos sistematizados para Garafía. No es un inventario de obras
+    municipales ni aporta geometrías de proyectos.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

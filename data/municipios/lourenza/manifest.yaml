@@ -1,0 +1,39 @@
+slug: lourenza
+nombre: Lourenzá
+provincia: Lugo
+comunidad_autonoma: galicia
+codigo_ine: '27027'
+
+portal:
+  base_url: https://concellodelourenza.sedelectronica.gal
+  adapter: municipio.adapters.lourenza:LourenzaAyuntamientoAdapter
+  config:
+    board_url: https://concellodelourenza.sedelectronica.gal/board/
+  notes: >-
+    Tablón oficial Gestiona. Non se identificou un feed municipal verificable e
+    actualizado de expedientes de planeamento para a saída de proxectos.
+
+anuncios:
+  enabled: true
+  board_url: https://concellodelourenza.sedelectronica.gal/board/
+
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    Non hai un inventario municipal fiable e actualizado de proxectos ou avisos
+    de planeamento que se poida tratar como feed. As Normas Subsidiarias de
+    Planeamento vixentes foron aprobadas definitivamente en 1995; o EidoLocal
+    identifica este instrumento, pero non ofrece un feed municipal de cambios
+    nin expedientes. As actas e avisos ocasionais non constitúen un inventario
+    completo. Revisar a saída se aparece un rexistro de planeamento actualizado.
+
+licencias:
+  enabled: false
+  notes: No se ha verificado un inventario público completo de licencias.
+
+schedule:
+  enabled: false
+
+geocode:
+  jitter_missing: false

@@ -1,0 +1,29 @@
+slug: los-navalmorales
+nombre: Los Navalmorales
+provincia: Toledo
+comunidad_autonoma: castilla-la-mancha
+codigo_ine: '45112'
+portal:
+  base_url: https://losnavalmorales.sedelectronica.es
+  adapter: municipio.adapters.los_navalmorales:LosNavalmoralesAyuntamientoAdapter
+  config:
+    board_url: https://losnavalmorales.sedelectronica.es/board/
+  notes: >-
+    Captura el tablón Gestiona y las páginas municipales oficiales de Tablón de anuncios
+    y Bandos. La página municipal de Urbanismo solo identifica Normas Subsidiarias, sin
+    un inventario o documentos verificables que permitan mantener una fuente de proyectos.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://losnavalmorales.sedelectronica.es/board/
+proyectos:
+  enabled: false
+  notes: >-
+    Sin feed fiable: la página oficial de Urbanismo solo muestra “Normas Subsidiarias”
+    y no expone enlaces a documentos, expedientes ni inventario de planeamiento.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

@@ -1,0 +1,28 @@
+slug: ezcaray
+nombre: Ezcaray
+provincia: La Rioja
+comunidad_autonoma: la-rioja
+codigo_ine: '26061'
+portal:
+  base_url: https://www.ezcaray.org
+  adapter: municipio.adapters.ezcaray:EzcarayAyuntamientoAdapter
+  config:
+    user_agent: homes-municipio-ezcaray/1.0
+  notes: >-
+    El tablón oficial usa Gestiona y se lee con el lector compartido. El Ayuntamiento
+    publica la documentación de planeamiento en su página municipal; el PGM figura
+    en tramitación.
+anuncios:
+  enabled: true
+  board_url: https://ezcaray.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público fiable de licencias concedidas.
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: Página oficial municipal de normativa urbanística y estado de tramitación del PGM.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

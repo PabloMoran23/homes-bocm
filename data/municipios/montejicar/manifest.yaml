@@ -1,0 +1,31 @@
+slug: montejicar
+nombre: Montejícar
+provincia: Granada
+comunidad_autonoma: andalucia
+codigo_ine: '18136'
+portal:
+  base_url: https://montejicar.sedelectronica.es
+  adapter: municipio.adapters.montejicar:MontejicarAyuntamientoAdapter
+  config:
+    board_url: https://montejicar.sedelectronica.es/board/
+  notes: >-
+    El tablón oficial de la sede Gestiona se captura con el lector compartido.
+    La web municipal tiene una sección general de noticias y eventos; no es un
+    tablón oficial ni una réplica dedicada.
+anuncios:
+  enabled: true
+  board_url: https://montejicar.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se verificó un registro público y fiable de licencias.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    La página municipal de Urbanismo es informativa y remite a trámites de la
+    sede; no expone un inventario o feed fiable de instrumentos de planeamiento
+    ni proyectos urbanísticos. No se inventan registros.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

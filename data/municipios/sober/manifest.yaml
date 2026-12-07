@@ -1,0 +1,28 @@
+slug: sober
+nombre: Sober
+provincia: Lugo
+comunidad_autonoma: galicia
+codigo_ine: '27059'
+portal:
+  base_url: https://concellodesober.sedelectronica.gal
+  adapter: municipio.adapters.sober:SoberAyuntamientoAdapter
+  config:
+    user_agent: homes-municipio-sober/1.0
+  notes: >-
+    Avisos en el tablón oficial de la sede esPublico y planeamiento en el
+    Rexistro de Ordenación do Territorio e Planeamento Urbanístico de la Xunta.
+anuncios:
+  enabled: true
+  board_url: https://concellodesober.sedelectronica.gal/board/
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Inventario oficial del ROTPG, filtrado por Sober; incluye los instrumentos
+    inscritos que expone la consulta pública, con alcance sujeto a ese registro.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

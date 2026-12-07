@@ -1,0 +1,27 @@
+slug: valdeganga
+nombre: Valdeganga
+provincia: Albacete
+comunidad_autonoma: castilla-la-mancha
+codigo_ine: '02075'
+portal:
+  base_url: https://valdeganga.sedipualba.es/
+  adapter: municipio.adapters.valdeganga:ValdegangaAyuntamientoAdapter
+  config:
+    user_agent: homes-municipio-valdeganga/1.0
+  notes: >-
+    Sede electrónica municipal alojada en SediPualba. El tablón oficial ofrece
+    una lista de anuncios vigentes y una lista de publicaciones anteriores.
+licencias:
+  enabled: false
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se verificó un inventario municipal fiable y específico de expedientes de planeamiento; la página de urbanismo no ofrece un feed comprobable.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://valdeganga.sedipualba.es/tablondeanuncios/default.aspx
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

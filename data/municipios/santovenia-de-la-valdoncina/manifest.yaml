@@ -1,0 +1,32 @@
+slug: santovenia-de-la-valdoncina
+nombre: Santovenia de la Valdoncina
+provincia: León
+comunidad_autonoma: castilla-y-leon
+codigo_ine: '24162'
+portal:
+  base_url: https://www.aytosantoveniadelavaldoncina.es
+  adapter: municipio.adapters.santovenia_de_la_valdoncina:SantoveniaDeLaValdoncinaAyuntamientoAdapter
+  config:
+    board_url: https://aytosantoveniadelavaldoncina.sedelectronica.es/board/
+    request_delay_s: 0.1
+  notes: >-
+    Public announcements combine the linked Gestiona board and the municipal
+    website's separate paginated Bandos y Anuncios archive. No reliable current
+    planning feed was verified.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://aytosantoveniadelavaldoncina.sedelectronica.es/board/
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No reliable current planning feed/inventory verified. Historical planning
+    notices in the municipal announcement archive remain in anuncios capture.
+licencias:
+  enabled: false
+  notes: No verified public register of granted licences.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

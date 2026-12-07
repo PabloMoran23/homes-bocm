@@ -1,0 +1,24 @@
+slug: villarrasa
+nombre: Villarrasa
+provincia: Huelva
+comunidad_autonoma: andalucia
+codigo_ine: '21077'
+portal:
+  base_url: https://www.villarrasa.es
+  adapter: municipio.adapters.villarrasa:VillarrasaAyuntamientoAdapter
+  config:
+    user_agent: homes-municipio-villarrasa/1.0
+  notes: Inventario municipal de planeamiento oficial en Urbanismo; tablón general de anuncios Gestiona.
+anuncios:
+  enabled: true
+  board_url: https://ayuntamientodevillarrasa.sedelectronica.es/board/
+licencias:
+  enabled: false
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: Inventario documental oficial del PGOU/planeamiento publicado por el Ayuntamiento; no equivale a un feed de expedientes de licencia ni aporta geometría.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

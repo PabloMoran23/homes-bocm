@@ -1,0 +1,30 @@
+slug: calig
+nombre: Càlig
+provincia: Castellón
+comunidad_autonoma: comunidad-valenciana
+codigo_ine: '12034'
+portal:
+  base_url: https://calig.sedelectronica.es
+  adapter: municipio.adapters.calig:CaligAyuntamientoAdapter
+  config:
+    board_url: https://calig.sedelectronica.es/board/
+  notes: >-
+    Tablón oficial Gestiona. No se verificó un inventario municipal de expedientes
+    urbanísticos que permita una salida de proyectos independiente.
+anuncios:
+  enabled: true
+  board_url: https://calig.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se verificó un registro público fiable de licencias concedidas.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No se encontró un inventario público municipal o feed oficial de expedientes
+    urbanísticos para capturar como proyectos. Los anuncios de planeamiento que
+    se publiquen en el tablón oficial sí quedan incluidos en anuncios.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

@@ -1,0 +1,32 @@
+slug: alforja
+nombre: Alforja
+provincia: Tarragona
+comunidad_autonoma: catalunya
+codigo_ine: '43009'
+portal:
+  base_url: https://seu-e.cat/ca/web/alforja
+  adapter: municipio.adapters.alforja:AlforjaAyuntamientoAdapter
+  config:
+    ine_code: '43009'
+    user_agent: homes-municipio-alforja/1.0
+  notes: >-
+    Tablón oficial municipal e-TAULER alojado por AOC; el POUM municipal enlaza
+    con el registro oficial de planeamiento de Catalunya (RPUC).
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://tauler.seu.cat/inici.do?idens=4300940003
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público completo de licencias concedidas.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    El POUM oficial está publicado por el ayuntamiento y el RPUC de la Generalitat
+    ofrece consulta oficial, pero no se verificó un feed automatizado completo de
+    expedientes de planeamiento para capturar como salida normal.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

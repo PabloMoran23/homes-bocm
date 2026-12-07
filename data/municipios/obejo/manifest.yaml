@@ -1,0 +1,32 @@
+slug: obejo
+nombre: Obejo
+provincia: Córdoba
+comunidad_autonoma: andalucia
+codigo_ine: '14047'
+portal:
+  base_url: https://obejo.es
+  adapter: municipio.adapters.obejo:ObejoAyuntamientoAdapter
+  config:
+    user_agent: homes-municipio-obejo/1.0
+  notes: >-
+    Captura de avisos del sitio municipal; la sede electrónica enlazada devuelve
+    "Sede Electrónica Indeterminada". El inventario municipal de Documentos
+    urbanísticos permite capturar expedientes de planeamiento sin geometría.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://obejo.es/ayuntamiento/tablon_de_anuncios/
+licencias:
+  enabled: false
+  notes: No se verificó un registro público y completo de licencias.
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Inventario oficial Documentos urbanísticos en la página municipal Documentos:
+    conserva las innovaciones PGOU y modificaciones del planeamiento con sus
+    archivos. No incluye geometrías ni fechas explícitas de publicación.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false
