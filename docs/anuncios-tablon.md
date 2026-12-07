@@ -22,6 +22,13 @@ Desactivar en un municipio: `anuncios: {enabled: false}` en el manifest. Forzar 
 - Recorre todas las páginas accesibles. Si hay un límite, un fallo intermedio o una fuente inaccesible, devuelve `truncated=True` para incorporar lo recuperado sin retirar anuncios anteriores. Solo considera completo un tablón vacío si la fuente así lo confirma.
 - Valida en local mediante `python -m municipio run --municipio <slug> --step anuncios_update`. Revisa `anuncios.jsonl` y `anuncios_state.json`. Un manifest explícitamente configurado solo para anuncios puede sincronizar el tablón aunque no haya proyectos ni licencias.
 
+### Lectores opcionales en municipios existentes
+
+Los adaptadores canónicos de Arcos de la Llana (`arcos-de-la-llana`, INE 09023) y El Pinar de El Hierro (`el-pinar`, INE 38901) incorporan un lector de anuncios que se puede seleccionar con `anuncios.enabled: true`, `anuncios.lector: adapter` y el `anuncios.board_url` correspondiente. Los manifiestos conservan su configuración actual.
+
+- Arcos de la Llana recorre todas las páginas accesibles de su sede Gestiona con el lector compartido. [Tablón municipal](https://arcosdelallana.sedelectronica.es/board/)
+- El Pinar de El Hierro combina Gestiona con el histórico y el catálogo de ordenanzas. Antes de activar la captura ampliada en producción, hay que corregir la identificación territorial de la ficha existente de `el-pinar`. [Tablón Gestiona](https://elpinardeelhierro.sedelectronica.es/board/) · [Archivo municipal](https://transparencia.aytoelpinar.org/publico/tablon) · [Catálogo de ordenanzas](https://transparencia.aytoelpinar.org/publico/ordenanzas)
+
 ## Tabla `homes.anuncio`
 
 Esquema en `db/schema_anuncio.sql` (también migración `20261126120000_anuncio.sql`; la ingesta lo crea si falta, como la cola de fallos).

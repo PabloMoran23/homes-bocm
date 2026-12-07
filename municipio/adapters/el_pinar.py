@@ -15,6 +15,7 @@ from typing import Any
 
 from municipio.adapters.portal import AyuntamientoAdapter
 from municipio.geometry import geometry_centroid
+from municipio.gestiona_board import BoardResult
 
 WEB_BASE = "https://www.aytoelpinar.org"
 SEDE_BASE = "https://elpinardeelhierro.sedelectronica.es"
@@ -272,6 +273,11 @@ class ElPinarAyuntamientoAdapter(AyuntamientoAdapter):
         self.seed_pages = [str(u) for u in (self.config.get("seed_pages") or DEFAULT_SEED_PAGES)]
         self._geobdp_doc_index: dict[str, str] | None = None
         self._geometry_cache: dict[str, dict[str, Any] | None] = {}
+
+    def read_anuncios(self, board_url: str) -> BoardResult:
+        from municipio.adapters.el_pinar_anuncios import read_anuncios
+
+        return read_anuncios(board_url, delay_s=self.delay_s, insecure_ssl=self.config.get("insecure_ssl") is True)
 
     def _fetch(self, url: str) -> str:
         time.sleep(self.delay_s)
