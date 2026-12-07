@@ -1,0 +1,27 @@
+slug: espera
+nombre: Espera
+provincia: Cádiz
+comunidad_autonoma: andalucia
+codigo_ine: '11017'
+portal:
+  base_url: https://www.espera.es
+  adapter: municipio.adapters.espera:EsperaAyuntamientoAdapter
+  config: {}
+  notes: Captura de los tablones oficiales municipal y de la sede EPICSA.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://www.espera.es/ayuntamiento/tablon-de-anuncios
+  notes: >-
+    El lector une el archivo del tablón del sitio municipal con los edictos
+    públicos de la sede electrónica EPICSA (sede.espera.es/edictos/publico?idOrgan=19).
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se verificó un inventario oficial legible de expedientes de planeamiento; la página PBOM enlazada no sirve como feed de publicaciones.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

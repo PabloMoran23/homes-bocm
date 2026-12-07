@@ -1,0 +1,31 @@
+slug: iurreta
+nombre: Iurreta
+provincia: Bizkaia
+comunidad_autonoma: pais-vasco
+codigo_ine: '48910'
+portal:
+  base_url: https://www.iurreta.eus
+  adapter: municipio.adapters.iurreta:IurretaAyuntamientoAdapter
+  config:
+    user_agent: homes-municipio-iurreta/1.0
+  notes: >-
+    Tablón municipal bilingüe en SharePoint, con listados públicos y archivo
+    navegable. Las publicaciones del BOB fuera de este tablón no se incorporan.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://www.iurreta.eus/es-ES/Tramites/tablonanuncios/Paginas/todos-los-anuncios.aspx
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    Hay documentación pública de planeamiento y un conjunto de datos general
+    del planeamiento vigente, pero no se verificó un feed fiable de expedientes
+    de proyectos municipales con registros y fechas estructurados.
+licencias:
+  enabled: false
+  notes: No se verificó un registro público y estructurado de licencias concedidas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

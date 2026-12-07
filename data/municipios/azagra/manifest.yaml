@@ -1,0 +1,35 @@
+slug: azagra
+nombre: Azagra
+provincia: Navarra
+comunidad_autonoma: navarra
+codigo_ine: '31042'
+portal:
+  base_url: https://azagra.sedelectronica.es
+  adapter: municipio.adapters.azagra:AzagraAyuntamientoAdapter
+  config:
+    board_url: https://azagra.sedelectronica.es/board/
+    user_agent: homes-municipio-azagra/1.0
+    request_delay_s: 0.4
+    siun_api: https://administracionelectronica.navarra.es/SIUN_Consulta/api
+  notes: >-
+    Tablón oficial Gestiona y feed oficial SIUN del planeamiento urbanístico
+    vigente. El capturador de anuncios usa el lector Gestiona compartido.
+anuncios:
+  enabled: true
+  board_url: https://azagra.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se verificó un registro público de licencias concedidas.
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  municipio_aliases:
+    - Azagra
+    - AZAGRA
+  notes: >-
+    SIUN del Gobierno de Navarra expone el Plan Municipal vigente y sus documentos;
+    la geometría se ofrece en un visor, no como geometría descargable verificada.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

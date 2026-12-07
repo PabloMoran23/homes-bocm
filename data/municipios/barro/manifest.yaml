@@ -1,0 +1,31 @@
+slug: barro
+nombre: Barro
+provincia: Pontevedra
+comunidad_autonoma: galicia
+codigo_ine: '36002'
+portal:
+  base_url: https://barro.es/
+  adapter: municipio.adapters.barro:BarroAdapter
+  config: {}
+  notes: >-
+    Tablón oficial Gestiona en barro.sedelectronica.gal. Se usa el lector
+    compartido, fijando board_url porque el dominio .gal no entra en su
+    autodetección de hosts .sedelectronica.es.
+anuncios:
+  enabled: true
+  board_url: https://barro.sedelectronica.gal/board/
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público fiable de licencias.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    La página municipal de Urbanismo solo describe el PXOM aprobado en 2003;
+    no ofrece un inventario fiable y actualizado de proyectos o modificaciones.
+    No se genera inventario de proyectos hasta que exista una fuente municipal
+    de expedientes de planeamiento verificable.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

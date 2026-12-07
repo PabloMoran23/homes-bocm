@@ -1,0 +1,29 @@
+slug: montroi
+nombre: Montroi / Montroy
+provincia: Valencia
+comunidad_autonoma: comunidad-valenciana
+codigo_ine: '46176'
+portal:
+  base_url: https://montroi.sedelectronica.es
+  adapter: municipio.adapters.montroi:MontroiAyuntamientoAdapter
+  config:
+    board_url: https://montroi.sedelectronica.es/board/
+  notes: >-
+    Tablón municipal oficial alojado en Gestiona; se captura con el lector compartido.
+    No se ha verificado un inventario municipal completo de expedientes de planeamiento.
+anuncios:
+  enabled: true
+  board_url: https://montroi.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público completo de licencias concedidas.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No se ha verificado un feed público fiable de proyectos urbanísticos. La sede
+    enlaza a trámites (solicitudes), que no constituyen un inventario de actuaciones.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

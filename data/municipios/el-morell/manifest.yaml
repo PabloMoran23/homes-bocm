@@ -1,0 +1,24 @@
+slug: el-morell
+nombre: El Morell
+provincia: Tarragona
+comunidad_autonoma: catalunya
+codigo_ine: '43095'
+portal:
+  base_url: https://elmorell.cat
+  adapter: municipio.adapters.el_morell:ElMorellAyuntamientoAdapter
+  config:
+    user_agent: homes-municipio-el-morell/1.0
+  notes: Captura municipal del e-TAULER AOC, incluidos anuncios vigentes e históricos.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://tauler.seu-e.cat/inici.do?idens=4309570005
+proyectos:
+  enabled: false
+  notes: No se ha verificado un inventario oficial municipal reutilizable de expedientes de planeamiento; la página de Normativa Urbanística de la Seu-e es material documental sin un feed fiable de proyectos.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

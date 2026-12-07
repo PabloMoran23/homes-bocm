@@ -1,0 +1,24 @@
+slug: bera
+nombre: Bera
+provincia: Navarra
+comunidad_autonoma: navarra
+codigo_ine: '31250'
+portal:
+  base_url: https://sedeelectronica.bera.eus
+  adapter: municipio.adapters.bera:BeraAyuntamientoAdapter
+  config: {}
+  notes: Los instrumentos de planeamiento se consultan en el SIUN oficial de Navarra; cobertura y límites descritos en RESEARCH.md.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://sedeelectronica.bera.eus/tablondeanuncios/
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: Inventario de instrumentos de planeamiento asociados a Bera en el SIUN oficial de Navarra; captura histórica vigente y no vigente, sin geometría vinculada.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

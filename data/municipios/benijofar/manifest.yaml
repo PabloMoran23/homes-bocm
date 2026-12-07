@@ -1,0 +1,34 @@
+slug: benijofar
+nombre: Benijófar
+provincia: Alicante
+comunidad_autonoma: comunidad-valenciana
+codigo_ine: '03034'
+portal:
+  base_url: https://benijofar.sedelectronica.es
+  adapter: municipio.adapters.benijofar:BenijofarAyuntamientoAdapter
+  config:
+    board_url: https://benijofar.sedelectronica.es/board/
+    website_archive_url: https://www.benijofar.es/category/noticias/tablon/
+    user_agent: homes-municipio-benijofar/1.0
+  notes: >-
+    Captura el tablón Gestiona de la sede y el archivo oficial de categoría Tablón
+    del sitio municipal. No se ha verificado un inventario fiable y accesible de
+    planeamiento para la salida ordinaria de proyectos.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://benijofar.sedelectronica.es/board/
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    Sin feed municipal o registro autonómico de planeamiento cuya disponibilidad
+    y cobertura puedan verificarse de forma fiable. La web municipal expone
+    documentos de instrumentos históricos y el registro VAERSA no respondió en la
+    consulta; no se presentan esos documentos estáticos como feed de proyectos.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

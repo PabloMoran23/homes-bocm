@@ -1,0 +1,30 @@
+slug: santa-cruz-de-mudela
+nombre: Santa Cruz de Mudela
+provincia: Ciudad Real
+comunidad_autonoma: castilla-la-mancha
+codigo_ine: '13077'
+portal:
+  base_url: https://ayuntamiento.stacruzmudela.org/
+  adapter: municipio.adapters.santa_cruz_de_mudela:SantaCruzDeMudelaAyuntamientoAdapter
+  config:
+    user_agent: homes-municipio-santa-cruz-de-mudela/1.0
+  notes: >-
+    Captura el eTablón municipal dedicado alojado por la Diputación de Ciudad
+    Real y el archivo de Anuncios Oficiales publicado por el Ayuntamiento.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://etablon.dipucr.es:4443/eTablon/tablon.jsf?entidad=043
+licencias:
+  enabled: false
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No se ha verificado un inventario estructurado y completo de expedientes de
+    planeamiento o proyectos para ingesta; las páginas de normativa urbanística
+    son materiales informativos, no un feed fiable de proyectos.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

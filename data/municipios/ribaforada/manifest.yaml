@@ -1,0 +1,25 @@
+slug: ribaforada
+nombre: Ribaforada
+provincia: Navarra
+comunidad_autonoma: navarra
+codigo_ine: '31208'
+portal:
+  base_url: https://sedeelectronica.ribaforada.es/
+  adapter: municipio.adapters.ribaforada:RibaforadaAyuntamientoAdapter
+  config: {}
+  notes: >-
+    Tablón municipal oficial Sedipualb@ con archivo público por años. No se ha
+    verificado un feed oficial de planeamiento; la captura de anuncios es general.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://sedeelectronica.ribaforada.es/tablondeanuncios/default.aspx
+proyectos:
+  enabled: false
+  notes: No se identificó un feed municipal fiable y estructurado de planeamiento; los anuncios de urbanismo se capturan en anuncios.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

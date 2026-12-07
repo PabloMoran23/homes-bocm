@@ -1,0 +1,35 @@
+slug: pradejon
+nombre: Pradejón
+provincia: La Rioja
+comunidad_autonoma: la-rioja
+codigo_ine: '26117'
+portal:
+  base_url: https://www.pradejon.es
+  adapter: municipio.adapters.pradejon:PradejonAyuntamientoAdapter
+  config:
+    board_url: https://pradejon.sedelectronica.es/board/
+    insecure_ssl: true
+    request_delay_s: 0.1
+    user_agent: homes-municipio-pradejon/1.0
+  notes: >-
+    Avisos en Gestiona y archivos municipales de Bando Municipal y B.O.R.
+    El lector de Gestiona comparte municipio/adapters/pradejon y usa el lector común.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://pradejon.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público sistemático de licencias concedidas.
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Inventario oficial de planeamiento del Gobierno de La Rioja (SIU) y página municipal
+    del Plan General Municipal. El adaptador publica el PGM y sus documentos municipales;
+    el visor regional es un mapa interactivo y sus capas de modificaciones y desarrollos
+    no resultan extraíbles por el lector anónimo verificado.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

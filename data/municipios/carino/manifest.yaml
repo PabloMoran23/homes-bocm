@@ -1,0 +1,33 @@
+slug: carino
+nombre: Cariño
+provincia: A Coruña
+comunidad_autonoma: galicia
+codigo_ine: '15901'
+portal:
+  base_url: https://www.concellodecarino.gal
+  adapter: municipio.adapters.carino:CarinoAyuntamientoAdapter
+  config:
+    ine_code: '15901'
+    board_url: https://sede.concellodecarino.gal/sxc/es/informacion/tablon/
+    user_agent: homes-municipio-carino/1.0
+  notes: >-
+    Captura municipal del tablón electrónico SXC alojado por la Deputación da Coruña.
+    La sede enlaza además el perfil municipal del contratante; este feed de contratación
+    no forma parte del tablón municipal.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://sede.concellodecarino.gal/sxc/es/informacion/tablon/
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    El portal municipal publica documentos estáticos del PXOM y del Plan Especial del
+    Casco Vello, pero no se verificó un inventario actualizado de expedientes o proyectos
+    urbanísticos. La captura de anuncios municipales sigue incluyendo anuncios de urbanismo.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

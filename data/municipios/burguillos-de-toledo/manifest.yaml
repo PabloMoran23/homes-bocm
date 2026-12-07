@@ -1,0 +1,27 @@
+slug: burguillos-de-toledo
+nombre: Burguillos de Toledo
+provincia: Toledo
+comunidad_autonoma: castilla-la-mancha
+codigo_ine: '45023'
+portal:
+  base_url: https://burguillosdetoledo.sedelectronica.es
+  adapter: municipio.adapters.burguillos_de_toledo:BurguillosDeToledoAyuntamientoAdapter
+  config:
+    board_url: https://burguillosdetoledo.sedelectronica.es/board/
+    user_agent: homes-municipio-burguillos-de-toledo/1.0
+  notes: Captura de la sede Gestiona y del archivo oficial municipal de bandos.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://burguillosdetoledo.sedelectronica.es/board/
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se verificó un feed público fiable de planeamiento; la página municipal de Urbanismo ofrece formularios, no un registro de planes o proyectos publicados.
+licencias:
+  enabled: false
+  notes: No se verificó un registro público de licencias concedidas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

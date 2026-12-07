@@ -1,0 +1,27 @@
+slug: monterroso
+nombre: Monterroso
+provincia: Lugo
+comunidad_autonoma: galicia
+codigo_ine: '27032'
+portal:
+  base_url: https://monterroso.sedelectronica.gal
+  adapter: municipio.adapters.monterroso:MonterrosoAyuntamientoAdapter
+  config: {}
+  notes: >-
+    Tablón público Gestiona leído por el lector compartido. Inventario oficial
+    SIOTUGA del planeamiento xeral vigente; sin geometría de proyectos verificada.
+anuncios:
+  enabled: true
+  board_url: https://monterroso.sedelectronica.gal/board
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Inventario oficial de SIOTUGA: Normas subsidiarias de planeamento, aprobadas
+    el 1996-11-27. No aporta geometría de proyectos de desarrollo.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

@@ -1,0 +1,32 @@
+slug: val-do-dubra
+nombre: Val do Dubra
+provincia: A Coruña
+comunidad_autonoma: galicia
+codigo_ine: '15088'
+portal:
+  base_url: https://sede.valdodubra.gal/sxc/gl/informacion/tablon/index.html
+  adapter: municipio.adapters.val_do_dubra:ValDoDubraAyuntamientoAdapter
+  config:
+    ine_code: '15088'
+    user_agent: homes-municipio-val-do-dubra/1.0
+  notes: >-
+    Tablón municipal oficial alojado na sede electrónica da Deputación da Coruña;
+    planeamento xeral vixente identificado no rexistro SIOTUGA da Xunta.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://sede.valdodubra.gal/sxc/gl/informacion/tablon/index.html
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Captura separada do rexistro oficial SIOTUGA: Normas subsidiarias de planeamento
+    vixentes. Só se emite o rexistro xeral actual; non é un inventario de modificacións
+    urbanísticas nin de obras municipais. Non se verificou xeometría descargable.
+licencias:
+  enabled: false
+  notes: Non se verificou un rexistro público fiable de licenzas concedidas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

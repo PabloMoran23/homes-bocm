@@ -1,0 +1,29 @@
+slug: montemayor
+nombre: Montemayor
+provincia: Córdoba
+comunidad_autonoma: andalucia
+codigo_ine: '14041'
+portal:
+  base_url: https://montemayor.es
+  adapter: municipio.adapters.montemayor:MontemayorAyuntamientoAdapter
+  config:
+    board_url: https://montemayor.sedelectronica.es/board/
+  notes: >-
+    La sede electrónica oficial devuelve actualmente "Sede Electrónica
+    Indeterminada". Se captura el listado municipal de Participación Ciudadana
+    como espejo oficial parcial; la cobertura de anuncios queda incompleta.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://montemayor.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se verificó un registro público de licencias concedidas.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se verificó un feed municipal fiable de planeamiento/proyectos; la página de documentos contiene reglamentos y solicitudes, no un inventario vigente de expedientes.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

@@ -1,0 +1,29 @@
+slug: calzada-de-calatrava
+nombre: Calzada de Calatrava
+provincia: Ciudad Real
+comunidad_autonoma: castilla-la-mancha
+codigo_ine: '13027'
+portal:
+  base_url: https://calzadadecalatrava.sedelectronica.es
+  adapter: municipio.adapters.calzada_de_calatrava:CalzadaDeCalatravaAdapter
+  config:
+    board_url: https://calzadadecalatrava.sedelectronica.es/board/
+  notes: >-
+    Tablón oficial Gestiona. No se verificó un inventario municipal actual y fiable
+    de planeamiento/proyectos; se consultaron sede y web municipal.
+anuncios:
+  enabled: true
+  board_url: https://calzadadecalatrava.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se verificó un registro público fiable de licencias.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    Sin feed municipal actual verificable de planeamiento/proyectos; solo se halló
+    documentación histórica y menciones dispersas, insuficientes para una captura normal.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

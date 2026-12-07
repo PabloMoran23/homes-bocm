@@ -1,0 +1,24 @@
+slug: moriles
+nombre: Moriles
+provincia: Córdoba
+comunidad_autonoma: andalucia
+codigo_ine: '14045'
+portal:
+  base_url: https://sede.eprinsa.es/moriles
+  adapter: municipio.adapters.moriles:MorilesAyuntamientoAdapter
+  config: {}
+  notes: Tablón municipal oficial EPRINSA, con listados vigentes y archivo histórico.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://sede.eprinsa.es/moriles/tablon-de-edictos
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se verificó un índice oficial vivo y completo de planeamiento; la web municipal expone documentos aislados.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

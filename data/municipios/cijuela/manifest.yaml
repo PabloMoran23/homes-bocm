@@ -1,0 +1,30 @@
+slug: cijuela
+nombre: Cijuela
+provincia: Granada
+comunidad_autonoma: andalucia
+codigo_ine: '18048'
+portal:
+  base_url: https://cijuela.sedelectronica.es
+  adapter: municipio.adapters.cijuela:CijuelaAyuntamientoAdapter
+  config:
+    board_url: https://cijuela.sedelectronica.es/board/
+  notes: >-
+    La sede Gestiona publica el tablón municipal y se captura mediante el lector
+    compartido. No se verificó un feed municipal fiable de planeamiento vigente.
+anuncios:
+  enabled: true
+  board_url: https://cijuela.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se verificó un registro público fiable de licencias concedidas.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No se encontró un feed municipal vigente de proyectos o planeamiento. La sede,
+    BOJA y BOP publican anuncios de expedientes concretos, pero no ofrecen un
+    inventario actualizado utilizable como registro de proyectos.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false
