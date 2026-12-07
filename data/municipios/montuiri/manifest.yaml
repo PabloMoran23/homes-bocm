@@ -1,0 +1,31 @@
+slug: montuiri
+nombre: Montuïri
+provincia: Illes Balears
+comunidad_autonoma: illes-balears
+codigo_ine: '07038'
+portal:
+  base_url: https://ajmontuiri.net
+  adapter: municipio.adapters.montuiri:MontuiriAyuntamientoAdapter
+  config:
+    request_delay_s: 0.2
+  notes: >-
+    Official municipal notice capture combines the current eAdministracio
+    Gestiona board with the paginated Ajuntament Tauler d'anuncis archive.
+    The municipal general plan has a separately verifiable published record.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://montuiri.eadministracio.cat/board/
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    The initial approval of the municipal general plan is documented on the
+    official planning page with its publication date and source documents.
+licencias:
+  enabled: false
+  notes: No verified public register of granted planning licences found.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

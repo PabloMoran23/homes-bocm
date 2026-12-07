@@ -1,0 +1,30 @@
+slug: montbrio-del-camp
+nombre: Montbrió del Camp
+provincia: Tarragona
+comunidad_autonoma: catalunya
+codigo_ine: '43088'
+portal:
+  base_url: https://montbriodelcamp.eadministracio.cat
+  adapter: municipio.adapters.montbrio_del_camp:MontbrioDelCampAyuntamientoAdapter
+  config: {}
+  notes: >-
+    El POUM y su documentación estática se publican en la web municipal, pero no
+    se verificó un inventario fiable de expedientes de planeamiento en curso.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://montbriodelcamp.eadministracio.cat/board/
+licencias:
+  enabled: false
+  notes: No se verificó un registro público fiable de licencias concedidas.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    La web municipal expone documentación del POUM y planes urbanísticos, pero
+    no un feed fiable de expedientes de planeamiento municipal en curso. El
+    POUM/documentación puede consultarse en https://www.montbriodelcamp.cat/ajuntament/urbanisme/index.html.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

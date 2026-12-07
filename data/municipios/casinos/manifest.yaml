@@ -1,0 +1,28 @@
+slug: casinos
+nombre: Casinos
+provincia: Valencia
+comunidad_autonoma: comunidad-valenciana
+codigo_ine: '46089'
+portal:
+  base_url: https://casinos.sede.dival.es/
+  adapter: municipio.adapters.casinos:CasinosAyuntamientoAdapter
+  config: {}
+  notes: >-
+    Tablón municipal oficial alojado en la plataforma Sedipualba de la Diputación
+    de Valencia. Captura anuncios vigentes y el archivo público de anuncios finalizados.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://casinos.sede.dival.es/tablondeanuncios/default.aspx
+proyectos:
+  enabled: false
+  notes: >-
+    No se ha verificado un feed municipal fiable de proyectos de planeamiento.
+    El registro autonómico publica instrumentos de planeamiento, pero no se ha
+    verificado una lista municipal utilizable para captura incremental.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

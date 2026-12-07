@@ -1,0 +1,22 @@
+slug: tordoia
+nombre: Tordoia
+provincia: A Coruña
+comunidad_autonoma: galicia
+codigo_ine: '15084'
+portal:
+  base_url: https://sede.tordoia.gal/sxc/es/informacion/tablon/
+  adapter: municipio.adapters.tordoia:TordoiaAyuntamientoAdapter
+  config: {}
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://sede.tordoia.gal/sxc/es/informacion/tablon/index.html
+proyectos:
+  enabled: true
+  source: ayuntamiento
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

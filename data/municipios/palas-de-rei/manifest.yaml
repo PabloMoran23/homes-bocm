@@ -1,0 +1,32 @@
+slug: palas-de-rei
+nombre: Palas de Rei
+provincia: Lugo
+comunidad_autonoma: galicia
+codigo_ine: '27040'
+portal:
+  base_url: https://www.concellopalasderei.es
+  adapter: municipio.adapters.palas_de_rei:PalasDeReiAyuntamientoAdapter
+  config:
+    ine_code: '27040'
+    user_agent: homes-municipio-palas-de-rei/1.0
+  notes: >-
+    Tablón oficial municipal en la sede electrónica Gestiona. No se ha verificado
+    un feed municipal completo y actualizado de proyectos urbanísticos.
+anuncios:
+  enabled: true
+  board_url: https://palasderei.sedelectronica.es/board/
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No se ha encontrado un registro municipal de proyectos urbanísticos en curso
+    o aprobados que funcione como feed público completo. La sede ofrece el catálogo
+    de trámites y el registro autonómico publica instrumentos de planeamiento; no
+    se equiparan esos servicios a un feed municipal exhaustivo de proyectos.
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público de licencias concedidas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

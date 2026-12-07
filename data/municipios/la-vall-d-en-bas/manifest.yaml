@@ -1,0 +1,29 @@
+slug: la-vall-d-en-bas
+nombre: "La Vall d'en Bas"
+provincia: Girona
+comunidad_autonoma: catalunya
+codigo_ine: '17207'
+portal:
+  base_url: https://vallbas.cat
+  adapter: municipio.adapters.la_vall_d_en_bas:LaVallDenBasAyuntamientoAdapter
+  config:
+    board_url: https://tauler.seu-e.cat/inici?idEns=1720760009
+    ine_code: '17207'
+    entity_code: '1720760009'
+    user_agent: homes-municipio-la-vall-d-en-bas/1.0
+  notes: >-
+    e-TAULER de l'AOC com a tauler oficial municipal, inclòs l'arxiu públic.
+    Planejament municipal consultable al registre oficial RPUC.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://tauler.seu-e.cat/inici?idEns=1720760009
+proyectos:
+  enabled: true
+  source: ayuntamiento
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

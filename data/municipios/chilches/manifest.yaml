@@ -1,0 +1,27 @@
+slug: chilches
+nombre: Chilches / Xilxes
+provincia: Castellón
+comunidad_autonoma: comunidad-valenciana
+codigo_ine: '12053'
+portal:
+  base_url: https://xilxes.sedelectronica.es
+  adapter: municipio.adapters.chilches:ChilchesAyuntamientoAdapter
+  config:
+    board_url: https://xilxes.sedelectronica.es/board/
+  notes: >-
+    Tablón oficial en la sede electrónica municipal Gestiona. No se ha verificado
+    un inventario municipal independiente de instrumentos de planeamiento; la
+    captura de anuncios conserva los avisos urbanísticos publicados en el tablón.
+anuncios:
+  enabled: true
+  board_url: https://xilxes.sedelectronica.es/board/
+licencias:
+  enabled: false
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se ha verificado un feed fiable de planeamiento o proyectos municipales; los anuncios urbanísticos se capturan desde el tablón oficial.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

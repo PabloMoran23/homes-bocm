@@ -1,0 +1,31 @@
+slug: la-pobla-de-segur
+nombre: La Pobla de Segur
+provincia: Lleida
+comunidad_autonoma: catalunya
+codigo_ine: '25171'
+portal:
+  base_url: https://www.lapobladesegur.cat
+  adapter: municipio.adapters.la_pobla_de_segur:LaPoblaDeSegurAyuntamientoAdapter
+  config:
+    user_agent: homes-municipio-la-pobla-de-segur/1.0
+  notes: >-
+    El tauler oficial municipal està exposat mitjançant e-TAULER de l'AOC.
+    La URL /board/ de Gestiona respon actualment «página deshabilitada».
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://tauler.seu.cat/inici.do?idens=2517130008
+licencias:
+  enabled: false
+  notes: No s'ha verificat un registre públic de llicències concedides.
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Registre oficial de planejament (RPUC) consultat per codi municipal 25171;
+    inclou instruments aprovats i modificacions, sense geometria al resultat.
+    El MUC és també un visor i catàleg urbanístic complementari.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

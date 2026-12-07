@@ -1,0 +1,27 @@
+slug: coles
+nombre: Coles
+provincia: Ourense
+comunidad_autonoma: galicia
+codigo_ine: '32026'
+portal:
+  base_url: https://concellodecoles.sedelectronica.gal
+  adapter: municipio.adapters.coles:ColesAyuntamientoAdapter
+  config:
+    request_delay_s: 0.4
+  notes: >-
+    Sede electrónica oficial do Concello de Coles. O tablón está en /board/ e o
+    portal ofrece avisos vixentes, non se verificou unha fonte pública fiable de
+    planeamento urbanístico.
+anuncios:
+  enabled: true
+  board_url: https://concellodecoles.sedelectronica.gal/board/
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se verificó un feed municipal fiable de planeamiento; la captura de anuncios conserva cualquier publicación urbanística del tablón.
+geocode:
+  jitter_missing: false

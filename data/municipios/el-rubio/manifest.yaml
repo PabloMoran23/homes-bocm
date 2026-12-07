@@ -1,0 +1,26 @@
+slug: el-rubio
+nombre: El Rubio
+provincia: Sevilla
+comunidad_autonoma: andalucia
+codigo_ine: '41084'
+portal:
+  base_url: https://elrubio.sedelectronica.es
+  adapter: municipio.adapters.el_rubio:ElRubioAyuntamientoAdapter
+  config:
+    board_url: https://elrubio.sedelectronica.es/board/
+    planning_url: https://www.elrubio.es/es/ayuntamiento/pgou-2016-00001/
+  notes: El tablón Gestiona es la captura de anuncios. El PGOU 2016 municipal es un inventario documental de planeamiento separado.
+anuncios:
+  enabled: true
+  board_url: https://elrubio.sedelectronica.es/board/
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: El inventario municipal PGOU 2016 expone documentos oficiales de planeamiento; la consulta previa del PBOM está publicada como anuncio y se captura por el tablón.
+licencias:
+  enabled: false
+  notes: No se verificó un registro público fiable de licencias concedidas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

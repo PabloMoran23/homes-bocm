@@ -1,0 +1,25 @@
+slug: gandesa
+nombre: Gandesa
+codigo_ine: '43064'
+provincia: Tarragona
+comunidad_autonoma: catalunya
+portal:
+  base_url: https://gandesa.cat
+  adapter: municipio.adapters.gandesa:GandesaAyuntamientoAdapter
+  config:
+    user_agent: homes-municipio-gandesa/1.0
+  notes: Captura de anuncios desde el tauler e-Tauler oficial y el archivo municipal de avisos; el lector informa las limitaciones de cada feed.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://tauler.seu.cat/inici.do?idens=4306400000
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: El web municipal enlaza el RPUC y normativa urbanística, pero no se verificó un feed municipal fiable de proyectos urbanísticos con registros capturables.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

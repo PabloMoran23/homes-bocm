@@ -1,0 +1,28 @@
+slug: vilobi-d-onyar
+nombre: Vilobí d'Onyar
+provincia: Girona
+comunidad_autonoma: catalunya
+codigo_ine: '17233'
+portal:
+  base_url: https://vilobidonyar.cat
+  adapter: municipio.adapters.vilobi_d_onyar:VilobiDOnyarAdapter
+  config:
+    user_agent: homes-municipio-vilobi-d-onyar/1.0
+  notes: >-
+    No se ha verificado un inventario municipal fiable de proyectos de
+    planeamiento; la cobertura de proyectos permanece desactivada.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://tauler.seu-e.cat/inici?idEns=1723330008
+licencias:
+  enabled: false
+  notes: Sin registro público fiable de licencias concedidas verificado.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se ha verificado una fuente municipal fiable que exponga un inventario de proyectos de planeamiento.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

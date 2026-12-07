@@ -1,0 +1,23 @@
+slug: piles
+nombre: Piles
+provincia: Valencia
+comunidad_autonoma: comunidad-valenciana
+codigo_ine: '46195'
+portal:
+  base_url: https://www.piles.es
+  adapter: municipio.adapters.piles:PilesAyuntamientoAdapter
+  config: {}
+  notes: No se ha verificado un inventario municipal independiente y completo de planeamiento; la cobertura urbanística se conserva en el tablón oficial.
+anuncios:
+  enabled: true
+  board_url: https://piles.sedelectronica.es/board/
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se ha encontrado un feed municipal fiable y consultable de planeamiento/proyectos; se mantiene la captura general de anuncios del tablón, incluidas sus publicaciones urbanísticas.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

@@ -1,0 +1,27 @@
+slug: subirats
+nombre: Subirats
+provincia: Barcelona
+comunidad_autonoma: catalunya
+codigo_ine: '08273'
+portal:
+  base_url: https://subirats.cat
+  adapter: municipio.adapters.subirats:SubiratsAyuntamientoAdapter
+  config: {}
+  notes: >-
+    Tabló i arxiu públic de l'e-TAULER (AOC), més la llista municipal d'expedients en informació pública.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://tauler.seu-e.cat/inici?idEns=827320002
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    L'Ajuntament enllaça el planejament oficial al RPUC i al MUC de la Generalitat; cobertura de projectes separada de l'e-TAULER.
+licencias:
+  enabled: false
+  notes: No s'ha verificat un inventari públic i fiable de llicències municipals.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

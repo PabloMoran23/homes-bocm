@@ -1,0 +1,28 @@
+slug: cortes
+nombre: Cortes
+provincia: Navarra
+comunidad_autonoma: navarra
+codigo_ine: '31078'
+portal:
+  base_url: https://www.cortes.es
+  adapter: municipio.adapters.cortes:CortesAyuntamientoAdapter
+  config:
+    ine_code: '31078'
+    user_agent: homes-municipio-cortes/1.0
+  notes: >-
+    La sede electrónica municipal publica el tablón oficial en Gestiona. No se
+    verificó un inventario municipal fiable de proyectos de planeamiento.
+anuncios:
+  enabled: true
+  board_url: https://cortes.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se verificó un registro público fiable de licencias concedidas.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se encontró un feed municipal completo y verificable de proyectos de planeamiento; la documentación normativa y las publicaciones sueltas no constituyen un inventario de proyectos.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

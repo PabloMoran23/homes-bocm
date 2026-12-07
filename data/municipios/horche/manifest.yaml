@@ -1,0 +1,33 @@
+slug: horche
+nombre: Horche
+provincia: Guadalajara
+comunidad_autonoma: castilla-la-mancha
+codigo_ine: '19143'
+portal:
+  base_url: https://horche.sedelectronica.es
+  adapter: municipio.adapters.horche:HorcheAyuntamientoAdapter
+  config:
+    board_url: https://horche.sedelectronica.es/board/
+    municipal_archive_url: https://www.horche.org/ayuntamiento/anuncios
+    planning_url: https://www.horche.org/servicios/urbanismo/planeamiento-urbanistico
+    evidence_dir: /home/pablo/.local/state/homes-luna-municipios/jobs/horche/1/workspace/evidence
+    user_agent: homes-municipio-horche/1.0
+  notes: >-
+    Captura de avisos de la sede electrónica y del archivo municipal de Anuncios,
+    Bandos y Edictos. El inventario municipal de planeamiento aporta el PAU de los
+    sectores 22+23+24 como fuente separada de proyectos.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://horche.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público fiable de licencias concedidas.
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: Fuente municipal verificada de planeamiento y Programa de Actuación Urbanizadora, separada de anuncios.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

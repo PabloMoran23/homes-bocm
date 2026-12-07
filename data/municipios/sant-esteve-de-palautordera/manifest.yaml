@@ -1,0 +1,27 @@
+slug: sant-esteve-de-palautordera
+nombre: Sant Esteve de Palautordera
+provincia: Barcelona
+comunidad_autonoma: catalunya
+codigo_ine: '08207'
+portal:
+  base_url: https://santestevedepalautordera.eadministracio.cat
+  adapter: municipio.adapters.sant_esteve_de_palautordera:SantEsteveDePalautorderaAdapter
+  config:
+    board_url: https://santestevedepalautordera.eadministracio.cat/board
+  notes: >-
+    El lector compartido Gestiona captura el tauler oficial. No se ha verificado
+    un inventario municipal fiable de proyectos urbanísticos con expedientes
+    enlazables; el portal AOC remite al registro RPUC/MUC, sin registros locales.
+anuncios:
+  enabled: true
+  board_url: https://santestevedepalautordera.eadministracio.cat/board
+licencias:
+  enabled: false
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se ha verificado un feed fiable de proyectos urbanísticos municipales.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

@@ -1,0 +1,32 @@
+slug: molina-de-aragon
+nombre: Molina de Aragón
+provincia: Guadalajara
+comunidad_autonoma: castilla-la-mancha
+codigo_ine: '19190'
+portal:
+  base_url: https://molina-aragon.sedelectronica.es
+  adapter: municipio.adapters.molina_de_aragon:MolinaDeAragonAdapter
+  config:
+    user_agent: homes-municipio-molina-de-aragon/1.0
+  notes: >-
+    El tablón oficial usa Gestiona y se captura con municipio.gestiona_board.
+    No se ha verificado un inventario municipal de planeamiento exportable como
+    feed. SIUa de Aragón es una fuente útil de consulta, pero no se ha podido
+    confirmar en esta revisión una lista fiable de expedientes de Molina.
+anuncios:
+  enabled: true
+  board_url: https://molina-aragon.sedelectronica.es/board
+licencias:
+  enabled: false
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No hay feed municipal de proyectos urbanísticos verificado para captura.
+    El SIUa oficial de Aragón (https://idearagon.aragon.es/SIUa/visor) permite
+    consultar planeamiento y resulta útil como referencia, pero no se confirmó
+    un listado municipal extraíble en esta ejecución.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

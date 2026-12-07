@@ -1,0 +1,37 @@
+slug: gador
+nombre: "Gádor"
+provincia: Almería
+comunidad_autonoma: andalucia
+codigo_ine: '04047'
+
+portal:
+  base_url: https://www.gador.es
+  adapter: municipio.adapters.gador:GadorAyuntamientoAdapter
+  config:
+    user_agent: homes-municipio-gador/1.0
+  notes: >-
+    El tablón oficial municipal y su archivo histórico se publican en la plataforma
+    CMS de la Diputación de Almería. La lectura actual del archivo devuelve un
+    rechazo de acceso; consultar RESEARCH.md.
+
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://www.dipalme.org/Servicios/Tablon/Tablon.nsf/VporEntidadCategoria?OpenView&ExpandView&Count=5000&RestrictToCategory=Ayuntamiento+de+Gador&id=04047
+
+proyectos:
+  enabled: false
+  notes: >-
+    No se ha verificado un feed oficial, estable y estructurado de expedientes de
+    planeamiento. La sección municipal de urbanismo y los anuncios urbanísticos
+    del tablón sirven como enlaces informativos, pero no como feed de proyectos.
+
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público y completo de licencias concedidas.
+
+schedule:
+  enabled: false
+
+geocode:
+  jitter_missing: false

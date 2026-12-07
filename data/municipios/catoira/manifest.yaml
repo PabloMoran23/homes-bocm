@@ -1,0 +1,24 @@
+slug: catoira
+nombre: Catoira
+provincia: Pontevedra
+comunidad_autonoma: galicia
+codigo_ine: '36010'
+portal:
+  base_url: https://catoira.sedelectronica.gal
+  adapter: municipio.adapters.catoira:CatoiraAyuntamientoAdapter
+  config: {}
+  notes: Captura de todas las listas del taboleiro e categorías no sitemap oficial.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://catoira.sedelectronica.gal/board
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se verificó un feed público fiable de planeamiento; la categoría Urbanismo del tablón está vacía y no equivale a un inventario de instrumentos.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

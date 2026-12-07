@@ -1,0 +1,23 @@
+slug: monistrol-de-montserrat
+nombre: Monistrol de Montserrat
+provincia: Barcelona
+comunidad_autonoma: catalunya
+codigo_ine: '08127'
+portal:
+  base_url: https://www.monistroldemontserrat.cat
+  adapter: municipio.adapters.monistrol_de_montserrat:MonistrolDeMontserratAdapter
+  config: {}
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://tauler.seu.cat/inici.do?idens=812710007
+licencias:
+  enabled: false
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se ha verificado un feed público fiable de planeamiento; la página municipal de normativa y POUM es informativa, sin inventario estructurado de expedientes de planeamiento.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

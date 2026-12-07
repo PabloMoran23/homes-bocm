@@ -1,0 +1,39 @@
+slug: velez-de-benaudalla
+nombre: "Vélez de Benaudalla"
+provincia: Granada
+comunidad_autonoma: andalucia
+codigo_ine: '18184'
+
+portal:
+  base_url: https://velezdebenaudalla.sedelectronica.es
+  adapter: municipio.adapters.velez_de_benaudalla:VelezDeBenaudallaAyuntamientoAdapter
+  config:
+    board_url: https://velezdebenaudalla.sedelectronica.es/board/
+    user_agent: homes-municipio-velez-de-benaudalla/1.0
+  notes: >-
+    Tablón oficial público de la sede electrónica municipal (esPublico Gestiona).
+    No se ha identificado un feed municipal fiable y consultable de expedientes de
+    planeamiento; la consulta autonómica sirve para documentos de planes vigentes,
+    pero no es un feed de proyectos municipales.
+
+anuncios:
+  enabled: true
+  board_url: https://velezdebenaudalla.sedelectronica.es/board/
+
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    Sin feed fiable de proyectos de planeamiento municipal verificado para captura
+    normal. La Junta de Andalucía ofrece consulta del planeamiento y documentos
+    vigentes, pero no un feed municipal público de expedientes en curso.
+
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público fiable de licencias concedidas.
+
+schedule:
+  enabled: false
+
+geocode:
+  jitter_missing: false

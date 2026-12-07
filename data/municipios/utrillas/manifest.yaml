@@ -1,0 +1,28 @@
+slug: utrillas
+nombre: Utrillas
+provincia: Teruel
+comunidad_autonoma: aragon
+codigo_ine: '44238'
+portal:
+  base_url: https://utrillas.sedelectronica.es
+  adapter: municipio.adapters.utrillas:UtrillasAyuntamientoAdapter
+  config: {}
+  notes: >-
+    Tablón oficial en Gestiona. La sede enlaza su PGOU al archivo SIUa de Aragón;
+    se conserva ese instrumento de planeamiento en el flujo normal de proyectos.
+anuncios:
+  enabled: true
+  board_url: https://utrillas.sedelectronica.es/board/
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Registro del PGOU enlazado desde la transparencia de la sede municipal al
+    archivo oficial SIUa de Aragón. La captura identifica el instrumento, sin
+    inventar fecha de publicación ni geometría.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

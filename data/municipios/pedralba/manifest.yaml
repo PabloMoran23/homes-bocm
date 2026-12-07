@@ -1,0 +1,30 @@
+slug: pedralba
+nombre: Pedralba
+provincia: Valencia
+comunidad_autonoma: comunidad-valenciana
+codigo_ine: '46191'
+portal:
+  base_url: https://pedralba.sedelectronica.es
+  adapter: municipio.adapters.pedralba:PedralbaAyuntamientoAdapter
+  config:
+    ine_code: '46191'
+    user_agent: homes-municipio-pedralba/1.0
+  notes: Captura de anuncios mediante el lector compartido Gestiona.
+anuncios:
+  enabled: true
+  board_url: https://pedralba.sedelectronica.es/board/
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No se encontró un inventario público consultable fiable de planeamiento
+    urbanístico municipal. La lista LOTUP hallada en el portal de prevención de
+    incendios descarga capas PIF (prevención de incendios forestales), no un
+    feed de instrumentos urbanísticos; por ello no se usa como planeamiento.
+licencias:
+  enabled: false
+  notes: No se verificó un inventario público fiable de licencias concedidas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

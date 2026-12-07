@@ -1,0 +1,31 @@
+slug: xove
+nombre: Xove
+provincia: Lugo
+comunidad_autonoma: galicia
+codigo_ine: '27025'
+portal:
+  base_url: https://www.xove.es
+  adapter: municipio.adapters.xove:XoveAyuntamientoAdapter
+  config:
+    ine_code: '27025'
+    planning_inventory_url: https://siotuga.xunta.gal/siotuga/urb?lang=gl_ES
+  notes: >-
+    El PXOM y el inventario urbanístico oficial se consultan en SIOTUGA, portal de
+    la Xunta. El tablón oficial de anuncios está en la sede Gestiona municipal.
+anuncios:
+  enabled: true
+  board_url: https://xove.sedelectronica.gal/board/
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público y exhaustivo de licencias concedidas.
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Se conserva el registro municipal del PXOM publicado en el inventario oficial
+    SIOTUGA. No se afirma que el inventario del plan general incluya todos los
+    expedientes de modificaciones en tramitación.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

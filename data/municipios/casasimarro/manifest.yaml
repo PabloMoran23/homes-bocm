@@ -1,0 +1,35 @@
+slug: casasimarro
+nombre: Casasimarro
+provincia: Cuenca
+comunidad_autonoma: castilla-la-mancha
+codigo_ine: '16066'
+
+portal:
+  base_url: https://casasimarro.sedelectronica.es
+  adapter: municipio.adapters.casasimarro:CasasimarroAyuntamientoAdapter
+  config:
+    board_url: https://casasimarro.sedelectronica.es/board/
+  notes: >-
+    El tablón oficial de Gestiona está en la sede electrónica municipal. La web
+    de la Diputación de Cuenca enlaza a esta misma sede; no expone un segundo
+    tablón ni un archivo municipal separado.
+
+anuncios:
+  enabled: true
+  board_url: https://casasimarro.sedelectronica.es/board/
+
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No se ha verificado un inventario oficial municipal de instrumentos o
+    expedientes de planeamiento; la página de planeamiento de la sede es un
+    catálogo de trámites. El tablón puede contener anuncios urbanísticos y se
+    captura íntegramente como anuncios, pero no se infiere un feed de proyectos.
+
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false
