@@ -1,0 +1,32 @@
+slug: almoguera
+nombre: Almoguera
+provincia: Guadalajara
+comunidad_autonoma: castilla-la-mancha
+codigo_ine: '19021'
+portal:
+  base_url: https://almoguera.sedelectronica.es
+  adapter: municipio.adapters.almoguera:AlmogueraAyuntamientoAdapter
+  config:
+    board_url: https://almoguera.sedelectronica.es/board/
+  notes: >-
+    Tablón municipal oficial servido por Gestiona. No se verificó un inventario
+    público municipal de planeamiento; la página Archivo de la sede requiere
+    identificación y no se usa como feed accesible.
+anuncios:
+  enabled: true
+  board_url: https://almoguera.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se verificó un registro público fiable de licencias concedidas.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No se encontró un feed municipal fiable de proyectos o planeamiento con
+    publicaciones consultables. La ficha de noticias municipal no constituye un
+    inventario de planeamiento; la sede y el BOP se mantienen como fuentes de
+    anuncios y no se duplican en proyectos.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

@@ -1,0 +1,28 @@
+slug: o-irixo
+nombre: O Irixo
+provincia: Ourense
+comunidad_autonoma: galicia
+codigo_ine: '32035'
+portal:
+  base_url: https://irixo.gal/
+  adapter: municipio.adapters.o_irixo:OIrixoAyuntamientoAdapter
+  config: {}
+  notes: >-
+    The municipal site links to the official Gestiona electronic notice board.
+    No reliable planning feed was verified; project capture is disabled.
+anuncios:
+  enabled: true
+  board_url: https://oirixo.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No reliable public register of granted licences was verified.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    The official urbanism page only describes office hours and links to general
+    municipal services; it exposes no verifiable planning-project feed.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

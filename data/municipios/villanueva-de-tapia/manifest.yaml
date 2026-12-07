@@ -1,0 +1,39 @@
+slug: villanueva-de-tapia
+nombre: Villanueva de Tapia
+codigo_ine: '29098'
+provincia: Málaga
+comunidad_autonoma: andalucia
+
+portal:
+  base_url: https://villanuevadetapia.sedelectronica.es
+  adapter: municipio.adapters.villanueva_de_tapia:VillanuevaDeTapiaAyuntamientoAdapter
+  config:
+    board_url: https://villanuevadetapia.sedelectronica.es/board/
+    user_agent: homes-municipio-villanueva-de-tapia/1.0
+  notes: >-
+    El tablón oficial de la sede Gestiona es la fuente municipal de anuncios.
+    Se usa el lector compartido, que pagina con «Mostrar más» sin filtrar temas.
+    No se verificó un inventario municipal completo y mantenido de expedientes de
+    planeamiento para la salida ordinaria de proyectos.
+
+anuncios:
+  enabled: true
+  board_url: https://villanuevadetapia.sedelectronica.es/board/
+
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    Sin feed público y completo de planeamiento verificado. El tablero de anuncios
+    conserva las publicaciones municipales de urbanismo, pero no se completa con
+    edictos del BOPMA general ni con documentos históricos sueltos del BOJA.
+
+licencias:
+  enabled: false
+  notes: No se verificó un registro público y fiable de licencias municipales.
+
+schedule:
+  enabled: false
+
+geocode:
+  jitter_missing: false

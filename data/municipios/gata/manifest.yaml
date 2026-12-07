@@ -1,0 +1,30 @@
+slug: gata
+nombre: Gata
+provincia: Cáceres
+comunidad_autonoma: extremadura
+codigo_ine: '10084'
+portal:
+  base_url: https://gata.sedelectronica.es
+  adapter: municipio.adapters.gata:GataAyuntamientoAdapter
+  config:
+    board_url: https://gata.sedelectronica.es/board/
+  notes: >-
+    El lector de anuncios combina el tablón público Gestiona con el archivo
+    municipal oficial de noticias y tablón. No se verificó un feed de planeamiento independiente.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://gata.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se verificó un registro público fiable de licencias.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No se verificó un inventario o feed municipal fiable de planeamiento separado.
+    Las publicaciones urbanísticas visibles en los tablones se capturan en anuncios.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

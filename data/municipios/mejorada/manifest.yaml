@@ -1,0 +1,23 @@
+slug: mejorada
+nombre: Mejorada
+provincia: Toledo
+comunidad_autonoma: castilla-la-mancha
+codigo_ine: '45097'
+portal:
+  base_url: https://mejorada.sedelectronica.es/
+  adapter: municipio.adapters.mejorada:MejoradaAyuntamientoAdapter
+  config: {}
+  notes: Sede electrónica oficial Gestiona.
+anuncios:
+  enabled: true
+  board_url: https://mejorada.sedelectronica.es/board/
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se ha verificado un feed oficial municipal fiable de planeamiento/proyectos; anuncios de urbanismo se capturan en el tablón general.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

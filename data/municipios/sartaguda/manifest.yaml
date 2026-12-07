@@ -1,0 +1,23 @@
+slug: sartaguda
+nombre: Sartaguda
+provincia: Navarra
+comunidad_autonoma: navarra
+codigo_ine: '31223'
+portal:
+  base_url: https://sartaguda.net
+  adapter: municipio.adapters.sartaguda:SartagudaAyuntamientoAdapter
+  config: {}
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://sartaguda.sedelectronica.es/board/
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se verificó un inventario municipal fiable de planeamiento; la captura de anuncios sí conserva los avisos que pudieran tratar de urbanismo.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

@@ -1,0 +1,25 @@
+slug: ahigal
+nombre: Ahigal
+provincia: Cáceres
+comunidad_autonoma: extremadura
+codigo_ine: '10006'
+portal:
+  base_url: https://aytoahigal.sedelectronica.es/
+  adapter: municipio.adapters.ahigal:AhigalAyuntamientoAdapter
+  config:
+    board_url: https://aytoahigal.sedelectronica.es/board/
+  notes: Sede electrónica municipal Gestiona; anuncios capturados por el lector compartido.
+anuncios:
+  enabled: true
+  board_url: https://aytoahigal.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se verificó un registro público fiable de licencias concedidas.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se encontró un inventario municipal independiente y completo de planeamiento; la sede publica avisos individuales que ya se capturan en anuncios.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

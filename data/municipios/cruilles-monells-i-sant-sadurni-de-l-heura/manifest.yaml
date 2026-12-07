@@ -1,0 +1,31 @@
+slug: cruilles-monells-i-sant-sadurni-de-l-heura
+nombre: "Cruïlles, Monells i Sant Sadurní de l'Heura"
+provincia: Girona
+comunidad_autonoma: catalunya
+codigo_ine: '17901'
+portal:
+  base_url: https://www.cmss.cat
+  adapter: municipio.adapters.cruilles_monells_i_sant_sadurni_de_l_heura:CruillesMonellsSantSadurniAdapter
+  config: {}
+  notes: >-
+    Tablón oficial AOC e-TAULER. El adaptador también recoge el plan parcial SUP
+    CR3 publicado en la página municipal de urbanisme como salida de proyectos.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://tauler.seu.cat/inici.do?idens=1790110007
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Se captura el plan parcial SUP CR3, publicado en una página municipal con
+    aprobación provisional explícita y documento firmado. El RPUC enlazado es
+    consultable, pero su aplicación no ofrece un feed municipal estable verificado.
+    No se infieren geometría ni fechas adicionales.
+licencias:
+  enabled: false
+  notes: No se verificó un registro público de licencias concedidas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

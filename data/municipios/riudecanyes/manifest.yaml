@@ -1,0 +1,30 @@
+slug: riudecanyes
+nombre: Riudecanyes
+provincia: Tarragona
+comunidad_autonoma: catalunya
+codigo_ine: '43127'
+portal:
+  base_url: https://seu-e.cat/ca/web/riudecanyes
+  adapter: municipio.adapters.riudecanyes:RiudecanyesAyuntamientoAdapter
+  config:
+    user_agent: homes-municipio-riudecanyes/1.0
+  notes: >-
+    Tablón municipal AOC e-TAULER con archivo histórico. El POUM vigente se
+    enlaza desde la sede y consta en el RPUC de la Generalitat.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://tauler.seu-e.cat/inici?idEns=4312700000
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Registro oficial RPUC enlazado desde la sede: POUM vigente identificado
+    como 2006 / 023277 / T. No se verificó un inventario de geometrías de
+    proyectos individuales.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

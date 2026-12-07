@@ -1,0 +1,19 @@
+# La Guijarrosa — fuentes municipales
+
+## Tablón de anuncios
+
+Fuente oficial principal: [Tablón de Edictos de la sede electrónica de La Guijarrosa](https://sede.eprinsa.es/guijarro/tablon-de-edictos), servido por la plataforma Eprinsa de la Diputación de Córdoba. El tablero público ofrece dos listas completas seleccionables: **Vigentes** y **Caducados**. La lista de caducados actúa como archivo público y se incluye íntegra, sin filtrar por categoría, fecha ni asunto. La página documenta categorías y departamentos, y enlaza cada ficha de anuncio con su descripción y documentos.
+
+El portal es una aplicación web; su lista pública JSON está en `https://guijarrosa-ofvirtual.e-admin.es/apisolicitador/secureApp/tablon/anuncios`. La consulta se pagina con `pNumPag`, `pTamanoPag` y `pVigentes=S|N`. Los registros incluyen ID del anuncio, título, descripción, organismo emisor, categoría original, fecha y relaciones a documentos. La ficha y los documentos son accesibles desde los enlaces públicos de la sede/API. No se exponen expediente ni procedimiento en estos datos.
+
+**Captura en vivo:** 2026-12-06. `municipio.anuncios_runner.update` terminó con `status=ok`, `truncated=false`, `complete=true`, 786 registros pendientes de clasificación: 5 vigentes y 781 caducados. Se recorrieron 1 página de vigentes y 98 páginas del archivo de caducados (99 páginas en total; 97 páginas adicionales tras las dos primeras). IDs únicos basados en la entidad Eprinsa y el ID de anuncio publicado.
+
+Las 786 fechas de publicación están documentadas por la sede y se normalizaron a ISO, desde 2012-01-24 hasta 2026-12-02. Hay descripción y emisor en los 786 registros. La categoría publicada se conserva literalmente; categorías presentes incluyen EDICTOS (412), SUBVENCIONES (149), Proceso selectivo personal. (71), ACTAS DE ÓRGANOS COLEGIADOS (54), Contratación administrativa (40), BANDOS (9), Medio ambiente (4) y la categoría urbanística Ordenación territorial, ordenación y disciplina urbanísticas, y proyectos para su ejecución (1), además de otras categorías originales. Hay documentos relacionados en 781 registros. La sede no publica fecha de fin, número de expediente ni procedimiento en la lista consultada; esos campos quedan vacíos. Cinco anuncios no ofrecen documento adjunto.
+
+También se comprobó el antiguo host `https://www.laguijarrosa.sedelectronica.es/board/`; no funciona con el certificado actual. `https://laguijarrosa.sedelectronica.es/board/` responde “Sede Electrónica Indeterminada”. Se usa la sede Eprinsa oficial actual como alternativa pública verificable, no se marca como brecha porque la sede activa devuelve la lista vigente y su archivo y ambas lecturas se completaron.
+
+El [Boletín Oficial de la Provincia de Córdoba](https://bop.dipucordoba.es/) es un boletín provincial general, no un tablón municipal dedicado, y queda fuera de esta captura. Es útil para consultar publicaciones provinciales vinculadas a La Guijarrosa. Los servicios independientes de contratación también quedan fuera del tablón municipal.
+
+## Planeamiento y proyectos
+
+No se encontró un feed municipal fiable y actualizable de proyectos urbanísticos. El sitio oficial municipal mantiene documentos de planeamiento históricos, como el [Plan Parcial El Angonal](https://www.laguijarrosa.es/wp-content/uploads/2015/05/memoriaplan_parcial_el_angonal.pdf), y la Junta ofrece información y documentación urbanística mediante [SITUA/VITUA](https://www.juntadeandalucia.es/organismos/viviendajuventudyordenaciondelterritorio/areas/urbanismo/situa.html). Esas referencias permiten consultar planeamiento, pero no se verificó un inventario municipal de actuaciones/proyectos en tramitación con estado y actualizaciones; por eso `proyectos.enabled=false`. Los anuncios urbanísticos que aparezcan en el tablón se capturan junto con todas las demás categorías. Licencias y calendario también están desactivados por falta de registros municipales públicos verificados.

@@ -1,0 +1,27 @@
+slug: torres
+nombre: Torres
+provincia: Jaén
+comunidad_autonoma: andalucia
+codigo_ine: '23090'
+portal:
+  base_url: https://aytorres.sedelectronica.es
+  adapter: municipio.adapters.torres:TorresAyuntamientoAdapter
+  config:
+    board_url: https://aytorres.sedelectronica.es/board/
+  notes: Tablón municipal oficial alojado en Gestiona; se captura mediante lector compartido.
+anuncios:
+  enabled: true
+  board_url: https://aytorres.sedelectronica.es/board/
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No se ha verificado un inventario fiable y actualizado de expedientes de planeamiento.
+    El sitio municipal publica planos y normativa urbanística estática en https://www.aytorres.es/urbanismo/;
+    no constituye un feed de proyectos. No se incluyen licencias ni se infieren proyectos de esos documentos.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

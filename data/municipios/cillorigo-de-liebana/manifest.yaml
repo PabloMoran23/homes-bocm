@@ -1,0 +1,32 @@
+slug: cillorigo-de-liebana
+nombre: Cillorigo de Liébana
+provincia: Cantabria
+comunidad_autonoma: cantabria
+codigo_ine: '39022'
+portal:
+  base_url: https://ayuntamientocillorigo.org
+  adapter: municipio.adapters.cillorigo_de_liebana:CillorigoDeLiebanaAyuntamientoAdapter
+  config:
+    board_url: https://cillorigodeliebana.sedelectronica.es/board/
+    user_agent: homes-municipio-cillorigo/1.0
+  notes: >-
+    Avisos en la sede Gestiona y publicaciones municipales de todos los archivos
+    públicos del sitio oficial. Planeamiento vigente documentado en AUCAN.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://cillorigodeliebana.sedelectronica.es/board/
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    AUCAN (Gobierno de Cantabria) ofrece el archivo oficial de la Delimitación del
+    Suelo Urbano y su aprobación definitiva. Se incluye el enlace del plan sin
+    atribuir fecha ni geometría.
+licencias:
+  enabled: false
+  notes: No se verificó un registro público municipal de licencias concedidas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

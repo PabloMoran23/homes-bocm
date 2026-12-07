@@ -1,0 +1,30 @@
+slug: galaroza
+nombre: Galaroza
+provincia: Huelva
+comunidad_autonoma: andalucia
+codigo_ine: '21034'
+portal:
+  base_url: https://galaroza.sedelectronica.es/
+  adapter: municipio.adapters.galaroza:GalarozaAyuntamientoAdapter
+  config: {}
+  notes: >-
+    Tablón oficial Gestiona. La web municipal enlaza el PGOU actualizado como
+    documento estático, pero no se verificó un inventario de expedientes de
+    planeamiento para la captura de proyectos.
+anuncios:
+  enabled: true
+  board_url: https://galaroza.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se verificó un registro público fiable de licencias concedidas.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No se encontró un feed público fiable de expedientes o avisos de planeamiento.
+    La página municipal de Urbanismo enlaza el PGOU actualizado, que es un
+    documento estático y no un inventario de proyectos.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

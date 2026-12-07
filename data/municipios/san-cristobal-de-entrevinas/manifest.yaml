@@ -1,0 +1,30 @@
+slug: san-cristobal-de-entrevinas
+nombre: San Cristóbal de Entreviñas
+provincia: Zamora
+comunidad_autonoma: castilla-y-leon
+codigo_ine: '49187'
+portal:
+  base_url: https://aytosancristobale.sedelectronica.es
+  adapter: municipio.adapters.san_cristobal_de_entrevinas:SanCristobalDeEntrevinasAdapter
+  config:
+    board_url: https://aytosancristobale.sedelectronica.es/board/
+    municipal_notices_url: https://aytosancristobale.es/index.php/tablon-de-anuncios
+    planning_url: https://servicios.jcyl.es/PlanPublica/searchVPubDocMuniPlau.do?bInfoPublica=N&pager.sortname=fPublicacion&pager.sortindex=-3&provincia=49&municipio=187
+    user_agent: homes-municipio-san-cristobal-de-entrevinas/1.0
+  notes: >-
+    Anuncios: tablón Gestiona más el archivo municipal de Tablón de anuncios.
+    Planeamiento: registro PLAU de Castilla y León consultado por INE 49187.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://aytosancristobale.sedelectronica.es/board/
+proyectos:
+  enabled: true
+  source: ayuntamiento
+licencias:
+  enabled: false
+  notes: No se verificó un registro público municipal de licencias concedidas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

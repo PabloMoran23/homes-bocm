@@ -1,0 +1,36 @@
+slug: belmonte-de-miranda
+nombre: Belmonte de Miranda
+provincia: Asturias
+comunidad_autonoma: asturias
+codigo_ine: '33005'
+
+portal:
+  base_url: https://www.belmontedemiranda.es/urbanismo
+  adapter: municipio.adapters.belmonte_de_miranda:BelmonteDeMirandaAdapter
+  config:
+    user_agent: homes-municipio-belmonte-de-miranda/1.0
+  notes: >-
+    Planeamiento municipal: documentación del Documento de Prioridades del PGO
+    enlazada por el Ayuntamiento y ficha de las Normas Subsidiarias en el RPGUR
+    del Principado de Asturias. El Ayuntamiento señala el PGO como planeamiento
+    en tramitación; la documentación municipal consultada es de prioridades,
+    no una aprobación definitiva.
+
+anuncios:
+  enabled: true
+  board_url: https://belmontedemiranda.sedelectronica.es/board/
+
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Inventario oficial de documentos de prioridades del PGO municipal. No
+    representa expedientes de obras ni permite inferir geometrías. La ficha
+    RPGUR enlazada acredita las Normas Subsidiarias y su publicación histórica.
+
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

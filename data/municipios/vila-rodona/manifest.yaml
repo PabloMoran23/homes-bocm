@@ -1,0 +1,28 @@
+slug: vila-rodona
+nombre: Vila-rodona
+provincia: Tarragona
+comunidad_autonoma: catalunya
+codigo_ine: '43170'
+portal:
+  base_url: https://www.vila-rodona.cat
+  adapter: municipio.adapters.vila_rodona:VilaRodonaAyuntamientoAdapter
+  config: {}
+  notes: >-
+    Tablón público esPublico Gestiona leído mediante lector municipal. El POUM
+    publicado por el ayuntamiento enlaza el expediente oficial del RPUC.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://vila-rodona.eadministracio.cat/board/
+licencias:
+  enabled: false
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Registro POUM comprobado en la página municipal y en el RPUC de Catalunya;
+    geometría de proyectos individuales no verificada.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

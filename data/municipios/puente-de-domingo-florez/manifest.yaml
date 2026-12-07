@@ -1,0 +1,24 @@
+slug: puente-de-domingo-florez
+nombre: Puente de Domingo Flórez
+provincia: León
+comunidad_autonoma: castilla-y-leon
+codigo_ine: '24122'
+portal:
+  base_url: https://puentededomingoflorez.sedelectronica.es/
+  adapter: municipio.adapters.puente_de_domingo_florez:PuenteDeDomingoFlorezAyuntamientoAdapter
+  config:
+    board_url: https://puentededomingoflorez.sedelectronica.es/board/
+anuncios:
+  enabled: true
+  board_url: https://puentededomingoflorez.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se ha verificado un inventario público de licencias concedidas.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se ha localizado un inventario oficial fiable de publicaciones de planeamiento; la categoría de trámites de Urbanismo y Vivienda no es un feed de planeamiento.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

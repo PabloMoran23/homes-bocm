@@ -1,0 +1,23 @@
+slug: comares
+nombre: Comares
+provincia: Málaga
+comunidad_autonoma: andalucia
+codigo_ine: '29044'
+portal:
+  base_url: https://comares.sedelectronica.es/
+  adapter: municipio.adapters.comares:ComaresAyuntamientoAdapter
+  config: {}
+  notes: Sede electrónica municipal Gestiona.
+anuncios:
+  enabled: true
+  board_url: https://comares.sedelectronica.es/board/
+licencias:
+  enabled: false
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se ha verificado un inventario o feed municipal fiable de planeamiento.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

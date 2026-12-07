@@ -1,0 +1,32 @@
+slug: casas-de-don-pedro
+nombre: Casas de Don Pedro
+provincia: Badajoz
+comunidad_autonoma: extremadura
+codigo_ine: '06033'
+portal:
+  base_url: https://sede.casasdedonpedro.es
+  adapter: municipio.adapters.casas_de_don_pedro:CasasDeDonPedroAdapter
+  config:
+    user_agent: homes-municipio-casas-de-don-pedro/1.0
+  notes: >-
+    Captura municipal de avisos del archivo Tablón Virtual (sede municipal,
+    réplica oficial alojada por Diputación de Badajoz). Planeamiento separado
+    consultado en SITEX, Junta de Extremadura.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://accede.dip-badajoz.es/portal/tablonVirtual.do?campo=2&ent_id=34&idioma=1&opc_id=175&pes_cod=9&subseccion=TAB_AYU
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Feed oficial SITEX de planeamiento: ficha de la modificación vigente
+    NNSS.M-005 de Casas de Don Pedro, publicada y con trámites documentados.
+    Captura de ficha sin geometría vinculada.
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público de licencias concedidas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

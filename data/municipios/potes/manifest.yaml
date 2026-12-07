@@ -1,0 +1,28 @@
+slug: potes
+nombre: Potes
+provincia: Cantabria
+comunidad_autonoma: cantabria
+codigo_ine: '39055'
+portal:
+  base_url: https://potes.sedelectronica.es
+  adapter: municipio.adapters.potes:PotesAyuntamientoAdapter
+  config:
+    board_url: https://potes.sedelectronica.es/board/
+    user_agent: homes-municipio-potes/1.0
+  notes: >-
+    Tablón activo de Gestiona más el archivo específico del Ayuntamiento de Potes
+    en el Boletín Oficial de Cantabria. Sin fuente municipal verificable de proyectos.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://potes.sedelectronica.es/board/
+licencias:
+  enabled: false
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se verificó un feed público fiable de proyectos urbanísticos municipales.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

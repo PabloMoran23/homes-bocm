@@ -1,0 +1,28 @@
+slug: minaya
+nombre: Minaya
+provincia: Albacete
+comunidad_autonoma: castilla-la-mancha
+codigo_ine: '02048'
+portal:
+  base_url: https://www.minaya.es
+  adapter: municipio.adapters.minaya:MinayaAyuntamientoAdapter
+  config: {}
+  notes: El portal municipal enlaza el tablón oficial de Sedipualb@.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://minaya.sedipualba.es/tablondeanuncios/default.aspx
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Instrumento municipal obtenido del SIU de la Junta de Comunidades de Castilla-La
+    Mancha, que ofrece plan y descarga para Minaya. El propio registro advierte que
+    puede haber documentación municipal no remitida o modificaciones no refundidas;
+    el registro del plan no acredita geometría de proyectos individuales.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

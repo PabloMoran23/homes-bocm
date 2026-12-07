@@ -1,0 +1,32 @@
+slug: burujon
+nombre: Burujón
+provincia: Toledo
+comunidad_autonoma: castilla-la-mancha
+codigo_ine: '45024'
+portal:
+  base_url: https://burujon.es
+  adapter: municipio.adapters.burujon:BurujonAyuntamientoAdapter
+  config:
+    user_agent: homes-municipio-burujon/1.0
+    board_url: https://burujon.sedelectronica.es/board/
+    sede_board_url: https://burujon.sedelectronica.es/board/
+  notes: >-
+    El tablón municipal de la web oficial y el espejo oficial Gestiona se consultan
+    como fuentes distintas; además, los anuncios se publican en la sede provincial
+    burujon.toledo.gob.es, cuya disponibilidad se documenta en RESEARCH.md.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://burujon.es/category/ayuntamiento/
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    La página de Urbanismo municipal describe funciones y trámites, pero no ofrece
+    un inventario público verificable de instrumentos o expedientes de planeamiento.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

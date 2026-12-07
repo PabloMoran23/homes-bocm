@@ -1,0 +1,24 @@
+slug: paderne-de-allariz
+nombre: Paderne de Allariz
+provincia: Ourense
+comunidad_autonoma: galicia
+codigo_ine: '32055'
+portal:
+  base_url: https://padernedeallariz.net/
+  adapter: municipio.adapters.paderne_de_allariz:PaderneDeAllarizAdapter
+  config: {}
+  notes: Captura anuncios de la sede electrónica y del archivo municipal de Bandos.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://padernedeallariz.sedelectronica.gal/board/
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: La sección Proxectos Realizados enumera actuaciones y subvenciones, pero no es un inventario verificable de expedientes de planeamiento urbanístico.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false
