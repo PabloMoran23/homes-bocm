@@ -1,0 +1,24 @@
+slug: simat-de-la-valldigna
+nombre: Simat de la Valldigna
+provincia: Valencia
+comunidad_autonoma: comunidad-valenciana
+codigo_ine: '46231'
+portal:
+  base_url: https://www.simat.org
+  adapter: municipio.adapters.simat_de_la_valldigna:SimatDeLaValldignaAdapter
+  config: {}
+  notes: Captura tablón Sedipualba y archivo municipal dedicado alojado en el portal de transparencia.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://simatdelavalldigna.sede.dival.es/tablondeanuncios/
+licencias:
+  enabled: false
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se verificó un feed municipal fiable de proyectos. El portal de transparencia ofrece documentos de planeamiento vigente y en tramitación, y la sede enlaza anuncios de urbanismo; no se convierten en registros de proyecto sin ficha estructurada.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

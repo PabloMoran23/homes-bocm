@@ -1,0 +1,24 @@
+slug: munera
+nombre: Munera
+provincia: Albacete
+comunidad_autonoma: castilla-la-mancha
+codigo_ine: '02053'
+portal:
+  base_url: https://munera.es
+  adapter: municipio.adapters.munera:MuneraAyuntamientoAdapter
+  config: {}
+  notes: Planeamiento feed municipal fiable no verificado; la web municipal expone actualidad y el tablón de la sede, pero no un inventario oficial de expedientes de planeamiento.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://munera.sedipualba.es/tablondeanuncios/
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se identificó un feed oficial y fiable de planeamiento. Se revisó la web municipal y la sede; publicaciones urbanísticas permanecen incluidas en anuncios cuando se publican allí.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

@@ -1,0 +1,28 @@
+slug: balsareny
+nombre: Balsareny
+provincia: Barcelona
+comunidad_autonoma: catalunya
+codigo_ine: '08018'
+portal:
+  base_url: https://www.balsareny.cat
+  adapter: municipio.adapters.balsareny:BalsarenyAyuntamientoAdapter
+  config: {}
+  notes: >-
+    El lector de anuncios usa el e-Tauler AOC oficial. No se verificó un feed
+    municipal fiable de proyectos urbanísticos con inventario completo.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://tauler.seu-e.cat/inici?idEns=801800000
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    Cobertura de proyectos deshabilitada: las fuentes oficiales encontradas no
+    ofrecen un registro fiable y completo de proyectos con trazabilidad de expediente.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

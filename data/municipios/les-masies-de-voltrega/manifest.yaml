@@ -1,0 +1,31 @@
+slug: les-masies-de-voltrega
+nombre: Les Masies de Voltregà
+provincia: Barcelona
+comunidad_autonoma: catalunya
+codigo_ine: '08117'
+portal:
+  base_url: https://www.lesmasiesdevoltrega.cat
+  adapter: municipio.adapters.les_masies_de_voltrega:LesMasiesDeVoltregaAdapter
+  config:
+    ine_code: '08117'
+    evidence_dir: /home/pablo/.local/state/homes-luna-municipios/jobs/les-masies-de-voltrega/1/workspace/evidence
+    user_agent: homes-municipio-les-masies-de-voltrega/1.0
+  notes: >-
+    Tauler municipal oficial allotjat a l'e-Tauler de l'AOC.
+    El planejament verificat és el POUM publicat al Registre de Planejament
+    Urbanístic de Catalunya (RPUC), expedient 250946.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://tauler.seu.cat/inici.do?idens=811730008
+licencias:
+  enabled: false
+  notes: No s'ha verificat un registre públic fiable de llicències concedides.
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: POUM vinculat per l'Ajuntament al registre oficial RPUC; sense geometria de projecte verificada.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

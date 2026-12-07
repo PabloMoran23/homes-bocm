@@ -1,0 +1,25 @@
+slug: jamilena
+nombre: Jamilena
+provincia: Jaén
+comunidad_autonoma: andalucia
+codigo_ine: '23051'
+portal:
+  base_url: https://jamilena.sedelectronica.es
+  adapter: municipio.adapters.jamilena:JamilenaAyuntamientoAdapter
+  config:
+    board_url: https://jamilena.sedelectronica.es/board/
+  notes: Sede electrónica oficial Gestiona. No se verificó un inventario municipal de planeamiento.
+anuncios:
+  enabled: true
+  board_url: https://jamilena.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se configuró un registro público de licencias.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se identificó un feed oficial municipal verificable de planeamiento/proyectos; el tablón de anuncios sí conserva los avisos municipales, pero no es un inventario de planeamiento.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

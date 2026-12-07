@@ -1,0 +1,29 @@
+slug: o-savinao
+nombre: O Saviñao
+provincia: Lugo
+comunidad_autonoma: galicia
+codigo_ine: '27058'
+portal:
+  base_url: https://concellodosavinao.sedelectronica.gal
+  adapter: municipio.adapters.o_savinao:OSavinaoAyuntamientoAdapter
+  config:
+    board_url: https://concellodosavinao.sedelectronica.gal/board/
+  notes: >-
+    Tablón público de la sede electrónica esPublico Gestiona. Planeamiento
+    general consultado en el inventario SIOTUGA de la Xunta de Galicia.
+anuncios:
+  enabled: true
+  board_url: https://concellodosavinao.sedelectronica.gal/board/
+licencias:
+  enabled: false
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Cobertura limitada al instrumento de planeamiento general vigente recogido
+    en SIOTUGA; no se ha verificado un inventario municipal completo de
+    modificaciones ni expedientes en tramitación.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

@@ -1,0 +1,30 @@
+slug: almenar
+nombre: Almenar
+provincia: Lleida
+comunidad_autonoma: catalunya
+codigo_ine: '25021'
+portal:
+  base_url: https://almenar.eadministracio.cat
+  adapter: municipio.adapters.almenar:AlmenarAyuntamientoAdapter
+  config:
+    user_agent: homes-municipio-almenar/1.0
+  notes: >-
+    Lector adaptado para el tauler oficial esPublico Gestiona; paginación Wicket
+    con el botón «Veure'n més».
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://almenar.eadministracio.cat/board/
+  notes: >-
+    Tablón oficial municipal; recoge todas las categorías y páginas accesibles.
+proyectos:
+  enabled: false
+  notes: >-
+    No se ha verificado un inventario municipal fiable de expedientes de planeamiento.
+    El POUM y su página informativa no constituyen un feed de publicaciones de proyectos.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

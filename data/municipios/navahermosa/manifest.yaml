@@ -1,0 +1,30 @@
+slug: navahermosa
+nombre: Navahermosa
+provincia: Toledo
+comunidad_autonoma: castilla-la-mancha
+codigo_ine: '45109'
+portal:
+  base_url: https://navahermosa.sedelectronica.es
+  adapter: municipio.adapters.navahermosa:NavahermosaAyuntamientoAdapter
+  config:
+    board_url: https://navahermosa.sedelectronica.es/board/
+  notes: >-
+    Avisos en la sede oficial mediante el lector Gestiona compartido. La página
+    municipal separada de urbanismo contiene instrumentos normativos, no una
+    fuente fiable de expedientes de proyectos en curso.
+anuncios:
+  enabled: true
+  board_url: https://navahermosa.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se verificó un registro público fiable de licencias concedidas.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    La página municipal de Normas de Urbanismo publica documentos de planeamiento
+    vigentes, pero no ofrece un feed fiable de proyectos o expedientes municipales.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

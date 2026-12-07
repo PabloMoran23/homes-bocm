@@ -1,0 +1,32 @@
+slug: paterna-del-campo
+nombre: Paterna del Campo
+provincia: Huelva
+comunidad_autonoma: andalucia
+codigo_ine: '21056'
+portal:
+  base_url: https://paternadelcampo.sedelectronica.es
+  adapter: municipio.adapters.paterna_del_campo:PaternaDelCampoAyuntamientoAdapter
+  config:
+    board_url: https://paternadelcampo.sedelectronica.es/board/
+  notes: >-
+    Tablón municipal oficial Gestiona. El portal municipal publica galerías
+    documentales del PGOU, pero no se verificó un registro vivo de expedientes de
+    planeamiento.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://paternadelcampo.sedelectronica.es/board/
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    Cobertura de proyectos desactivada: la web municipal ofrece documentos de
+    varias fases del PGOU, sin un inventario verificable de actuaciones o
+    expedientes de planeamiento en curso.
+licencias:
+  enabled: false
+  notes: No se verificó un registro público fiable de licencias concedidas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

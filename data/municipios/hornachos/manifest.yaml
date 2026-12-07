@@ -1,0 +1,26 @@
+slug: hornachos
+nombre: Hornachos
+provincia: Badajoz
+comunidad_autonoma: extremadura
+codigo_ine: '06069'
+portal:
+  base_url: https://hornachos.es
+  adapter: municipio.adapters.hornachos:HornachosAyuntamientoAdapter
+  config:
+    request_delay_s: 0.1
+  notes: El tablón municipal no es Gestiona; el adaptador consulta el listado y sus páginas de detalle.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://hornachos.es/tablon.php
+licencias:
+  enabled: false
+  notes: No se verificó un registro público fiable de licencias.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se verificó un feed oficial fiable de expedientes de planeamiento; la sección Urbanismo del portal solo ofrece información general/documentos, no un registro de publicaciones.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

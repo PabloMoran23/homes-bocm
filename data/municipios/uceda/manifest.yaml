@@ -1,0 +1,40 @@
+slug: uceda
+nombre: Uceda
+provincia: Guadalajara
+comunidad_autonoma: castilla-la-mancha
+codigo_ine: '19293'
+
+portal:
+  base_url: https://uceda.sedelectronica.es
+  adapter: municipio.adapters.uceda:UcedaAyuntamientoAdapter
+  config:
+    board_url: https://uceda.sedelectronica.es/board/
+    user_agent: homes-municipio-uceda/1.0
+  notes: >-
+    Tablón oficial de la sede electrónica Gestiona. No se ha verificado un feed
+    público municipal de planeamiento; la web municipal enlaza además normativa,
+    transparencia y actas, que no constituyen un inventario de planeamiento.
+
+anuncios:
+  enabled: true
+  board_url: https://uceda.sedelectronica.es/board/
+  lector: adapter
+
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    Desactivado: no se ha localizado un feed municipal público, fiable y
+    estructurado de planeamiento/proyectos urbanísticos. El tablón general se
+    captura íntegramente por anuncios; no se infieren proyectos desde noticias
+    ni desde edictos dispersos del BOP provincial.
+
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público de licencias concedidas.
+
+schedule:
+  enabled: false
+
+geocode:
+  jitter_missing: false

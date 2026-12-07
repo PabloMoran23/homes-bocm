@@ -1,0 +1,31 @@
+slug: rossello
+nombre: Rosselló
+provincia: Lleida
+comunidad_autonoma: catalunya
+codigo_ine: '25189'
+portal:
+  base_url: https://www.rossello.cat
+  adapter: municipio.adapters.rossello:RosselloAyuntamientoAdapter
+  config:
+    user_agent: homes-municipio-rossello/1.0
+  notes: >-
+    Tablón municipal oficial servido por eSPublico Gestiona en
+    https://rossello.eadministracio.cat/board/.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://rossello.eadministracio.cat/board/
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No se ha verificado un feed público fiable de expedientes de planeamiento
+    municipal. La página de Gestión Urbanística enlazada desde la sede no ofrece
+    un listado público estructurado; no se infieren proyectos desde anuncios.
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público de licencias concedidas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

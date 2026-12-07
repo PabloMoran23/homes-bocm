@@ -1,0 +1,28 @@
+slug: sant-marti-sarroca
+nombre: Sant Martí Sarroca
+provincia: Barcelona
+comunidad_autonoma: catalunya
+codigo_ine: '08227'
+portal:
+  base_url: https://www.santmartisarroca.cat
+  adapter: municipio.adapters.sant_marti_sarroca:SantMartiSarrocaAdapter
+  config: {}
+  notes: >-
+    Captura el e-Tauler AOC público con histórico y el archivo municipal Bans i avisos.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://tauler.seu-e.cat/inici?idEns=822700000
+proyectos:
+  enabled: false
+  notes: >-
+    La página municipal remite al RPUC y al MUC para consultar instrumentos vigentes,
+    pero no expone un feed verificable de proyectos o actuaciones en tramitación.
+    Las nuevas publicaciones oficiales se capturan desde e-Tauler y Bans i avisos;
+    no se infieren proyectos a partir de esos anuncios.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

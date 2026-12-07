@@ -1,0 +1,30 @@
+slug: sant-salvador-de-guardiola
+nombre: Sant Salvador de Guardiola
+provincia: Barcelona
+comunidad_autonoma: catalunya
+codigo_ine: '08098'
+portal:
+  base_url: https://santsalvadordeguardiola.eadministracio.cat
+  adapter: municipio.adapters.sant_salvador_de_guardiola:SantSalvadorDeGuardiolaAyuntamientoAdapter
+  config:
+    ine_code: '08098'
+    user_agent: homes-municipio-sant-salvador-de-guardiola/1.0
+  notes: >-
+    The municipal public notices page links to the official Gestiona e-Tauler.
+    Planning records are referred to the Catalan RPUC; the municipal Urbanisme
+    page currently reports no results, so no project feed is configured.
+anuncios:
+  enabled: true
+  board_url: https://santsalvadordeguardiola.eadministracio.cat/board
+licencias:
+  enabled: false
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No reliable project feed: the municipal Urbanisme page says there are no
+    results and directs users to the RPUC for planning files.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

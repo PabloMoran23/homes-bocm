@@ -1,0 +1,29 @@
+slug: porzuna
+nombre: Porzuna
+provincia: Ciudad Real
+comunidad_autonoma: castilla-la-mancha
+codigo_ine: '13065'
+portal:
+  base_url: https://porzuna.sedelectronica.es
+  adapter: municipio.adapters.porzuna:PorzunaAyuntamientoAdapter
+  config:
+    user_agent: homes-municipio-porzuna/1.0
+    evidence_dir: /home/pablo/.local/state/homes-luna-municipios/jobs/porzuna/1/workspace/evidence
+  notes: >-
+    Captura de anuncios desde el tablón oficial Gestiona y el archivo municipal
+    paginado del Tablón de Anuncios. El POM vigente se documenta en la página
+    municipal de Obras y Urbanismo.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://porzuna.sedelectronica.es/board/
+  archive_url: https://porzuna.es/tablon-de-anuncios/
+proyectos:
+  enabled: true
+  source: ayuntamiento
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

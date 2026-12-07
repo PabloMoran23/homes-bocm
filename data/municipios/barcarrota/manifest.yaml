@@ -1,0 +1,32 @@
+slug: barcarrota
+nombre: Barcarrota
+provincia: Badajoz
+comunidad_autonoma: extremadura
+codigo_ine: '06016'
+portal:
+  base_url: https://barcarrota.sedelectronica.es
+  adapter: municipio.adapters.barcarrota:BarcarrotaAyuntamientoAdapter
+  config:
+    board_url: https://barcarrota.sedelectronica.es/board/
+    request_delay_s: 0.25
+  notes: >-
+    Anuncios: tablero Gestiona, archivo municipal paginado y listado municipal de
+    anuncios en el BOP con sus fichas oficiales de Diputación de Badajoz.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://barcarrota.sedelectronica.es/board/
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No se ha verificado un feed municipal completo y procesable de actuaciones.
+    El registro autonómico SITEX ofrece documentos de planeamiento útiles, pero no
+    se ha validado una captura municipal completa para incorporarlo como proyectos.
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público completo de licencias concedidas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

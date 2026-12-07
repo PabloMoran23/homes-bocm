@@ -1,0 +1,29 @@
+slug: pantoja
+nombre: Pantoja
+provincia: Toledo
+comunidad_autonoma: castilla-la-mancha
+codigo_ine: '45128'
+portal:
+  base_url: https://pantoja.es
+  adapter: municipio.adapters.pantoja:PantojaAyuntamientoAdapter
+  config: {}
+  notes: >-
+    Tablón oficial servido por Gestiona. No se ha verificado un feed fiable de
+    proyectos urbanísticos municipales.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://pantoja.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público fiable de licencias concedidas.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No se ha encontrado un inventario municipal fiable de proyectos o planeamiento
+    que permita una captura reproducible; el sitio municipal enlaza el tablón general.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

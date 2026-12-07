@@ -1,0 +1,31 @@
+slug: coana
+nombre: Coaña
+provincia: Asturias
+comunidad_autonoma: asturias
+codigo_ine: '33018'
+portal:
+  base_url: https://coana.sedelectronica.e-ayuntamiento.es/
+  adapter: municipio.adapters.coana:CoanaAyuntamientoAdapter
+  config:
+    user_agent: homes-municipio-coana/1.0
+    request_delay_s: 0.1
+  notes: >-
+    Tablón electrónico Sedipualb@ actual y su archivo histórico oficial anterior
+    al 07/10/2025. El BOPA general y el perfil de contratación son fuentes distintas.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://coana.sedelectronica.e-ayuntamiento.es/tablondeanuncios/default.aspx
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Inventario municipal oficial de ordenanzas con acceso a las Normas Subsidiarias
+    vigentes. El proyecto se exporta por separado del tablón de anuncios; no se
+    dispone de un feed oficial verificable de actuaciones urbanísticas puntuales.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

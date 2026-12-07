@@ -1,0 +1,31 @@
+slug: penaflor
+nombre: Peñaflor
+provincia: Sevilla
+comunidad_autonoma: andalucia
+codigo_ine: '41074'
+portal:
+  base_url: https://sede.penaflor.es
+  adapter: municipio.adapters.penaflor:PenaflorAyuntamientoAdapter
+  config:
+    board_url: https://sede.penaflor.es/tablon-1.0/do/entradaPublica?ine=41074
+  notes: >-
+    El eTablón municipal lo presta la Sede Electrónica. La web oficial del PBOM
+    enlaza un inventario documental de planeamiento en nuevoplandepeñaflor.es.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://sede.penaflor.es/tablon-1.0/do/entradaPublica?ine=41074
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Inventario oficial de documentos del PBOM de Peñaflor. Conserva los enlaces
+    de documentos del inventario; no contiene geometría ni fechas de publicación
+    para todos los documentos.
+licencias:
+  enabled: false
+  notes: No se verificó un registro público municipal de licencias.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

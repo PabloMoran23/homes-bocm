@@ -1,0 +1,30 @@
+slug: alcoletge
+nombre: Alcoletge
+provincia: Lleida
+comunidad_autonoma: catalunya
+codigo_ine: '25012'
+portal:
+  base_url: https://alcoletge.eadministracio.cat
+  adapter: municipio.adapters.alcoletge:AlcoletgeAyuntamientoAdapter
+  config:
+    board_url: https://alcoletge.eadministracio.cat/board/
+    user_agent: homes-municipio-alcoletge/1.0
+  notes: >-
+    Sede electrónica municipal eAdministracio, cuyo tablón usa la estructura
+    Wicket de Gestiona; anuncios leídos por el lector compartido.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://alcoletge.eadministracio.cat/board/
+licencias:
+  enabled: false
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Inventario municipal de expedientes urbanísticos; complementado por el
+    planeamiento vigente enlazado desde RPUC y MUC de la Generalitat. Sin geometría verificada.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false
