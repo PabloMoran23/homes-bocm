@@ -1,0 +1,33 @@
+slug: negreira
+nombre: Negreira
+provincia: A Coruña
+comunidad_autonoma: galicia
+codigo_ine: '15056'
+portal:
+  base_url: https://sede.concellodenegreira.es
+  adapter: municipio.adapters.negreira:NegreiraAyuntamientoAdapter
+  config:
+    board_url: https://sede.concellodenegreira.es/sxc/gl/informacion/tablon/index.html
+  notes: >-
+    Tablón oficial municipal SXC alojado por la Deputación da Coruña. El lector
+    recorre sus páginas de archivo visibles y páginas de detalle. El BOP general
+    y el perfil del contratante independiente quedan fuera de esta captura.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://sede.concellodenegreira.es/sxc/gl/informacion/tablon/index.html
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No se verificó un inventario municipal continuo de proyectos/planeamiento.
+    El tablón oficial sí incluye anuncios individuales de urbanismo, pero se
+    capturan en anuncios sin filtrar; el PXOM aparece en SIOTUGA de la Xunta,
+    fuera de un feed municipal de expedientes de proyectos.
+licencias:
+  enabled: false
+  notes: No se verificó un registro público de licencias concedidas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

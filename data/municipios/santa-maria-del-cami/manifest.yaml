@@ -1,0 +1,30 @@
+slug: santa-maria-del-cami
+nombre: Santa María del Camí
+provincia: Illes Balears
+comunidad_autonoma: illes-balears
+codigo_ine: '07056'
+portal:
+  base_url: https://ajsantamariadelcami.net
+  adapter: municipio.adapters.santa_maria_del_cami:SantaMariaDelCamiAdapter
+  config:
+    board_url: https://ajsantamariadelcami.sedelectronica.es/board/
+  notes: >-
+    Captura de anuncios: tablón Gestiona oficial y archivo municipal Drupal.
+    No se ha verificado un inventario municipal público de licencias.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://ajsantamariadelcami.sedelectronica.es/board/
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    La página municipal de Urbanisme enlaza el Arxiu d'Urbanisme del Consell,
+    MUIB y PTIM como normativa/visores; no se ha encontrado un feed municipal
+    público y mantenido de expedientes de proyectos o planeamiento en trámite.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

@@ -1,0 +1,30 @@
+slug: santo-domingo-de-la-calzada
+nombre: Santo Domingo de la Calzada
+provincia: La Rioja
+comunidad_autonoma: la-rioja
+codigo_ine: '26138'
+portal:
+  base_url: https://santodomingodelacalzada.sedelectronica.es
+  adapter: municipio.adapters.santo_domingo_de_la_calzada:SantoDomingoDeLaCalzadaAdapter
+  config:
+    board_url: https://santodomingodelacalzada.sedelectronica.es/board/
+  notes: >-
+    Tablón oficial público de la sede electrónica Gestiona. La web municipal enlaza a
+    la misma sede. Captura de anuncios por el lector compartido.
+anuncios:
+  enabled: true
+  board_url: https://santodomingodelacalzada.sedelectronica.es/board/
+licencias:
+  enabled: false
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    El visor oficial SIU de La Rioja declara cobertura de planeamiento municipal,
+    modificaciones y desarrollos, pero su endpoint público siu.larioja.org devuelve
+    HTTP 403 (desafío de acceso) desde el entorno de captura verificado; no se pudo
+    confirmar una descarga utilizable ni generar un inventario municipal fiable.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

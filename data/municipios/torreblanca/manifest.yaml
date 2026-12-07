@@ -1,0 +1,31 @@
+slug: torreblanca
+nombre: Torreblanca
+provincia: Castellón
+comunidad_autonoma: comunitat-valenciana
+codigo_ine: '12117'
+portal:
+  base_url: https://torreblanca.sedelectronica.es
+  adapter: municipio.adapters.torreblanca:TorreblancaAyuntamientoAdapter
+  config:
+    board_url: https://torreblanca.sedelectronica.es/board/
+  notes: >-
+    Tablón oficial en la sede electrónica Gestiona. No se encontró una fuente
+    municipal fiable de expedientes de planeamiento; la Generalitat ofrece
+    cartografía de planeamiento, no un registro de novedades o proyectos.
+anuncios:
+  enabled: true
+  board_url: https://torreblanca.sedelectronica.es/board/
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    Sin feed municipal fiable de proyectos o tramitaciones de planeamiento.
+    Los datos/cartografía de planeamiento de la Generalitat describen planos
+    vigentes y no son un inventario de nuevas actuaciones publicadas.
+licencias:
+  enabled: false
+  notes: No se verificó un registro público fiable de licencias municipales.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

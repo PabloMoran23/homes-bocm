@@ -1,0 +1,32 @@
+slug: villanueva-del-arzobispo
+nombre: Villanueva del Arzobispo
+provincia: Jaén
+comunidad_autonoma: andalucia
+codigo_ine: '23097'
+portal:
+  base_url: https://villanuevadelarzobispo.es
+  adapter: municipio.adapters.villanueva_del_arzobispo:VillanuevaDelArzobispoAdapter
+  config:
+    board_url: https://villanuevadelarzobispo.sedelectronica.es/board/
+    request_delay_s: 0.2
+  notes: >-
+    Avisos en la sede electrónica Gestiona y archivo municipal web dedicado al tablón.
+    No se ha verificado un inventario oficial municipal de proyectos urbanísticos con
+    datos de expediente/estado consultables de forma estructurada.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://villanuevadelarzobispo.sedelectronica.es/board/
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No reliable structured planning feed verified. The official site links to planning
+    transparency documents and a PBOM advance/consultation file, but these do not form
+    a current, complete project register; official planeamiento links are documented in RESEARCH.md.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

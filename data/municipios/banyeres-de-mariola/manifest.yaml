@@ -1,0 +1,34 @@
+slug: banyeres-de-mariola
+nombre: Banyeres de Mariola
+provincia: Alicante
+comunidad_autonoma: comunidad-valenciana
+codigo_ine: '03021'
+portal:
+  base_url: https://www.portademariola.com
+  adapter: municipio.adapters.banyeres_de_mariola:BanyeresDeMariolaAdapter
+  config:
+    user_agent: homes-municipio-banyeres-de-mariola/1.0
+  notes: >-
+    Planeamiento general documentado por el Ayuntamiento en sus Normas Subsidiarias
+    y planos enlazados. Sin geometría de proyectos verificada.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://banyeresdemariola.sedipualba.es/tablondeanuncios/
+  notes: >-
+    Tablón oficial Sedipualb@; el lector combina anuncios publicados, RSS público
+    y las 28 páginas del archivo público de certificados.
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Registro del planeamiento general vigente y documentos oficiales enlazados.
+    No se encontró un inventario municipal de actuaciones urbanísticas individuales
+    con geometría verificable.
+licencias:
+  enabled: false
+  notes: No se encontró un registro público de licencias concedidas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

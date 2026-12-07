@@ -1,0 +1,30 @@
+slug: olula-del-rio
+nombre: "Olula del Río"
+provincia: Almería
+comunidad_autonoma: andalucia
+codigo_ine: '04069'
+portal:
+  base_url: https://oluladelrio.sedelectronica.es
+  adapter: municipio.adapters.olula_del_rio:OlulaDelRioAdapter
+  config:
+    board_url: https://oluladelrio.sedelectronica.es/board/
+    request_delay_s: 0.4
+  notes: >-
+    Tablón actual oficial de Gestiona. Se descubrió además el índice histórico
+    público municipal alojado por Diputación de Almería; sus años se muestran
+    como grupos XPages y sus registros requieren postback, por lo que queda
+    documentado como cobertura histórica pendiente.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://oluladelrio.sedelectronica.es/board/
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se verificó un inventario oficial municipal de planeamiento/proyectos urbanísticos.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

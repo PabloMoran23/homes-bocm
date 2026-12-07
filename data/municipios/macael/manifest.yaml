@@ -1,0 +1,26 @@
+slug: macael
+nombre: Macael
+provincia: Almería
+comunidad_autonoma: andalucia
+codigo_ine: '04062'
+portal:
+  base_url: https://macael.sedelectronica.es
+  adapter: municipio.adapters.macael:MacaelAyuntamientoAdapter
+  config:
+    board_url: https://macael.sedelectronica.es/board/
+  notes: Captura el tablón oficial de Gestiona; consulta el portal legado únicamente para verificar el archivo histórico.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://macael.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público y completo de licencias concedidas.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: La web municipal publica documentos del PGOU con aprobación inicial de 2012, pero no ofrece un registro vigente y fiable de proyectos urbanísticos municipales.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

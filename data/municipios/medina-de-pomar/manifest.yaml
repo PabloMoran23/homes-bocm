@@ -1,0 +1,29 @@
+slug: medina-de-pomar
+nombre: Medina de Pomar
+provincia: Burgos
+comunidad_autonoma: castilla-leon
+codigo_ine: '09209'
+portal:
+  base_url: https://medinadepomar.sedelectronica.es
+  adapter: municipio.adapters.medina_de_pomar:MedinaDePomarAyuntamientoAdapter
+  config:
+    board_url: https://medinadepomar.sedelectronica.es/board/
+    user_agent: homes-municipio-medina-de-pomar/1.0
+  notes: >-
+    Tablón municipal en Gestiona; lectura con el lector compartido. No se ha
+    verificado un inventario municipal estructurado de proyectos de planeamiento.
+anuncios:
+  enabled: true
+  board_url: https://medinadepomar.sedelectronica.es/board/
+licencias:
+  enabled: false
+proyectos:
+  enabled: false
+  notes: >-
+    No se ha verificado un feed municipal fiable de proyectos urbanísticos.
+    El archivo PLAU de Castilla y León ofrece consulta de planeamiento aprobado,
+    pero no se verificó como feed de proyectos municipales activos.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

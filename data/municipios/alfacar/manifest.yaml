@@ -1,0 +1,26 @@
+slug: alfacar
+nombre: Alfacar
+provincia: Granada
+comunidad_autonoma: andalucia
+codigo_ine: '18011'
+portal:
+  base_url: https://alfacar.sedelectronica.es/
+  adapter: municipio.adapters.alfacar:AlfacarAyuntamientoAdapter
+  config:
+    board_url: https://alfacar.sedelectronica.es/board/
+    request_delay_s: 0.4
+  notes: Tablón oficial electrónico de esPublico Gestiona; lector común paginado.
+anuncios:
+  enabled: true
+  board_url: https://alfacar.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público de licencias concedidas.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: El PGOU está publicado en fuentes oficiales, pero no se ha verificado un feed municipal vivo y fiable de expedientes de planeamiento; la captura del tablón sí conserva los anuncios urbanísticos publicados allí.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

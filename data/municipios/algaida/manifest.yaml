@@ -1,0 +1,29 @@
+slug: algaida
+nombre: Algaida
+codigo_ine: '07004'
+provincia: Illes Balears
+comunidad_autonoma: illes-balears
+portal:
+  base_url: https://ajalgaida.sedelectronica.es
+  adapter: municipio.adapters.algaida:AlgaidaAyuntamientoAdapter
+  config:
+    board_url: https://ajalgaida.sedelectronica.es/board/
+  notes: >-
+    Tablón oficial Gestiona. Planeamiento municipal: inventario oficial de
+    instrumentos en vigor y en trámite en ajalgaida.net.
+anuncios:
+  enabled: true
+  board_url: https://ajalgaida.sedelectronica.es/board/
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Inventario oficial de planeamiento: Normes Subsidiàries vigentes y Catàleg
+    de Patrimoni en aprobación provisional. Sin fechas ni geometría inferidas.
+licencias:
+  enabled: false
+  notes: No se ha verificado un inventario público descargable de licencias.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

@@ -1,0 +1,32 @@
+slug: navia
+nombre: Navia
+provincia: Asturias
+comunidad_autonoma: asturias
+codigo_ine: '33041'
+portal:
+  base_url: https://www.ayto-navia.es/
+  adapter: municipio.adapters.navia:NaviaAyuntamientoAdapter
+  config:
+    user_agent: homes-municipio-navia/1.0
+  notes: >-
+    Capture all categories on the municipal electronic notice board at the
+    official e-Ayuntamiento sede. No separate reliable public planning feed
+    verified; urbanism board notices remain captured as announcements.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://navia.sede.e-ayuntamiento.es/informacionpublica/infopublica.action
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público fiable de licencias concedidas.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No se ha verificado un feed público fiable de proyectos de planeamiento.
+    Los avisos de urbanismo publicados en el tablón oficial se capturan como
+    anuncios, sin generar proyectos.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

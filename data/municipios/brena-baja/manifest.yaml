@@ -1,0 +1,32 @@
+slug: brena-baja
+nombre: Breña Baja
+provincia: Santa Cruz de Tenerife
+comunidad_autonoma: canarias
+codigo_ine: '38009'
+portal:
+  base_url: https://bbaja.sedelectronica.es
+  adapter: municipio.adapters.brena_baja:BrenaBajaAyuntamientoAdapter
+  config:
+    board_url: https://bbaja.sedelectronica.es/board/
+    planning_url: https://bbaja.es/esp/index.php/ayuntamiento/pgou
+    request_delay_s: 0.4
+  notes: >-
+    Tablón general de la sede electrónica Gestiona. Planeamiento vigente documentado
+    en la página municipal del PGO; no se ha verificado un inventario de actuaciones
+    georreferenciadas.
+anuncios:
+  enabled: true
+  board_url: https://bbaja.sedelectronica.es/board/
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Feed de referencia: inventario oficial de documentos del Plan General de
+    Ordenación municipal; no equivale a un feed de obras en ejecución.
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público municipal de licencias.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

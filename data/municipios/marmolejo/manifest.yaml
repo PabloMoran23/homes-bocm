@@ -1,0 +1,34 @@
+slug: marmolejo
+nombre: Marmolejo
+provincia: Jaén
+comunidad_autonoma: andalucia
+codigo_ine: '23059'
+portal:
+  base_url: https://marmolejo.sedelectronica.es
+  adapter: municipio.adapters.marmolejo:MarmolejoAyuntamientoAdapter
+  config:
+    board_url: https://marmolejo.sedelectronica.es/board/
+    request_delay_s: 0.4
+    ine_code: '23059'
+  notes: >-
+    Tablón oficial Gestiona. Se utiliza el lector compartido, que recupera las
+    páginas mediante «Mostrar más». No se ha encontrado un feed fiable de
+    planeamiento para captura incremental.
+anuncios:
+  enabled: true
+  board_url: https://marmolejo.sedelectronica.es/board/
+  lector: adapter
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público y completo de licencias concedidas.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    Sin feed municipal actual, fiable y estructurado de expedientes de
+    planeamiento. La documentación del portal de transparencia es estática e
+    histórica; no se usa como feed de proyectos. Ver RESEARCH.md.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

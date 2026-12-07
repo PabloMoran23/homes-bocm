@@ -1,0 +1,28 @@
+slug: jaraiz-de-la-vera
+nombre: Jaraíz de la Vera
+provincia: Cáceres
+comunidad_autonoma: extremadura
+codigo_ine: '10104'
+portal:
+  base_url: https://jaraizdelavera.sedelectronica.es/
+  adapter: municipio.adapters.jaraiz_de_la_vera:JaraizDeLaVeraAdapter
+  config: {}
+  notes: >-
+    El lector compartido Gestiona captura todas las filas expuestas en el tablón.
+    SITEX publica el Plan General Municipal refundido vigente y sus documentos.
+anuncios:
+  enabled: true
+  board_url: https://jaraizdelavera.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se verificó un registro público fiable de licencias concedidas.
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    SITEX de la Junta de Extremadura es el registro oficial de planeamiento: ficha
+    refundida vigente del PGM municipal, con normativa, catálogo y planos descargables.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

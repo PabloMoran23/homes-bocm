@@ -1,0 +1,30 @@
+slug: simancas
+nombre: Simancas
+provincia: Valladolid
+comunidad_autonoma: castilla-y-leon
+codigo_ine: '47161'
+portal:
+  base_url: https://aytosimancas.es
+  adapter: municipio.adapters.simancas:SimancasAyuntamientoAdapter
+  config:
+    planning_url: https://servicios.jcyl.es/PlanPublica/lplanes.plau?municipio=47161
+    board_url: https://simancas.sedelectronica.es/board/
+  notes: >-
+    Tablón municipal oficial Gestiona. Planeamiento del municipio en el archivo
+    PLAU de la Junta de Castilla y León.
+anuncios:
+  enabled: true
+  board_url: https://simancas.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público de licencias concedidas.
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Archivo oficial de Planeamiento Urbanístico y Ordenación del Territorio
+    (PLAU) de Castilla y León, registros municipales de Simancas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

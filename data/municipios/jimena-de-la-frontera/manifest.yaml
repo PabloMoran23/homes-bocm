@@ -1,0 +1,31 @@
+slug: jimena-de-la-frontera
+nombre: Jimena de la Frontera
+provincia: Cádiz
+comunidad_autonoma: andalucia
+codigo_ine: '11021'
+portal:
+  base_url: https://www.jimenadelafrontera.es
+  adapter: municipio.adapters.jimena_de_la_frontera:JimenaDeLaFronteraAdapter
+  config: {}
+  notes: >-
+    La sede electrónica municipal Gestiona es la fuente oficial del tablón de
+    anuncios. No se ha verificado un inventario municipal fiable de expedientes
+    de planeamiento; la documentación vigente de Normas Subsidiarias se enlaza
+    desde fuentes de información, sin un feed de publicaciones de proyectos.
+anuncios:
+  enabled: true
+  board_url: https://jimenadelafrontera.sedelectronica.es/board/
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    Sin feed municipal fiable de publicaciones de planeamiento/proyectos. La
+    sede y la página municipal no exponen un inventario completo de expedientes;
+    las Normas Subsidiarias y sus documentos estáticos no constituyen un feed.
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público y estructurado de licencias.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

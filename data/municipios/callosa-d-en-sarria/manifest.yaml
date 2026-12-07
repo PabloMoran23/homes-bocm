@@ -1,0 +1,24 @@
+slug: callosa-d-en-sarria
+nombre: "Callosa d'en Sarrià"
+provincia: Alicante
+comunidad_autonoma: comunidad-valenciana
+codigo_ine: '03048'
+portal:
+  base_url: https://callosadensarria.sedelectronica.es
+  adapter: municipio.adapters.callosa_d_en_sarria:CallosaDenSarriaAdapter
+  config:
+    board_url: https://callosadensarria.sedelectronica.es/board/
+  notes: Sede electrónica Gestiona y página municipal de planeamiento vigente.
+anuncios:
+  enabled: true
+  board_url: https://callosadensarria.sedelectronica.es/board/
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: Inventario de documentos de planeamiento publicados por el Ayuntamiento; sin geometría vinculada.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

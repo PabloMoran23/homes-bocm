@@ -1,0 +1,34 @@
+slug: valverde-de-la-virgen
+nombre: Valverde de la Virgen
+provincia: León
+comunidad_autonoma: castilla-y-leon
+codigo_ine: '24189'
+portal:
+  base_url: https://aytovalverdedelavirgen.sedelectronica.es
+  adapter: municipio.adapters.valverde_de_la_virgen:ValverdeDeLaVirgenAyuntamientoAdapter
+  config:
+    board_url: https://aytovalverdedelavirgen.sedelectronica.es/board/
+    request_delay_s: 0.4
+    user_agent: homes-municipio-valverde-de-la-virgen/1.0
+  notes: >-
+    Tablón electrónico Gestiona y archivo municipal web paginado. El lector propio
+    combina ambos usando el lector compartido Gestiona y el archivo oficial.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://aytovalverdedelavirgen.sedelectronica.es/board/
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No se ha verificado un inventario municipal fiable de proyectos urbanísticos.
+    El archivo PLAU de Castilla y León contiene instrumentos de planeamiento; la
+    página municipal PGOU hallada describe la tramitación y no es un feed de
+    expedientes de proyectos. No se crean proyectos desde avisos del tablón.
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público de licencias concedidas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

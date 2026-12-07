@@ -1,0 +1,33 @@
+slug: la-puebla-de-alfinden
+nombre: La Puebla de Alfindén
+provincia: Zaragoza
+comunidad_autonoma: aragon
+codigo_ine: '50219'
+portal:
+  base_url: https://lapuebladealfinden.es/areas-municipales/urbanismo/
+  adapter: municipio.adapters.la_puebla_de_alfinden:LaPueblaDeAlfindenAdapter
+  config:
+    user_agent: homes-municipio-la-puebla-de-alfinden/1.0
+  notes: >-
+    Captura el tablón completo de la sede Gestiona con el lector compartido.
+    La página municipal de Urbanismo publica inventario vigente del PGOU y sus
+    modificaciones; el adaptador conserva esos documentos sin fechas ni
+    geometrías no acreditadas.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://lapuebladealfinden.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público fiable de licencias concedidas.
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Inventario oficial de la documentación vigente del PGOU y modificaciones
+    enlazado desde Urbanismo; la página no publica fechas de aprobación ni
+    geometrías para las entradas capturadas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

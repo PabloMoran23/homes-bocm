@@ -1,0 +1,29 @@
+slug: tremp
+nombre: Tremp
+provincia: Lleida
+comunidad_autonoma: catalunya
+codigo_ine: '25234'
+portal:
+  base_url: https://www.ajuntamentdetremp.cat
+  adapter: municipio.adapters.tremp:TrempAyuntamientoAdapter
+  config: {}
+  notes: >-
+    Tablón oficial servido por e-Tauler AOC para el identificador de ente 2523470005.
+    El lector recorre las listas activas e históricas completas.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://tauler.seu.cat/inici.do?idens=2523470005
+licencias:
+  enabled: false
+  notes: No se verificó un registro público y completo de licencias.
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Inventario oficial de instrumentos vigentes en el RPUC de la Generalitat,
+    consultado para el código INE 25234; distinto del tablón de anuncios.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

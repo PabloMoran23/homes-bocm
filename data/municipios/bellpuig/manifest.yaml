@@ -1,0 +1,26 @@
+slug: bellpuig
+nombre: Bellpuig
+provincia: Lleida
+comunidad_autonoma: catalunya
+codigo_ine: '25050'
+portal:
+  base_url: https://www.bellpuig.cat
+  adapter: municipio.adapters.bellpuig:BellpuigAyuntamientoAdapter
+  config: {}
+  notes: >-
+    Tabló oficial e-TAULER AOC i inventari municipal del POUM. L'EMD de Seana
+    publica en una entitat e-TAULER pròpia inclosa en la captura d'anuncis.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://tauler.seu-e.cat/inici?idEns=2505010007
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: Inventari municipal de documents i modificacions del POUM; no publica geometria del projecte.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

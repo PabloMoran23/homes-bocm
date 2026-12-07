@@ -1,0 +1,31 @@
+slug: villabona
+nombre: Villabona
+provincia: Gipuzkoa
+comunidad_autonoma: pais-vasco
+codigo_ine: '20075'
+portal:
+  base_url: https://www.villabona.eus
+  adapter: municipio.adapters.villabona:VillabonaAyuntamientoAdapter
+  config:
+    evidence_dir: /home/pablo/.local/state/homes-luna-municipios/jobs/villabona/1/workspace/evidence
+  notes: >-
+    Avisos en páginas municipales Liferay; la URL heredada de sede Gestiona da
+    Sede Electrónica Indeterminada. Urbanismo publica avisos concretos, pero no
+    se verificó un inventario completo de planeamiento con expedientes.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://www.villabona.eus/es/anuncios
+licencias:
+  enabled: false
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No se ha verificado un feed fiable y completo de planeamiento. La página
+    municipal de anuncios contiene avisos concretos (incluido un estudio de
+    detalle), pero no un registro integral de expedientes/proyectos.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

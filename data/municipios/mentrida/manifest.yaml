@@ -1,0 +1,29 @@
+slug: mentrida
+nombre: Méntrida
+provincia: Toledo
+comunidad_autonoma: castilla-la-mancha
+codigo_ine: '45099'
+portal:
+  base_url: https://www.mentrida.es
+  adapter: municipio.adapters.mentrida:MentridaAyuntamientoAdapter
+  config:
+    board_url: https://mentrida.sedelectronica.es/board/
+    user_agent: homes-municipio-mentrida/1.0
+  notes: >-
+    Captura el archivo público del tablón municipal y lo une al tablón Gestiona
+    oficial. Verificación y recuento de fuentes en RESEARCH.md.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://www.mentrida.es/ayuntamiento/tabl%C3%B3n-de-anuncios-y-bandos
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se verificó un inventario oficial y fiable de planeamiento publicado como feed.
+licencias:
+  enabled: false
+  notes: No se verificó un registro público de licencias concedidas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false
