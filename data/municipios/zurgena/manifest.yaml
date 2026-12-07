@@ -1,0 +1,34 @@
+slug: zurgena
+nombre: Zurgena
+provincia: Almería
+comunidad_autonoma: andalucia
+codigo_ine: '04103'
+portal:
+  base_url: https://zurgena.sedelectronica.es
+  adapter: municipio.adapters.zurgena:ZurgenaAyuntamientoAdapter
+  config:
+    ine_code: '04103'
+    user_agent: homes-municipio-zurgena/1.0
+  notes: >-
+    Tablón actual Gestiona y archivo oficial histórico municipal alojado por la
+    Diputación de Almería. El archivo histórico bloquea las consultas automatizadas
+    verificadas; el estado del tablón combinado se marca parcial.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://zurgena.sedelectronica.es/board/
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No se ha verificado un inventario municipal completo y actualizable de proyectos
+    de planeamiento. El PGOU y sus modificaciones publicadas son documentos oficiales
+    puntuales, no un feed de expedientes; se capturan como anuncios cuando están en
+    los tablones.
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público de licencias concedidas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

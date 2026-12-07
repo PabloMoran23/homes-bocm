@@ -1,0 +1,25 @@
+slug: fuente-el-fresno
+nombre: Fuente el Fresno
+provincia: Ciudad Real
+comunidad_autonoma: castilla-la-mancha
+codigo_ine: '13044'
+portal:
+  base_url: https://fuenteelfresno.es/
+  adapter: municipio.adapters.fuente_el_fresno:FuenteElFresnoAyuntamientoAdapter
+  config: {}
+  notes: El tablón oficial de la sede electrónica usa Gestiona y se lee con el lector compartido.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://fuenteelfresno.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público y completo de licencias.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: El Ayuntamiento publica un enlace informativo al Plan de Ordenación Municipal, pero no se verificó un feed oficial actualizado de expedientes de planeamiento; la cobertura de proyectos queda desactivada.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

@@ -1,0 +1,26 @@
+slug: mondejar
+nombre: Mondéjar
+provincia: Guadalajara
+comunidad_autonoma: castilla-la-mancha
+codigo_ine: '19192'
+portal:
+  base_url: https://mondejar.sedelectronica.es
+  adapter: municipio.adapters.mondejar:MondejarAyuntamientoAdapter
+  config:
+    board_url: https://mondejar.sedelectronica.es/board/
+    planning_url: https://mondejar.sedelectronica.es/transparency/e3eac57b-6c2d-4f39-a25b-358a8011b9cd/
+  notes: Tablón oficial Gestiona más inventario de planeamiento de la transparencia municipal.
+anuncios:
+  enabled: true
+  board_url: https://mondejar.sedelectronica.es/board/
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: Inventario oficial de documentación urbanística publicado en el Portal de Transparencia municipal.
+licencias:
+  enabled: false
+  notes: No se verificó un registro público fiable de licencias concedidas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

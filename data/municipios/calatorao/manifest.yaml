@@ -1,0 +1,30 @@
+slug: calatorao
+nombre: Calatorao
+provincia: Zaragoza
+comunidad_autonoma: aragon
+codigo_ine: '50068'
+portal:
+  base_url: https://calatorao.sedelectronica.es
+  adapter: municipio.adapters.calatorao:CalatoraoAyuntamientoAdapter
+  config:
+    ine_code: '50068'
+  notes: >-
+    Tablón municipal oficial servido por la sede Gestiona. Se utiliza el lector
+    compartido y se conserva la categoría y el procedimiento originales.
+anuncios:
+  enabled: true
+  board_url: https://calatorao.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público y fiable de licencias concedidas.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No se ha verificado un feed fiable de proyectos de planeamiento: la página
+    municipal de Urbanismo es informativa y enlaza las normas urbanísticas, pero
+    no ofrece un inventario actual de expedientes/proyectos capturable.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

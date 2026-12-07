@@ -1,0 +1,32 @@
+slug: villanueva-de-alcardete
+nombre: Villanueva de Alcardete
+provincia: Toledo
+comunidad_autonoma: castilla-la-mancha
+codigo_ine: '45192'
+portal:
+  base_url: https://villanuevadealcardete.es
+  adapter: municipio.adapters.villanueva_de_alcardete:VillanuevaDeAlcardeteAyuntamientoAdapter
+  config:
+    user_agent: homes-municipio-villanueva-de-alcardete/1.0
+    request_delay_s: 0.4
+    archive_max_pages: 40
+    evidence_dir: evidence
+  notes: >-
+    Tablón municipal oficial Gestiona más el archivo municipal de Tablón de Anuncios.
+    Urbanismo publica avisos y documentos del PDSU.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://villanuevadealcardete.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público de licencias concedidas.
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  municipio_aliases:
+    - Villanueva de Alcardete
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

@@ -1,0 +1,31 @@
+slug: begijar
+nombre: Begíjar
+provincia: Jaén
+comunidad_autonoma: andalucia
+codigo_ine: '23014'
+portal:
+  base_url: https://begijar.sedelectronica.es
+  adapter: municipio.adapters.begijar:BegijarAyuntamientoAdapter
+  config:
+    user_agent: homes-municipio-begijar/1.0
+  notes: >-
+    Anuncios por el lector Gestiona compartido desde el tablón oficial. El
+    proyecto normal recoge la figura de planeamiento general en el registro
+    oficial de urbanismo de Diputación de Jaén; sin geometría verificada.
+anuncios:
+  enabled: true
+  board_url: https://begijar.sedelectronica.es/board/
+  lector: adapter
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Se captura la figura general vigente identificada por el registro
+    urbanístico provincial; el inventario no aporta geometría ni planos GIS.
+licencias:
+  enabled: false
+  notes: No se verificó un registro público fiable de licencias concedidas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

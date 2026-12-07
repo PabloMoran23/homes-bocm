@@ -1,0 +1,24 @@
+slug: esteribar
+nombre: Esteribar
+provincia: Navarra
+comunidad_autonoma: navarra
+codigo_ine: '31098'
+portal:
+  base_url: https://www.esteribar.org/
+  adapter: municipio.adapters.esteribar:EsteribarAyuntamientoAdapter
+  config: {}
+  notes: El sitio municipal y la sede enlazada no exponen un inventario verificable de planeamiento; la cobertura de proyectos queda desactivada.
+anuncios:
+  enabled: true
+  board_url: https://esteribar.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público municipal de licencias.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se encontró un feed municipal fiable de planeamiento/proyectos; la página oficial revisada no ofrece inventario verificable.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

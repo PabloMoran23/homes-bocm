@@ -1,0 +1,29 @@
+slug: villatobas
+nombre: Villatobas
+provincia: Toledo
+comunidad_autonoma: castilla-la-mancha
+codigo_ine: '45198'
+portal:
+  base_url: https://villatobas.sedelectronica.es
+  adapter: municipio.adapters.villatobas:VillatobasAyuntamientoAdapter
+  config: {}
+  notes: >-
+    Tablón oficial Gestiona. La web municipal villatobas.es respondió HTTP 403
+    durante la verificación; la sede electrónica y su tablón público sí responden.
+anuncios:
+  enabled: true
+  board_url: https://villatobas.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se verificó un registro público fiable de licencias concedidas.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    La Junta ofrece un visor oficial de planeamiento municipal, pero no se verificó
+    un feed público fiable de expedientes/proyectos municipales para captura continua.
+    Ver referencias de planeamiento en RESEARCH.md.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

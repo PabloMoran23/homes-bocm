@@ -1,0 +1,30 @@
+slug: mallen
+nombre: Mallén
+provincia: Zaragoza
+comunidad_autonoma: aragon
+codigo_ine: '50160'
+portal:
+  base_url: https://mallen.es
+  adapter: municipio.adapters.mallen:MallenAyuntamientoAdapter
+  config:
+    ine_code: '50160'
+    user_agent: homes-municipio-mallen/1.0
+  notes: >-
+    Tablón oficial Gestiona. Inventario separado de documentos del PGOU publicado
+    por el Ayuntamiento; sin geometría disponible en la página municipal.
+anuncios:
+  enabled: true
+  board_url: https://mallen.sedelectronica.es/board/
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Inventario oficial de documentos del PGOU y su modificación enlazados desde
+    la página municipal. Sin geometría de proyectos individuales.
+licencias:
+  enabled: false
+  notes: No se verificó un registro público fiable de licencias concedidas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

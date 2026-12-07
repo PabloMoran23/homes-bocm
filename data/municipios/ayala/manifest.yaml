@@ -1,0 +1,24 @@
+slug: ayala
+nombre: Ayala / Aiara
+provincia: Álava
+comunidad_autonoma: pais-vasco
+codigo_ine: '01010'
+portal:
+  base_url: https://aiarakoudala.eus
+  adapter: municipio.adapters.ayala:AyalaAyuntamientoAdapter
+  config: {}
+  notes: Inventario municipal de instrumentos de ordenación urbanística y lector del tablón dedicado eXperta.
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: Instrumentos de ordenación publicados en la página municipal de Urbanismo; documentos sin geometría vinculada.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://udalenegoitza.araba.eus/experta/web/tablonEdictos.do?opcion=0&entidad=AYALA&idioma=1

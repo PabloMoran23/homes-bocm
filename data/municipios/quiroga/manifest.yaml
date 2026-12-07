@@ -1,0 +1,32 @@
+slug: quiroga
+nombre: Quiroga
+provincia: Lugo
+comunidad_autonoma: galicia
+codigo_ine: '27050'
+portal:
+  base_url: https://concellodequiroga.sedelectronica.es
+  adapter: municipio.adapters.quiroga:QuirogaAyuntamientoAdapter
+  config:
+    board_url: https://concellodequiroga.sedelectronica.es/board/
+    user_agent: homes-municipio-quiroga/1.0
+  notes: >-
+    A sede electrónica municipal é Gestiona e o lector compartido captura o
+    seu taboleiro completo. Non se identificou un rexistro fiable de
+    planeamento municipal; os anuncios publicados no taboleiro si se capturan.
+anuncios:
+  enabled: true
+  board_url: https://concellodequiroga.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: Non se verificou un rexistro público fiable de licenzas concedidas.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    Non se atopou un rexistro municipal fiable de planeamento/proxectos
+    urbanísticos que xustifique a saída normal de proxectos. O taboleiro
+    oficial captura os anuncios de planeamento cando se publican.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

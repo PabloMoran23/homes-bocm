@@ -1,0 +1,32 @@
+slug: lousame
+nombre: Lousame
+provincia: A Coruña
+comunidad_autonoma: galicia
+codigo_ine: '15042'
+portal:
+  base_url: https://sede.lousame.es
+  adapter: municipio.adapters.lousame:LousameAyuntamientoAdapter
+  config:
+    user_agent: homes-municipio-lousame/1.0
+  notes: >-
+    Tablón oficial municipal servido por la plataforma de la Diputación de A Coruña.
+    El lector recorre las diez páginas públicas (100 avisos); el portal anuncia ese
+    máximo y la búsqueda por fechas podría exponer avisos anteriores. Planeamiento
+    general verificado en SIOTUGA.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://sede.lousame.es/sxc/es/informacion/tablon
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Inventario oficial SIOTUGA: PXOM vigente identificado; captura de su ficha
+    municipal, sin geometría vinculada ni documentos específicos inventariados.
+licencias:
+  enabled: false
+  notes: No se encontró un registro público y fiable de licencias concedidas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

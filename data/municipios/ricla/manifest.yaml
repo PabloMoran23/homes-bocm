@@ -1,0 +1,31 @@
+slug: ricla
+nombre: Ricla
+provincia: Zaragoza
+comunidad_autonoma: aragon
+codigo_ine: '50225'
+
+portal:
+  base_url: https://ricla.sedelectronica.es
+  adapter: municipio.adapters.ricla:RiclaAyuntamientoAdapter
+  config: {}
+  notes: >-
+    Tablón oficial Gestiona en /board/. La web municipal publica documentos del
+    PGOU, pero no se ha verificado un inventario o feed de expedientes de
+    planeamiento en curso.
+
+anuncios:
+  enabled: true
+  board_url: https://ricla.sedelectronica.es/board/
+
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    Sin feed municipal fiable de proyectos o expedientes de planeamiento: el
+    área municipal de Urbanismo enlaza documentación estática del PGOU vigente.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

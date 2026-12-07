@@ -1,0 +1,30 @@
+slug: forcarei
+nombre: Forcarei
+provincia: Pontevedra
+comunidad_autonoma: galicia
+codigo_ine: '36018'
+portal:
+  base_url: https://forcarei.sedelectronica.gal
+  adapter: municipio.adapters.forcarei:ForcareiAyuntamientoAdapter
+  config:
+    ine_code: '36018'
+    user_agent: homes-municipio-forcarei/1.0
+  notes: >-
+    Tablón oficial municipal en la sede electrónica eSPublico. El antiguo
+    tablón de la web municipal indica que fue trasladado a esta sede. No se
+    ha verificado un feed municipal fiable de planeamiento.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://forcarei.sedelectronica.gal/board/
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se ha verificado un feed municipal fiable de planeamiento; la página de noticias y las ordenanzas no constituyen un inventario de expedientes de planeamiento.
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público fiable de licencias concedidas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

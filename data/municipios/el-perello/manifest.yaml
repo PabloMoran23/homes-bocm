@@ -1,0 +1,29 @@
+slug: el-perello
+nombre: El Perelló
+provincia: Tarragona
+comunidad_autonoma: catalunya
+codigo_ine: '43104'
+portal:
+  base_url: https://www.elperello.cat
+  adapter: municipio.adapters.el_perello:ElPerelloAyuntamientoAdapter
+  config: {}
+  notes: >-
+    Tablón municipal AOC e-TAULER. El inventario municipal de urbanismo es
+    informativo y no ofrece un feed fiable de expedientes o publicaciones.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://tauler.seu-e.cat/inici?idEns=4310420002
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    Sin feed municipal verificable de publicaciones o expedientes de planeamiento.
+    La página de Urbanisme enlaza normativa vigente, modelos y mapas estáticos;
+    se conserva como referencia pero no se presenta como inventario de proyectos.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

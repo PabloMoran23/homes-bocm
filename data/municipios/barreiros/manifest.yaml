@@ -1,0 +1,24 @@
+slug: barreiros
+nombre: Barreiros
+provincia: Lugo
+comunidad_autonoma: galicia
+codigo_ine: '27005'
+portal:
+  base_url: https://www.concellodebarreiros.gal/gl
+  adapter: municipio.adapters.barreiros:BarreirosAyuntamientoAdapter
+  config: {}
+  notes: Sitio municipal oficial. Para avisos se usa el tablón de la sede Gestiona.
+anuncios:
+  enabled: true
+  board_url: https://barreiros.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se encontró un registro público y fiable de licencias concedidas.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: La página municipal de Urbanismo solo informa de servicios y trámites; no publica un inventario verificable de expedientes de planeamiento/proyectos.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

@@ -1,0 +1,25 @@
+slug: navarres
+nombre: Navarrés
+provincia: Valencia
+comunidad_autonoma: comunidad-valenciana
+codigo_ine: '46179'
+portal:
+  base_url: https://navarres.sedelectronica.es
+  adapter: municipio.adapters.navarres:NavarresAyuntamientoAdapter
+  config:
+    board_url: https://navarres.sedelectronica.es/board/
+    request_delay_s: 0.4
+  notes: Tablón oficial esPublico Gestiona; captura mediante lector compartido.
+anuncios:
+  enabled: true
+  board_url: https://navarres.sedelectronica.es/board/
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se ha verificado un inventario oficial público y fiable de planeamiento; la captura de anuncios conserva los avisos urbanísticos publicados en el tablón.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

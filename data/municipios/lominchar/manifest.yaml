@@ -1,0 +1,30 @@
+slug: lominchar
+nombre: Lominchar
+provincia: Toledo
+comunidad_autonoma: castilla-la-mancha
+codigo_ine: '45085'
+portal:
+  base_url: https://lominchar.sedelectronica.es
+  adapter: municipio.adapters.lominchar:LomincharAyuntamientoAdapter
+  config:
+    board_url: https://lominchar.sedelectronica.es/board/
+    user_agent: homes-municipio-lominchar/1.0
+  notes: >-
+    Captura de anuncios en el tablón público Gestiona y archivo oficial del tablón
+    municipal en ayuntamiento-de-lominchar.es.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://lominchar.sedelectronica.es/board/
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    La sección municipal de Urbanismo verificada no publica un inventario fiable
+    de proyectos o expedientes urbanísticos; no se activa una captura sintética.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

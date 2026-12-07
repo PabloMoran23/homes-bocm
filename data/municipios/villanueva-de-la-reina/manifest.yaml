@@ -1,0 +1,26 @@
+slug: villanueva-de-la-reina
+nombre: Villanueva de la Reina
+provincia: Jaén
+comunidad_autonoma: andalucia
+codigo_ine: '23096'
+portal:
+  base_url: https://villanuevadelareina.sedelectronica.es
+  adapter: municipio.adapters.villanueva_de_la_reina:VillanuevaDeLaReinaAdapter
+  config:
+    board_url: https://villanuevadelareina.sedelectronica.es/board/
+    request_delay_s: 0.4
+  notes: Tablón oficial Gestiona más archivo municipal de documentos en exposición pública.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://villanuevadelareina.sedelectronica.es/board/
+licencias:
+  enabled: false
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se verificó un inventario municipal fiable y estructurado de expedientes de planeamiento; la página de exposición pública no equivale a un feed de proyectos.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

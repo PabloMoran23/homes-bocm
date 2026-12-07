@@ -1,0 +1,33 @@
+slug: badolatosa
+nombre: Badolatosa
+provincia: Sevilla
+comunidad_autonoma: andalucia
+codigo_ine: '41014'
+
+portal:
+  base_url: https://badolatosa.es/es
+  adapter: municipio.adapters.badolatosa:BadolatosaAyuntamientoAdapter
+  config: {}
+  notes: >-
+    El e-Tablón público oficial está en sede.badolatosa.es; la captura de anuncios
+    usa el lector municipal del adaptador. No se verificó un inventario oficial
+    confiable de planeamiento.
+
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://sede.badolatosa.es/tablon-1.0/do/entradaPublica?ine=41014
+
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se verificó un feed o archivo oficial confiable de planeamiento municipal.
+
+licencias:
+  enabled: false
+
+schedule:
+  enabled: false
+
+geocode:
+  jitter_missing: false

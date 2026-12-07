@@ -1,0 +1,31 @@
+slug: monda
+nombre: Monda
+provincia: Málaga
+comunidad_autonoma: andalucia
+codigo_ine: '29073'
+portal:
+  base_url: https://monda.sedelectronica.es
+  adapter: municipio.adapters.monda:MondaAyuntamientoAdapter
+  config: {}
+  notes: >-
+    Tablón oficial Gestiona en /board/. No se ha verificado un inventario municipal
+    público y mantenido de planeamiento/proyectos; la captura del tablón recoge sus
+    anuncios urbanísticos cuando se publiquen.
+anuncios:
+  enabled: true
+  board_url: https://monda.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público fiable de licencias concedidas.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    Sin feed fiable y mantenido de proyectos/planeamiento municipal. La existencia
+    de documentos de planeamiento estático no acredita un inventario de actuaciones
+    actualizado; los anuncios públicos, incluidos los urbanísticos, se capturan en
+    el tablón oficial.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

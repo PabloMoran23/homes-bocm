@@ -1,0 +1,27 @@
+slug: villanueva-de-los-castillejos
+nombre: Villanueva de los Castillejos
+provincia: Huelva
+comunidad_autonoma: andalucia
+codigo_ine: '21076'
+portal:
+  base_url: https://villanuevadeloscastillejos.sedelectronica.es/
+  adapter: municipio.adapters.villanueva_de_los_castillejos:VillanuevaDeLosCastillejosAdapter
+  config: {}
+  notes: >-
+    Sede electrónica oficial Gestiona. Se utiliza el lector compartido completo
+    del tablón. No se verificó un inventario municipal de planeamiento independiente.
+anuncios:
+  enabled: true
+  board_url: https://villanuevadeloscastillejos.sedelectronica.es/board/
+licencias:
+  enabled: false
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No se encontró un registro fiable y mantenido de expedientes de planeamiento
+    distinto de las publicaciones capturadas por el tablón oficial.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

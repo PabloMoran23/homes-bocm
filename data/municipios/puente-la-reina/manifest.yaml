@@ -1,0 +1,35 @@
+slug: puente-la-reina
+nombre: Puente la Reina / Gares
+provincia: Navarra
+comunidad_autonoma: navarra
+codigo_ine: '31206'
+portal:
+  base_url: https://sedeelectronica.puentelareina.es/
+  adapter: municipio.adapters.puente_la_reina:PuenteLaReinaAdapter
+  config:
+    board_url: https://sedeelectronica.puentelareina.es/tablondeanuncios/default.aspx
+    evidence_dir: /home/pablo/.local/state/homes-luna-municipios/jobs/puente-la-reina/1/workspace/evidence
+    siun_api_base: https://administracionelectronica.navarra.es/SIUN_Consulta/api/
+    user_agent: homes-municipio-puente-la-reina/1.0
+  notes: >-
+    El tablón oficial de Sedipualb@ ofrece anuncios vigentes y un archivo público
+    paginado. Para planeamiento se usa el registro público SIUN del Gobierno de
+    Navarra, enlazado desde la transparencia municipal.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://sedeelectronica.puentelareina.es/tablondeanuncios/default.aspx
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    SIUN del Gobierno de Navarra ofrece el inventario paginado de instrumentos
+    de planeamiento municipal, con fichas, fechas, expedientes y documentos.
+    La captura cubre instrumentos aprobados con posterioridad al plan general
+    vigente; no representa un calendario de ejecución de obras.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false
