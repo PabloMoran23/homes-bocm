@@ -1,0 +1,33 @@
+slug: balenya
+nombre: Balenyà
+provincia: Barcelona
+comunidad_autonoma: catalunya
+codigo_ine: '08017'
+portal:
+  base_url: https://www.balenya.cat
+  adapter: municipio.adapters.balenya:BalenyaAyuntamientoAdapter
+  config:
+    board_url: https://tauler.seu-e.cat/inici?idEns=801740003
+    ine_code: '08017'
+    user_agent: homes-municipio-balenya/1.0
+  notes: >-
+    Tablón oficial e-Tauler del Consorci AOC, enlazado desde la web municipal.
+    Se captura el listado completo y su archivo histórico. El portal enlaza al
+    registro oficial RPUC para consultar instrumentos de planeamiento.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://tauler.seu-e.cat/inici?idEns=801740003
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Inventario oficial de instrumentos de planeamiento vigentes consultado por
+    municipio en la API pública del RPUC, enlazada desde transparencia.
+licencias:
+  enabled: false
+  notes: No se verificó un registro público fiable de licencias concedidas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

@@ -1,0 +1,28 @@
+slug: nerva
+nombre: Nerva
+provincia: Huelva
+comunidad_autonoma: andalucia
+codigo_ine: '21052'
+portal:
+  base_url: https://www.nerva.es
+  adapter: municipio.adapters.nerva:NervaAyuntamientoAdapter
+  config:
+    board_url: https://nerva.sedelectronica.es/board/
+    insecure_ssl: true
+    user_agent: homes-municipio-nerva/1.0
+  notes: >-
+    Tablón oficial en la sede electrónica municipal (Gestiona/esPublico). El PGOU
+    vigente tiene aprobación definitiva publicada en BOJA; inventario con cobertura
+    de ese instrumento, no de modificaciones posteriores no identificadas.
+anuncios:
+  enabled: true
+  board_url: https://nerva.sedelectronica.es/board/
+proyectos:
+  enabled: true
+  source: ayuntamiento
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

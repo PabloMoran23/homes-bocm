@@ -1,0 +1,27 @@
+slug: ampuero
+nombre: Ampuero
+provincia: Cantabria
+comunidad_autonoma: cantabria
+codigo_ine: '39002'
+portal:
+  base_url: https://ampuero.sedelectronica.es
+  adapter: municipio.adapters.ampuero:AmpueroAyuntamientoAdapter
+  config: {}
+  notes: >-
+    Tablón oficial en sede Gestiona. No se verificó un inventario municipal
+    público y fiable de expedientes de planeamiento; la página de restauración
+    fluvial es informativa y no constituye un registro de planeamiento.
+anuncios:
+  enabled: true
+  board_url: https://ampuero.sedelectronica.es/board/
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se localizó un feed/inventario municipal fiable de planeamiento; solo páginas de proyectos de obra, no un registro general de planeamiento urbanístico.
+licencias:
+  enabled: false
+  notes: No se verificó un registro público de licencias concedidas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

@@ -1,0 +1,34 @@
+slug: sencelles
+nombre: Sencelles
+provincia: Illes Balears
+comunidad_autonoma: Illes Balears
+codigo_ine: '07047'
+portal:
+  base_url: https://sencelles.sedelectronica.es
+  adapter: municipio.adapters.sencelles:SencellesAyuntamientoAdapter
+  config: {}
+  notes: >-
+    Tablón oficial Gestiona más el archivo municipal Bans i Edictes. No se
+    identificó una fuente fiable de planeamiento vigente; la página NNSS publica
+    documentación histórica y no un inventario actualizado de expedientes.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://sencelles.sedelectronica.es/board/
+  notes: >-
+    El lector del adaptador combina el lector compartido Gestiona con todos los
+    enlaces públicos de la página municipal Bans i Edictes.
+licencias:
+  enabled: false
+  notes: No se verificó un registro público fiable de licencias concedidas.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No se encontró un feed vigente de expedientes de planeamiento. La página
+    municipal NNSS contiene normativa y documentos históricos, sin un listado
+    actualizado y completo de proyectos.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

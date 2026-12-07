@@ -1,0 +1,35 @@
+slug: calera-y-chozas
+nombre: Calera y Chozas
+provincia: Toledo
+comunidad_autonoma: castilla-la-mancha
+codigo_ine: '45028'
+portal:
+  base_url: https://caleraychozas.sedelectronica.es
+  adapter: municipio.adapters.calera_y_chozas:CaleraYChozasAyuntamientoAdapter
+  config:
+    board_url: https://caleraychozas.sedelectronica.es/board/
+    planning_url: https://caleraychozas.com/urbanismo-calera-y-chozas-normas-subsidiarias.htm
+    avisos_url: https://caleraychozas.com/actualidad/avisos-calera-y-chozas/
+    request_delay_s: 0.05
+    user_agent: homes-municipio-calera-y-chozas/1.0
+  notes: >-
+    Tablón oficial Gestiona leído por el lector compartido. Inventario urbanístico
+    oficial de Normas Subsidiarias y modificaciones; no publica geometrías.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://caleraychozas.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se verificó un registro público fiable de licencias concedidas.
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Inventario oficial de documentación urbanística (Normas Subsidiarias y
+    modificaciones), no un registro de expedientes de obras en curso; sin
+    geometría ni fechas de publicación documentadas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

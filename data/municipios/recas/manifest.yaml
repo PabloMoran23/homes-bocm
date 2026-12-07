@@ -1,0 +1,36 @@
+slug: recas
+nombre: Recas
+provincia: Toledo
+comunidad_autonoma: castilla-la-mancha
+codigo_ine: '45145'
+
+portal:
+  base_url: https://recas.sedipualba.es
+  adapter: municipio.adapters.recas:RecasAyuntamientoAdapter
+  config:
+    board_url: https://recas.sedipualba.es/tablondeanuncios/default.aspx?pub=false
+    planning_url: https://www.recas.es/urbanismo
+    cms_board_url: https://www.recas.es/tablon-de-anuncios
+    user_agent: homes-municipio-recas/1.0
+  notes: >-
+    Tablón oficial Sedipualba con listado de anuncios y archivo público paginado;
+    el portal municipal publica el inventario documental del POM.
+
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://recas.sedipualba.es/tablondeanuncios/default.aspx?pub=false
+
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Feed documental oficial del Plan de Ordenación Municipal. No se publican
+    fechas ni geometría en el inventario consultado.
+
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

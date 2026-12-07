@@ -1,0 +1,29 @@
+slug: alameda-de-la-sagra
+nombre: Alameda de la Sagra
+provincia: Toledo
+comunidad_autonoma: castilla-la-mancha
+codigo_ine: '45002'
+portal:
+  base_url: https://alamedadelasagra.sedelectronica.es
+  adapter: municipio.adapters.alameda_de_la_sagra:AlamedaDeLaSagraAdapter
+  config:
+    ine_code: '45002'
+  notes: >-
+    Tablón oficial Gestiona combinado con el archivo municipal de Bandos.
+    La página municipal de Urbanismo aporta documentos de planeamiento; no se
+    afirma que cubra expedientes de gestión urbanística no publicados allí.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://alamedadelasagra.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se verificó un registro público de licencias concedidas.
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: Inventario de documentos publicados en Urbanismo; sin geometrías ni fechas de aprobación verificadas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

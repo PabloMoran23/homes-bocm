@@ -1,0 +1,32 @@
+slug: vilafranca-de-bonany
+nombre: Vilafranca de Bonany
+provincia: Illes Balears
+comunidad_autonoma: illes-balears
+codigo_ine: '07065'
+portal:
+  base_url: https://vilafrancadebonany.sedelectronica.es
+  adapter: municipio.adapters.vilafranca_de_bonany:VilafrancaDeBonanyAdapter
+  config:
+    board_url: https://vilafrancadebonany.sedelectronica.es/board/
+  notes: >-
+    Tablón oficial en sede Gestiona. Se lee con el lector compartido, sin filtros.
+    MUIB ofrece consulta informativa y archivo digital de planeamiento; no se
+    verificó una lista municipal de proyectos urbanísticos con actualización
+    incremental que pueda alimentar proyectos.jsonl.
+anuncios:
+  enabled: true
+  board_url: https://vilafrancadebonany.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se verificó un registro público y completo de licencias concedidas.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No se verificó un feed municipal fiable de proyectos urbanísticos. El MUIB
+    es un visor y archivo oficial informativo, no un registro incremental de
+    proyectos; puede consultarse junto con el archivo digital de planeamiento.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

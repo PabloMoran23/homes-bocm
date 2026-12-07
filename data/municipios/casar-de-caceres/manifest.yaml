@@ -1,0 +1,34 @@
+slug: casar-de-caceres
+nombre: Casar de Cáceres
+provincia: Cáceres
+comunidad_autonoma: extremadura
+codigo_ine: '10049'
+portal:
+  base_url: https://casardecaceres.sedelectronica.es
+  adapter: municipio.adapters.casar_de_caceres:CasarDeCaceresAdapter
+  config:
+    board_url: https://casardecaceres.sedelectronica.es/board/
+    planning_url: https://sitex.juntaex.es/SITEX/ptofiguras/viewsigcat/37115
+    user_agent: homes-municipio-casar-de-caceres/1.0
+  notes: >-
+    Anuncios: tablón oficial Gestiona. Planeamiento: Plan General Municipal vigente
+    del registro SITEX de la Junta de Extremadura.
+anuncios:
+  enabled: true
+  board_url: https://casardecaceres.sedelectronica.es/board/
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  municipio_aliases:
+    - Casar de Cáceres
+  notes: >-
+    Feed oficial SITEX: Plan General Municipal vigente y trámites publicados.
+    La salida describe el instrumento y sus hitos; no implica geometría ni nuevos
+    proyectos en trámite.
+licencias:
+  enabled: false
+  notes: No se verificó un registro público fiable de licencias concedidas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

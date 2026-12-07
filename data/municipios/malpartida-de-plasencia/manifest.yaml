@@ -1,0 +1,26 @@
+slug: malpartida-de-plasencia
+nombre: Malpartida de Plasencia
+provincia: Cáceres
+comunidad_autonoma: extremadura
+codigo_ine: '10116'
+portal:
+  base_url: https://malpartidadeplasencia.sedelectronica.es
+  adapter: municipio.adapters.malpartida_de_plasencia:MalpartidaDePlasenciaAdapter
+  config:
+    board_url: https://malpartidadeplasencia.sedelectronica.es/board/
+    planning_url: https://sitex.juntaex.es/SITEX/ptofiguras/viewsigcat/37280
+  notes: El tablón oficial usa Gestiona; el PGM vigente consta en el registro oficial SITEX de Extremadura.
+anuncios:
+  enabled: true
+  board_url: https://malpartidadeplasencia.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se verificó un registro público y fiable de licencias municipales.
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: PGM vigente identificado en SITEX; cobertura limitada al instrumento que el registro acredita.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

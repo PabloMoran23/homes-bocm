@@ -1,0 +1,29 @@
+slug: albelda-de-iregua
+nombre: Albelda de Iregua
+provincia: La Rioja
+comunidad_autonoma: la-rioja
+codigo_ine: '26005'
+portal:
+  base_url: https://albeldadeiregua.sedelectronica.es
+  adapter: municipio.adapters.albelda_de_iregua:AlbeldaDeIreguaAdapter
+  config:
+    board_url: https://albeldadeiregua.sedelectronica.es/board/
+    user_agent: homes-municipio-albelda-de-iregua/1.0
+  notes: >-
+    Tablón oficial Gestiona más el archivo municipal oficial Bandos y Noticias.
+    No se ha verificado un inventario oficial de planeamiento; la página de
+    transparencia indica que está en construcción.
+anuncios:
+  enabled: true
+  board_url: https://albeldadeiregua.sedelectronica.es/board/
+  lector: adapter
+licencias:
+  enabled: false
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se encontró una fuente oficial verificable de planeamiento o proyectos.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

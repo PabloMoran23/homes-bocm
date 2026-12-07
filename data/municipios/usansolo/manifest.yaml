@@ -1,0 +1,24 @@
+slug: usansolo
+nombre: Usansolo
+provincia: Bizkaia
+comunidad_autonoma: pais-vasco
+codigo_ine: '48916'
+portal:
+  base_url: https://www.usansolo.eu/es-ES/ayuntamiento/tablon-anuncios/Paginas/default.aspx
+  adapter: municipio.adapters.usansolo:UsansoloAyuntamientoAdapter
+  config: {}
+  notes: Captura el tablón municipal y su espejo oficial en euskera. Sin feed público fiable de planeamiento verificado.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://www.usansolo.eu/es-ES/ayuntamiento/tablon-anuncios/Paginas/default.aspx
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se identificó un inventario municipal fiable de expedientes de planeamiento. Los anuncios urbanísticos publicados en el tablón se conservan en anuncios.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

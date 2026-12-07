@@ -1,0 +1,31 @@
+slug: hinojos
+nombre: Hinojos
+provincia: Huelva
+comunidad_autonoma: andalucia
+codigo_ine: '21040'
+portal:
+  base_url: https://hinojos.sedelectronica.es
+  adapter: municipio.adapters.hinojos:HinojosAyuntamientoAdapter
+  config:
+    board_url: https://hinojos.sedelectronica.es/board/
+  notes: >-
+    Tablón oficial Gestiona capturado por el lector compartido. El inventario municipal
+    de planeamiento enlazado desde transparencia no publica documentos ni expedientes
+    consultables; no se ha verificado un feed de proyectos.
+anuncios:
+  enabled: true
+  board_url: https://hinojos.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público fiable de licencias.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    El indicador municipal de modificaciones del PGOU y planes parciales existe,
+    pero no expone documentos o registros. No hay un feed de planeamiento fiable
+    verificado para generar proyectos.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

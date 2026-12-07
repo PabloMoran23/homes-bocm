@@ -1,0 +1,24 @@
+slug: campanario
+nombre: Campanario
+provincia: Badajoz
+comunidad_autonoma: extremadura
+codigo_ine: '06028'
+portal:
+  base_url: https://campanario.sedelectronica.es/
+  adapter: municipio.adapters.campanario:CampanarioAdapter
+  config: {}
+  notes: Sede electrónica municipal Gestiona.
+anuncios:
+  enabled: true
+  board_url: https://campanario.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público y fiable de licencias.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se ha encontrado un inventario municipal fiable de planeamiento; la sede ofrece trámite/categoría de urbanismo, pero no un feed de instrumentos o expedientes actuales.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

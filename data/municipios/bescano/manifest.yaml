@@ -1,0 +1,31 @@
+slug: bescano
+nombre: Bescanó
+provincia: Girona
+comunidad_autonoma: catalunya
+codigo_ine: '17020'
+portal:
+  base_url: https://bescano.cat
+  adapter: municipio.adapters.bescano:BescanoAdapter
+  config: {}
+  notes: >-
+    e-TAULER AOC oficial enlazado desde la web municipal; archivo oficial d'Edictes
+    enlazado a la consulta municipal del BOP de Girona. El adapter conserva el archivo
+    BOP municipal disponible y marca la captura parcial mientras el SPA del e-TAULER
+    no exponga una lectura pública estable.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://tauler.seu-e.cat/inici?idEns=1702090004
+licencias:
+  enabled: false
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    Cobertura normal desactivada: la página municipal remite al visor RPUC de Catalunya
+    y a la ficha de información pública de seu-e.cat; se verificaron documentos de planes,
+    pero no un feed municipal completo y estructurado de expedientes con extracción estable.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

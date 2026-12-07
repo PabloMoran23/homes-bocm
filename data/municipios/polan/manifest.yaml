@@ -1,0 +1,29 @@
+slug: polan
+nombre: Polán
+provincia: Toledo
+comunidad_autonoma: castilla-la-mancha
+codigo_ine: '45133'
+portal:
+  base_url: https://aytopolan.es
+  adapter: municipio.adapters.polan:PolanAyuntamientoAdapter
+  config: {}
+  notes: >-
+    El lector de anuncios combina el tablón vigente de Gestiona con el tablón
+    municipal histórico. El registro público regional de urbanismo aporta un
+    acuerdo de planeamiento documentado para Polán.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://aytopolan.sedelectronica.es/board/
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Captura el expediente PERI 001/19 PL publicado por la Junta de Comunidades
+    de Castilla-La Mancha. Consultar RESEARCH.md para los límites de cobertura.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

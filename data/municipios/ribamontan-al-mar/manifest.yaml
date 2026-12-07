@@ -1,0 +1,32 @@
+slug: ribamontan-al-mar
+nombre: Ribamontán al Mar
+provincia: Cantabria
+comunidad_autonoma: cantabria
+codigo_ine: '39061'
+portal:
+  base_url: https://www.ribamontanalmar.es/area-ciudadana/plan-general-de-ordenacion-urbana/
+  adapter: municipio.adapters.ribamontan_al_mar:RibamontanAlMarAdapter
+  config:
+    board_url: https://ribamontanalmar.sedelectronica.es/board/
+    user_agent: homes-municipio-ribamontan-al-mar/1.0
+  notes: >-
+    Tablón municipal oficial alojado en la sede Gestiona. La web municipal publica
+    documentación oficial del PGOU vigente; no se encontró un inventario municipal
+    público de expedientes de planeamiento individualizados.
+anuncios:
+  enabled: true
+  board_url: https://ribamontanalmar.sedelectronica.es/board/
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Se registra el PGOU oficial publicado por el Ayuntamiento y sus documentos.
+    No se encontró un feed municipal de expedientes urbanísticos individualizados;
+    la cobertura de proyectos es por tanto limitada al plan general.
+licencias:
+  enabled: false
+  notes: No se verificó un registro público fiable de licencias concedidas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

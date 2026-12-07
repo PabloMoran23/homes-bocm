@@ -1,0 +1,32 @@
+slug: iznalloz
+nombre: Iznalloz
+provincia: Granada
+comunidad_autonoma: andalucia
+codigo_ine: '18105'
+portal:
+  base_url: https://iznalloz.sedelectronica.es
+  adapter: municipio.adapters.iznalloz:IznallozAyuntamientoAdapter
+  config:
+    board_url: https://iznalloz.sedelectronica.es/board/
+  notes: >-
+    Tablón oficial servido por Gestiona; anuncios capturados por el lector compartido.
+    No se ha verificado un inventario municipal vivo de nuevos instrumentos de
+    planeamiento.
+anuncios:
+  enabled: true
+  board_url: https://iznalloz.sedelectronica.es/board/
+  lector: adapter
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público de licencias concedidas.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No se encontró un feed municipal verificable de expedientes de planeamiento
+    en curso. El PGOU tiene publicación oficial histórica en BOJA, pero esa
+    publicación estática no constituye un inventario vivo de proyectos.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

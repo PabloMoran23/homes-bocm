@@ -1,0 +1,23 @@
+slug: sanguesa
+nombre: Sangüesa / Zangoza
+provincia: Navarra
+comunidad_autonoma: navarra
+codigo_ine: '31216'
+portal:
+  base_url: https://sedeelectronica.sanguesa.es/
+  adapter: municipio.adapters.sanguesa:SanguesaAyuntamientoAdapter
+  config: {}
+  notes: El tablón usa Sedipualba; el inventario oficial SIUN aporta el instrumento municipal vigente.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://sedeelectronica.sanguesa.es/tablondeanuncios/default.aspx
+proyectos:
+  enabled: true
+  source: Gobierno de Navarra SIUN
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

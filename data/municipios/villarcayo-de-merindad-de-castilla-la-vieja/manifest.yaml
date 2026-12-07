@@ -1,0 +1,34 @@
+slug: villarcayo-de-merindad-de-castilla-la-vieja
+nombre: Villarcayo de Merindad de Castilla la Vieja
+provincia: Burgos
+comunidad_autonoma: castilla-leon
+codigo_ine: '09903'
+portal:
+  base_url: https://villarcayo.burgos.es
+  adapter: municipio.adapters.villarcayo_de_merindad_de_castilla_la_vieja:VillarcayoAyuntamientoAdapter
+  config:
+    request_delay_s: 0.4
+  notes: >-
+    Tablón oficial Gestiona con unión del índice municipal y su lista específica
+    de empleo. Planeamiento desde el archivo oficial de la Junta de Castilla y León;
+    sin geometría vinculada verificada.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://villarcayomcv.sedelectronica.es/board/
+  notes: >-
+    Lee el tablón general y el listado oficial de empleo de la sede; deduplica por
+    el identificador estable de Gestiona.
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Captura las entradas del Archivo de Planeamiento Urbanístico de Castilla y León
+    para el municipio. El registro no ofrece geometría asociada.
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público municipal de licencias concedidas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

@@ -1,0 +1,24 @@
+slug: santovenia-de-pisuerga
+nombre: Santovenia de Pisuerga
+provincia: Valladolid
+comunidad_autonoma: castilla-y-leon
+codigo_ine: '47155'
+portal:
+  base_url: https://santoveniadepisuerga.sedelectronica.es
+  adapter: municipio.adapters.santovenia_de_pisuerga:SantoveniaDePisuergaAyuntamientoAdapter
+  config:
+    board_url: https://santoveniadepisuerga.sedelectronica.es/board/
+  notes: Tablón municipal oficial servido por esPublico Gestiona; captura mediante lector compartido.
+licencias:
+  enabled: false
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se ha verificado un inventario o feed público, actual y sistemático de expedientes de planeamiento; la documentación localizada son publicaciones puntuales y documentos históricos, no un registro consultable.
+anuncios:
+  enabled: true
+  board_url: https://santoveniadepisuerga.sedelectronica.es/board/
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

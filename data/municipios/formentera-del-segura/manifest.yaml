@@ -1,0 +1,29 @@
+slug: formentera-del-segura
+nombre: Formentera del Segura
+provincia: Alicante
+comunidad_autonoma: comunidad-valenciana
+codigo_ine: '03070'
+portal:
+  base_url: https://formenteradelsegura.sedelectronica.es
+  adapter: municipio.adapters.formentera_del_segura:FormenteraDelSeguraAyuntamientoAdapter
+  config:
+    board_url: https://formenteradelsegura.sedelectronica.es/board/
+  notes: >-
+    Tablón oficial en sede Gestiona, capturado por el lector compartido.
+    No se verificó un inventario municipal completo de proyectos de planeamiento.
+anuncios:
+  enabled: true
+  board_url: https://formenteradelsegura.sedelectronica.es/board/
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No se encontró un feed municipal completo y verificable de planeamiento;
+    las páginas de Urbanismo/Obras son informativas y la transparencia es una
+    divulgación documental categorizada, no un registro integral de proyectos.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

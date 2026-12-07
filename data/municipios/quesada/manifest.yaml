@@ -1,0 +1,28 @@
+slug: quesada
+nombre: Quesada
+provincia: Jaén
+comunidad_autonoma: andalucia
+codigo_ine: '23073'
+portal:
+  base_url: https://quesada.sedelectronica.es
+  adapter: municipio.adapters.quesada:QuesadaAyuntamientoAdapter
+  config:
+    board_url: https://quesada.sedelectronica.es/board/
+    user_agent: homes-municipio-quesada/1.0
+  notes: >-
+    Tablón de anuncios Gestiona municipal. No se verificó un inventario municipal
+    público y fiable de planeamiento; la web municipal ofrece acceso al tablón,
+    transparencia y BOP, pero no un feed de planeamiento vigente.
+anuncios:
+  enabled: true
+  board_url: https://quesada.sedelectronica.es/board/
+licencias:
+  enabled: false
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se encontró un feed municipal fiable y consultable de planeamiento.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

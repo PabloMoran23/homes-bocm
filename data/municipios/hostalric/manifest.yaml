@@ -1,0 +1,30 @@
+slug: hostalric
+nombre: Hostalric
+provincia: Girona
+comunidad_autonoma: catalunya
+codigo_ine: '17083'
+portal:
+  base_url: https://www.hostalric.cat
+  adapter: municipio.adapters.hostalric:HostalricAyuntamientoAdapter
+  config:
+    ine_code: '17083'
+  notes: >-
+    Captura municipal del e-Tauler AOC amb avisos vigents i arxiu. El planejament
+    municipal està indexat per transparència i enllaçat al RPUC i al MUC.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://tauler.seu-e.cat/inici?idEns=1708340003
+licencias:
+  enabled: false
+  notes: No s'ha verificat un registre públic complet de llicències concedides.
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Inventari municipal de planejament vigent; la Generalitat publica els documents
+    al RPUC i les dades cartogràfiques al MUC. Geometria d'expedient no verificada.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

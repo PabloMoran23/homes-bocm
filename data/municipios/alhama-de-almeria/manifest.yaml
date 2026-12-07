@@ -1,0 +1,25 @@
+slug: alhama-de-almeria
+nombre: Alhama de Almería
+provincia: Almería
+comunidad_autonoma: andalucia
+codigo_ine: '04011'
+portal:
+  base_url: https://www.alhamadealmeria.es/
+  adapter: municipio.adapters.alhama_de_almeria:AlhamaDeAlmeriaAdapter
+  config:
+    board_url: https://www.dipalme.org/Servicios/Tablon/Tablon.nsf/VporEntidadCategoria?OpenView&Count=5000&ExpandView&RestrictToCategory=Ayuntamiento+de+Alhama+de+Almeria
+  notes: Tablón municipal oficial alojado en la Red Provincial de Diputación de Almería; se consultan vistas Domino pública activa y archivo municipal cuando esté accesible.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://www.dipalme.org/Servicios/Tablon/Tablon.nsf/VporEntidadCategoria?OpenView&Count=5000&ExpandView&RestrictToCategory=Ayuntamiento+de+Alhama+de+Almeria
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: Inventario oficial de la vista municipal de Planeamiento Urbanístico.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

@@ -1,0 +1,13 @@
+# Alosno (21006), Huelva
+
+## Anuncios oficiales
+
+- Tablón municipal oficial: <https://alosno.sedelectronica.es/board/>. It is the public Gestiona notice board linked from the official [electronic seat](https://alosno.sedelectronica.es/info.0). The shared `municipio.gestiona_board.read_board` reader follows the session-bound “Mostrar más” pagination. The live capture on 2026-12-07 returned 16 notices after 1 pagination request (2 pages visited), `truncated=false`.
+- The captured rows include 5 original categories (`Anuncios`, `Bandos`, `Empleo Público`, `Presupuesto`, `Órganos de gobierno`) and 8 distinct procedures, including `Selecciones de Personal y Provisiones de Puestos`, `Modificaciones Presupuestarias`, and `Convocatoria de El Pleno`. All 16 rows expose an expediente, description, source document URL and publication date; the documented dates span 2016-10-26 to 2026-12-02. None exposes an end date. The reader preserves the original category, procedure and other source fields where exposed.
+- The official seat's home/info page surfaces three recent items and links to the board. The board itself paginates all currently exposed notices; no separate public historical archive control was found. The Ayuntamiento website also has news and a PGOU document inventory, but these are not presented as a separate notice board. No dedicated Alosno notice-board mirror was found on Diputación de Huelva. The general [BOP de Huelva](https://www.diphuelva.es/bop/) and independent procurement feeds are separate services and are not included in this municipal capture.
+
+## Planning and coverage
+
+- Verified planning feed: [PGOU de Alosno](https://www.alosno.es/es/areas-tematicas/urbanismo/pgou/), the Ayuntamiento's public inventory of the municipal PGOU. It exposes the plenary agreement, environmental study, information and diagnosis, memory, and planning maps. The adapter emits the plan as a project record with all linked PGOU PDFs attached; only the agreement date stated in its published title is recorded (2010-01-25). No coordinates or geometry are published by this inventory, so `publication_ready` is false.
+- No reliable register of granted building or activity licences was identified; licences are disabled. The optional schedule feed is disabled because no schedule source was verified. Missing geocodes are not jittered.
+- Scope covers the current municipal electronic notice board and the dedicated official PGOU page. The board's own historical archive availability was not established; captures represent the complete public board snapshot it exposes at read time. General provincial gazette issues and independent procurement service listings are intentionally outside scope.

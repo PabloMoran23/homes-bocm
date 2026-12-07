@@ -1,0 +1,37 @@
+slug: rois
+nombre: Rois
+provincia: A Coruña
+comunidad_autonoma: galicia
+codigo_ine: '15074'
+portal:
+  base_url: https://www.rois.gal
+  adapter: municipio.adapters.rois:RoisAyuntamientoAdapter
+  config:
+    ine_code: '15074'
+    user_agent: homes-municipio-rois/1.0
+    request_delay_s: 0.05
+  notes: >-
+    The municipal notice board is on the Diputación-hosted official electronic
+    seat. The planning output records the current general plan in Xunta SIOTUGA;
+    this inventory row provides no geometry.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://sede.rois.gal/sxc/gl/informacion/tablon/index.html
+  notes: >-
+    Captures the date-search archive plus every numbered page of the official
+    municipal notice board, preserving original category and detail attachments.
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    One current general-plan record is available from the Xunta de Galicia
+    SIOTUGA inventory. This is planning coverage, not a feed of individual
+    project files, and SIOTUGA does not expose geometry in the municipal row.
+licencias:
+  enabled: false
+  notes: No reliable public municipal licence register was verified.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

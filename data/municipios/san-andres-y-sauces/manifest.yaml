@@ -1,0 +1,28 @@
+slug: san-andres-y-sauces
+nombre: San Andrés y Sauces
+provincia: Santa Cruz de Tenerife
+comunidad_autonoma: canarias
+codigo_ine: '38033'
+portal:
+  base_url: https://sanandresysauces.sedelectronica.es/
+  adapter: municipio.adapters.san_andres_y_sauces:SanAndresYSaucesAdapter
+  config:
+    board_url: https://sanandresysauces.sedelectronica.es/board/
+    user_agent: homes-municipio-san-andres-y-sauces/1.0
+  notes: >-
+    Avisos en la sede electrónica municipal Gestiona y catálogo de planeamiento
+    sistematizado del Gobierno de Canarias.
+anuncios:
+  enabled: true
+  board_url: https://sanandresysauces.sedelectronica.es/board/
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: Inventario oficial de planeamiento servido por el Gobierno de Canarias.
+licencias:
+  enabled: false
+  notes: No se ha verificado un inventario público de licencias concedidas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

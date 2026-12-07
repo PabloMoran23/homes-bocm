@@ -1,0 +1,32 @@
+slug: cabeza-del-buey
+nombre: Cabeza del Buey
+provincia: Badajoz
+comunidad_autonoma: extremadura
+codigo_ine: '06023'
+portal:
+  base_url: https://cabezadelbuey.sedelectronica.es
+  adapter: municipio.adapters.cabeza_del_buey:CabezaDelBueyAdapter
+  config:
+    board_url: https://cabezadelbuey.sedelectronica.es/board/
+  notes: >-
+    Anuncios unificados del tablón electrónico Gestiona y del archivo oficial municipal
+    alojado por Diputación de Badajoz. Planeamiento desde el Registro de Instrumentos
+    de Planeamiento de SITEX, Junta de Extremadura.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://cabezadelbuey.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público y completo de licencias concedidas.
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Registro Administrativo de Instrumentos de Planeamiento de SITEX. Contiene las
+    figuras municipales registradas, aunque no constituye un inventario de obras
+    municipales en ejecución ni ofrece geometría de proyectos.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

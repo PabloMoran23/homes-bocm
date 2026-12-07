@@ -1,0 +1,30 @@
+slug: miguel-esteban
+nombre: Miguel Esteban
+provincia: Toledo
+comunidad_autonoma: castilla-la-mancha
+codigo_ine: '45101'
+portal:
+  base_url: https://miguelesteban.sedelectronica.es
+  adapter: municipio.adapters.miguel_esteban:MiguelEstebanAyuntamientoAdapter
+  config:
+    user_agent: homes-municipio-miguel-esteban/1.0
+  notes: >-
+    Avisos en el tablón oficial Gestiona y en el archivo municipal dedicado de
+    Anuncios. Planeamiento vigente documentado en el portal oficial de la JCCM.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://miguelesteban.sedelectronica.es/board/
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Feed oficial de acuerdos de expedientes de urbanismo de Castilla-La Mancha;
+    el adaptador limita sus registros a expedientes de planeamiento de Miguel Esteban.
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro municipal completo de licencias concedidas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

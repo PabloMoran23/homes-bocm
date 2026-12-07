@@ -1,0 +1,29 @@
+slug: valverde-de-leganes
+nombre: Valverde de Leganés
+provincia: Badajoz
+comunidad_autonoma: extremadura
+codigo_ine: '06143'
+portal:
+  base_url: https://valverdedeleganes.es
+  adapter: municipio.adapters.valverde_de_leganes:ValverdeDeLeganesAdapter
+  config:
+    board_url: https://valverdedeleganes.sedelectronica.es/board/
+    request_delay_s: 0.4
+  notes: >-
+    Captura anuncios del tablón Gestiona, el archivo municipal de Anuncios,
+    Bandos y Convocatorias y el índice municipal del BOP de Diputación de Badajoz.
+licencias:
+  enabled: false
+  notes: No se verificó un registro público de licencias concedidas.
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: Registros de planeamiento SITEX de la Junta de Extremadura.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://valverdedeleganes.sedelectronica.es/board/
