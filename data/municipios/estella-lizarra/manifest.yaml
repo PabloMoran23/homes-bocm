@@ -1,0 +1,33 @@
+slug: estella-lizarra
+nombre: Estella-Lizarra
+provincia: Navarra
+comunidad_autonoma: navarra
+codigo_ine: '31097'
+portal:
+  base_url: https://sedeelectronica.estella-lizarra.com
+  adapter: municipio.adapters.estella_lizarra:EstellaLizarraAyuntamientoAdapter
+  config:
+    board_url: https://sedeelectronica.estella-lizarra.com/tablondeanuncios/
+    planning_url: https://www.estella-lizarra.com/servicios/urbanismo/
+  notes: >-
+    Tablón oficial en Sedipualba: listados vigentes, publicados anteriormente y RSS;
+    se incorpora el archivo municipal histórico. Urbanismo mantiene un inventario
+    público municipal con expedientes y documentos enlazados, sin geometrías ni
+    fechas de publicación verificadas.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://sedeelectronica.estella-lizarra.com/tablondeanuncios/
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Inventario oficial de urbanismo y documentos asociados. No representa una
+    fuente geográfica ni acredita fechas de inicio/publicación de cada proyecto.
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público de licencias concedidas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

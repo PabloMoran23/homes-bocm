@@ -1,0 +1,31 @@
+slug: mollerussa
+nombre: Mollerussa
+provincia: Lleida
+comunidad_autonoma: catalunya
+codigo_ine: '25137'
+portal:
+  base_url: https://www.mollerussa.cat
+  adapter: municipio.adapters.mollerussa:MollerussaAyuntamientoAdapter
+  config:
+    ine_code: '25137'
+    user_agent: homes-municipio-mollerussa/1.0
+    evidence_dir: /home/pablo/.local/state/homes-luna-municipios/jobs/mollerussa/1/workspace/evidence/etauler-pages
+  notes: >-
+    Anuncios municipales capturados del e-TAULER oficial compartido de AOC, incluyendo
+    estados activo e histórico. Planeamiento desde el directorio municipal oficial;
+    sin geometría verificada.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://tauler.seu-e.cat/inici?idEns=2513700000
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público fiable de licencias concedidas.
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: Directorio oficial de documentos de planeamiento; publicaciones documentales sin geometría vinculada.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

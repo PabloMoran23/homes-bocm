@@ -1,0 +1,31 @@
+slug: sabinanigo
+nombre: Sabiñánigo
+provincia: Huesca
+comunidad_autonoma: aragon
+codigo_ine: '22199'
+portal:
+  base_url: https://sabinanigo.sedipualba.es
+  adapter: municipio.adapters.sabinanigo:SabinanigoAyuntamientoAdapter
+  config:
+    board_url: https://sabinanigo.sedipualba.es/tablondeanuncios/default.aspx?pub=false
+    request_delay_s: 0.05
+  notes: >-
+    Tablón oficial Sedipualba, con listado público archivado y RSS. Planeamiento
+    general consultado en el inventario oficial SIUa de Aragón.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://sabinanigo.sedipualba.es/tablondeanuncios/default.aspx?pub=false
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    El portal municipal enlaza el archivo de planeamiento oficial SIUa; el
+    inventario confirma el PGOU de Sabiñánigo y sus fechas/documentos oficiales.
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público fiable de licencias concedidas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

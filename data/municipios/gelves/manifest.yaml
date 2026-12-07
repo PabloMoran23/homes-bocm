@@ -1,0 +1,29 @@
+slug: gelves
+nombre: Gelves
+provincia: Sevilla
+comunidad_autonoma: andalucia
+codigo_ine: '41044'
+portal:
+  base_url: https://www.gelves.es
+  adapter: municipio.adapters.gelves:GelvesAyuntamientoAdapter
+  config: {}
+  notes: >-
+    Inventario oficial de planeamiento: página municipal del PGOU vigente y sitio
+    dedicado del proceso PGOM. Sin geometría de proyectos verificada.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://sede.ayuntamientodegelves.es/tablon-1.0/do/entradaPublica?ine=41044
+  notes: Tablón electrónico oficial municipal con paginación pública.
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Inventarios documentales municipales del PGOU vigente y del PGOM en
+    tramitación; no son un inventario georreferenciado de actuaciones.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

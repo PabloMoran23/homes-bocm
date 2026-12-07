@@ -1,0 +1,36 @@
+slug: socuellamos
+nombre: Socuéllamos
+provincia: Ciudad Real
+comunidad_autonoma: castilla-la-mancha
+codigo_ine: '13078'
+portal:
+  base_url: https://socuellamos.sedelectronica.es
+  adapter: municipio.adapters.socuellamos:SocuellamosAyuntamientoAdapter
+  config:
+    board_url: https://socuellamos.sedelectronica.es/board/
+    legacy_board_url: https://etablon.dipucr.es:4443/eTablon/tablon.jsf?entidad=026
+    user_agent: homes-municipio-socuellamos/1.0
+  notes: >-
+    Tablón actual Gestiona y antiguo eTablón municipal alojado por la Diputación
+    de Ciudad Real (hasta 23/06/2024). Las fuentes ajenas al tablón municipal,
+    como el BOP general y el perfil de contratante, quedan fuera.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://socuellamos.sedelectronica.es/board/
+  notes: >-
+    Lector común Gestiona para el tablón actual más el archivo eTablón de la
+    Diputación cuando esté accesible.
+licencias:
+  enabled: false
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Inventarios municipales de planeamiento: normas subsidiarias, modificaciones,
+    PAU, estudios de detalle y Plan Parcial de Mejora. Los inventarios advierten
+    que no toda la documentación está disponible en línea.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

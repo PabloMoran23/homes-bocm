@@ -1,0 +1,25 @@
+slug: aller
+nombre: Aller
+provincia: Asturias
+comunidad_autonoma: asturias
+codigo_ine: '33002'
+portal:
+  base_url: https://ayuntamientodealler.sede.e-ayuntamiento.es/informacionpublica/infopublica.action?edictos=1
+  adapter: municipio.adapters.aller:AllerAyuntamientoAdapter
+  config:
+    user_agent: homes-municipio-aller/1.0
+  notes: Sede electrónica oficial OpenSiac del Ayuntamiento de Aller.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://ayuntamientodealler.sede.e-ayuntamiento.es/informacionpublica/infopublica.action?edictos=1
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se verificó un feed municipal fiable de expedientes de planeamiento; la sede publica edictos, pero no se identificó un inventario o servicio planificador dedicado.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

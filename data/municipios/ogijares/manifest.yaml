@@ -1,0 +1,32 @@
+slug: ogijares
+nombre: Ogíjares
+provincia: Granada
+comunidad_autonoma: andalucia
+codigo_ine: '18145'
+portal:
+  base_url: https://ayuntamientodeogijares.sedelectronica.es
+  adapter: municipio.adapters.ogijares:OgijaresAyuntamientoAdapter
+  config:
+    board_url: https://ayuntamientodeogijares.sedelectronica.es/board/
+  notes: >-
+    Tablón municipal Gestiona y tablón propio del Patronato Municipal de Cultura.
+    El lector municipal agrega ambos mediante el lector compartido Gestiona.
+    El PGOM y su documentación se publican en el portal de transparencia de la sede.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://ayuntamientodeogijares.sedelectronica.es/board/
+  additional_board_urls:
+    - https://patronatoculturaogijares.sedelectronica.es/board/
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    El portal oficial de transparencia publica el PGOM de Ogíjares y sus documentos
+    enlazados. La adaptación captura ese inventario documental, sin geometría.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

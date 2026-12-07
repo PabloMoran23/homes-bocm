@@ -1,0 +1,31 @@
+slug: sentmenat
+nombre: Sentmenat
+provincia: Barcelona
+comunidad_autonoma: catalunya
+codigo_ine: '08267'
+portal:
+  base_url: https://sentmenat.eadministracio.cat
+  adapter: municipio.adapters.sentmenat:SentmenatAyuntamientoAdapter
+  config:
+    board_url: https://sentmenat.eadministracio.cat/board/
+    archive_ens: '826710007'
+    evidence_dir: /home/pablo/.local/state/homes-luna-municipios/jobs/sentmenat/1/workspace/evidence
+  notes: >-
+    Captura el tablón Gestiona vigente con su lector común y el archivo histórico e-Tauler
+    enlazado desde la sede. Planeamiento municipal disponible en el archivo dedicado de CIDO.
+anuncios:
+  enabled: true
+  board_url: https://sentmenat.eadministracio.cat/board/
+  lector: adapter
+licencias:
+  enabled: false
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Inventario oficial municipal de planeamiento publicado en el archivo dedicado de CIDO;
+    es un índice de publicaciones, no incluye geometría del proyecto.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

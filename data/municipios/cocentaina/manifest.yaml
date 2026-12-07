@@ -1,0 +1,30 @@
+slug: cocentaina
+nombre: Cocentaina
+provincia: Alicante
+comunidad_autonoma: comunidad-valenciana
+codigo_ine: '03056'
+portal:
+  base_url: https://cocentaina.sedelectronica.es/
+  adapter: municipio.adapters.cocentaina:CocentainaAyuntamientoAdapter
+  config: {}
+  notes: >-
+    Tablón oficial Gestiona, capturado mediante lector compartido. El inventario
+    municipal de urbanismo ofrece normativa y documentos, pero no se verificó un
+    feed fiable y completo de expedientes de planeamiento para proyectos.
+anuncios:
+  enabled: true
+  board_url: https://cocentaina.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se verificó un registro público completo de licencias concedidas.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No se verificó un feed fiable de expedientes de planeamiento. Enlaces útiles:
+    https://www.cocentaina.es/es/urbanismo/licencias-de-obras/normativa y
+    https://desarrollo.vaersa.org/Planificacion/DetallePlanesMunicipio/56.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

@@ -1,0 +1,29 @@
+slug: sant-andreu-de-llavaneres
+nombre: Sant Andreu de Llavaneres
+provincia: Barcelona
+comunidad_autonoma: catalunya
+codigo_ine: '08197'
+portal:
+  base_url: https://ajllavaneres.cat
+  adapter: municipio.adapters.sant_andreu_de_llavaneres:SantAndreuDeLlavaneresAdapter
+  config:
+    page_size: 200
+    max_pages: 100
+  notes: >-
+    Anuncios: e-TAULER AOC municipal y archivo municipal Publicacions oficials.
+    Planeamiento: POUM enlazado al RPUC de la Generalitat.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://tauler.seu-e.cat/inici?idEns=819760009
+licencias:
+  enabled: false
+  notes: No se verificó un registro público consolidado de licencias concedidas.
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: Registro verificable del POUM enlazado al RPUC; sin geometría vinculada.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

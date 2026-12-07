@@ -1,0 +1,30 @@
+slug: deltebre
+nombre: Deltebre
+provincia: Tarragona
+comunidad_autonoma: catalunya
+codigo_ine: '43901'
+portal:
+  base_url: https://deltebre.cat
+  adapter: municipio.adapters.deltebre:DeltebreAyuntamientoAdapter
+  config:
+    ine_code: '43901'
+    user_agent: homes-municipio-deltebre/1.0
+  notes: >-
+    Avisos en e-TAULER oficial (incluye archivo público), con espejo en la página
+    municipal de edictos. Planificación municipal publicada en el inventario
+    oficial de Planificació Territorial y documentos enlazados.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://tauler.seu-e.cat/inici?idEns=4390180001
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público y fiable de licencias concedidas.
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: Inventario oficial municipal de planeamiento; sin geometrías verificadas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

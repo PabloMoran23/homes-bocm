@@ -1,0 +1,25 @@
+slug: berango
+nombre: Berango
+provincia: Bizkaia
+comunidad_autonoma: pais-vasco
+codigo_ine: '48016'
+portal:
+  base_url: https://berango.egoitzaelektronikoa.eus
+  adapter: municipio.adapters.berango:BerangoAyuntamientoAdapter
+  config:
+    board_url: https://berango.egoitzaelektronikoa.eus/board/
+    request_delay_s: 0
+  notes: Tablón oficial de la sede electrónica Gestiona. No se verificó un registro público específico de planeamiento.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://berango.egoitzaelektronikoa.eus/board/
+proyectos:
+  enabled: false
+  notes: No se encontró un feed municipal dedicado y verificable de planeamiento; el tablón general captura anuncios de urbanismo, pero no sustituye un inventario de proyectos.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

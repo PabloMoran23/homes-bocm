@@ -1,0 +1,29 @@
+slug: masquefa
+nombre: Masquefa
+provincia: Barcelona
+comunidad_autonoma: catalunya
+codigo_ine: '08119'
+portal:
+  base_url: https://masquefa.cat
+  adapter: municipio.adapters.masquefa:MasquefaAyuntamientoAdapter
+  config:
+    user_agent: homes-municipio-masquefa/1.0
+  notes: >-
+    Tablón oficial e-Tauler AOC del Ayuntamiento; el POUM oficial está en una
+    página municipal separada. Sin geometría de expediente verificada.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://tauler.seu.cat/inici.do?idens=811920002
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Captura el POUM en aprobación inicial desde la página municipal oficial;
+    no aporta geometría asociada verificable.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

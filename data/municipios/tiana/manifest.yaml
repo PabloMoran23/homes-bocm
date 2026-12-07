@@ -1,0 +1,31 @@
+slug: tiana
+nombre: Tiana
+provincia: Barcelona
+comunidad_autonoma: catalunya
+codigo_ine: '08282'
+portal:
+  base_url: https://tiana.cat
+  adapter: municipio.adapters.tiana:TianaAyuntamientoAdapter
+  config:
+    board_url: https://tiana.eadministracio.cat/board/
+    user_agent: homes-municipio-anuncios/1.0
+  notes: >-
+    El tablón oficial usa Gestiona; la lista municipal y el enlace desde seu-e.cat
+    remiten al mismo origen. Se conserva el lector compartido con paginación Wicket.
+anuncios:
+  enabled: true
+  board_url: https://tiana.eadministracio.cat/board/
+licencias:
+  enabled: false
+  notes: No se verificó un registro público completo de licencias concedidas.
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Inventari oficial per municipi del Geoportal de Planejament de l'AMB (llistats
+    b i c d'expedients urbanístics), amb estat i dates d'aprovació/publicació.
+    No ofereix geometria de projectes individuals.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

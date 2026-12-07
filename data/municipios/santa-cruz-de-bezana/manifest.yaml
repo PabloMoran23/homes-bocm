@@ -1,0 +1,31 @@
+slug: santa-cruz-de-bezana
+nombre: Santa Cruz de Bezana
+provincia: Cantabria
+comunidad_autonoma: cantabria
+codigo_ine: '39073'
+portal:
+  base_url: https://aytobezana.sedelectronica.es
+  adapter: municipio.adapters.santa_cruz_de_bezana:SantaCruzDeBezanaAdapter
+  config:
+    board_url: https://aytobezana.sedelectronica.es/board/
+    user_agent: homes-municipio-santa-cruz-de-bezana/1.0
+  notes: >-
+    El lector compartido Gestiona captura el tablón oficial y pagina con Mostrar más.
+    No se ha verificado un inventario municipal independiente de planeamiento; no se
+    habilita proyectos hasta disponer de una fuente fiable.
+anuncios:
+  enabled: true
+  board_url: https://aytobezana.sedelectronica.es/board/
+licencias:
+  enabled: false
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No se ha encontrado un feed oficial municipal dedicado, completo y estructurado de
+    planeamiento/proyectos. El tablón de anuncios sí conserva los avisos urbanísticos
+    dentro de la captura general de anuncios.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

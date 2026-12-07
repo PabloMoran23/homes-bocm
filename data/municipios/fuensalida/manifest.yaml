@@ -1,0 +1,22 @@
+slug: fuensalida
+nombre: Fuensalida
+provincia: Toledo
+comunidad_autonoma: castilla-la-mancha
+codigo_ine: '45066'
+portal:
+  base_url: https://fuensalida.com/
+  adapter: municipio.adapters.fuensalida:FuensalidaAyuntamientoAdapter
+  config: {}
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://carpeta.fuensalida.com/eAdmin/Tablon.do?action=inicioTablon
+proyectos:
+  enabled: false
+  source: ayuntamiento
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

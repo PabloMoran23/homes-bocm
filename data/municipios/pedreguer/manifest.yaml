@@ -1,0 +1,29 @@
+slug: pedreguer
+nombre: Pedreguer
+provincia: Alicante
+comunidad_autonoma: comunidad-valenciana
+codigo_ine: '03101'
+portal:
+  base_url: https://pedreguer.es
+  adapter: municipio.adapters.pedreguer:PedreguerAyuntamientoAdapter
+  config:
+    board_url: https://pedreguer.sedelectronica.es/board/
+    user_agent: homes-municipio-pedreguer/1.0
+  notes: >-
+    El tablón oficial municipal está alojado en la sede Gestiona de Pedreguer.
+    Planeamiento: páginas oficiales municipales de instrumentos aprobados y en tramitación.
+anuncios:
+  enabled: true
+  board_url: https://pedreguer.sedelectronica.es/board/
+licencias:
+  enabled: false
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Inventario oficial municipal de Plan General Estructural en tramitación y Plan Parcial Oquins aprobado;
+    no se publican geometrías verificadas en estas páginas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

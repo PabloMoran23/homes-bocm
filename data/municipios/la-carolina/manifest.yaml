@@ -1,0 +1,31 @@
+slug: la-carolina
+nombre: La Carolina
+provincia: Jaén
+comunidad_autonoma: andalucia
+codigo_ine: '23024'
+portal:
+  base_url: https://lacarolina.sedelectronica.es
+  adapter: municipio.adapters.la_carolina:LaCarolinaAyuntamientoAdapter
+  config: {}
+  notes: >-
+    Tablón oficial en sede Gestiona. No se ha verificado un inventario municipal
+    público y estable de proyectos; el planeamiento urbanístico aparece en el
+    tablón como anuncios, no como feed de proyectos separado.
+anuncios:
+  enabled: true
+  board_url: https://lacarolina.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se verificó un registro público y fiable de licencias.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    Sin feed municipal verificable de proyectos urbanísticos. El portal oficial
+    de evaluación ambiental de la Junta publica actos ambientales de instrumentos
+    concretos, pero no un inventario suficiente del planeamiento y sus proyectos;
+    los anuncios municipales de planeamiento sí quedan incluidos en anuncios.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

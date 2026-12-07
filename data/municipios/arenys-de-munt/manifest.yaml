@@ -1,0 +1,30 @@
+slug: arenys-de-munt
+nombre: Arenys de Munt
+provincia: Barcelona
+comunidad_autonoma: catalunya
+codigo_ine: '08007'
+portal:
+  base_url: https://arenysdemunt.cat
+  adapter: municipio.adapters.arenys_de_munt:ArenysDeMuntAyuntamientoAdapter
+  config: {}
+  notes: >-
+    Tablón oficial e-Tauler de la AOC, dedicado a Arenys de Munt. El lector
+    captura el listado activo e histórico con su API pública.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://tauler.seu.cat/inici.do?idens=800760009
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público de licencias concedidas.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    El portal municipal ofrece páginas documentales de planeamiento y enlaces
+    al RPUC, pero no se verificó un inventario municipal consolidado y vigente
+    que funcione como feed de proyectos.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

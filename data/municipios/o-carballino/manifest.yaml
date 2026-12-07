@@ -1,0 +1,29 @@
+slug: o-carballino
+nombre: O Carballiño
+provincia: Ourense
+comunidad_autonoma: galicia
+codigo_ine: '32019'
+portal:
+  base_url: https://www.carballino.gal
+  adapter: municipio.adapters.o_carballino:OCarballinoAyuntamientoAdapter
+  config:
+    board_url: https://carballino.sedelectronica.gal/board/
+  notes: >-
+    Official municipal notices are on the Gestiona electronic board. Municipal
+    planning records are captured from Xunta's register filtered to province
+    Ourense and municipality O Carballiño.
+anuncios:
+  enabled: true
+  board_url: https://carballino.sedelectronica.gal/board/
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  municipio_aliases:
+    - O Carballiño
+    - Carballiño
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

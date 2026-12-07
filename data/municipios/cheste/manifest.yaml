@@ -1,0 +1,29 @@
+slug: cheste
+nombre: Cheste
+provincia: Valencia
+comunidad_autonoma: comunitat-valenciana
+codigo_ine: '46109'
+portal:
+  base_url: https://cheste.sedelectronica.es
+  adapter: municipio.adapters.cheste:ChesteAyuntamientoAdapter
+  config:
+    board_url: https://cheste.sedelectronica.es/board/
+    request_delay_s: 0.0
+  notes: >-
+    Tablón oficial Gestiona. No se verificó un inventario municipal independiente
+    y fiable de proyectos urbanísticos.
+anuncios:
+  enabled: true
+  board_url: https://cheste.sedelectronica.es/board/
+licencias:
+  enabled: false
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    Sin feed municipal independiente de planeamiento/proyectos verificado. Los
+    anuncios urbanísticos publicados se conservan en la captura general del tablón.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

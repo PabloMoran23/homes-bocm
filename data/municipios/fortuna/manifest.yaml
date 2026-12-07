@@ -1,0 +1,33 @@
+slug: fortuna
+nombre: Fortuna
+provincia: Murcia
+comunidad_autonoma: region-de-murcia
+codigo_ine: '30020'
+portal:
+  base_url: https://sede.fortuna.regiondemurcia.es
+  adapter: municipio.adapters.fortuna:FortunaAyuntamientoAdapter
+  config:
+    board_url: https://sede.fortuna.regiondemurcia.es/web/tablonEdictos.do?entidad=30020&idioma=1&opcion=0
+    planning_url: https://www.aytofortuna.es/es/index.asp?c=cjlurb&op=oftec&sc=serv
+    request_delay_s: 0.2
+  notes: >-
+    Captura municipal del tablón electrónico de edictos Expert@ y del instrumento
+    PGMO enlazado desde el servicio municipal de Urbanismo. BORM general y
+    Plataforma de Contratación del Sector Público no forman parte del tablón.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://sede.fortuna.regiondemurcia.es/web/tablonEdictos.do?entidad=30020&idioma=1&opcion=0
+licencias:
+  enabled: false
+  notes: No se verificó un registro público completo de licencias concedidas.
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Registro documental del PGMO publicado por la Oficina Técnica municipal;
+    sin geometrías de proyectos individuales ni inventario de expedientes de obra.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

@@ -1,0 +1,30 @@
+slug: almagro
+nombre: Almagro
+provincia: Ciudad Real
+comunidad_autonoma: castilla-la-mancha
+codigo_ine: '13013'
+portal:
+  base_url: https://www.almagro.es
+  adapter: municipio.adapters.almagro:AlmagroAyuntamientoAdapter
+  config: {}
+  notes: >-
+    Tablón municipal enlazado desde la sede del Ayuntamiento y alojado en el
+    eTablón de la Diputación Provincial de Ciudad Real. Planeamiento municipal
+    publicado en la sección oficial de Urbanismo.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://etablon.dipucr.es:4443/eTablon/tablon.jsf?entidad=060
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Inventario oficial de documentos urbanísticos municipales; no se infieren
+    expedientes ni geometrías a partir de planos generales.
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público fiable de licencias concedidas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

@@ -1,0 +1,32 @@
+slug: l-ametlla-del-valles
+nombre: L'Ametlla del Vallès
+provincia: Barcelona
+comunidad_autonoma: catalunya
+codigo_ine: '08005'
+portal:
+  base_url: https://www.ametlla.cat
+  adapter: municipio.adapters.l_ametlla_del_valles:L_AmetllaDelVallesAyuntamientoAdapter
+  config:
+    user_agent: homes-municipio-lametlla/1.0
+  notes: >-
+    Capture municipal de l'actual tauler Gestiona i de l'arxiu oficial e-TAULER
+    de l'AOC en les seves fonts municipals dedicades.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://ametlladelvalles.eadministracio.cat/board/
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No s'ha verificat un registre municipal fiable d'expedients urbanístics vigents.
+    El web municipal publica normativa i documents urbanístics, i està redactant
+    el POUM, però aquestes pàgines informatives no constitueixen un feed vigent
+    estructurat. Els anuncis de planejament es capturen al tauler oficial.
+licencias:
+  enabled: false
+  notes: No s'ha verificat cap registre públic de llicències concedides.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

@@ -1,0 +1,33 @@
+slug: jaca
+nombre: Jaca
+provincia: Huesca
+comunidad_autonoma: aragon
+codigo_ine: '22130'
+portal:
+  base_url: https://www.jaca.es
+  adapter: municipio.adapters.jaca:JacaAyuntamientoAdapter
+  config:
+    board_url: https://jaca.sedipualba.es/tablondeanuncios/default.aspx
+    user_agent: homes-municipio-anuncios-jaca/1.0
+  notes: >-
+    Avisos en la sede oficial Sedipualba; el adaptador consulta el listado vigente,
+    el histórico público y el RSS oficial. El PGOU enlazado es un archivo documental,
+    no un feed fiable de proyectos.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://jaca.sedipualba.es/tablondeanuncios/default.aspx
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    Sin feed fiable de proyectos urbanísticos con expedientes y datos propios. La
+    página oficial del PGOU publica normativa y documentos de planeamiento; no se
+    convierte ese archivo en proyectos. El tablón captura por separado los anuncios
+    urbanísticos que se publican allí.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false
