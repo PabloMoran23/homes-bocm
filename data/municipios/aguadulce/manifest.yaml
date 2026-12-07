@@ -1,0 +1,25 @@
+slug: aguadulce
+nombre: Aguadulce
+provincia: Sevilla
+comunidad_autonoma: andalucia
+codigo_ine: '41001'
+portal:
+  base_url: https://aguadulce.sedelectronica.es
+  adapter: municipio.adapters.aguadulce:AguadulceAdapter
+  config:
+    board_url: https://aguadulce.sedelectronica.es/board/
+    user_agent: homes-municipio-aguadulce/1.0
+  notes: Tablón municipal oficial en sede electrónica Gestiona.
+anuncios:
+  enabled: true
+  board_url: https://aguadulce.sedelectronica.es/board/
+licencias:
+  enabled: false
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se encontró un registro o feed fiable de instrumentos de planeamiento; la página de urbanismo solo contiene una descripción general sin fecha ni documentación verificable enlazada.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

@@ -1,0 +1,31 @@
+slug: olesa-de-bonesvalls
+nombre: Olesa de Bonesvalls
+provincia: Barcelona
+comunidad_autonoma: catalunya
+codigo_ine: '08146'
+portal:
+  base_url: https://olesadebonesvalls.eadministracio.cat
+  adapter: municipio.adapters.olesa_de_bonesvalls:OlesaDeBonesvallsAyuntamientoAdapter
+  config:
+    user_agent: homes-municipio-olesa-de-bonesvalls/1.0
+  notes: >-
+    The official municipal website points to the Generalitat MUC/RPUC planning
+    viewer, but the verified public surface is a map viewer rather than a
+    current municipal project inventory. See RESEARCH.md.
+anuncios:
+  enabled: true
+  board_url: https://olesadebonesvalls.eadministracio.cat/board/
+licencias:
+  enabled: false
+  notes: No reliable public register of granted licences was identified.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No reliable public project inventory was verified. The municipal Urbanisme
+    page links to the MUC/RPUC viewer, which supports planning consultation but
+    does not expose a reviewed municipal project list for this capture.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

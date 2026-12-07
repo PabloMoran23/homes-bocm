@@ -1,0 +1,29 @@
+slug: villanueva-de-la-vera
+nombre: Villanueva de la Vera
+provincia: Cáceres
+comunidad_autonoma: extremadura
+codigo_ine: '10212'
+portal:
+  base_url: https://villanuevadelavera.sedelectronica.es
+  adapter: municipio.adapters.villanueva_de_la_vera:VillanuevaDeLaVeraAdapter
+  config: {}
+  notes: >-
+    Tablón oficial Gestiona. No se verificó un inventario municipal independiente
+    y fiable de planeamiento; la cobertura de proyectos permanece desactivada.
+anuncios:
+  enabled: true
+  board_url: https://villanuevadelavera.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se verificó un registro público municipal fiable de licencias.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No se encontró un inventario municipal independiente y fiable de planeamiento.
+    El tablón captura avisos urbanísticos junto con el resto de anuncios, pero no
+    se usa como inventario separado de proyectos.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

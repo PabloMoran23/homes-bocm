@@ -1,0 +1,30 @@
+slug: sort
+nombre: Sort
+provincia: Lleida
+comunidad_autonoma: catalunya
+codigo_ine: '25209'
+portal:
+  base_url: https://sort.cat
+  adapter: municipio.adapters.sort:SortAyuntamientoAdapter
+  config:
+    tauler_id: '2520940003'
+    page_size: 25
+  notes: >-
+    Captura completa del e-TAULER municipal (AOC), inclòs l'històric. El planejament
+    es consulta al Registre de Planejament Urbanístic de Catalunya.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://tauler.seu-e.cat/inici?idEns=2520940003
+licencias:
+  enabled: false
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Feed verificat del Registre de Planejament Urbanístic de Catalunya (RPUC), amb
+    accés per municipi a expedients, detalls i documents oficials.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

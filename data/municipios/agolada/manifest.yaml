@@ -1,0 +1,28 @@
+slug: agolada
+nombre: Agolada
+provincia: Pontevedra
+comunidad_autonoma: galicia
+codigo_ine: '36020'
+portal:
+  base_url: https://agolada.sedelectronica.gal
+  adapter: municipio.adapters.agolada:AgoladaAyuntamientoAdapter
+  config:
+    user_agent: homes-municipio-agolada/1.0
+  notes: >-
+    Tablón municipal oficial en la sede electrónica; proyectos desde el inventario
+    público de planeamiento SIOTUGA de la Xunta de Galicia.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://agolada.sedelectronica.gal/board/
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público de licencias concedidas.
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: Feed oficial de planeamiento municipal en SIOTUGA/Xunta; cobertura de los instrumentos publicados allí.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

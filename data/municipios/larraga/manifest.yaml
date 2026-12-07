@@ -1,0 +1,23 @@
+slug: larraga
+nombre: Larraga
+provincia: Navarra
+comunidad_autonoma: navarra
+codigo_ine: '31142'
+portal:
+  base_url: https://www.larraga.es/
+  adapter: municipio.adapters.larraga:LarragaAdapter
+  config: {}
+  notes: El portal municipal remite al tablón oficial de la sede Gestiona.
+anuncios:
+  enabled: true
+  board_url: https://larraga.sedelectronica.es/board/
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se encontró un inventario municipal independiente y fiable de expedientes de planeamiento; la captura de anuncios oficiales sí conserva las publicaciones urbanísticas que aparezcan en el tablón.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

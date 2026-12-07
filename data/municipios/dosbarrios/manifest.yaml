@@ -1,0 +1,24 @@
+slug: dosbarrios
+nombre: Dosbarrios
+provincia: Toledo
+comunidad_autonoma: castilla-la-mancha
+codigo_ine: '45059'
+portal:
+  base_url: https://dosbarrios.sedelectronica.es
+  adapter: municipio.adapters.dosbarrios:DosbarriosAyuntamientoAdapter
+  config: {}
+  notes: Sede electrónica Gestiona. No se ha verificado un inventario municipal fiable de planeamiento.
+anuncios:
+  enabled: true
+  board_url: https://dosbarrios.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público municipal de licencias.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se ha verificado un feed oficial municipal dedicado de planeamiento/proyectos; el BOP de Toledo es general provincial.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

@@ -1,0 +1,40 @@
+slug: campos-del-rio
+nombre: "Campos del Río"
+provincia: Murcia
+comunidad_autonoma: murcia
+codigo_ine: '30014'
+
+portal:
+  base_url: https://camposdelrio.sedelectronica.es
+  adapter: municipio.adapters.campos_del_rio:CamposDelRioAyuntamientoAdapter
+  config:
+    board_url: https://camposdelrio.sedelectronica.es/board/
+    request_delay_s: 0.4
+    user_agent: homes-municipio-campos-del-rio/1.0
+  notes: >-
+    Tablón oficial Gestiona. La web municipal enlaza el mismo tablón y su vista
+    de Exposición Pública; empleo público es un filtro del tablón general.
+
+anuncios:
+  enabled: true
+  board_url: https://camposdelrio.sedelectronica.es/board/
+
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    La sede y el portal municipal no ofrecen un inventario municipal completo
+    de expedientes de planeamiento verificable para la ingesta de proyectos.
+    URBMurcia de la CARM ofrece consulta regional de expedientes, pero su vista
+    pública revisada no proporcionó un feed municipal completo y persistente;
+    no se captura la gaceta general como sustituto.
+
+licencias:
+  enabled: false
+  notes: No se verificó un registro público fiable de licencias concedidas.
+
+schedule:
+  enabled: false
+
+geocode:
+  jitter_missing: false

@@ -1,0 +1,24 @@
+slug: medellin
+nombre: Medellín
+provincia: Badajoz
+comunidad_autonoma: extremadura
+codigo_ine: '06080'
+portal:
+  base_url: https://medellin.sedelectronica.es
+  adapter: municipio.adapters.medellin:MedellinAyuntamientoAdapter
+  config:
+    board_url: https://medellin.sedelectronica.es/board/
+  notes: Sede electrónica Gestiona. Tablón público capturado por el lector compartido.
+anuncios:
+  enabled: true
+  board_url: https://medellin.sedelectronica.es/board/
+licencias:
+  enabled: false
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se verificó un inventario o feed municipal fiable de planeamiento; la sede ofrece trámites de Urbanismo y Vivienda, pero no un registro público de proyectos publicado.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

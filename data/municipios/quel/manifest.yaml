@@ -1,0 +1,23 @@
+slug: quel
+nombre: Quel
+provincia: La Rioja
+comunidad_autonoma: la-rioja
+codigo_ine: '26120'
+portal:
+  base_url: https://quel.org/
+  adapter: municipio.adapters.quel:QuelAyuntamientoAdapter
+  config: {}
+  notes: El sitio municipal no ofrece un inventario verificable de planeamiento; la captura principal es el tablón oficial de la sede electrónica.
+anuncios:
+  enabled: true
+  board_url: https://quel.sedelectronica.es/board/
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se encontró un feed municipal fiable de proyectos o planeamiento; se mantienen en el tablón las publicaciones urbanísticas oficiales.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

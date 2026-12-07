@@ -1,0 +1,28 @@
+slug: higuera-la-real
+nombre: Higuera la Real
+provincia: Badajoz
+comunidad_autonoma: extremadura
+codigo_ine: '06067'
+portal:
+  base_url: https://higueralareal.es
+  adapter: municipio.adapters.higuera_la_real:HigueraLaRealAyuntamientoAdapter
+  config:
+    board_url: https://higueralareal.sedelectronica.es/board/
+    request_delay_s: 0.1
+  notes: >-
+    Avisos en la sede electrónica Gestiona y en el tablón web municipal alojado
+    por la Diputación de Badajoz. El registro oficial SITEX cubre instrumentos
+    de planeamiento; la extracción de proyectos no sustituye geometría validada.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://higueralareal.sedelectronica.es/board/
+proyectos:
+  enabled: true
+  source: ayuntamiento
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

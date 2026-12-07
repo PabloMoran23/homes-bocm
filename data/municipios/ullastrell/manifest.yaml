@@ -1,0 +1,32 @@
+slug: ullastrell
+nombre: Ullastrell
+provincia: Barcelona
+comunidad_autonoma: catalunya
+codigo_ine: '08290'
+portal:
+  base_url: https://ullastrell.eadministracio.cat
+  adapter: municipio.adapters.ullastrell:UllastrellAyuntamientoAdapter
+  config:
+    ine_code: '08290'
+    user_agent: homes-municipio-ullastrell/1.0
+  notes: >-
+    Captura de anuncios desde el tablón público Gestiona. No se verificó un feed
+    municipal fiable de proyectos de planeamiento; la normativa urbanística y
+    los anuncios del tablón no constituyen un inventario de proyectos.
+anuncios:
+  enabled: true
+  board_url: https://ullastrell.eadministracio.cat/board/
+licencias:
+  enabled: false
+  notes: No se verificó un registro público fiable de licencias concedidas.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No se encontró un inventario municipal fiable de proyectos de planeamiento;
+    la normativa publicada y los anuncios con exposición vigente no garantizan
+    cobertura histórica o completa del planeamiento.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

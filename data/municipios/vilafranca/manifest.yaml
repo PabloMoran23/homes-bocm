@@ -1,0 +1,31 @@
+slug: vilafranca
+nombre: Vilafranca / Villafranca del Cid
+provincia: Castellón
+comunidad_autonoma: comunidad-valenciana
+codigo_ine: '12129'
+portal:
+  base_url: https://www.ajuntamentdevilafranca.es
+  adapter: municipio.adapters.vilafranca:VilafrancaAyuntamientoAdapter
+  config: {}
+  notes: >-
+    The official electronic seat exposes the municipal Gestiona notice board.
+    No reliable ongoing municipal planning-project feed was verified.
+anuncios:
+  enabled: true
+  board_url: https://vilafranca.sedelectronica.es/board
+licencias:
+  enabled: false
+  notes: No verified public register of granted licences.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    The reviewed official sources identify the existing Normas Subsidiarias (1992)
+    but do not expose a reliable, current municipal planning-project feed. The
+    official Generalitat planning record is a static plan reference, not a feed
+    of active municipal projects. Notice-board planning publications are captured
+    separately in anuncios.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

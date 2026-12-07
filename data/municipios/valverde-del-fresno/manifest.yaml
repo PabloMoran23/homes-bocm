@@ -1,0 +1,38 @@
+slug: valverde-del-fresno
+nombre: Valverde del Fresno
+provincia: Cáceres
+comunidad_autonoma: extremadura
+codigo_ine: '10205'
+
+portal:
+  base_url: https://valverdedelfresno.sedelectronica.es
+  adapter: municipio.adapters.valverde_del_fresno:ValverdeDelFresnoAdapter
+  config:
+    request_delay_s: 0.4
+  notes: >-
+    Tablón oficial Gestiona más el archivo público de avisos del portal municipal.
+    No se ha verificado un feed público fiable de planeamiento; la página PGOU
+    municipal localizada no ofrece registros de planes o actuaciones.
+
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://valverdedelfresno.sedelectronica.es/board/
+
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    Sin feed municipal fiable de proyectos de planeamiento verificado. La página
+    municipal de PGOU está vacía y el catálogo de urbanismo no publica actuaciones;
+    los anuncios del BOP general no sustituyen un feed de proyectos.
+
+licencias:
+  enabled: false
+  notes: No se verificó un registro público fiable de licencias.
+
+schedule:
+  enabled: false
+
+geocode:
+  jitter_missing: false

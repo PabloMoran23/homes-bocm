@@ -1,0 +1,31 @@
+slug: castellvi-de-rosanes
+nombre: Castellví de Rosanes
+provincia: Barcelona
+comunidad_autonoma: catalunya
+codigo_ine: '08066'
+portal:
+  base_url: https://tauler.seu-e.cat/inici?idEns=806670005
+  adapter: municipio.adapters.castellvi_de_rosanes:CastellviDeRosanesAyuntamientoAdapter
+  config:
+    user_agent: homes-municipio-castellvi-de-rosanes/1.0
+  notes: >-
+    El e-TAULER de l'AOC és el tauler oficial municipal i conserva anuncis antics.
+    El planejament enllaça al RPUC i a un PGOU consolidat, però no s'ha verificat
+    cap inventari fiable i actualitzable d'expedients de planejament.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://tauler.seu-e.cat/inici?idEns=806670005
+proyectos:
+  enabled: false
+  notes: >-
+    L'Ajuntament publica el text refós del PGOU i enllaça el Registre de planejament
+    urbanístic de Catalunya. No s'ha verificat un feed municipal o territorial
+    fiable d'expedients de planejament actuals; no s'infereixen projectes del text
+    consolidat ni dels anuncis del tauler.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

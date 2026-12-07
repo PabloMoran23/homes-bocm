@@ -1,0 +1,24 @@
+slug: valdaliga
+nombre: Valdáliga
+provincia: Cantabria
+comunidad_autonoma: cantabria
+codigo_ine: '39091'
+portal:
+  base_url: https://www.aytovaldaliga.org/
+  adapter: municipio.adapters.valdaliga:ValdaligaAyuntamientoAdapter
+  config: {}
+  notes: El portal municipal identifica la sede electrónica y su tablón; no se ha verificado un inventario municipal fiable de planeamiento.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://sedevaldaliga.simplificacloud.com/ABSIS/EAD/WebsPublicacion/eMiservicio/castellano/eMiservicio/41E6BF9D755E4825AF8E6B49E85B5079.asp
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se encontró un registro municipal de planeamiento activo con publicaciones estructuradas y verificables.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

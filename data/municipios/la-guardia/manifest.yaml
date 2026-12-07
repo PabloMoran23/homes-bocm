@@ -1,0 +1,32 @@
+slug: la-guardia
+nombre: La Guardia
+provincia: Toledo
+comunidad_autonoma: castilla-la-mancha
+codigo_ine: '45071'
+portal:
+  base_url: https://ayuntamientolaguardia.sedelectronica.es
+  adapter: municipio.adapters.la_guardia:LaGuardiaAyuntamientoAdapter
+  config:
+    board_url: https://ayuntamientolaguardia.sedelectronica.es/board/
+  notes: >-
+    Tablón municipal oficial en sede Gestiona. La web municipal expone una página
+    estática de inversiones, pero no un inventario o feed verificable de
+    planeamiento urbanístico.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://ayuntamientolaguardia.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público y estructurado de licencias.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    La página municipal de Urbanismo solo ofrece dos proyectos de inversión
+    provincial de 2023; no constituye un feed de planeamiento ni un inventario
+    municipal fiable de proyectos urbanísticos.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

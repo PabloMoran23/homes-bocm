@@ -1,0 +1,33 @@
+slug: boboras
+nombre: Boborás
+provincia: Ourense
+comunidad_autonoma: galicia
+codigo_ine: '32013'
+
+portal:
+  base_url: https://boboras.sedelectronica.es
+  adapter: municipio.adapters.boboras:BoborasAyuntamientoAdapter
+  config:
+    board_url: https://boboras.sedelectronica.es/board/
+  notes: >-
+    Tablón público oficial de la sede electrónica Gestiona. No se encontró un
+    archivo público de anuncios separado ni un inventario municipal fiable de
+    planeamiento.
+
+anuncios:
+  enabled: true
+  board_url: https://boboras.sedelectronica.es/board/
+
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Inventario oficial del PXOM con sus documentos y planos publicado en la
+    web municipal; no se encontraron expedientes de planeamiento en curso.
+
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

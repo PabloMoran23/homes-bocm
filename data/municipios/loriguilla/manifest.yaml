@@ -1,0 +1,30 @@
+slug: loriguilla
+nombre: Loriguilla
+provincia: Valencia
+comunidad_autonoma: comunidad-valenciana
+codigo_ine: '46148'
+portal:
+  base_url: https://www.loriguilla.com
+  adapter: municipio.adapters.loriguilla:LoriguillaAyuntamientoAdapter
+  config:
+    planning_url: https://www.loriguilla.com/texto-consolidado-planeamiento
+    board_url: https://loriguilla.sedelectronica.es/board/
+  notes: >-
+    El PGOU consolidado y sus documentos se publican en el portal municipal.
+    El tablón oficial municipal es la sede Gestiona.
+anuncios:
+  enabled: true
+  board_url: https://loriguilla.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se verificó un registro público y fiable de licencias concedidas.
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Inventario oficial de documentos del planeamiento consolidado; se conserva
+    como salida normal de proyectos y se separa de la captura de anuncios.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

@@ -1,0 +1,31 @@
+slug: benamaurel
+nombre: Benamaurel
+provincia: Granada
+comunidad_autonoma: andalucia
+codigo_ine: '18029'
+portal:
+  base_url: https://benamaurel.sedelectronica.es
+  adapter: municipio.adapters.benamaurel:BenamaurelAyuntamientoAdapter
+  config:
+    board_url: https://benamaurel.sedelectronica.es/board/
+    planning_url: https://www.benamaurel.es/ayuntamiento/planeamiento-urbanistico/
+    user_agent: homes-municipio-benamaurel/1.0
+    insecure_ssl: true
+  notes: >-
+    Notices are read from the municipal Gestiona board. The verified current
+    municipal NNSS are published on the official planning page; coordinates
+    and project geometry are not exposed there.
+anuncios:
+  enabled: true
+  board_url: https://benamaurel.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No reliable public licence register was identified; relevant notices remain captured in anuncios.
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: Current NNSS and linked planning documents from the official municipal planning page; this is a current-plan inventory, not a feed of individual works.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

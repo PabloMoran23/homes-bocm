@@ -1,0 +1,25 @@
+slug: sant-quirze-de-besora
+nombre: Sant Quirze de Besora
+provincia: Barcelona
+comunidad_autonoma: catalunya
+codigo_ine: '08237'
+portal:
+  base_url: https://www.ajsantquirze.cat
+  adapter: municipio.adapters.sant_quirze_de_besora:SantQuirzeDeBesoraAyuntamientoAdapter
+  config: {}
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://tauler.seu-e.cat/inici?idEns=823780001
+licencias:
+  enabled: false
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    POUM municipal vigente documentado en la página oficial del ayuntamiento.
+    La ficha no aporta geometría enlazada; publication_ready false.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

@@ -1,0 +1,27 @@
+slug: puente-de-genave
+nombre: Puente de Génave
+provincia: Jaén
+comunidad_autonoma: andalucia
+codigo_ine: '23071'
+portal:
+  base_url: https://puentedegenave.sedelectronica.es
+  adapter: municipio.adapters.puente_de_genave:PuenteDeGenaveAyuntamientoAdapter
+  config:
+    board_url: https://puentedegenave.sedelectronica.es/board/
+  notes: >-
+    Captura de anuncios en la sede electrónica Gestiona. No se verificó un feed
+    público municipal de planeamiento; la captura de proyectos está desactivada.
+anuncios:
+  enabled: true
+  board_url: https://puentedegenave.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se verificó un registro público fiable de licencias concedidas.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se identificó un feed municipal fiable y consultable de planeamiento.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

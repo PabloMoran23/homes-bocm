@@ -1,0 +1,32 @@
+slug: cadreita
+nombre: Cadreita
+provincia: Navarra
+comunidad_autonoma: navarra
+codigo_ine: '31064'
+portal:
+  base_url: https://cadreita.sedelectronica.es
+  adapter: municipio.adapters.cadreita:CadreitaAyuntamientoAdapter
+  config:
+    board_url: https://cadreita.sedelectronica.es/board/
+    anuncios_archive_url: https://cadreita.es/actualidad/anuncios-oficiales/
+    evidence_dir: evidence/source_pages
+  notes: >-
+    Gestiona y archivo municipal de Anuncios Oficiales. No se verificó un feed
+    público mantenido de planeamiento; la página de aprobación provisional del
+    Plan Urbanístico Municipal es un expediente aislado, no un inventario vigente.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://cadreita.sedelectronica.es/board/
+licencias:
+  enabled: false
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    Sin feed público fiable de planeamiento. La publicación municipal de
+    aprobación provisional del Plan Urbanístico Municipal es histórica y aislada.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

@@ -1,0 +1,22 @@
+slug: bareyo
+nombre: Bareyo
+provincia: Cantabria
+comunidad_autonoma: cantabria
+codigo_ine: '39011'
+portal:
+  base_url: https://bareyo.sedelectronica.es
+  adapter: municipio.adapters.bareyo:BareyoAyuntamientoAdapter
+  config: {}
+anuncios:
+  enabled: true
+  board_url: https://bareyo.sedelectronica.es/board/
+licencias:
+  enabled: false
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se verificó un inventario municipal fiable de proyectos de planeamiento; la cobertura de proyectos queda desactivada.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

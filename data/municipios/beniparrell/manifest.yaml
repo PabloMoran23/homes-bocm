@@ -1,0 +1,33 @@
+slug: beniparrell
+nombre: Beniparrell
+provincia: Valencia
+comunidad_autonoma: comunidad-valenciana
+codigo_ine: '46065'
+portal:
+  base_url: https://beniparrell.sedelectronica.es
+  adapter: municipio.adapters.beniparrell:BeniparrellAyuntamientoAdapter
+  config:
+    ine_code: '46065'
+    board_url: https://beniparrell.sedelectronica.es/board/
+    user_agent: homes-municipio-beniparrell/1.0
+  notes: >-
+    Tablón oficial Gestiona capturado por el lector compartido. El detalle de
+    planeamiento de la Generalitat localizado no respondió de forma verificable.
+anuncios:
+  enabled: true
+  board_url: https://beniparrell.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se verificó un registro público y completo de licencias concedidas.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No se habilita un feed de proyectos: la página municipal de detalle del
+    inventario de planeamiento de la Generalitat no respondió durante la
+    verificación; la base de planeamiento estatal solo acredita el instrumento
+    vigente, no un listado fiable de expedientes/proyectos capturables.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

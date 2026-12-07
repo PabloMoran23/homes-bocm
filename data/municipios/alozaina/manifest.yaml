@@ -1,0 +1,31 @@
+slug: alozaina
+nombre: Alozaina
+provincia: Málaga
+comunidad_autonoma: andalucia
+codigo_ine: '29013'
+portal:
+  base_url: https://sede.malaga.es/alozaina/
+  adapter: municipio.adapters.alozaina:AlozainaAyuntamientoAdapter
+  config: {}
+  notes: >-
+    Tablón municipal oficial alojado en la Diputación de Málaga. Captura todos
+    los avisos visibles sin filtrar por asunto. No se verificó un feed público
+    municipal de proyectos urbanísticos.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://sede.malaga.es/alozaina/tablon-de-anuncios/
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No se encontró un inventario municipal público de proyectos urbanísticos
+    capturable. La información autonómica sobre planeamiento vigente no es un
+    feed de proyectos municipales.
+licencias:
+  enabled: false
+  notes: No se verificó un registro público municipal de licencias concedidas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

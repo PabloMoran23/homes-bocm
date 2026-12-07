@@ -1,0 +1,27 @@
+slug: arroyo-del-ojanco
+nombre: Arroyo del Ojanco
+provincia: Jaén
+comunidad_autonoma: andalucia
+codigo_ine: '23905'
+portal:
+  base_url: https://www.arroyodelojanco.es
+  adapter: municipio.adapters.arroyo_del_ojanco:ArroyoDelOjancoAyuntamientoAdapter
+  config: {}
+  notes: >-
+    La sede electrónica municipal publica el tablón oficial de anuncios. No se
+    verificó un registro público y fiable de expedientes de planeamiento; la
+    captura ordinaria de proyectos queda desactivada.
+anuncios:
+  enabled: true
+  board_url: https://arroyodelojanco.sedelectronica.es/board/
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se encontró un feed municipal oficial y fiable de proyectos/planeamiento.
+licencias:
+  enabled: false
+  notes: No se verificó un registro público de licencias concedidas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false
