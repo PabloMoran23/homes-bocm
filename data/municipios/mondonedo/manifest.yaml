@@ -1,0 +1,37 @@
+slug: mondonedo
+nombre: Mondoñedo
+provincia: Lugo
+comunidad_autonoma: galicia
+codigo_ine: '27030'
+
+portal:
+  base_url: https://mondonedo.sedelectronica.gal
+  adapter: municipio.adapters.mondonedo:MondonedoAyuntamientoAdapter
+  config:
+    board_url: https://mondonedo.sedelectronica.gal/board/
+    planning_url: https://siotuga.xunta.gal/siotuga/documentos/urbanismo/MONDONEDO/documents/28005no001.pdf
+    user_agent: homes-municipio-mondonedo/1.0
+  notes: >-
+    Taboleiro xestionado por esPublico Gestiona. PXOM oficial documentado en
+    SIOTUGA/Xunta; non se verificou unha fonte municipal pública de licenzas.
+
+anuncios:
+  enabled: true
+  board_url: https://mondonedo.sedelectronica.gal/board/
+
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Saída normal limitada ao PXOM vixente verificado no repositorio oficial
+    SIOTUGA da Xunta; non é un inventario exhaustivo de proxectos de obra.
+
+licencias:
+  enabled: false
+  notes: Non se verificou un rexistro público fiable de licenzas concedidas.
+
+schedule:
+  enabled: false
+
+geocode:
+  jitter_missing: false

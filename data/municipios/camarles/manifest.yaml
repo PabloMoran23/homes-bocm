@@ -1,0 +1,24 @@
+slug: camarles
+nombre: Camarles
+provincia: Tarragona
+comunidad_autonoma: catalunya
+codigo_ine: '43903'
+portal:
+  base_url: https://camarles.cat
+  adapter: municipio.adapters.camarles:CamarlesAyuntamientoAdapter
+  config: {}
+  notes: El web municipal enlaza el tauler oficial AOC e-TAULER. No s'ha verificat un feed d'expedients de planejament amb actualitzacions fiables.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://tauler.seu-e.cat/inici?idEns=4390390004
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: El web publica documents consolidats del POUM, però no s'ha verificat cap feed fiable d'expedients urbanístics municipals.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

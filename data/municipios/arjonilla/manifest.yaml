@@ -1,0 +1,30 @@
+slug: arjonilla
+nombre: Arjonilla
+provincia: Jaén
+comunidad_autonoma: andalucia
+codigo_ine: '23007'
+portal:
+  base_url: https://arjonilla.sedelectronica.es
+  adapter: municipio.adapters.arjonilla:ArjonillaAyuntamientoAdapter
+  config:
+    ine_code: '23007'
+    user_agent: homes-municipio-arjonilla/1.0
+  notes: Sede electrónica oficial gestionada con esPublico Gestiona.
+anuncios:
+  enabled: true
+  board_url: https://arjonilla.sedelectronica.es/board/
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    Cobertura de proyectos desactivada: no se verificó un feed municipal de
+    proyectos con expedientes individualizados y geometría reutilizable. El PGOU
+    y sus modificaciones se publican en fuentes oficiales, pero no constituyen
+    un inventario fiable de proyectos para la salida normal.
+licencias:
+  enabled: false
+  notes: No se verificó un registro público fiable de licencias concedidas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

@@ -1,0 +1,35 @@
+slug: zalamea-de-la-serena
+nombre: Zalamea de la Serena
+provincia: Badajoz
+comunidad_autonoma: extremadura
+codigo_ine: '06160'
+portal:
+  base_url: https://zalamea.com
+  adapter: municipio.adapters.zalamea_de_la_serena:ZalameaDeLaSerenaAyuntamientoAdapter
+  config:
+    user_agent: homes-municipio-zalamea-de-la-serena/1.0
+    request_delay_s: 0.15
+    max_archive_pages: 500
+    detail_workers: 8
+    timeout: 20
+    evidence_dir: /home/pablo/.local/state/homes-luna-municipios/jobs/zalamea-de-la-serena/2/workspace/evidence/source-pages
+  notes: >-
+    Archivo municipal de tablón y archivo municipal de bandos, más tablón virtual
+    de la sede electrónica. La sede confirma actualmente cero expedientes y documentos.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://zalamea.com/tablon-de-anuncios/
+licencias:
+  enabled: false
+  notes: No se verificó un registro público fiable de licencias concedidas.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No se verificó un inventario o feed fiable y completo de planeamiento; la página
+    de la oficina de urbanismo no acredita por sí sola el universo de proyectos.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

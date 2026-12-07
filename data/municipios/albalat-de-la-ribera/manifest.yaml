@@ -1,0 +1,32 @@
+slug: albalat-de-la-ribera
+nombre: Albalat de la Ribera
+provincia: Valencia
+comunidad_autonoma: comunidad-valenciana
+codigo_ine: '46008'
+portal:
+  base_url: https://albalatdelaribera.sedelectronica.es
+  adapter: municipio.adapters.albalat_de_la_ribera:AlbalatDeLaRiberaAdapter
+  config:
+    board_url: https://albalatdelaribera.sedelectronica.es/board/
+    request_delay_s: 0.4
+  notes: >-
+    Tablón municipal oficial alojado en la sede electrónica Gestiona. No se ha
+    verificado un inventario municipal fiable de proyectos de planeamiento; los
+    anuncios urbanísticos se capturan desde el tablón general.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://albalatdelaribera.sedelectronica.es/board/
+licencias:
+  enabled: false
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No se ha localizado un feed o inventario municipal verificable de proyectos
+    urbanísticos. Los anuncios oficiales de planeamiento sí se incluyen sin
+    filtros desde el tablón municipal.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

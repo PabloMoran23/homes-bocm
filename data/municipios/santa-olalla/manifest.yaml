@@ -1,0 +1,28 @@
+slug: santa-olalla
+nombre: Santa Olalla
+provincia: Toledo
+comunidad_autonoma: castilla-la-mancha
+codigo_ine: '45158'
+portal:
+  base_url: https://santaolalla.sedelectronica.es
+  adapter: municipio.adapters.santa_olalla:SantaOlallaAdapter
+  config:
+    user_agent: homes-municipio-santa-olalla/1.0
+  notes: >-
+    Captura de anuncios en la sede Gestiona y del archivo oficial municipal
+    Bandos Municipales. No se ha verificado un inventario oficial de planeamiento.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://santaolalla.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público fiable de licencias.
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: Inventario oficial municipal de Normas Subsidiarias y expedientes PAU/modificación; sin geometrías verificadas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

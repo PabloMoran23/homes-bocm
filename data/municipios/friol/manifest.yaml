@@ -1,0 +1,32 @@
+slug: friol
+nombre: Friol
+provincia: Lugo
+comunidad_autonoma: galicia
+codigo_ine: '27020'
+portal:
+  base_url: https://www.concellodefriol.es
+  adapter: municipio.adapters.friol:FriolAyuntamientoAdapter
+  config: {}
+  notes: >-
+    Inventario oficial del PXOM municipal. Solo se identifica el plan general en
+    fase de aprobación inicial; no hay geometría ligada a proyectos concretos.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://friol.sedelectronica.gal/board/
+  notes: >-
+    El lector usa el Gestiona compartido para la sede activa y añade el archivo
+    histórico del tablón municipal antiguo cuando vuelve a ser accesible.
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Conserva el PXOM enlazado desde Urbanismo como inventario de planeamiento;
+    no se observó un feed de expedientes de proyectos individuales.
+licencias:
+  enabled: false
+  notes: No se verificó un registro público de licencias concedidas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

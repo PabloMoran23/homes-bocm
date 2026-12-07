@@ -1,0 +1,27 @@
+slug: periana
+nombre: Periana
+codigo_ine: '29079'
+provincia: Málaga
+comunidad_autonoma: andalucia
+portal:
+  base_url: https://sede.malaga.es/periana
+  adapter: municipio.adapters.periana:PerianaAyuntamientoAdapter
+  config: {}
+  notes: >-
+    Tablón municipal oficial expuesto por la sede electrónica de la Diputación
+    de Málaga. La URL Gestiona del municipio presenta actualmente la página
+    deshabilitada.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://sede.malaga.es/periana/tablon-de-anuncios/
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se verificó un feed municipal fiable de planeamiento.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

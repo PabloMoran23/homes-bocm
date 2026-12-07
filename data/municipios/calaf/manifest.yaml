@@ -1,0 +1,33 @@
+slug: calaf
+nombre: Calaf
+provincia: Barcelona
+comunidad_autonoma: catalunya
+codigo_ine: '08031'
+portal:
+  base_url: https://calaf.eadministracio.cat
+  adapter: municipio.adapters.calaf:CalafAyuntamientoAdapter
+  config:
+    board_url: https://calaf.eadministracio.cat/board/
+    planning_url: https://www.calaf.cat/ajuntament/plans-campanyes-i-programes/planejament-urbanistic-poum.html?lang=ca
+    user_agent: homes-municipio-calaf/1.0
+  notes: >-
+    El tauler d'anuncis oficial està allotjat a la seu electrònica Gestiona;
+    s'utilitza el lector compartit. El planejament vigent es consulta al RPUC,
+    enllaçat des de la pàgina municipal del POUM.
+anuncios:
+  enabled: true
+  board_url: https://calaf.eadministracio.cat/board/
+licencias:
+  enabled: false
+  notes: No s'ha verificat un registre públic de llicències concedides.
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Fitxa de planejament vigent obtinguda de l'enllaç municipal al Registre de
+    planejament urbanístic de Catalunya (RPUC). Sense geometria ni dates
+    explícites verificades.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

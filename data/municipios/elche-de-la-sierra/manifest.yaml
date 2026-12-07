@@ -1,0 +1,27 @@
+slug: elche-de-la-sierra
+nombre: Elche de la Sierra
+provincia: Albacete
+comunidad_autonoma: castilla-la-mancha
+codigo_ine: '02030'
+portal:
+  base_url: https://elchedelasierra.sedipualba.es
+  adapter: municipio.adapters.elche_de_la_sierra:ElcheDeLaSierraAdapter
+  config: {}
+  notes: Sede electrónica Sedipualba municipal.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://elchedelasierra.sedipualba.es/tablondeanuncios/default.aspx
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    Sin feed municipal actual verificable de expedientes de planeamiento; la Diputación
+    publica documentos de planeamiento general (https://www.dipualba.es/planurbanismo/02030/),
+    pero no es un registro de proyectos/actuaciones en curso.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

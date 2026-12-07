@@ -1,0 +1,28 @@
+slug: humilladero
+nombre: Humilladero
+provincia: Málaga
+comunidad_autonoma: andalucia
+codigo_ine: '29059'
+portal:
+  base_url: https://www.humilladero.es
+  adapter: municipio.adapters.humilladero:HumilladeroAyuntamientoAdapter
+  config: {}
+  notes: >-
+    La sede electrónica municipal de la Diputación de Málaga publica el tablón
+    público. No se ha verificado un inventario municipal fiable de planeamiento.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://sede.malaga.es/humilladero/tablon-de-anuncios/
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No se encontró un feed municipal verificable de planeamiento/proyectos con
+    inventario actual y documentos asociados. No se generan proyectos.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

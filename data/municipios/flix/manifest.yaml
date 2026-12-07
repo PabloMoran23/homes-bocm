@@ -1,0 +1,35 @@
+slug: flix
+nombre: Flix
+provincia: Tarragona
+comunidad_autonoma: catalunya
+codigo_ine: '43060'
+
+portal:
+  base_url: https://flix.eadministracio.cat
+  adapter: municipio.adapters.flix:FlixAyuntamientoAdapter
+  config:
+    board_url: https://flix.eadministracio.cat/board/
+    etailer_url: https://tauler.seu-e.cat/api/edictes
+    etailer_ens: '4306070005'
+    request_delay_s: 0.4
+  notes: >-
+    Anuncios: tablón Gestiona y archivo público municipal e-TAULER AOC. El feed
+    de planeamiento no está verificado; proyectos y licencias quedan desactivados.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://flix.eadministracio.cat/board/
+  notes: >-
+    El lector combina el tablón vigente Gestiona y el tablón/archivo dedicado
+    e-TAULER de Flix, enlazado desde el mapa web oficial municipal.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se verificó un inventario municipal fiable de proyectos de planeamiento.
+licencias:
+  enabled: false
+  notes: No se verificó un registro público de licencias concedidas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

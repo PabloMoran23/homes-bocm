@@ -1,0 +1,23 @@
+slug: gilena
+nombre: Gilena
+provincia: Sevilla
+comunidad_autonoma: andalucia
+codigo_ine: '41046'
+portal:
+  base_url: https://gilena.sedelectronica.es
+  adapter: municipio.adapters.gilena:GilenaAyuntamientoAdapter
+  config: {}
+  notes: Captura el tablón oficial de la sede Gestiona con el lector compartido.
+anuncios:
+  enabled: true
+  board_url: https://gilena.sedelectronica.es/board/
+licencias:
+  enabled: false
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se localizó un inventario municipal fiable y actual de expedientes de planeamiento; la captura del tablón recoge sus anuncios oficiales cuando se publiquen.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

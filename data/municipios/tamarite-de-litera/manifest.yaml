@@ -1,0 +1,23 @@
+slug: tamarite-de-litera
+nombre: Tamarite de Litera
+provincia: Huesca
+comunidad_autonoma: aragon
+codigo_ine: '22225'
+portal:
+  base_url: https://tamaritedelitera.sedelectronica.es
+  adapter: municipio.adapters.tamarite_de_litera:TamariteDeLiteraAyuntamientoAdapter
+  config: {}
+  notes: Sede electrónica oficial; tablón Gestiona compartido.
+anuncios:
+  enabled: true
+  board_url: https://tamaritedelitera.sedelectronica.es/board/
+licencias:
+  enabled: false
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se verificó un feed municipal oficial de planeamiento; la cobertura de proyectos no está habilitada.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

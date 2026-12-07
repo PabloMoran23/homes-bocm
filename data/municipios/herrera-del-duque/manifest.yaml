@@ -1,0 +1,24 @@
+slug: herrera-del-duque
+nombre: Herrera del Duque
+provincia: Badajoz
+comunidad_autonoma: extremadura
+codigo_ine: '06063'
+portal:
+  base_url: https://herreradelduque.sedelectronica.es
+  adapter: municipio.adapters.herrera_del_duque:HerreraDelDuqueAyuntamientoAdapter
+  config:
+    board_url: https://herreradelduque.sedelectronica.es/board/
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No reliable public planning feed verified; the municipal notice board includes planning notices but is not a structured planning inventory.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://herreradelduque.sedelectronica.es/board/

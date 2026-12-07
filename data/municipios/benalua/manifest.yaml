@@ -1,0 +1,30 @@
+slug: benalua
+nombre: Benalúa
+provincia: Granada
+comunidad_autonoma: andalucia
+codigo_ine: '18027'
+portal:
+  base_url: https://benalua.sedelectronica.es
+  adapter: municipio.adapters.benalua:BenaluaAyuntamientoAdapter
+  config: {}
+  notes: >-
+    El tablón oficial usa Gestiona; anuncios.enabled activa el lector compartido.
+    No se ha verificado un feed fiable de planeamiento: la página municipal del
+    POU califica su único documento como de prueba.
+anuncios:
+  enabled: true
+  board_url: https://benalua.sedelectronica.es/board/
+  lector: adapter
+licencias:
+  enabled: false
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    Sin feed fiable: la página municipal de Plan de Ordenación Urbana muestra
+    un archivo rotulado «de Prueba» y no acredita un instrumento vigente o
+    aprobado. No se generan proyectos desde ese documento.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

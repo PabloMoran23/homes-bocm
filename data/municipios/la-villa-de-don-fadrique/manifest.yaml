@@ -1,0 +1,30 @@
+slug: la-villa-de-don-fadrique
+nombre: La Villa de Don Fadrique
+provincia: Toledo
+comunidad_autonoma: castilla-la-mancha
+codigo_ine: '45186'
+portal:
+  base_url: https://www.villadonfadrique.com
+  adapter: municipio.adapters.la_villa_de_don_fadrique:LaVillaDeDonFadriqueAdapter
+  config:
+    board_url: https://villadonfadrique.sedelectronica.es/board/
+  notes: >-
+    Tablón oficial en la sede Gestiona. Planeamiento vigente documentado en el
+    portal municipal mediante NNSS y sus documentos oficiales.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://villadonfadrique.sedelectronica.es/board/
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Inventario oficial municipal de NNSS y sus documentos; solo se publica la
+    ficha de planeamiento cuya vigencia acredita el Ayuntamiento. Sin geometría.
+licencias:
+  enabled: false
+  notes: No se verificó un registro público de licencias concedidas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

@@ -1,0 +1,28 @@
+slug: juneda
+nombre: Juneda
+provincia: Lleida
+comunidad_autonoma: catalunya
+codigo_ine: '25119'
+portal:
+  base_url: https://juneda.eadministracio.cat
+  adapter: municipio.adapters.juneda:JunedaAyuntamientoAdapter
+  config:
+    board_url: https://juneda.eadministracio.cat/board/
+  notes: >-
+    Seu electrònica municipal Gestiona. No s'ha verificat un inventari fiable i
+    independent de planejament urbanístic; els anuncis urbanístics del tauler
+    s'inclouen en la captura general d'anuncis.
+anuncios:
+  enabled: true
+  board_url: https://juneda.eadministracio.cat/board/
+licencias:
+  enabled: false
+  notes: No s'ha verificat un registre públic fiable de llicències.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No s'ha verificat un feed independent i fiable de projectes o planejament.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

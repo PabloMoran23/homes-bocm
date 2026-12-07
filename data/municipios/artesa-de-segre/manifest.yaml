@@ -1,0 +1,29 @@
+slug: artesa-de-segre
+nombre: Artesa de Segre
+provincia: Lleida
+comunidad_autonoma: catalunya
+codigo_ine: '25034'
+portal:
+  base_url: https://www.artesadesegre.cat
+  adapter: municipio.adapters.artesa_de_segre:ArtesaDeSegreAdapter
+  config:
+    ine_code: '25034'
+    request_delay_s: 0.4
+  notes: >-
+    POUM y modificaciones urbanísticas publicados en el índice municipal oficial;
+    no hay geometría vinculada disponible en ese feed.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://artesadesegre.eadministracio.cat/board/
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: POUM y modificaciones del índice oficial municipal; la salida conserva documentos y no aporta geometría.
+licencias:
+  enabled: false
+  notes: No se verificó un registro público municipal de licencias concedidas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

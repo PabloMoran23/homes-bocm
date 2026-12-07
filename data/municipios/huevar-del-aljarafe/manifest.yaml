@@ -1,0 +1,24 @@
+slug: huevar-del-aljarafe
+nombre: Huévar del Aljarafe
+provincia: Sevilla
+comunidad_autonoma: andalucia
+codigo_ine: '41051'
+portal:
+  base_url: https://www.huevardelaljarafe.es
+  adapter: municipio.adapters.huevar_del_aljarafe:HuevarDelAljarafeAyuntamientoAdapter
+  config: {}
+  notes: El tablón oficial está dedicado al municipio, aunque lo aloje Diputación de Sevilla.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://sedehuevardelaljarafe.dipusevilla.es/tablon-1.0/do/entradaPublica?ine=41051
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se verificó un inventario municipal fiable de proyectos o planeamiento con expedientes publicables.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

@@ -1,0 +1,28 @@
+slug: daimus
+nombre: Daimús
+provincia: Valencia
+comunidad_autonoma: comunidad-valenciana
+codigo_ine: '46113'
+portal:
+  base_url: https://ajuntamentdaimus.sedelectronica.es
+  adapter: municipio.adapters.daimus:DaimusAyuntamientoAdapter
+  config: {}
+  notes: >-
+    Tablón oficial Gestiona. No se ha verificado un inventario municipal fiable
+    de proyectos urbanísticos con expedientes publicables.
+anuncios:
+  enabled: true
+  board_url: https://ajuntamentdaimus.sedelectronica.es/board/
+licencias:
+  enabled: false
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    Sin feed municipal fiable de proyectos/planeamiento identificable para
+    esta captura. La web municipal ofrece información general y documentos de
+    planificación, pero no un inventario de actuaciones o expedientes.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

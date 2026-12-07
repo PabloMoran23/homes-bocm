@@ -1,0 +1,24 @@
+slug: cabanes
+nombre: Cabanes
+provincia: Castellón
+comunidad_autonoma: comunidad-valenciana
+codigo_ine: '12033'
+portal:
+  base_url: https://cabanes.sedelectronica.es
+  adapter: municipio.adapters.cabanes:CabanesAyuntamientoAdapter
+  config: {}
+  notes: Sede electrónica municipal Gestiona; el tablón captura avisos activos. No se verificó un inventario municipal fiable de proyectos urbanísticos.
+anuncios:
+  enabled: true
+  board_url: https://cabanes.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se verificó un registro público fiable de licencias concedidas.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No hay un feed fiable de expedientes/proyectos. La página Planeamiento Urbano de la sede enlaza normativa de planeamiento; la web municipal y el tablón pueden publicar expedientes concretos, que se capturan allí como anuncios.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

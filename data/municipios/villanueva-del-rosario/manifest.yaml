@@ -1,0 +1,34 @@
+slug: villanueva-del-rosario
+nombre: Villanueva del Rosario
+provincia: Málaga
+comunidad_autonoma: andalucia
+codigo_ine: '29096'
+portal:
+  base_url: https://villanuevadelrosario.sedelectronica.es
+  adapter: municipio.adapters.villanueva_del_rosario:VillanuevaDelRosarioAyuntamientoAdapter
+  config:
+    ine_code: '29096'
+    board_url: https://villanuevadelrosario.sedelectronica.es/board/
+    user_agent: homes-municipio-villanueva-del-rosario/1.0
+  notes: >-
+    Tablón municipal oficial de Gestiona; leído por municipio.gestiona_board.
+    No se ha verificado un inventario oficial de proyectos urbanísticos accesible
+    y estructurado; la información provincial sobre nuevos instrumentos no es un
+    feed municipal de expedientes vigente.
+anuncios:
+  enabled: true
+  board_url: https://villanuevadelrosario.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público y completo de licencias concedidas.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    Sin feed municipal fiable y consultable de proyectos urbanísticos. La sede
+    publica anuncios de planeamiento que quedan incluidos íntegramente en anuncios;
+    consultar el BOJA y BOP Málaga para publicaciones oficiales de planeamiento.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

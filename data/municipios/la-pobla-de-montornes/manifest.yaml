@@ -1,0 +1,25 @@
+slug: la-pobla-de-montornes
+nombre: La Pobla de Montornès
+provincia: Tarragona
+comunidad_autonoma: catalunya
+codigo_ine: '43111'
+portal:
+  base_url: https://lapoblademontornes.eadministracio.cat
+  adapter: municipio.adapters.la_pobla_de_montornes:LaPoblaDeMontornesAdapter
+  config:
+    request_delay_s: 0.4
+  notes: Public esPublico e-TAULER plus the municipality's separate Tauler d'anuncis page for job offers; neither exposes an older archive in the checked public pages.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://lapoblademontornes.eadministracio.cat/board/
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No verified municipal project feed. The municipal site points to the Generalitat RPUC planning-instrument reference, not a register of municipal project publications.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false
