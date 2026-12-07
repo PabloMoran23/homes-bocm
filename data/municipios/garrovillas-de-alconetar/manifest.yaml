@@ -1,0 +1,31 @@
+slug: garrovillas-de-alconetar
+nombre: Garrovillas de Alconétar
+provincia: Cáceres
+comunidad_autonoma: extremadura
+codigo_ine: '10082'
+portal:
+  base_url: https://garrovillasdealconetar.sedelectronica.es
+  adapter: municipio.adapters.garrovillas_de_alconetar:GarrovillasDeAlconetarAdapter
+  config:
+    user_agent: homes-municipio-garrovillas-de-alconetar/1.0
+  notes: >-
+    Tablón municipal oficial en la sede electrónica Gestiona. SITEX de la Junta
+    confirma instrumentos de planeamiento concretos, pero no se verificó un
+    listado municipal completo y recorrible que permita mantener un feed fiable.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    Sin feed municipal de proyectos verificado. SITEX expone fichas individuales
+    del Registro de Instrumentos de Planeamiento Urbanístico; la ficha consultada
+    para Garrovillas no demuestra un inventario municipal completo y paginado.
+licencias:
+  enabled: false
+  notes: No se verificó un registro público fiable de licencias.
+anuncios:
+  enabled: true
+  board_url: https://garrovillasdealconetar.sedelectronica.es/board/
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

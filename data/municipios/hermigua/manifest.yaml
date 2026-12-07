@@ -1,0 +1,32 @@
+slug: hermigua
+nombre: Hermigua
+provincia: Santa Cruz de Tenerife
+comunidad_autonoma: canarias
+codigo_ine: '38021'
+portal:
+  base_url: https://hermigua.sedelectronica.es
+  adapter: municipio.adapters.hermigua:HermiguaAyuntamientoAdapter
+  config:
+    board_url: https://hermigua.sedelectronica.es/board/
+    planning_url: https://geobdp.grafcan.es/core/municipios/38021/
+    user_agent: homes-municipio-hermigua/1.0
+  notes: >-
+    Tablón oficial Gestiona leído por el lector compartido. Inventario separado
+    de planeamiento oficial del BDP de Canarias/GRAFCAN, con página municipal
+    específica para el código INE 38021.
+anuncios:
+  enabled: true
+  board_url: https://hermigua.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público fiable de licencias concedidas.
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Inventario oficial de instrumentos de planeamiento municipal en el BDP de
+    Canarias; no aporta geometría directamente en este registro.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

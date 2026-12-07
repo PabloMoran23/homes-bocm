@@ -1,0 +1,30 @@
+slug: el-montmell
+nombre: El Montmell
+provincia: Tarragona
+comunidad_autonoma: catalunya
+codigo_ine: '43090'
+portal:
+  base_url: https://seu-e.cat/ca/web/elmontmell
+  adapter: municipio.adapters.el_montmell:ElMontmellAyuntamientoAdapter
+  config: {}
+  notes: >-
+    Tablón oficial AOC e-TAULER. La sede oficial municipal enlaza el tablero
+    público dedicado del Ayuntamiento del Montmell.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://tauler.seu.cat/inici.do?idens=4309010007
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Inventario oficial de instrumentos de planeamiento vigentes publicado por
+    el RPUC de la Generalitat, enlazado desde la página municipal. Es una
+    captura separada del tablón de anuncios y no aporta geometrías.
+licencias:
+  enabled: false
+  notes: No se verificó un registro público fiable de licencias concedidas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

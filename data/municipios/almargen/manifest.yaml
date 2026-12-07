@@ -1,0 +1,28 @@
+slug: almargen
+nombre: Almargen
+provincia: Málaga
+comunidad_autonoma: andalucia
+codigo_ine: '29010'
+portal:
+  base_url: https://almargen.sedelectronica.es
+  adapter: municipio.adapters.almargen:AlmargenAyuntamientoAdapter
+  config:
+    board_url: https://almargen.sedelectronica.es/board/
+  notes: >-
+    Tablón oficial municipal servido por Gestiona. No se verificó un inventario
+    público municipal fiable de proyectos de planeamiento; la cobertura de
+    proyectos queda desactivada.
+anuncios:
+  enabled: true
+  board_url: https://almargen.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se verificó un registro público fiable de licencias concedidas.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se identificó un feed municipal fiable y consultable de planeamiento.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

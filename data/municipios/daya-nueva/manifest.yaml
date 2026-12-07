@@ -1,0 +1,25 @@
+slug: daya-nueva
+nombre: Daya Nueva
+provincia: Alicante
+comunidad_autonoma: comunidad-valenciana
+codigo_ine: '03061'
+portal:
+  base_url: https://dayanueva.sedelectronica.es
+  adapter: municipio.adapters.daya_nueva:DayaNuevaAyuntamientoAdapter
+  config:
+    board_url: https://dayanueva.sedelectronica.es/board/
+  notes: El tablón oficial usa Gestiona; no se ha verificado un inventario municipal de planeamiento independiente.
+anuncios:
+  enabled: true
+  board_url: https://dayanueva.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público y fiable de licencias.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se ha localizado un inventario oficial municipal de planeamiento con expedientes consultables; el tablón general captura sus publicaciones.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

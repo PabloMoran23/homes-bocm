@@ -1,0 +1,30 @@
+slug: vilafames
+nombre: Vilafamés
+provincia: Castellón
+comunidad_autonoma: comunidad-valenciana
+codigo_ine: '12128'
+portal:
+  base_url: https://vilafames.sedelectronica.es
+  adapter: municipio.adapters.vilafames:VilafamesAyuntamientoAdapter
+  config:
+    board_url: https://vilafames.sedelectronica.es/board/
+    request_delay_s: 0.4
+  notes: >-
+    El tablón oficial usa esPublico Gestiona y se lee con el lector compartido.
+    No se ha verificado un inventario oficial estructurado de planeamiento.
+anuncios:
+  enabled: true
+  board_url: https://vilafames.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público y estructurado de licencias.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No se localizó un feed de planeamiento vigente y verificable; el tablón de
+    anuncios sí captura las publicaciones urbanísticas cuando se anuncian.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

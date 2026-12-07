@@ -1,0 +1,30 @@
+slug: doneztebe
+nombre: Doneztebe / Santesteban
+provincia: Navarra
+comunidad_autonoma: navarra
+codigo_ine: '31221'
+portal:
+  base_url: https://sedeelectronica.doneztebe.es/
+  adapter: municipio.adapters.doneztebe:DoneztebeAyuntamientoAdapter
+  config:
+    user_agent: homes-municipio-doneztebe/1.0
+  notes: >-
+    Sede electrónica oficial Sedipualba. El lector captura el tablón publicado,
+    la lista pública de archivo con su paginación y la suscripción RSS.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://sedeelectronica.doneztebe.es/tablondeanuncios/
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No se verificó un inventario municipal o feed oficial de proyectos de
+    planeamiento independiente del tablón general. Los avisos de planeamiento
+    expuestos sí se capturan como anuncios del tablón.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

@@ -1,0 +1,33 @@
+slug: golmes
+nombre: Golmés
+provincia: Lleida
+comunidad_autonoma: catalunya
+codigo_ine: '25099'
+portal:
+  base_url: https://www.golmes.cat
+  adapter: municipio.adapters.golmes:GolmesAyuntamientoAdapter
+  config:
+    ine_code: '25099'
+    user_agent: homes-municipio-golmes/1.0
+  notes: >-
+    La captura municipal de anuncios usa el e-TAULER oficial AOC, incluidas sus
+    listas activa e histórica. El portal heredado golmes.eadministracio.cat
+    redirige en bucle al comprobarlo.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://tauler.seu-e.cat/inici?idEns=2509970005
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No se verificó un inventario fiable y completo de proyectos urbanísticos.
+    La página de urbanismo municipal enlaza documentación aislada del POUM,
+    insuficiente como feed de expedientes.
+licencias:
+  enabled: false
+  notes: No se verificó un registro público de licencias concedidas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

@@ -1,0 +1,27 @@
+slug: cabrales
+nombre: Cabrales
+codigo_ine: '33008'
+provincia: Asturias
+comunidad_autonoma: asturias
+portal:
+  base_url: https://www.cabrales.es/
+  adapter: municipio.adapters.cabrales:CabralesAyuntamientoAdapter
+  config: {}
+  notes: >-
+    Tablón oficial SEDIPUALBA. No se verificó un inventario municipal fiable de
+    proyectos urbanísticos con documentos y metadatos estructurados.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://cabrales.sedelectronica.e-ayuntamiento.es/tablondeanuncios/default.aspx
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se encontró un feed municipal fiable de planeamiento/proyectos; anuncios del tablón sí se capturan íntegramente.
+licencias:
+  enabled: false
+  notes: No hay registro público verificado de licencias concedidas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

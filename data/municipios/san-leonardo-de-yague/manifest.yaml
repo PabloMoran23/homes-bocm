@@ -1,0 +1,37 @@
+slug: san-leonardo-de-yague
+nombre: San Leonardo de Yagüe
+provincia: Soria
+comunidad_autonoma: castilla-y-leon
+codigo_ine: '42164'
+
+portal:
+  base_url: https://sanleonardo.sedelectronica.es
+  adapter: municipio.adapters.san_leonardo_de_yague:SanLeonardoDeYagueAyuntamientoAdapter
+  config:
+    board_url: https://sanleonardo.sedelectronica.es/board/
+  notes: >-
+    El tablón oficial de Gestiona es la fuente de anuncios municipales. No se ha
+    verificado un inventario municipal independiente y completo de proyectos
+    urbanísticos; se conserva únicamente la captura de anuncios.
+
+anuncios:
+  enabled: true
+  board_url: https://sanleonardo.sedelectronica.es/board/
+
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No se encontró un inventario oficial municipal fiable de proyectos de
+    planeamiento o desarrollo. Los anuncios urbanísticos publicados en el
+    tablón oficial sí se capturan en anuncios.
+
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público completo de licencias.
+
+schedule:
+  enabled: false
+
+geocode:
+  jitter_missing: false

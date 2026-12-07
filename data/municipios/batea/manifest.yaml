@@ -1,0 +1,30 @@
+slug: batea
+nombre: Batea
+provincia: Tarragona
+comunidad_autonoma: catalunya
+codigo_ine: '43022'
+portal:
+  base_url: https://batea.altanet.org
+  adapter: municipio.adapters.batea:BateaAyuntamientoAdapter
+  config:
+    user_agent: homes-municipio-batea/1.0
+  notes: >-
+    El e-Tauler AOC contiene anuncios vigentes e históricos. El inventario de
+    planeamiento se consulta por separado en el RPUC de la Generalitat.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://tauler.seu-e.cat/inici?idEns=4302280001
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  municipio_aliases:
+    - Batea
+  notes: Inventario oficial RPUC de expedientes de planeamiento del municipio; sin geometría capturada.
+licencias:
+  enabled: false
+  notes: No se verificó un registro público fiable de licencias municipales concedidas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

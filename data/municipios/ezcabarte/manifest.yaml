@@ -1,0 +1,27 @@
+slug: ezcabarte
+nombre: Ezcabarte
+provincia: Navarra
+comunidad_autonoma: navarra
+codigo_ine: '31101'
+portal:
+  base_url: https://sedeelectronica.ezcabarte.es
+  adapter: municipio.adapters.ezcabarte:EzcabarteAyuntamientoAdapter
+  config: {}
+  notes: >-
+    Tablón público Sedipualb@ y archivo municipal de anuncios oficiales en el
+    portal ANIMSA, ambos recorridos por el lector municipal. No se verificó un
+    inventario fiable de planeamiento independiente; los avisos del tablón se
+    conservan completos sin filtrar por materia.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://sedeelectronica.ezcabarte.es/tablondeanuncios/
+proyectos:
+  enabled: false
+  notes: No se encontró un registro municipal de proyectos o planeamiento con inventario público completo y verificable.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

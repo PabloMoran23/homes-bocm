@@ -1,0 +1,22 @@
+# La Malahá: fuentes municipales
+
+## Tablón de anuncios
+
+- Fuente principal: [Tablón de anuncios de la sede electrónica](https://lamalaha.sedelectronica.es/board/), sede oficial Gestiona. Se configura `anuncios.enabled: true`; el lector compartido `municipio.gestiona_board` recorre todas las páginas mediante la sesión y la paginación Wicket. No se aplican filtros de asunto, categoría o fecha.
+- Páginas revisadas el 2026-12-06: el tablón `/board/` (respuesta HTTP 200), la portada de la sede `/info.0` (respuesta HTTP 200), el portal de transparencia `/transparency` (respuesta HTTP 200), la web municipal y su página `/pgou/` (respuesta HTTP 200). La portada solo muestra tres anuncios recientes y enlaza “Más publicaciones”; el tablón completo ofrece cinco y se usa como fuente de captura. Los enlaces de documento son los preview oficiales de la sede.
+- Captura en `evidence/`: 5 anuncios, 0 clics de paginación, `complete: true`, sin errores. El tablón presentaba todos los cinco registros en una página y no mostraba “Mostrar más”. El HTML observado se conserva como `evidence/la-malaha-board.html`; la salida JSONL y el estado del runner se conservan como `evidence/anuncios.jsonl` y `evidence/anuncios_state.json`.
+- Metadatos de los cinco registros: título/documento, expediente, procedimiento, categoría, descripción, fecha de publicación y URL preview. Las cinco filas exponen fechas; la más antigua es `2025-01-17` y la más reciente `2026-12-03`. No se muestra fecha de fin ni una URL de adjunto separada en las filas. Los registros capturados quedan `clase: pendiente`, preservando las categorías y procedimientos originales.
+- Categorías/procedimientos observados: `Bandos` / `Padrón Fiscal` (2026-12-03); `Anuncios` / `Elecciones` (2026-12-01 y 2026-11-06); `Anuncios` / `Actuaciones Judiciales` (2026-10-21); `Anuncios` / `Otros` (2025-01-17). Incluye avisos no urbanísticos, como el cargo fiscal, el censo electoral y las listas de candidatos a jurado.
+- La sede no expone en el tablón revisado una pestaña o página de archivo histórico separada. El registro de 2025 aparece en el tablón visible actual. La página de transparencia sí presenta diez categorías documentales y “Mostrar más” (categorías con 155, 56, 4, 4, 0, 18, 13, 6, 1 y 3 documentos respectivamente), entre ellas normativa, contratación y urbanismo; es un repositorio de documentos de transparencia, no un tablón o archivo de anuncios identificable, por lo que no se mezcla con la captura de anuncios. Útil para esas divulgaciones: [portal de transparencia](https://lamalaha.sedelectronica.es/transparency).
+- La [web oficial del Ayuntamiento](https://www.lamalaha.com/) enlaza la sede electrónica. No se encontró una segunda réplica municipal del tablón. El [BOP de Granada](https://bop.dipgra.es/) es el boletín provincial general, sin tablón municipal o archivo de ediciones dedicado exclusivamente a La Malahá; queda fuera de esta captura por alcance. La plataforma de contratación es un servicio separado y tampoco se incorpora como tablón municipal.
+
+## Planeamiento y proyectos
+
+- La página oficial [PGOU de La Malahá](https://www.lamalaha.com/pgou/) expone el inventario municipal “PGOU 2019” y cuatro PDF oficiales (`ANEXO-A-LA-MEMORIA-INFORMATIVA-AMPLIACION-.pdf`, `MEMORIA-GENERAL.pdf` y `NORMATIVA-URBANISTICA-TOMO-I/II.pdf`), presentados como anexo a la memoria informativa, memoria general y normativa urbanística Tomos I y II. Se habilita `proyectos` y se conserva un registro de inventario con los cuatro enlaces.
+- La página no documenta fechas explícitas de aprobación o publicación ni proporciona geometría; esos campos quedan vacíos/no disponibles. “2019” se conserva solo como parte del título publicado, no como fecha inferida.
+- No se verificó un registro público de licencias concedidas, de modo que `licencias.enabled: false`. `schedule.enabled: false`; `geocode.jitter_missing: false`.
+
+## Verificación
+
+- Captura en vivo mediante `municipio.anuncios_runner.update` con `manifest._output_dir` apuntando a `evidence/`: `status: ok`, 5 filas, sin truncamiento. El inventario PGOU también se ejecutó en vivo: 1 registro con cuatro enlaces.
+- Pruebas deterministas: `/home/pablo/homes/artifacts/municipio-local-batches-20261107/venv/bin/python -m unittest municipio.test_la_malaha` (4 pruebas, correcto). Incluye una notificación no urbanística, paginación multi-página del lector compartido y el inventario de los cuatro documentos del PGOU.

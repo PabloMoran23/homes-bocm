@@ -1,0 +1,27 @@
+slug: la-malaha
+nombre: La Malahá
+provincia: Granada
+comunidad_autonoma: andalucia
+codigo_ine: '18126'
+portal:
+  base_url: https://lamalaha.sedelectronica.es
+  adapter: municipio.adapters.la_malaha:LaMalahaAyuntamientoAdapter
+  config: {}
+  notes: >-
+    Tablón oficial Gestiona capturado con el lector compartido; el PGOU oficial
+    se inventaría desde la página municipal enlazada en la sección proyectos.
+anuncios:
+  enabled: true
+  board_url: https://lamalaha.sedelectronica.es/board/
+licencias:
+  enabled: false
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Inventario oficial del PGOU municipal en https://www.lamalaha.com/pgou/; expone
+    cuatro documentos del plan, sin fechas de aprobación/publicación ni geometría.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

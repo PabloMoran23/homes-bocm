@@ -1,0 +1,24 @@
+slug: argonos
+nombre: Argoños
+provincia: Cantabria
+comunidad_autonoma: cantabria
+codigo_ine: '39005'
+portal:
+  base_url: https://aytoargonos.sedelectronica.es/
+  adapter: municipio.adapters.argonos:ArgonosAyuntamientoAdapter
+  config: {}
+  notes: Sede electrónica oficial; el tablón de anuncios Gestiona es la fuente municipal de publicaciones.
+anuncios:
+  enabled: true
+  board_url: https://aytoargonos.sedelectronica.es/board/
+  lector: adapter
+licencias:
+  enabled: false
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se verificó un inventario oficial fiable y completo de planeamiento; la categoría Urbanismo del tablón se captura como anuncio.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

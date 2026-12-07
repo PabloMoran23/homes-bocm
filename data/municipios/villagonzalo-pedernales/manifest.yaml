@@ -1,0 +1,32 @@
+slug: villagonzalo-pedernales
+nombre: Villagonzalo Pedernales
+provincia: Burgos
+comunidad_autonoma: castilla-y-leon
+codigo_ine: '09434'
+portal:
+  base_url: https://villagonzalopedernales.sedelectronica.es
+  adapter: municipio.adapters.villagonzalo_pedernales:VillagonzaloPedernalesAyuntamientoAdapter
+  config:
+    ine_code: '09434'
+    request_delay_s: 0.4
+    user_agent: homes-municipio-villagonzalo-pedernales/1.0
+  notes: >-
+    Tablón oficial municipal en la sede Gestiona. No se verificó un inventario
+    municipal fiable de proyectos de planeamiento; la cobertura de proyectos
+    queda desactivada.
+anuncios:
+  enabled: true
+  board_url: https://villagonzalopedernales.sedelectronica.es/board/
+licencias:
+  enabled: false
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No se ha verificado un feed oficial municipal dedicado y consultable de
+    proyectos urbanísticos. Se conservan los anuncios urbanísticos que aparezcan
+    en el tablón general, sin convertirlos en inventario de proyectos.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

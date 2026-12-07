@@ -1,0 +1,30 @@
+slug: coiros
+nombre: Coirós
+provincia: A Coruña
+comunidad_autonoma: galicia
+codigo_ine: '15027'
+portal:
+  base_url: https://sede.coiros.es
+  adapter: municipio.adapters.coiros:CoirosAyuntamientoAdapter
+  config:
+    user_agent: homes-municipio-coiros/1.0
+  notes: >-
+    Tablón municipal oficial alojado en la sede electrónica de la Deputación da Coruña.
+    El lector recorre todos los listados paginados y sus fichas públicas.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://sede.coiros.es/sxc/es/informacion/tablon/index.html
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No se verificó un inventario municipal fiable y actualizado de proyectos urbanísticos.
+    El tablón oficial sí incluye anuncios de planeamiento; la página municipal de urbanismo
+    publica documentos del PXOM, no un registro de actuaciones/proyectos.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

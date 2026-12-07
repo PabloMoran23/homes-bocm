@@ -1,0 +1,30 @@
+slug: vilaflor-de-chasna
+nombre: Vilaflor de Chasna
+provincia: Santa Cruz de Tenerife
+comunidad_autonoma: canarias
+codigo_ine: '38052'
+
+portal:
+  base_url: https://vilaflordechasna.sedelectronica.es
+  adapter: municipio.adapters.vilaflor_de_chasna:VilaflorDeChasnaAdapter
+  config:
+    board_url: https://vilaflordechasna.sedelectronica.es/board/
+  notes: El tablón oficial es la sede electrónica Gestiona. No se verificó un feed municipal independiente de expedientes de planeamiento.
+
+anuncios:
+  enabled: true
+  board_url: https://vilaflordechasna.sedelectronica.es/board/
+
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: La sección municipal de Urbanismo describe competencias y publica noticias, pero no ofrece un feed fiable de expedientes/proyectos urbanísticos municipales. No se habilita el feed de proyectos.
+
+licencias:
+  enabled: false
+
+schedule:
+  enabled: false
+
+geocode:
+  jitter_missing: false

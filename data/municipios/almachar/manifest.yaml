@@ -1,0 +1,28 @@
+slug: almachar
+nombre: "Almáchar"
+provincia: Málaga
+comunidad_autonoma: andalucia
+codigo_ine: '29009'
+portal:
+  base_url: https://sede.malaga.es/almachar/
+  adapter: municipio.adapters.almachar:AlmacharAyuntamientoAdapter
+  config: {}
+  notes: >-
+    Tablón municipal en sede electrónica dedicada alojada por Diputación de Málaga;
+    copia oficial provincial del PGOU usada como inventario de planeamiento.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://sede.malaga.es/almachar/tablon-de-anuncios/
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Documento PGOU municipal publicado en el archivo oficial de Diputación de Málaga.
+    No se ha verificado un inventario de expedientes de planeamiento activos.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

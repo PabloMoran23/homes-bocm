@@ -1,0 +1,33 @@
+slug: velez-blanco
+nombre: Vélez-Blanco
+provincia: Almería
+comunidad_autonoma: andalucia
+codigo_ine: '04098'
+portal:
+  base_url: https://www.velezblanco.es
+  adapter: municipio.adapters.velez_blanco:VelezBlancoAyuntamientoAdapter
+  config:
+    user_agent: homes-municipio-velez-blanco/1.0
+  notes: >-
+    El tablón oficial municipal está alojado en la CMS de Diputación de Almería.
+    La sede anuncia un archivo público histórico; su endpoint de archivo rechazó
+    acceso anónimo durante la verificación. El lector conserva el tablón vigente
+    del espejo oficial y marca truncada la lectura si sigue inaccesible.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://www.velezblanco.es/Servicios/cmsdipro/index.nsf/tablon_view.xsp?p=VelezBlanco
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Se ha verificado el registro oficial del PGOU vigente en Normas > Planeamiento
+    Urbanístico. El tablón de anuncios captura además sus publicaciones activas
+    de planeamiento; la ficha del PGOU no proporciona geometría verificada.
+licencias:
+  enabled: false
+  notes: No se ha verificado un inventario público de licencias concedidas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

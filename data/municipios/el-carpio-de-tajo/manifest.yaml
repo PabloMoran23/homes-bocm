@@ -1,0 +1,39 @@
+slug: el-carpio-de-tajo
+nombre: El Carpio de Tajo
+provincia: Toledo
+comunidad_autonoma: castilla-la-mancha
+codigo_ine: '45037'
+
+portal:
+  base_url: https://elcarpiodetajo.es
+  adapter: municipio.adapters.el_carpio_de_tajo:ElCarpioDeTajoAyuntamientoAdapter
+  config:
+    planning_url: https://elcarpiodetajo.es/ayuntamiento/normativa-y-ordenanzas/
+    user_agent: homes-municipio-el-carpio-de-tajo/1.0
+  notes: >-
+    Inventario oficial de planeamiento: la página municipal de Normativa y
+    Ordenanzas enlaza el Plan de Ordenación Municipal al repositorio de
+    normativa urbanística del Colegio Oficial de Arquitectos de Toledo.
+    La sede electrónica municipal publica el tablón de anuncios Gestiona.
+
+anuncios:
+  enabled: true
+  board_url: https://carpio.sedelectronica.es/board/
+
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Inventario del Plan de Ordenación Municipal enlazado desde la web oficial.
+    No se ha verificado geometría ni fechas de publicación en el inventario;
+    los registros no están listos para publicación cartográfica.
+
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público fiable de licencias concedidas.
+
+schedule:
+  enabled: false
+
+geocode:
+  jitter_missing: false

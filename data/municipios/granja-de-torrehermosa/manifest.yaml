@@ -1,0 +1,26 @@
+slug: granja-de-torrehermosa
+nombre: Granja de Torrehermosa
+provincia: Badajoz
+comunidad_autonoma: extremadura
+codigo_ine: '06059'
+portal:
+  base_url: https://accede.dip-badajoz.es
+  adapter: municipio.adapters.granja_de_torrehermosa:GranjaDeTorrehermosaAyuntamientoAdapter
+  config:
+    ine_code: '06059'
+    board_url: https://accede.dip-badajoz.es/portal/noEstatica.do?opc_id=268&ent_id=37&idioma=1
+  notes: Tablón virtual municipal publicado en la sede electrónica de la Diputación de Badajoz.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://accede.dip-badajoz.es/portal/noEstatica.do?opc_id=268&ent_id=37&idioma=1
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: Registro oficial autonómico SITEX; captura de las filas registradas para el municipio.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

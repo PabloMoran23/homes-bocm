@@ -1,0 +1,27 @@
+slug: finana
+nombre: Fiñana
+provincia: Almería
+comunidad_autonoma: andalucia
+codigo_ine: '04045'
+portal:
+  base_url: https://sede.finana.es
+  adapter: municipio.adapters.finana:FinanaAyuntamientoAdapter
+  config: {}
+  notes: >-
+    Tablón vigente en la sede electrónica y tablón municipal histórico de DIPALME.
+    El archivo del tablón antiguo fue localizado, pero su servidor bloqueó la lectura
+    automatizada durante la captura. No se verificó un feed fiable de planeamiento.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://sede.finana.es/board/
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se encontró un inventario municipal fiable de proyectos o planeamiento; la página oficial enlaza trámites urbanísticos, no un feed de publicaciones.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false
