@@ -1,0 +1,27 @@
+slug: a-bana
+nombre: A Baña
+provincia: A Coruña
+comunidad_autonoma: galicia
+codigo_ine: '15007'
+portal:
+  base_url: https://www.concellodabana.gal
+  adapter: municipio.adapters.a_bana:ABanaAyuntamientoAdapter
+  config:
+    user_agent: homes-municipio-a-bana/1.0
+    request_delay_s: 0.1
+  notes: >-
+    Captura de avisos del taboleiro municipal da sede electrónica; planeamiento
+    xeral contrastado no inventario SIOTUGA e PXOM oficial.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://sede.concellodabana.gal/sxc/gl/informacion/tablon/index.html
+proyectos:
+  enabled: true
+  source: ayuntamiento
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

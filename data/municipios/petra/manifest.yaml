@@ -1,0 +1,28 @@
+slug: petra
+nombre: Petra
+provincia: Illes Balears
+comunidad_autonoma: illes-balears
+codigo_ine: '07041'
+portal:
+  base_url: https://ajpetra.net/ca/urbanisme
+  adapter: municipio.adapters.petra:PetraAyuntamientoAdapter
+  config:
+    user_agent: homes-municipio-petra/1.0
+  notes: >-
+    L'inventari municipal d'Urbanisme publica modificacions de NNSS i altres
+    instruments/propostes urbanístiques amb enllaços a documents. Sense dates
+    o geometries si la pàgina no les acredita.
+anuncios:
+  enabled: true
+  board_url: https://ajpetra.sedelectronica.es/board/
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: Inventari públic municipal de planejament i documents urbanístics.
+licencias:
+  enabled: false
+  notes: No s'ha verificat un registre públic fiable de llicències concedides.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

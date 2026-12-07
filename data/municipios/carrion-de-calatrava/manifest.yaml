@@ -1,0 +1,29 @@
+slug: carrion-de-calatrava
+nombre: Carrión de Calatrava
+provincia: Ciudad Real
+comunidad_autonoma: castilla-la-mancha
+codigo_ine: '13031'
+portal:
+  base_url: https://www.carriondecalatrava.es
+  adapter: municipio.adapters.carrion_de_calatrava:CarrionDeCalatravaAdapter
+  config: {}
+  notes: >-
+    Tablón municipal oficial alojado por Diputación de Ciudad Real, con histórico y
+    categorías; inventario documental del Plan de Ordenación Municipal en la web municipal.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://etablon.dipucr.es:4443/eTablon/tablon.jsf?entidad=009
+licencias:
+  enabled: false
+  notes: No se verificó un registro público fiable de licencias.
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Inventario oficial de documentos del Plan de Ordenación Municipal. Es una fuente
+    documental de planeamiento; no aporta geometrías ni expedientes de ejecución.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

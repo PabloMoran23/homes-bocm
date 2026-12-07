@@ -1,0 +1,30 @@
+slug: a-fonsagrada
+nombre: A Fonsagrada
+provincia: Lugo
+comunidad_autonoma: galicia
+codigo_ine: '27018'
+portal:
+  base_url: https://concelloafonsagrada.sedelectronica.es
+  adapter: municipio.adapters.a_fonsagrada:AFonsagradaAyuntamientoAdapter
+  config:
+    user_agent: homes-municipio-a-fonsagrada/1.0
+  notes: >-
+    Anuncios: tablón oficial de la sede electrónica Gestiona. Planeamiento vigente:
+    inventario SIOTUGA de la Xunta de Galicia.
+anuncios:
+  enabled: true
+  board_url: https://concelloafonsagrada.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se verificó un registro público de licencias concedidas.
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    SIOTUGA publica el inventario municipal oficial y registra el PXOM vigente
+    con aprobación definitiva. No se asigna geometría sin una geometría descargada
+    y vinculada al proyecto.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

@@ -1,0 +1,25 @@
+slug: cebolla
+nombre: Cebolla
+codigo_ine: '45046'
+provincia: Toledo
+comunidad_autonoma: castilla-la-mancha
+portal:
+  base_url: https://ayuntamientodecebolla.sedelectronica.es
+  adapter: municipio.adapters.cebolla:CebollaAyuntamientoAdapter
+  config:
+    board_url: https://ayuntamientodecebolla.sedelectronica.es/board/
+  notes: Sede electrónica Gestiona. Planeamiento sin inventario municipal fiable verificado.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://ayuntamientodecebolla.sedelectronica.es/board/
+licencias:
+  enabled: false
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se encontró un inventario o feed oficial fiable específico de planeamiento; la página de anuncios del ayuntamiento no acredita un registro de planeamiento.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

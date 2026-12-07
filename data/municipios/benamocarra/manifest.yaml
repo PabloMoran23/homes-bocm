@@ -1,0 +1,40 @@
+slug: benamocarra
+nombre: Benamocarra
+provincia: Málaga
+comunidad_autonoma: andalucia
+codigo_ine: '29027'
+
+portal:
+  base_url: https://benamocarra.sedelectronica.es
+  adapter: municipio.adapters.benamocarra:BenamocarraAyuntamientoAdapter
+  config: {}
+  notes: >-
+    El portal municipal benamocarra.es no expone en la consulta verificada un
+    inventario público de planeamiento; la página oficial SITUA/VITUA de la
+    Junta permite consultar instrumentos, pero no se verificó un registro
+    municipal extraíble como feed. Proyectos desactivados hasta que exista una
+    fuente municipal verificable.
+
+anuncios:
+  enabled: true
+  board_url: https://benamocarra.sedelectronica.es/board/
+
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    Sin feed municipal de proyectos/planeamiento verificable para extracción
+    recurrente. La sede y el tablero de anuncios sí son accesibles. SITUA/VITUA
+    informa sobre planeamiento vigente, y BOJA publica actos concretos, pero
+    ninguno se verificó como un inventario municipal recurrente adecuado para
+    este flujo.
+
+licencias:
+  enabled: false
+  notes: No se verificó un registro público municipal de licencias.
+
+schedule:
+  enabled: false
+
+geocode:
+  jitter_missing: false

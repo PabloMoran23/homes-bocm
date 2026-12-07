@@ -1,0 +1,25 @@
+slug: talarrubias
+nombre: Talarrubias
+provincia: Badajoz
+comunidad_autonoma: extremadura
+codigo_ine: '06127'
+portal:
+  base_url: https://talarrubias.sedelectronica.es
+  adapter: municipio.adapters.talarrubias:TalarrubiasAyuntamientoAdapter
+  config:
+    user_agent: homes-municipio-talarrubias/1.0
+  notes: Sede electrónica municipal oficial en Gestiona.
+anuncios:
+  enabled: true
+  board_url: https://talarrubias.sedelectronica.es/board/
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se verificó un inventario municipal fiable de proyectos o planeamiento con expedientes propios; los anuncios urbanísticos se capturan desde el tablón común.
+licencias:
+  enabled: false
+  notes: No se verificó un registro público fiable de licencias concedidas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

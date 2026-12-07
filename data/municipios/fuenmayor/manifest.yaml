@@ -1,0 +1,28 @@
+slug: fuenmayor
+nombre: Fuenmayor
+provincia: La Rioja
+comunidad_autonoma: la-rioja
+codigo_ine: '26064'
+portal:
+  base_url: https://fuenmayor.sedelectronica.es/board/
+  adapter: municipio.adapters.fuenmayor:FuenmayorAyuntamientoAdapter
+  config: {}
+  notes: Tablón oficial Gestiona y lista municipal de Bandos; catálogo de ordenanzas dedicado no accesible (HTTP 403).
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://fuenmayor.sedelectronica.es/board/
+licencias:
+  enabled: false
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    El Sistema de Información Urbanística de La Rioja muestra instrumentos para
+    Fuenmayor, pero su página pública bloqueó la lectura automatizada (HTTP 403
+    Cloudflare); no se pudo verificar un inventario recuperable. Reintentar
+    antes de activar la captura de proyectos.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

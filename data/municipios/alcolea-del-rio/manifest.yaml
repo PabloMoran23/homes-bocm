@@ -1,0 +1,30 @@
+slug: alcolea-del-rio
+nombre: Alcolea del Río
+provincia: Sevilla
+comunidad_autonoma: andalucia
+codigo_ine: '41006'
+portal:
+  base_url: https://alcoleadelrio.sedelectronica.es/board/
+  adapter: municipio.adapters.alcolea_del_rio:AlcoleaDelRioAdapter
+  config: {}
+  notes: >-
+    Tablón oficial Gestiona y tablón público municipal de la sede electrónica anterior.
+    No se ha verificado un inventario municipal fiable de instrumentos de planeamiento.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://alcoleadelrio.sedelectronica.es/board/
+  notes: >-
+    Captura el tablón Gestiona y la réplica/archivo municipal dedicado en
+    https://sede.alcoleadelrio.es/tablon-1.0/do/entradaPublica?ine=41006.
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: Página municipal dedicada al Plan Básico de Ordenación Municipal, con documentos oficiales del proceso; cobertura limitada a los documentos allí publicados.
+licencias:
+  enabled: false
+  notes: No se verificó un registro público municipal de licencias.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

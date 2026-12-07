@@ -1,0 +1,29 @@
+slug: xalo
+nombre: Xaló
+provincia: Alicante
+comunidad_autonoma: comunitat-valenciana
+codigo_ine: '03081'
+portal:
+  base_url: https://xalo.sedelectronica.es
+  adapter: municipio.adapters.xalo:XaloAyuntamientoAdapter
+  config:
+    board_url: https://xalo.sedelectronica.es/board/
+  notes: >-
+    El tablón oficial está en la sede Gestiona y se captura con el lector compartido.
+    La página municipal de Urbanismo solo ofrece anuncios aislados y antiguos, sin un
+    inventario actualizado verificable de expedientes de planeamiento.
+anuncios:
+  enabled: true
+  board_url: https://xalo.sedelectronica.es/board/
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    Sin feed fiable de planeamiento: https://www.xalo.org/es/urbanisme/ solo expone
+    una publicación puntual de 2013, no un registro municipal actualizado.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

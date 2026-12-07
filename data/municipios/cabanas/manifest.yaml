@@ -1,0 +1,39 @@
+slug: cabanas
+nombre: Cabanas
+provincia: A Coruña
+comunidad_autonoma: galicia
+codigo_ine: '15015'
+
+portal:
+  base_url: https://cabanas.gal
+  adapter: municipio.adapters.cabanas:CabanasAyuntamientoAdapter
+  config:
+    user_agent: homes-municipio-cabanas/1.0
+  notes: >-
+    Public notices are read from the municipal Gestiona notice board and the
+    official municipal Bandos archive. No reliable project-level planning feed
+    was found; the municipal PXOM page links planning documents but does not
+    provide a current projects register.
+
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://cabanas.sedelectronica.gal/board/
+
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No reliable feed of individual planning projects was verified. The official
+    PXOM page describes a plan provisionally approved in 2018 and links its
+    planning documents; it is not an individual project feed.
+
+licencias:
+  enabled: false
+  notes: No public granted-licence register was verified.
+
+schedule:
+  enabled: false
+
+geocode:
+  jitter_missing: false

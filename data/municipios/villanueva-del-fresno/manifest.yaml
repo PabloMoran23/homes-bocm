@@ -1,0 +1,32 @@
+slug: villanueva-del-fresno
+nombre: Villanueva del Fresno
+provincia: Badajoz
+comunidad_autonoma: extremadura
+codigo_ine: '06154'
+portal:
+  base_url: https://villanuevadelfresno.sedelectronica.es
+  adapter: municipio.adapters.villanueva_del_fresno:VillanuevaDelFresnoAyuntamientoAdapter
+  config:
+    board_url: https://villanuevadelfresno.sedelectronica.es/board/
+  notes: >-
+    Captura municipal del tablón Gestiona y de su archivo oficial legado en
+    villanuevadelfresno.es. El BOP general se documenta como referencia y queda
+    fuera de la captura municipal.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://villanuevadelfresno.sedelectronica.es/board/
+licencias:
+  enabled: false
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No se verificó un feed municipal actual y fiable de expedientes/proyectos
+    urbanísticos. La información pública histórica del PGM está en DOE/SITEX,
+    pero no se identificó un inventario municipal incremental completo; los
+    avisos urbanísticos que aparezcan en tablón se capturan en anuncios.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

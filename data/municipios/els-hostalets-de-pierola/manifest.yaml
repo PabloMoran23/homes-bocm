@@ -1,0 +1,32 @@
+slug: els-hostalets-de-pierola
+nombre: Els Hostalets de Pierola
+provincia: Barcelona
+comunidad_autonoma: catalunya
+codigo_ine: '08162'
+portal:
+  base_url: https://elshostaletsdepierola.cat
+  adapter: municipio.adapters.els_hostalets_de_pierola:HostaletsDePierolaAdapter
+  config:
+    user_agent: homes-municipio-els-hostalets-de-pierola/1.0
+  notes: >-
+    El capture municipal cobreix el RSS dedicat d'e-TAULER (tauler.seu-e.cat,
+    ens 816290004) i totes les pàgines de l'arxiu municipal «Anuncis oficials».
+    els serveis de contractació independents i el BOPB general no formen part
+    del tauler municipal.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://tauler.seu-e.cat/api/rss?ens=816290004&locale=ca
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Inventari municipal de projectes i planejament publicat a /urbanisme/;
+    els enllaços a carpetes i documents s'ofereixen des de la pàgina municipal.
+    No s'assignen coordenades sense font verificada.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

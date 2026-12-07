@@ -1,0 +1,32 @@
+slug: los-gallardos
+nombre: Los Gallardos
+provincia: Almería
+comunidad_autonoma: andalucia
+codigo_ine: '04048'
+portal:
+  base_url: https://sede.losgallardos.es
+  adapter: municipio.adapters.los_gallardos:LosGallardosAdapter
+  config:
+    board_url: https://sede.losgallardos.es/board/
+    user_agent: homes-municipio-los-gallardos/1.0
+  notes: >-
+    Sede electrónica municipal esPublico Gestiona. Se captura el tablón vigente
+    completo con el lector compartido.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://sede.losgallardos.es/board/
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No se verificó un inventario oficial municipal de planeamiento o proyectos
+    urbanísticos que funcione como feed. El tablón general sí incluye anuncios
+    de todas las materias; no se interpreta como feed de proyectos.
+licencias:
+  enabled: false
+  notes: No se verificó un registro público de licencias concedidas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

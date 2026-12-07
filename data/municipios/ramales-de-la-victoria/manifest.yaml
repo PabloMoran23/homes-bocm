@@ -1,0 +1,22 @@
+slug: ramales-de-la-victoria
+nombre: Ramales de la Victoria
+provincia: Cantabria
+comunidad_autonoma: cantabria
+codigo_ine: '39057'
+portal:
+  base_url: https://aytoramales.org/
+  adapter: municipio.adapters.ramales_de_la_victoria:RamalesDeLaVictoriaAdapter
+  config: {}
+anuncios:
+  enabled: true
+  board_url: https://ramalesdelavictoria.sedelectronica.es/board/
+licencias:
+  enabled: false
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se encontró un inventario municipal oficial y verificable de planeamiento; la página de Normativa y anuncios indica «Próximamente».
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

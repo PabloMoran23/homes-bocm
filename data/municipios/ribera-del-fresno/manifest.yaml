@@ -1,0 +1,31 @@
+slug: ribera-del-fresno
+nombre: Ribera del Fresno
+provincia: Badajoz
+comunidad_autonoma: extremadura
+codigo_ine: '06113'
+portal:
+  base_url: https://riberadelfresno.sedelectronica.es
+  adapter: municipio.adapters.ribera_del_fresno:RiberaDelFresnoAyuntamientoAdapter
+  config:
+    board_url: https://riberadelfresno.sedelectronica.es/board/
+    archive_url: https://riberadelfresno.es/tablon.php?ini=0
+    planning_url: https://sitex.juntaex.es/SITEX/ptofiguras/ripu
+    request_delay_s: 0.1
+  notes: >-
+    Captura de avisos de la sede Gestiona y del archivo histórico oficial del
+    tablón municipal alojado por Diputación de Badajoz. Planeamiento desde SITEX.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://riberadelfresno.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se verificó un registro público de licencias concedidas.
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: Registro público oficial de instrumentos de planeamiento SITEX Extremadura.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

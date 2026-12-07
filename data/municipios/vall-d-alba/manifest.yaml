@@ -1,0 +1,32 @@
+slug: vall-d-alba
+nombre: "Vall d'Alba"
+provincia: Castellón
+comunidad_autonoma: comunidad-valenciana
+codigo_ine: '12124'
+portal:
+  base_url: https://valldalba.sedelectronica.es
+  adapter: municipio.adapters.vall_d_alba:VallDAlbaAyuntamientoAdapter
+  config:
+    board_url: https://valldalba.sedelectronica.es/board/
+    request_delay_s: 0.4
+  notes: >-
+    Tablón oficial en sede electrónica Gestiona. Se utiliza el lector compartido
+    de anuncios. El rastreador público de planeamiento de la Generalitat existe,
+    pero su ficha municipal no fue accesible durante la verificación.
+anuncios:
+  enabled: true
+  board_url: https://valldalba.sedelectronica.es/board/
+licencias:
+  enabled: false
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No hay un feed de planeamiento municipal confiable verificado. El listado
+    público de planificación de la Generalitat ofrece detalle para Vall d'Alba,
+    pero la ficha oficial https://desarrollo.vaersa.org/Planificacion/DetallePlanesMunicipio/256
+    agotó el tiempo de espera al consultarla; no se emiten proyectos inferidos.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

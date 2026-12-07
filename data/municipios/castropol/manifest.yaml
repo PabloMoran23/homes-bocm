@@ -1,0 +1,30 @@
+slug: castropol
+nombre: Castropol
+provincia: Asturias
+comunidad_autonoma: asturias
+codigo_ine: '33017'
+portal:
+  base_url: https://www.castropol.es
+  adapter: municipio.adapters.castropol:CastropolAyuntamientoAdapter
+  config:
+    user_agent: homes-municipio-castropol/1.0
+  notes: >-
+    Planeamiento general y catálogo urbanístico publicados en la web municipal.
+    Tablón oficial en la sede electrónica Gestiona.
+anuncios:
+  enabled: true
+  board_url: https://castropol.sedelectronica.es/board/
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    La web municipal expone el Plan General de Urbanismo y el Catálogo Urbanístico
+    con normativa, planos y fichas. Inventario documental vigente; sin feed
+    verificado de expedientes urbanísticos en tramitación.
+licencias:
+  enabled: false
+  notes: No se verificó un registro público fiable de licencias concedidas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

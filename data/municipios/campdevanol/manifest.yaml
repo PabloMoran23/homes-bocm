@@ -1,0 +1,28 @@
+slug: campdevanol
+nombre: Campdevànol
+provincia: Girona
+comunidad_autonoma: catalunya
+codigo_ine: '17036'
+portal:
+  base_url: https://campdevanol.cat
+  adapter: municipio.adapters.campdevanol:CampdevanolAyuntamientoAdapter
+  config:
+    user_agent: homes-municipio-campdevanol/1.0
+  notes: >-
+    Anuncios completos del archivo público municipal en el e-TAULER de AOC.
+    POUM municipal verificado como fuente oficial de planeamiento; sin geometría
+    parcelaria capturada.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://tauler.seu-e.cat/?idEns=1703660009
+proyectos:
+  enabled: true
+  source: ayuntamiento
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público de licencias concedidas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

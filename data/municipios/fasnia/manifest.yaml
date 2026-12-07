@@ -1,0 +1,30 @@
+slug: fasnia
+nombre: Fasnia
+provincia: Santa Cruz de Tenerife
+comunidad_autonoma: canarias
+codigo_ine: '38012'
+portal:
+  base_url: https://ayuntamientodefasnia.sedelectronica.es
+  adapter: municipio.adapters.fasnia:FasniaAyuntamientoAdapter
+  config:
+    board_url: https://ayuntamientodefasnia.sedelectronica.es/board/
+  notes: >-
+    Anuncios en el tablón público Gestiona. Planeamiento vigente enlazado desde
+    Oficina Técnica al archivo oficial del Gobierno de Canarias.
+anuncios:
+  enabled: true
+  board_url: https://ayuntamientodefasnia.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se verificó un registro público fiable de licencias concedidas.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    Sin inventario municipal fiable de proyectos de planeamiento; la Oficina
+    Técnica enlaza el plan general vigente y el archivo de planeamiento, no un
+    feed de nuevos proyectos.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

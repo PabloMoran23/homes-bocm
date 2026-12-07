@@ -1,0 +1,28 @@
+slug: castaneda
+nombre: Castañeda
+provincia: Cantabria
+comunidad_autonoma: cantabria
+codigo_ine: '39019'
+portal:
+  base_url: https://castaneda.sedelectronica.es
+  adapter: municipio.adapters.castaneda:CastanedaAyuntamientoAdapter
+  config:
+    sede_base: https://castaneda.sedelectronica.es
+    board_url: https://castaneda.sedelectronica.es/board/
+    user_agent: homes-municipio-castaneda/1.0
+  notes: Captura el tablón Gestiona y los archivos oficiales municipales de Anuncios, Bandos y Edictos y Empleo público.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://castaneda.sedelectronica.es/board/
+  notes: Unión del tablón de la sede y los archivos públicos municipales de Anuncios, Bandos y Edictos y Empleo público.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No hay un feed fiable de expedientes de planeamiento. La página municipal del PGOU ofrece documentos del plan, no anuncios nuevos ni registros de proyectos municipales.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

@@ -1,0 +1,30 @@
+slug: villalba-del-alcor
+nombre: Villalba del Alcor
+provincia: Huelva
+comunidad_autonoma: andalucia
+codigo_ine: '21074'
+portal:
+  base_url: https://villalbadelalcor.sedelectronica.es
+  adapter: municipio.adapters.villalba_del_alcor:VillalbaDelAlcorAyuntamientoAdapter
+  config:
+    board_url: https://villalbadelalcor.sedelectronica.es/board/
+    request_delay_s: 0.4
+  notes: >-
+    Captura municipal del tablón Gestiona mediante el lector compartido y de las
+    páginas oficiales de Anuncios y Oposiciones, unionadas sin filtros.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://villalbadelalcor.sedelectronica.es/board/
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    Sin feed fiable de expedientes de planeamiento: la sección Urbanismo es
+    descriptiva y Ordenanzas es una biblioteca estática de normas y documentos.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false
