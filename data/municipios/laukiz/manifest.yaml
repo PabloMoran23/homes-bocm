@@ -1,0 +1,30 @@
+slug: laukiz
+nombre: Laukiz
+provincia: Bizkaia
+comunidad_autonoma: pais-vasco
+codigo_ine: '48053'
+portal:
+  base_url: https://www.laukiz.eus
+  adapter: municipio.adapters.laukiz:LaukizAyuntamientoAdapter
+  config:
+    user_agent: homes-municipio-laukiz/1.0
+    request_delay_s: 0.2
+  notes: >-
+    El archivo municipal de exposición pública se captura con un lector propio.
+    La sede Gestiona laukiz.sedelectronica.es/board/ respondió “Sede Electrónica
+    Indeterminada”; el archivo del sitio municipal es la alternativa pública
+    consultada, aunque no sustituye la cobertura de avisos vigentes del tablón.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://www.laukiz.eus/es-ES/Ayuntamiento/Exposicion-publica/Paginas/default.aspx
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: Inventario oficial de Urbanismo con un documento de Plan Parcial Unbe Mendi.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

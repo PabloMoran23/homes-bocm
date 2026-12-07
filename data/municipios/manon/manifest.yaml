@@ -1,0 +1,29 @@
+slug: manon
+nombre: Mañón
+provincia: A Coruña
+comunidad_autonoma: galicia
+codigo_ine: '15044'
+portal:
+  base_url: https://sede.manon.es
+  adapter: municipio.adapters.manon:ManonAyuntamientoAdapter
+  config:
+    user_agent: homes-municipio-anuncios/1.0
+  notes: >-
+    Tablón municipal oficial en castellano y gallego en la sede electrónica de Mañón,
+    con páginas recientes y archivo consultable por fechas. El SIOTUGA de la Xunta
+    confirma el PXOM vigente y su aprobación definitiva; la geometría no se copia.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://sede.manon.es/sxc/es/informacion/tablon/index.html
+licencias:
+  enabled: false
+  notes: No se verificó un registro público municipal de licencias concedidas.
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: Planeamiento general vigente comprobado en el inventario oficial SIOTUGA.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

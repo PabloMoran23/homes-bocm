@@ -1,0 +1,26 @@
+slug: ricote
+nombre: Ricote
+provincia: Murcia
+comunidad_autonoma: region-de-murcia
+codigo_ine: '30034'
+portal:
+  base_url: https://sede.ricote.regiondemurcia.es/
+  adapter: municipio.adapters.ricote:RicoteAyuntamientoAdapter
+  config:
+    board_url: https://sede.ricote.regiondemurcia.es/web/tablonEdictos.do?opcion=0&entidad=30034&idioma=1
+  notes: Tablón oficial eXperta PAEMUR del Ayuntamiento de Ricote.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://sede.ricote.regiondemurcia.es/web/tablonEdictos.do?opcion=0&entidad=30034&idioma=1
+licencias:
+  enabled: false
+  notes: No se verificó un registro público municipal de licencias.
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: Se captura el PGMO vigente según el inventario regional CARM; la cartografía pública de Ricote tiene fecha de actualización diciembre de 2009 y es informativa, sin geometría operativa.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

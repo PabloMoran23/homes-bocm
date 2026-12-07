@@ -1,0 +1,30 @@
+slug: vilasantar
+nombre: Vilasantar
+provincia: A Coruña
+comunidad_autonoma: galicia
+codigo_ine: '15090'
+portal:
+  base_url: https://vilasantar.gal
+  adapter: municipio.adapters.vilasantar:VilasantarAyuntamientoAdapter
+  config: {}
+  notes: >-
+    Tablón municipal oficial alojado en la e-sede de la Deputación da Coruña.
+    Listado visible limitado a los 100 anuncios más recientes; el buscador permite
+    consultas históricas pero no ofrece un índice exhaustivo verificable.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://sede.vilasantar.gal/sxc/gl/informacion/
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    Sin feed fiable de expedientes de planeamiento: el portal municipal ofrece el
+    PXOM como documentación estática y la página de urbanismo indica que continúa
+    en redacción. No se generan proyectos desde el archivo de plan.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

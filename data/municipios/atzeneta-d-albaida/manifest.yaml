@@ -1,0 +1,32 @@
+slug: atzeneta-d-albaida
+nombre: Atzeneta d'Albaida
+provincia: Valencia
+comunidad_autonoma: comunidad-valenciana
+codigo_ine: '46003'
+portal:
+  base_url: https://atzenetadalbaida.sede.dival.es/
+  adapter: municipio.adapters.atzeneta_d_albaida:AtzenetaDAlbaidaAdapter
+  config:
+    board_url: https://atzenetadalbaida.sede.dival.es/tablondeanuncios/default.aspx
+  notes: >-
+    Tablón municipal Sedipualba con listado actual, RSS e histórico público de
+    anuncios retirados. La sede electrónica identifica los registros como
+    publicaciones del Ayuntamiento de Atzeneta d'Albaida.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://atzenetadalbaida.sede.dival.es/tablondeanuncios/default.aspx
+licencias:
+  enabled: false
+  notes: No se verificó un registro público fiable de licencias municipales.
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Inventario de avisos de información pública urbanística, planeamiento y
+    modificaciones de las NNSS/PGOU detectados en el tablón oficial. No se
+    publican geometrías verificadas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

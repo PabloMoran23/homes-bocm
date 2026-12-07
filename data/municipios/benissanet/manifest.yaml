@@ -1,0 +1,30 @@
+slug: benissanet
+nombre: Benissanet
+provincia: Tarragona
+comunidad_autonoma: catalunya
+codigo_ine: '43026'
+portal:
+  base_url: https://www.benissanet.cat
+  adapter: municipio.adapters.benissanet:BenissanetAyuntamientoAdapter
+  config:
+    user_agent: homes-municipio-benissanet/1.0
+  notes: >-
+    Captura municipal del e-TAULER AOC. El inventario municipal POUM enlaza los
+    expedientes oficiales del RPUC de Catalunya.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://tauler.seu-e.cat/inici?idEns=4302650006
+  notes: >-
+    Lista y archivo del tablón electrónico dedicado de Benissanet, servido por
+    AOC; incluye anuncios vigentes e históricos sin filtros.
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: Inventario municipal POUM fechado con expedientes oficiales RPUC.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

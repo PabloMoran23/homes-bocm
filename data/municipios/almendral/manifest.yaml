@@ -1,0 +1,25 @@
+slug: almendral
+nombre: Almendral
+provincia: Badajoz
+comunidad_autonoma: extremadura
+codigo_ine: '06010'
+portal:
+  base_url: https://almendral.sedelectronica.es
+  adapter: municipio.adapters.almendral:AlmendralAyuntamientoAdapter
+  config:
+    board_url: https://almendral.sedelectronica.es/board/
+    request_delay_s: 0.4
+  notes: Avisos en el tablón público Gestiona.
+anuncios:
+  enabled: true
+  board_url: https://almendral.sedelectronica.es/board/
+licencias:
+  enabled: false
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: Páginas municipales de planeamiento sin documentos publicados verificables.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

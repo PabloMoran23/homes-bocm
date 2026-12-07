@@ -1,0 +1,34 @@
+slug: penamellera-baja
+nombre: Peñamellera Baja
+provincia: Asturias
+comunidad_autonoma: asturias
+codigo_ine: '33047'
+portal:
+  base_url: https://aytopbpanes.sede.e-ayuntamiento.es
+  adapter: municipio.adapters.penamellera_baja:PenamelleraBajaAyuntamientoAdapter
+  config:
+    board_url: https://aytopbpanes.sede.e-ayuntamiento.es/informacionpublica/infopublica.action
+    user_agent: homes-municipio-penamellera-baja/1.0
+  notes: >-
+    Tablón municipal oficial en la sede e-ayuntamiento. Captura propia del tablón;
+    la consulta pública de historial enlazada por el Ayuntamiento devuelve un error
+    de aplicación. Planeamiento vigente documentado en el Registro de Planeamiento
+    y Gestión Urbanística del Principado de Asturias.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://aytopbpanes.sede.e-ayuntamiento.es/informacionpublica/infopublica.action
+licencias:
+  enabled: false
+  notes: No se verificó un registro público fiable de licencias concedidas.
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Planeamiento general vigente: Normas Subsidiarias Municipales, registro oficial
+    autonómico; la documentación municipal y las publicaciones BOPA identificadas
+    permiten una fila de instrumento. No se dispone de geometrías verificadas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

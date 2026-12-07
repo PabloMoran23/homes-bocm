@@ -1,0 +1,17 @@
+# Cercs municipal sources
+
+## Notice capture
+
+Primary public list: [Tauler d'anuncis](https://www.cercs.cat/ajuntament/tauler-danuncis/). The page is an official municipal board, and it contains notices from multiple subjects. It is parsed without keyword, category, or date filtering. A live read on 2026-12-06 visited one listing page and its 20 linked notice detail pages and returned 20 distinct notices. IDs are stable hashes of each official detail URL. The listing exposed dated summaries; detail pages supplied fuller descriptions, publication dates, expediente strings, and links to documents where present. The capture had 20 rows; 17 included descriptions, 10 included expediente strings, and 43 attachment links were collected. Explicit publication dates ranged from 2024-01-31 to 2026-12-03. No source category or procedure field was exposed in the public pages inspected; those values are left empty.
+
+The municipal [Anuncis / Edictes](https://www.cercs.cat/ajuntament/anuncis-edictes?lang=ca) page links to the AOC e-Tauler at [tauler.seu.cat/inici.do?idens=826870005](https://tauler.seu.cat/inici.do?idens=826870005), the dedicated official mirror for Cercs (entity code 826870005). The public URL redirects to `https://tauler.seu-e.cat/inici?idEns=826870005` and returns only a JavaScript application shell, without rendered notice rows or a publicly extractable archive. This is a known completeness gap, so `BoardResult.truncated` and the live `anuncios_state.complete` are false. The municipal board remains publicly readable and yielded notices; no unrelated provincial gazette or independent procurement feed was added. The board did not expose a conventional archive or next-page link in the inspected response. No date or keyword limit is applied by the adapter; it follows any next link if one is exposed. An access error, loop, oversized response, or inaccessible notice detail also marks the result truncated.
+
+Capture evidence from the requested live run is in `evidence/anuncios.jsonl` and `evidence/anuncios_state.json`. The reader visited the listing and detail URLs; `clicks: 1` is the listing-page count. All 20 captured records are pending classification through the shared pipeline.
+
+## Planning output
+
+The official [POUM page](https://www.cercs.cat/ajuntament/normativa/poum) labels and links the current municipal Pla d'Ordenació Urbanística Municipal document set (memory, regulations, programming, synthesis, plans, and supporting documents). The page also points users to the Catalan planning register for planning information. This is a verified municipal planning source, so `proyectos.enabled` remains true and the adapter emits one current POUM inventory record, without invented dates or geometry. Individual plan documents and supporting files remain available from the source page. No verified public register of granted licences was identified; `licencias.enabled` is false. No municipal session schedule feed was verified; `schedule.enabled` is false. Missing geometry jitter is disabled.
+
+## Validation
+
+`/home/pablo/homes/artifacts/municipio-local-batches-20261107/venv/bin/python -m unittest municipio.test_cercs` passes three deterministic tests. Coverage includes a non-urbanism grant notice, dates and description parsing, multipage traversal and stable planning record generation. A live `municipio.anuncios_runner.update` with `manifest._output_dir` set to the provided `evidence/` directory returned `status: ok`, 20 rows, and `truncated: true` because the official e-Tauler mirror is a JavaScript shell.

@@ -1,0 +1,33 @@
+slug: jerte
+nombre: Jerte
+provincia: Cáceres
+comunidad_autonoma: extremadura
+codigo_ine: '10107'
+portal:
+  base_url: https://jerte.sedelectronica.es
+  adapter: municipio.adapters.jerte:JerteAyuntamientoAdapter
+  config:
+    board_url: https://jerte.sedelectronica.es/board/
+    user_agent: homes-municipio-jerte/1.0
+  notes: >-
+    Tablón oficial en sede Gestiona, leído con el lector compartido.
+    No se ha verificado un inventario municipal fiable de proyectos de
+    planeamiento; la sección de transparencia es documentación temática, no un
+    registro de proyectos georreferenciados.
+anuncios:
+  enabled: true
+  board_url: https://jerte.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público de licencias concedidas.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    Sin feed municipal fiable de proyectos. La sección de transparencia ofrece
+    documentos por categorías, pero no un registro verificable de proyectos con
+    expediente y geometría asociados.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

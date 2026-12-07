@@ -1,0 +1,31 @@
+slug: canada
+nombre: Cañada
+provincia: Alicante
+comunidad_autonoma: comunidad-valenciana
+codigo_ine: '03052'
+portal:
+  base_url: https://canyada.sedelectronica.es
+  adapter: municipio.adapters.canada:CanadaAyuntamientoAdapter
+  config:
+    board_url: https://canyada.sedelectronica.es/board/
+  notes: >-
+    Tablón municipal oficial Gestiona. Urbanismo: el portal municipal remite al
+    registro autonómico de planeamiento; no se verificó una lista municipal
+    consultable de expedientes/proyectos urbanísticos.
+anuncios:
+  enabled: true
+  board_url: https://canyada.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se verificó un registro público y fiable de licencias.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No hay un feed municipal verificable de proyectos urbanísticos. La sección
+    municipal de urbanismo enlaza al Registro Autonómico de Instrumentos de
+    Planeamiento Urbanístico de la Generalitat Valenciana.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

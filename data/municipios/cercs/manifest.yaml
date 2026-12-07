@@ -1,0 +1,26 @@
+slug: cercs
+nombre: Cercs
+provincia: Barcelona
+comunidad_autonoma: catalunya
+codigo_ine: '08268'
+portal:
+  base_url: https://www.cercs.cat
+  adapter: municipio.adapters.cercs:CercsAyuntamientoAdapter
+  config: {}
+  notes: >-
+    The current municipal POUM document inventory is available from the town
+    website. No project geometry is published on that inventory.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://www.cercs.cat/ajuntament/tauler-danuncis/
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: Verified current POUM inventory at https://www.cercs.cat/ajuntament/normativa/poum.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

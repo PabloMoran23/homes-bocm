@@ -1,0 +1,41 @@
+slug: moclinejo
+nombre: Moclinejo
+provincia: Málaga
+comunidad_autonoma: andalucia
+codigo_ine: '29071'
+
+portal:
+  base_url: https://sede.malaga.es/moclinejo
+  adapter: municipio.adapters.moclinejo:MoclinejoAyuntamientoAdapter
+  config:
+    board_url: https://sede.malaga.es/moclinejo/tablon-de-anuncios/
+    planning_url: https://www.juntadeandalucia.es/boja/2009/76/54
+    request_delay_s: 0
+  notes: >-
+    El tablón oficial de la sede espublico Gestiona moclinejo.sedelectronica.es
+    está temporalmente deshabilitado. Se captura el tablón oficial municipal
+    alojado en la sede electrónica de la Diputación de Málaga. Se ha verificado
+    la Delimitación de Suelo Urbano en BOJA como planeamiento vigente; no se
+    infieren geometrías.
+
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://sede.malaga.es/moclinejo/tablon-de-anuncios/
+
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Publicación oficial de la Delimitación de Suelo Urbano en BOJA (2009), con
+    ficha oficial del instrumento. No se dispone de geometría en esta captura.
+
+licencias:
+  enabled: false
+  notes: No se verificó un registro público y fiable de licencias concedidas.
+
+schedule:
+  enabled: false
+
+geocode:
+  jitter_missing: false

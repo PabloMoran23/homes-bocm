@@ -1,0 +1,32 @@
+slug: zeanuri
+nombre: Zeanuri
+provincia: Bizkaia
+comunidad_autonoma: pais-vasco
+codigo_ine: '48024'
+portal:
+  base_url: https://www.zeanuri.eus
+  adapter: municipio.adapters.zeanuri:ZeanuriAyuntamientoAdapter
+  config:
+    user_agent: homes-municipio-zeanuri/1.0
+  notes: >-
+    El tablón oficial usa páginas de SharePoint y un inventario oficial de
+    planeamiento de Bizkaia; este último contiene estadísticas indicativas,
+    no expedientes de proyectos. No se activa un feed de proyectos.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://www.zeanuri.eus/es-ES/Ayuntamiento/tablonanuncios/ayuntamiento/Paginas/ultimos-anuncios.aspx
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No se ha verificado un feed de expedientes de proyectos. El conjunto de
+    planeamiento de Open Data Bizkaia publica datos globales orientativos y
+    trimestrales, no proyectos ni instrumentos tramitados individualmente.
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público de licencias concedidas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

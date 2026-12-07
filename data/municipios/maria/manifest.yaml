@@ -1,0 +1,34 @@
+slug: maria
+nombre: María
+provincia: Almería
+comunidad_autonoma: andalucia
+codigo_ine: '04063'
+portal:
+  base_url: https://sede.maria.es
+  adapter: municipio.adapters.maria:MariaAyuntamientoAdapter
+  config:
+    user_agent: homes-municipio-maria/1.0
+  notes: >-
+    Avisos en la sede Gestiona y tablón municipal de la Red Provincial de Almería.
+    No se ha verificado un inventario municipal independiente de planeamiento.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://sede.maria.es/board/
+  notes: >-
+    Captura el tablón vigente de Gestiona, el tablón municipal de Diputación de
+    Almería y sus vistas oficiales de histórico cuando sean accesibles.
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público y fiable de licencias concedidas.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No se verificó un feed municipal fiable y estructurado de proyectos o
+    planeamiento. Los edictos de planeamiento capturados en el tablón se conservan
+    como anuncios, no como feed de proyectos.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

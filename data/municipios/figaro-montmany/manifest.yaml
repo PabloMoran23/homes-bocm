@@ -1,0 +1,29 @@
+slug: figaro-montmany
+nombre: Figaró-Montmany
+provincia: Barcelona
+comunidad_autonoma: catalunya
+codigo_ine: '08134'
+portal:
+  base_url: https://www.figaro-montmany.cat
+  adapter: municipio.adapters.figaro_montmany:FigaroMontmanyAyuntamientoAdapter
+  config:
+    board_url: https://tauler.seu.cat/inici.do?idens=813470005
+  notes: >-
+    Planeamiento municipal publicado en la página oficial de urbanismo y enlazado
+    con el RPUC de la Generalitat; no se ha verificado geometría de proyectos.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://tauler.seu.cat/inici.do?idens=813470005
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Inventario oficial municipal de urbanismo con documentos y enlace al RPUC;
+    cobertura documental de instrumentos publicados, sin geometrías vinculadas.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

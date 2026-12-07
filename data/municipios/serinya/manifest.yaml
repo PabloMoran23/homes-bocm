@@ -1,0 +1,27 @@
+slug: serinya
+nombre: Serinyà
+provincia: Girona
+comunidad_autonoma: catalunya
+codigo_ine: '17190'
+portal:
+  base_url: https://seu-e.cat/ca/web/serinya
+  adapter: municipio.adapters.serinya:SerinyaAyuntamientoAdapter
+  config: {}
+  notes: >-
+    El tablón oficial está replicado en e-TAULER de AOC; el inventario municipal
+    de normativa urbanística alimenta proyectos. No se verificó un registro público
+    de licencias concedidas.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://tauler.seu-e.cat/inici?idEns=1719030008
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: Inventario público municipal de normativa y planeamiento urbanístico.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

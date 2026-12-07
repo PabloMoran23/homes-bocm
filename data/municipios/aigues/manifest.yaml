@@ -1,0 +1,33 @@
+slug: aigues
+nombre: Aigües
+provincia: Alicante
+comunidad_autonoma: comunidad-valenciana
+codigo_ine: '03004'
+portal:
+  base_url: https://www.aigues.es
+  adapter: municipio.adapters.aigues:AiguesAyuntamientoAdapter
+  config:
+    ine_code: '03004'
+    user_agent: homes-municipio-aigues/1.0
+  notes: >-
+    La sede electrónica municipal usa Gestiona; anuncios se leen con el lector
+    compartido. La página de transparencia urbanística no es un inventario
+    fiable de proyectos en curso.
+anuncios:
+  enabled: true
+  board_url: https://aigues.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público fiable de licencias concedidas.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No se ha verificado un feed municipal fiable de proyectos urbanísticos.
+    La transparencia enlaza documentos de la reparcelación UE2, pero no ofrece
+    un inventario completo o estructurado; el anuncio de información pública
+    queda recogido en el tablón oficial.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

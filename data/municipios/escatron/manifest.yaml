@@ -1,0 +1,32 @@
+slug: escatron
+nombre: Escatrón
+provincia: Zaragoza
+comunidad_autonoma: aragon
+codigo_ine: '50101'
+portal:
+  base_url: https://escatron.sedelectronica.es
+  adapter: municipio.adapters.escatron:EscatronAyuntamientoAdapter
+  config:
+    board_url: https://escatron.sedelectronica.es/board/
+    request_delay_s: 0.4
+    user_agent: homes-municipio-escatron/1.0
+  notes: >-
+    Tablón oficial de anuncios Gestiona. Se utiliza el lector compartido con
+    captura completa de las páginas activas.
+anuncios:
+  enabled: true
+  board_url: https://escatron.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se verificó un registro público fiable de licencias concedidas.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No se verificó un inventario municipal independiente de proyectos o
+    planeamiento estructurado. Los anuncios urbanísticos sí se capturan desde
+    el tablón general.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

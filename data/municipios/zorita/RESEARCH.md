@@ -1,0 +1,19 @@
+# Zorita (Cáceres) source research
+
+Research and live capture: 2026-12-06. Official municipal identity was checked against the Zorita e-sede, which identifies itself as “Sede Electrónica de Zorita” and uses the `espublico gestiona` platform. The official home page links its Tablón de anuncios and shows a “Más publicaciones” control. The direct board is [https://zorita.sedelectronica.es/board/](https://zorita.sedelectronica.es/board/); the home page is [https://zorita.sedelectronica.es/](https://zorita.sedelectronica.es/).
+
+## Notice coverage
+
+The shared Gestiona reader is configured with `anuncios.enabled: true` and the official board URL. It followed the Wicket “Mostrar más” request once and reached the end of the currently exposed list: **16 notices, 1 pagination click, `truncated: false`, `complete: true`**. The first page rendered 10 notices; the additional request returned the remaining 6. The capture is at `evidence/anuncios.jsonl` and `evidence/anuncios_state.json`; the initial official HTML response is preserved at `evidence/zorita_board_first_page.html`.
+
+All rows retain the official preview-document URL, title, explicit publication date, expediente when shown, original procedure, original category and description. Publication dates are explicitly shown for all 16 rows and span **2025-01-03 through 2026-12-04**. No end dates were present. The 16 rows comprise 5 “Anuncios”, 5 “Empleo Público” and 6 “Ayudas y Subvenciones”; procedures represented are Actuaciones Judiciales, Concesión de Subvenciones, Contrataciones., Protección de la Legalidad Ambiental y de Actividades, Selecciones de Personal y Provisiones de Puestos, and Subvenciones Solicitadas a Otra Administración. The reader and pipeline preserve all categories without filtering; newly captured rows remain pending classification.
+
+The direct board is the only municipal publication board/mirror found. Its public list exposes pagination via “Mostrar más”; no distinct public historical archive, date/category search, or separate municipal gazette/archive link was exposed in the board or official home page. The board may include older still-exposed items, but no claims are made about notices no longer exposed by this current-board service. The general [Boletín Oficial de la Provincia de Cáceres](https://bop.dip-caceres.es/bop/) publishes municipal legal notices and is a useful complementary link, but it is a province-wide gazette, not a Zorita-dedicated board or issue archive, so it is outside this municipal capture. The Diputación also exposes its own [general electronic notice board](https://sede.dip-caceres.es/carpetaCiudadano/TablonAnuncios.do); it is for Diputación notices, with no Zorita-dedicated board or mirror found there. Independent procurement feeds are likewise outside scope.
+
+## Planning, licences and schedule
+
+The e-sede catalog includes an “Urbanismo y Vivienda” service area, but research did not find a reliable public inventory/feed of adopted or in-process Zorita planning instruments. This is not a planning-data feed; therefore `proyectos.enabled: false`. Useful starting points are the [official e-sede home](https://zorita.sedelectronica.es/) and the [Diputación de Cáceres planning information](https://www.dip-caceres.es/). No public register of granted building/activity licences was verified, so `licencias.enabled: false`. No verified official event schedule was identified, so `schedule.enabled: false`. Missing geocodes are left unjittered.
+
+## Reproduction
+
+Run tests with `/home/pablo/homes/artifacts/municipio-local-batches-20261107/venv/bin/python -m unittest municipio.test_zorita`. The live capture used `municipio.anuncios_runner.update` with the loaded manifest's `_output_dir` set to the absolute `evidence/` directory. The adapter points to the shared Gestiona reader; deterministic unit coverage includes an all-subjects non-urbanism notice and a two-page board traversal.

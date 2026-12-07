@@ -1,0 +1,34 @@
+slug: ribesalbes
+nombre: Ribesalbes
+provincia: Castellón
+comunidad_autonoma: comunidad-valenciana
+codigo_ine: '12095'
+portal:
+  base_url: https://ribesalbes.sedelectronica.es
+  adapter: municipio.adapters.ribesalbes:RibesalbesAyuntamientoAdapter
+  config:
+    ine_code: '12095'
+    board_url: https://ribesalbes.sedelectronica.es/board/
+    request_delay_s: 0.0
+  notes: >-
+    Tablón municipal oficial alojado en la sede electrónica Gestiona. Se utiliza
+    el lector Gestiona compartido, que recupera el listado completo expuesto.
+anuncios:
+  enabled: true
+  board_url: https://ribesalbes.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se verificó un registro público municipal de licencias.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No se verificó un inventario municipal fiable de proyectos de planeamiento.
+    El tablón oficial y las publicaciones del DOGV difunden anuncios de expedientes,
+    pero no conforman un feed de proyectos vigente y completo. Consultar el
+    Registro Autonómico de Instrumentos de Planeamiento Urbanístico y el visor
+    urbanístico de la Generalitat para información urbanística complementaria.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

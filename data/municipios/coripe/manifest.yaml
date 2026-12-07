@@ -1,0 +1,29 @@
+slug: coripe
+nombre: Coripe
+provincia: Sevilla
+comunidad_autonoma: andalucia
+codigo_ine: '41035'
+portal:
+  base_url: https://www.coripe.es
+  adapter: municipio.adapters.coripe:CoripeAyuntamientoAdapter
+  config: {}
+  notes: >-
+    Tablón municipal oficial INPRO en la sede electrónica; inventario municipal del
+    PBOM disponible en la página de Plan de Ordenación.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://sede.coripe.es/tablon-1.0/do/entradaPublica?ine=41035
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Inventario de documentos PBOM Fase III publicado por el Ayuntamiento. Es un
+    inventario documental sin geometría ni fechas de publicación verificadas.
+licencias:
+  enabled: false
+  notes: No se verificó un registro público completo de licencias.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false
