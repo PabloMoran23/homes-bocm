@@ -1,0 +1,35 @@
+slug: ibeas-de-juarros
+nombre: Ibeas de Juarros
+provincia: Burgos
+comunidad_autonoma: castilla-leon
+codigo_ine: '09177'
+portal:
+  base_url: https://ibeasdejuarros.sedelectronica.es
+  adapter: municipio.adapters.ibeas_de_juarros:IbeasDeJuarrosAyuntamientoAdapter
+  config:
+    board_url: https://ibeasdejuarros.sedelectronica.es/board/
+    user_agent: homes-municipio-ibeas-de-juarros/1.0
+  notes: >-
+    Anuncios: tablón Gestiona oficial, leído por el lector compartido.
+    La sede solo expone anuncios en exposición. La web municipal enlaza el
+    Archivo de Planeamiento Urbanístico de la Junta de Castilla y León, pero
+    la URL pública consultada redirigió a una búsqueda genérica sin seleccionar
+    Ibeas, por lo que no se verificó un feed municipal fiable para proyectos.
+anuncios:
+  enabled: true
+  board_url: https://ibeasdejuarros.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se verificó un registro público y completo de licencias concedidas.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    Sin feed municipal de planeamiento verificable. La sede municipal enlaza
+    el Archivo de Planeamiento Urbanístico de la Junta, pero la consulta pública
+    probada no filtró Ibeas de Juarros; los documentos informativos municipales
+    no constituyen un inventario completo de proyectos.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

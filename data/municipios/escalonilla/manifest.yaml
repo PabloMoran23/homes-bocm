@@ -1,0 +1,26 @@
+slug: escalonilla
+nombre: Escalonilla
+provincia: Toledo
+comunidad_autonoma: castilla-la-mancha
+codigo_ine: '45062'
+portal:
+  base_url: https://escalonilla.sedelectronica.es
+  adapter: municipio.adapters.escalonilla:EscalonillaAyuntamientoAdapter
+  config:
+    board_url: https://escalonilla.sedelectronica.es/board/
+  notes: >-
+    Tablón oficial servido por sede Gestiona. Se usa el lector común para todos
+    los avisos. No se verificó un registro público diferenciado de proyectos.
+anuncios:
+  enabled: true
+  board_url: https://escalonilla.sedelectronica.es/board/
+licencias:
+  enabled: false
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se verificó un feed municipal fiable y diferenciado de proyectos; los anuncios de planeamiento del tablón se capturan en anuncios.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

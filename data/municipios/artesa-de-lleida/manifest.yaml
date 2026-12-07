@@ -1,0 +1,37 @@
+slug: artesa-de-lleida
+nombre: Artesa de Lleida
+provincia: Lleida
+comunidad_autonoma: catalunya
+codigo_ine: '25033'
+portal:
+  base_url: https://artesadelleida.eadministracio.cat
+  adapter: municipio.adapters.artesa_de_lleida:ArtesaDeLleidaAdapter
+  config:
+    board_url: https://artesadelleida.eadministracio.cat/board/
+    tauler_ens: '2503340003'
+    tauler_base_url: https://tauler.seu-e.cat
+    request_delay_s: 0.1
+    evidence_dir: evidence
+  notes: >-
+    Captura dels dos taulers oficials: Gestiona municipal i e-TAULER de l'AOC
+    enllaçat des del web municipal (allotjat a Diputació de Lleida). e-TAULER
+    publica el llistat vigent i l'arxiu històric.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://artesadelleida.eadministracio.cat/board/
+licencias:
+  enabled: false
+  notes: No verificat cap registre públic fiable de llicències atorgades.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No s'ha verificat cap feed fiable d'expedients de planejament urbanístic.
+    El web municipal enllaça visors i normativa estàtica, però no un registre
+    públic incremental de projectes; consultar el planificador oficial de la
+    Generalitat per informació cartogràfica.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

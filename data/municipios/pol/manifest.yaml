@@ -1,0 +1,25 @@
+slug: pol
+nombre: Pol
+provincia: Lugo
+comunidad_autonoma: galicia
+codigo_ine: '27046'
+portal:
+  base_url: https://concellopol.sedelectronica.gal/board
+  adapter: municipio.adapters.pol:PolAyuntamientoAdapter
+  config:
+    request_delay_s: 0.15
+  notes: SIOTUGA publica o inventario oficial de planeamento xeral vixente; o taboleiro municipal ten listas por categorías na sede oficial.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://concellopol.sedelectronica.gal/board
+proyectos:
+  enabled: true
+  source: xunta_siotuga
+licencias:
+  enabled: false
+  notes: Non se verificou un rexistro municipal público de licenzas concedidas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

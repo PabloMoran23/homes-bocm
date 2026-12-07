@@ -1,0 +1,32 @@
+slug: benamargosa
+nombre: Benamargosa
+provincia: Málaga
+comunidad_autonoma: andalucia
+codigo_ine: '29026'
+portal:
+  base_url: https://benamargosa.sedelectronica.es
+  adapter: municipio.adapters.benamargosa:BenamargosaAyuntamientoAdapter
+  config: {}
+  notes: >-
+    El tablón municipal oficial usa Gestiona y se lee con el lector compartido.
+    No se ha verificado un inventario municipal completo de planeamiento: el PDSU
+    mencionado en publicaciones oficiales no es un instrumento de ordenación
+    urbanística y la Junta advierte que los datos de SITU@ no están completos.
+anuncios:
+  enabled: true
+  board_url: https://benamargosa.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público municipal de licencias concedidas.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    Sin feed municipal fiable de proyectos urbanísticos. El PDSU citado en
+    documentos municipales no es un instrumento de ordenación urbanística; SITU@
+    es un recurso oficial, pero advierte que sus datos están en carga y revisión
+    y no son completos ni sustituyen al Registro Autonómico.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

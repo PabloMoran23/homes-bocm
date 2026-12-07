@@ -1,0 +1,27 @@
+slug: pozohondo
+nombre: Pozohondo
+provincia: Albacete
+comunidad_autonoma: castilla-la-mancha
+codigo_ine: '02063'
+portal:
+  base_url: https://pozohondo.sedipualba.es
+  adapter: municipio.adapters.pozohondo:PozohondoAyuntamientoAdapter
+  config: {}
+  notes: >-
+    Tablón municipal oficial Sedipualba. No se verificó un inventario municipal
+    público y vigente de planeamiento; la página de normativa municipal no acredita
+    una fuente completa de proyectos urbanísticos.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://pozohondo.sedipualba.es/tablondeanuncios/default.aspx
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se encontró un feed fiable de planeamiento o proyectos municipales vigente.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

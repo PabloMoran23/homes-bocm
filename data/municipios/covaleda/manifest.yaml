@@ -1,0 +1,24 @@
+slug: covaleda
+nombre: Covaleda
+provincia: Soria
+comunidad_autonoma: castilla-y-leon
+codigo_ine: '42069'
+portal:
+  base_url: https://covaleda.sedelectronica.es
+  adapter: municipio.adapters.covaleda:CovaledaAyuntamientoAdapter
+  config:
+    board_url: https://covaleda.sedelectronica.es/board/
+  notes: Tablón oficial Gestiona. No se verificó un inventario municipal independiente de instrumentos de planeamiento.
+anuncios:
+  enabled: true
+  board_url: https://covaleda.sedelectronica.es/board/
+licencias:
+  enabled: false
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se verificó un feed municipal fiable de planeamiento o proyectos; el tablón de anuncios sí conserva los avisos urbanísticos publicados allí.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

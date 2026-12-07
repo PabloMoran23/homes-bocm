@@ -1,0 +1,33 @@
+slug: purchena
+nombre: Purchena
+provincia: Almería
+comunidad_autonoma: andalucia
+codigo_ine: '04076'
+
+portal:
+  base_url: https://www.purchena.es
+  adapter: municipio.adapters.purchena:PurchenaAyuntamientoAdapter
+  config:
+    user_agent: homes-municipio-purchena/1.0
+  notes: >-
+    El tablón municipal y sus páginas están en el portal de Diputación de Almería.
+    Se consulta la vista oficial de entidad; el archivo municipal ofrece una vista
+    pública anunciada pero la petición de captura recibe rechazo del servidor.
+
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://www.dipalme.org/Servicios/Tablon/Tablon.nsf/VporEntidadCategoria?OpenView&Count=5000&ExpandView&RestrictToCategory=Ayuntamiento+de+Purchena
+
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No se ha verificado un inventario o feed público y actualizado de expedientes
+    de planeamiento; la página de Urbanismo solo informa de materias y trámites.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

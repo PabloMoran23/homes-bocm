@@ -1,0 +1,28 @@
+slug: lahiguera
+nombre: Lahiguera
+provincia: Jaén
+comunidad_autonoma: andalucia
+codigo_ine: '23040'
+portal:
+  base_url: https://lahiguera.sedelectronica.es
+  adapter: municipio.adapters.lahiguera:LahigueraAyuntamientoAdapter
+  config:
+    ine_code: '23040'
+    user_agent: homes-municipio-lahiguera/1.0
+  notes: >-
+    Captura completa del tablón electrónico municipal mediante el lector Gestiona
+    compartido. No se verificó un feed público fiable de planeamiento.
+anuncios:
+  enabled: true
+  board_url: https://lahiguera.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se verificó un registro público fiable de licencias concedidas.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se encontró un feed municipal fiable y consultable de proyectos urbanísticos.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

@@ -1,0 +1,29 @@
+slug: palau-saverdera
+nombre: Palau-saverdera
+provincia: Girona
+comunidad_autonoma: catalunya
+codigo_ine: '17120'
+portal:
+  base_url: https://www.palau-saverdera.cat
+  adapter: municipio.adapters.palau_saverdera:PalauSaverderaAdapter
+  config:
+    ine_code: '17120'
+    user_agent: homes-municipio-palau-saverdera/1.0
+  notes: >-
+    No se ha verificado un feed oficial de planeamiento publicado como proyectos.
+    El tablero municipal incluye publicaciones urbanísticas, pero no es un feed de proyectos.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No hay feed público fiable de proyectos urbanísticos verificado; los anuncios del e-Tauler se capturan íntegramente aparte.
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público de licencias concedidas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://tauler.seu.cat/inici.do?idens=1712080001

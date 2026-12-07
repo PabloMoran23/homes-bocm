@@ -1,0 +1,28 @@
+slug: aldea-del-rey
+nombre: Aldea del Rey
+provincia: Ciudad Real
+comunidad_autonoma: castilla-la-mancha
+codigo_ine: '13009'
+portal:
+  base_url: https://www.aldeadelrey.es/
+  adapter: municipio.adapters.aldea_del_rey:AldeaDelReyAyuntamientoAdapter
+  config:
+    user_agent: homes-municipio-aldea-del-rey/1.0
+  notes: >-
+    Captura municipal del e-tablón de la Diputación de Ciudad Real, incluido su
+    histórico paginado, y de los archivos oficiales Anuncios y Avisos Generales.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://etablon.dipucr.es:4443/eTablon/tablon.jsf?entidad=055
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público de licencias concedidas.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se encontró un inventario oficial y fiable de planeamiento; publicaciones de urbanismo que aparezcan en los tablones se conservan como anuncios.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

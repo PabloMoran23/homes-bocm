@@ -1,0 +1,34 @@
+slug: belchite
+nombre: Belchite
+provincia: Zaragoza
+comunidad_autonoma: aragon
+codigo_ine: '50045'
+
+portal:
+  base_url: https://belchite.sedelectronica.es
+  adapter: municipio.adapters.belchite:BelchiteAyuntamientoAdapter
+  config: {}
+  notes: >-
+    Tablón municipal oficial alojado en la sede Gestiona de Belchite. El lector
+    compartido recorre sus páginas sin filtrar por materia.
+
+anuncios:
+  enabled: true
+  board_url: https://belchite.sedelectronica.es/board/
+
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    SIUa e ICEARAGON publican información cartográfica del planeamiento vigente,
+    pero no se verificó un inventario o feed municipal fiable de proyectos y
+    novedades de planeamiento para la salida proyectos.jsonl.
+
+licencias:
+  enabled: false
+
+schedule:
+  enabled: false
+
+geocode:
+  jitter_missing: false

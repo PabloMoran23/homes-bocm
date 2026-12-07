@@ -1,0 +1,30 @@
+slug: cilleros
+nombre: Cilleros
+provincia: Cáceres
+comunidad_autonoma: extremadura
+codigo_ine: '10064'
+portal:
+  base_url: https://ayuntamientodecilleros.es
+  adapter: municipio.adapters.cilleros:CillerosAyuntamientoAdapter
+  config:
+    user_agent: homes-municipio-cilleros/1.0
+  notes: >-
+    Captura de anuncios desde el tablón oficial Gestiona. Planeamiento desde
+    la página municipal del PGOU y sus documentos enlazados.
+anuncios:
+  enabled: true
+  board_url: https://cilleros.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público fiable de licencias.
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    La página municipal del PGOU enlaza el anuncio y la documentación de
+    información previa. No acredita expedientes urbanísticos individuales ni
+    geometría de proyectos.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

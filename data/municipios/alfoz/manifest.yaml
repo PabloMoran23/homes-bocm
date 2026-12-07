@@ -1,0 +1,28 @@
+slug: alfoz
+nombre: Alfoz
+provincia: Lugo
+comunidad_autonoma: galicia
+codigo_ine: '27002'
+portal:
+  base_url: https://www.concellodealfoz.com/
+  adapter: municipio.adapters.alfoz:AlfozAyuntamientoAdapter
+  config:
+    board_url: https://concellodealfoz.sedelectronica.es/board/
+  notes: >-
+    Sede electrónica Gestiona. Se captura el tablón oficial completo mediante
+    el lector compartido. No se ha verificado un inventario municipal fiable de
+    planeamiento o proyectos con expedientes publicables.
+anuncios:
+  enabled: true
+  board_url: https://concellodealfoz.sedelectronica.es/board/
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se encontró un feed municipal verificable de planeamiento; la web municipal ofrece actualidad general y el catálogo de trámites, no un registro de expedientes de planeamiento.
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público de licencias concedidas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

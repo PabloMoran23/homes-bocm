@@ -1,0 +1,35 @@
+slug: o-vicedo
+nombre: O Vicedo
+provincia: Lugo
+comunidad_autonoma: galicia
+codigo_ine: '27064'
+portal:
+  base_url: https://concellodovicedo.sedelectronica.es
+  adapter: municipio.adapters.o_vicedo:OVicedoAyuntamientoAdapter
+  config:
+    user_agent: homes-municipio-o-vicedo/1.0
+  notes: >-
+    Captura de anuncios desde el tablón Gestiona y los archivos oficiales
+    municipales de Avisos y Taboleiro de anuncios. El enlace PXOM identifica
+    documentación de planeamiento, pero no se verificó un inventario fiable de
+    proyectos publicados; proyectos desactivado.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://concellodovicedo.sedelectronica.es/board/
+  notes: >-
+    Tablón oficial Gestiona más los archivos públicos oficiales de WordPress
+    (Avisos y Taboleiro de anuncios); se deduplican publicaciones repetidas.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    La página municipal de Urbanismo enlaza el PXOM en la sede, pero no ofrece
+    un inventario o feed verificable de proyectos con cobertura fiable.
+licencias:
+  enabled: false
+  notes: No se verificó un registro público y completo de licencias concedidas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

@@ -1,0 +1,31 @@
+slug: leiro
+nombre: Leiro
+provincia: Ourense
+comunidad_autonoma: galicia
+codigo_ine: '32040'
+portal:
+  base_url: https://leiro.sedelectronica.es
+  adapter: municipio.adapters.leiro:LeiroAyuntamientoAdapter
+  config: {}
+  notes: >-
+    Tablón oficial Gestiona en /board/. El planeamiento aprobado se documenta
+    en APLU y SIOTUGA; el BOP de Ourense es una publicación general y no se
+    incorpora como tablón municipal.
+anuncios:
+  enabled: true
+  board_url: https://leiro.sedelectronica.es/board/
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  municipio_aliases: [Leiro]
+  notes: >-
+    Cobertura de planeamiento: PXOM municipal aprobado definitivamente el
+    2012-06-25, ficha oficial APLU y documentación oficial SIOTUGA. No se
+    verificó un feed vivo de modificaciones o expedientes urbanísticos activos.
+licencias:
+  enabled: false
+  notes: No se verificó un registro público fiable de licencias concedidas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

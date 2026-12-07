@@ -1,0 +1,35 @@
+slug: esparragalejo
+nombre: Esparragalejo
+provincia: Badajoz
+comunidad_autonoma: extremadura
+codigo_ine: '06046'
+portal:
+  base_url: https://esparragalejo.es
+  adapter: municipio.adapters.esparragalejo:EsparragalejoAyuntamientoAdapter
+  config:
+    sede_board_url: https://sede.esparragalejo.es/portal/noEstatica.do?opc_id=268&pes_cod=-1&ent_id=19&idioma=1
+    insecure_ssl: true
+    user_agent: homes-municipio-esparragalejo/1.0
+  notes: >-
+    Anuncios: archivo oficial municipal y tablón virtual oficial de la sede. No se
+    ha verificado un feed estructurado municipal de proyectos urbanísticos con
+    registros descargables; SITEX ofrece un visor oficial regional de consulta.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://esparragalejo.es/anuncios/
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público de licencias concedidas.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No se ha verificado un feed municipal estructurado y extraíble de proyectos;
+    el visor SITEX regional permite consultar planeamiento, pero no se verificó
+    en esta investigación un endpoint estable de registros y geometrías por
+    expediente. Véase https://sitex.juntaex.es/SITEX/planeamiento.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

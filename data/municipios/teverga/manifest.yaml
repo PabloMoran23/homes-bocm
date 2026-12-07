@@ -1,0 +1,31 @@
+slug: teverga
+nombre: Teverga
+provincia: Asturias
+comunidad_autonoma: asturias
+codigo_ine: '33072'
+portal:
+  base_url: https://www.aytoteverga.org
+  adapter: municipio.adapters.teverga:TevergaAyuntamientoAdapter
+  config:
+    ine_code: '33072'
+    user_agent: homes-municipio-teverga/1.0
+  notes: >-
+    Plan General vigente del Registro de Planeamiento y Gestión Urbanística del
+    Principado. La geometría se remite al visor oficial y no se captura aquí.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://teverga.sedelectronica.e-ayuntamiento.es/tablondeanuncios/default.aspx
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Registro oficial RPGUR Asturias: Plan General vigente de Teverga. El tablón
+    de anuncios se captura aparte y sin filtrar; no se infieren proyectos de él.
+licencias:
+  enabled: false
+  notes: No se verificó un registro público oficial de licencias concedidas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

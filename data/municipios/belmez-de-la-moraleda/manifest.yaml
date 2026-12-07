@@ -1,0 +1,30 @@
+slug: belmez-de-la-moraleda
+nombre: Bélmez de la Moraleda
+provincia: Jaén
+comunidad_autonoma: andalucia
+codigo_ine: '23015'
+portal:
+  base_url: https://www.belmezdelamoraleda.es/
+  adapter: municipio.adapters.belmez_de_la_moraleda:BelmezDeLaMoraledaAdapter
+  config: {}
+  notes: >-
+    El tablón oficial municipal es la sede Gestiona enlazada como Tablón de Edictos.
+    No se ha verificado un inventario municipal fiable de proyectos de planeamiento.
+anuncios:
+  enabled: true
+  board_url: https://belmezdelamoraleda.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público fiable de licencias concedidas.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No se ha verificado un feed oficial municipal dedicado y fiable de proyectos
+    o instrumentos urbanísticos. La transparencia temática y los anuncios
+    urbanísticos que aparezcan en el tablón se conservan en sus fuentes propias;
+    no se sintetiza un feed de planeamiento.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

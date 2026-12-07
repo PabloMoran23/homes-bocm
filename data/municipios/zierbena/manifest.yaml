@@ -1,0 +1,32 @@
+slug: zierbena
+nombre: Zierbena
+provincia: Bizkaia
+comunidad_autonoma: pais-vasco
+codigo_ine: '48913'
+portal:
+  base_url: https://www.zierbena.net
+  adapter: municipio.adapters.zierbena:ZierbenaAyuntamientoAdapter
+  config:
+    user_agent: homes-municipio-zierbena/1.0
+    mirror_urls:
+      - https://www.zierbena.net/eu-ES/Udala/Iragarkitaula/Orriak/default.aspx
+  notes: >-
+    Tablón municipal bilingüe con archivo público paginado. La planificación
+    municipal se publica en la sección Urbanismo del portal.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://www.zierbena.net/es-ES/Ayuntamiento/Tablondeanuncios/Paginas/default.aspx
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Feed municipal verificado: sección Urbanismo y fases del PGOU. El registro
+    captura el PGOU en tramitación con aprobación inicial y sus fuentes oficiales.
+licencias:
+  enabled: false
+  notes: No se encontró un registro público fiable de licencias concedidas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

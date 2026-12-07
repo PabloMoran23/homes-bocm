@@ -1,0 +1,23 @@
+slug: brea-de-aragon
+nombre: Brea de Aragón
+provincia: Zaragoza
+comunidad_autonoma: aragon
+codigo_ine: '50057'
+portal:
+  base_url: https://breadearagon.es/oficina-virtual/plan-general-urbano/
+  adapter: municipio.adapters.brea_de_aragon:BreaDeAragonAdapter
+  config: {}
+  notes: Inventario municipal del PGOU y sus documentos publicados.
+anuncios:
+  enabled: true
+  board_url: https://breadearagon.sedelectronica.es/board/
+licencias:
+  enabled: false
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: Inventario de los documentos oficiales del PGOU publicados en la página municipal.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

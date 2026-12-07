@@ -1,0 +1,24 @@
+slug: segura
+nombre: Segura
+provincia: Gipuzkoa
+comunidad_autonoma: pais-vasco
+codigo_ine: '20070'
+portal:
+  base_url: https://www.segura.eus
+  adapter: municipio.adapters.segura:SeguraAyuntamientoAdapter
+  config: {}
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No se ha verificado un inventario municipal fiable de proyectos de planeamiento; la página de planeamiento municipal no es un registro de publicaciones.
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público municipal de licencias.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://www.segura.eus/eu/atala/lan-eskaintzak

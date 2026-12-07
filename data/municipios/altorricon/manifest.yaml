@@ -1,0 +1,27 @@
+slug: altorricon
+nombre: Altorricón
+provincia: Huesca
+comunidad_autonoma: aragon
+codigo_ine: '22025'
+portal:
+  base_url: https://altorricon.sedelectronica.es
+  adapter: municipio.adapters.altorricon:AltorriconAyuntamientoAdapter
+  config:
+    board_url: https://altorricon.sedelectronica.es/board/
+  notes: >-
+    Captura del tablón Gestiona vigente y el tablón web municipal paginado con su archivo público.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://altorricon.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público municipal de licencias.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: No hay un inventario o feed municipal fiable de expedientes de planeamiento verificado; la página de Urbanismo aporta información general, no un registro de proyectos.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

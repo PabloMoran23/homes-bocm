@@ -1,0 +1,25 @@
+slug: el-real-de-la-jara
+nombre: El Real de la Jara
+provincia: Sevilla
+comunidad_autonoma: andalucia
+codigo_ine: '41080'
+portal:
+  base_url: https://www.elrealdelajara.es
+  adapter: municipio.adapters.el_real_de_la_jara:ElRealDeLaJaraAyuntamientoAdapter
+  config: {}
+  notes: >-
+    Tablón oficial en la sede municipal alojada por Diputación de Sevilla; PBOM en el portal municipal de transparencia.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://sede.elrealdelajara.es/tablon-1.0/do/entradaPublica?ine=41080
+licencias:
+  enabled: false
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: PBOM municipal con documentación publicada en transparencia; sin geometría vinculada verificada.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

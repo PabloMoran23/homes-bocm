@@ -1,0 +1,30 @@
+slug: santa-eulalia-de-riuprimer
+nombre: Santa Eulàlia de Riuprimer
+provincia: Barcelona
+comunidad_autonoma: catalunya
+codigo_ine: '08247'
+portal:
+  base_url: https://www.santaeulaliariuprimer.cat
+  adapter: municipio.adapters.santa_eulalia_de_riuprimer:SantaEulaliaDeRiuprimerAdapter
+  config:
+    board_id: '824760009'
+    user_agent: homes-municipio-santa-eulalia-de-riuprimer/1.0
+    evidence_dir: /home/pablo/.local/state/homes-luna-municipios/jobs/santa-eulalia-de-riuprimer/1/workspace/evidence
+  notes: >-
+    El e-TAULER oficial de la Diputació de Barcelona expone el tablón municipal y
+    su archivo público mediante API. No se verificó un feed fiable de expedientes
+    de planeamiento; la captura de anuncios sí conserva los proyectos publicados allí.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://tauler.seu-e.cat/inici?idEns=824760009
+licencias:
+  enabled: false
+  notes: No se verificó un registro público y completo de licencias concedidas.
+proyectos:
+  enabled: false
+  notes: No se verificó un feed municipal fiable de proyectos de planeamiento; los avisos oficiales quedan capturados por anuncios.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

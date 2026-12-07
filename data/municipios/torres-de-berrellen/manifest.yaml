@@ -1,0 +1,29 @@
+slug: torres-de-berrellen
+nombre: Torres de Berrellén
+provincia: Zaragoza
+comunidad_autonoma: aragon
+codigo_ine: '50262'
+portal:
+  base_url: https://torresdeberrellen.net/areas/urbanismo/
+  adapter: municipio.adapters.torres_de_berrellen:TorresDeBerrellenAyuntamientoAdapter
+  config:
+    insecure_ssl: true
+  notes: >-
+    El tablón oficial de la sede Gestiona se lee con el lector compartido.
+    El inventario municipal publica el PGOU vigente; no se ha verificado un
+    registro público municipal de licencias.
+anuncios:
+  enabled: true
+  board_url: https://torresdeberrellen.sedelectronica.es/board/
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Inventario oficial de planeamiento: PGOU vigente enlazado desde la página
+    municipal de Urbanismo. Sin geometría de parcelas ni fechas inventadas.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false
