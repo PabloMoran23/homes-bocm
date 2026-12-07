@@ -1,0 +1,31 @@
+slug: la-granada
+nombre: La Granada
+provincia: Barcelona
+comunidad_autonoma: catalunya
+codigo_ine: '08094'
+portal:
+  base_url: https://www.lagranada.cat
+  adapter: municipio.adapters.la_granada:LaGranadaAyuntamientoAdapter
+  config: {}
+  notes: >-
+    The municipal Anuncis / Edictes page links to the official AOC e-Tauler.
+    The capture includes both current and historic public notices. RPUC is the
+    official planning register; the municipality-specific CIDO archive supplies
+    the separate planning publication inventory.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://tauler.seu-e.cat/inici?idEns=809450006
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Municipal planning publications are indexed in the CIDO municipal archive
+    and RPUC is the official planning register. Project records are kept separate
+    from the complete e-Tauler notice capture; no project geometry is inferred.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

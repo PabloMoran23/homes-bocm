@@ -1,0 +1,29 @@
+slug: panton
+nombre: Pantón
+provincia: Lugo
+comunidad_autonoma: galicia
+codigo_ine: '27041'
+portal:
+  base_url: https://concellodepanton.es
+  adapter: municipio.adapters.panton:PantonAyuntamientoAdapter
+  config: {}
+  notes: >-
+    Captura del Plan Básico Municipal en tramitación desde a fonte oficial de
+    avaliación ambiental da Xunta; sen xeometría verificada.
+anuncios:
+  enabled: true
+  board_url: https://panton.sedelectronica.gal/board/
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público de licencias concedidas.
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Plan Básico Municipal en tramitación capturado desde el expediente oficial
+    de Avaliación Ambiental Estratéxica de la Xunta de Galicia; no dispone de
+    geometría verificada.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

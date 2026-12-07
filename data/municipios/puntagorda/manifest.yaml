@@ -1,0 +1,36 @@
+slug: puntagorda
+nombre: Puntagorda
+provincia: Santa Cruz de Tenerife
+comunidad_autonoma: canarias
+codigo_ine: '38029'
+
+portal:
+  base_url: https://puntagorda.sedelectronica.es
+  adapter: municipio.adapters.puntagorda:PuntagordaAyuntamientoAdapter
+  config:
+    board_url: https://puntagorda.sedelectronica.es/board/
+  notes: >-
+    Tablón oficial Gestiona más el archivo municipal histórico publicado en la web
+    del Ayuntamiento. Para planeamiento se usa el inventario oficial SITCAN.
+
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://puntagorda.sedelectronica.es/board/
+
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Archivo oficial de Planeamiento de Canarias: cuatro expedientes de planeamiento
+    general municipal listados, incluidos el PGO y sus antecedentes/suspensión.
+    El feed no constituye un inventario de obras municipales.
+
+licencias:
+  enabled: false
+
+schedule:
+  enabled: false
+
+geocode:
+  jitter_missing: false

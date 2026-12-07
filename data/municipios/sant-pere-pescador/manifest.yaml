@@ -1,0 +1,24 @@
+slug: sant-pere-pescador
+nombre: Sant Pere Pescador
+provincia: Girona
+comunidad_autonoma: catalunya
+codigo_ine: '17178'
+portal:
+  base_url: https://www.santpere.cat
+  adapter: municipio.adapters.sant_pere_pescador:SantPerePescadorAdapter
+  config: {}
+  notes: e-TAULER oficial municipal, inclòs l'arxiu públic.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://tauler.seu-e.cat/inici?idEns=1717880001
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: Registre oficial de planejament RPUC filtrat per municipi; la geometria no s'ha vinculat als registres.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

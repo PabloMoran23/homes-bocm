@@ -1,0 +1,32 @@
+slug: yatova
+nombre: Yátova
+provincia: Valencia
+comunidad_autonoma: comunidad-valenciana
+codigo_ine: '46261'
+portal:
+  base_url: https://yatova.sedelectronica.es
+  adapter: municipio.adapters.yatova:YatovaAyuntamientoAdapter
+  config:
+    board_url: https://yatova.sedelectronica.es/board/
+    user_agent: homes-municipio-yatova/1.0
+  notes: >-
+    Tablón municipal oficial servido por sede Gestiona. Sin feed público y
+    verificable de expedientes de planeamiento/proyectos; hay capas cartográficas
+    autonómicas informativas que no documentan por sí mismas actuaciones activas.
+anuncios:
+  enabled: true
+  board_url: https://yatova.sedelectronica.es/board/
+licencias:
+  enabled: false
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No se ha verificado un inventario municipal/autonómico consultable de
+    actuaciones de planeamiento para Yátova. El WFS de planeamiento de la
+    Generalitat ofrece capas informativas de clasificación/zonificación, no un
+    feed de proyectos municipales.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

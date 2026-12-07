@@ -1,0 +1,28 @@
+slug: madronera
+nombre: Madroñera
+provincia: Cáceres
+comunidad_autonoma: extremadura
+codigo_ine: '10113'
+portal:
+  base_url: https://madronera.sedelectronica.es
+  adapter: municipio.adapters.madronera:MadroneraAyuntamientoAdapter
+  config: {}
+  notes: >-
+    El tablón oficial usa Gestiona; anuncios se leen con el lector compartido.
+    El inventario regional SITEX documenta instrumentos municipales, sin geometría
+    parcelaria verificada.
+anuncios:
+  enabled: true
+  board_url: https://madronera.sedelectronica.es/board/
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Snapshot del expediente municipal vigente verificado en el registro oficial
+    SITEX de Extremadura. No aporta geometría de parcelas/proyectos.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

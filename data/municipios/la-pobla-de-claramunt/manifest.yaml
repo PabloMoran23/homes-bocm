@@ -1,0 +1,30 @@
+slug: la-pobla-de-claramunt
+nombre: La Pobla de Claramunt
+provincia: Barcelona
+comunidad_autonoma: catalunya
+codigo_ine: '08165'
+portal:
+  base_url: https://www.lapobladeclaramunt.cat
+  adapter: municipio.adapters.la_pobla_de_claramunt:LaPoblaDeClaramuntAyuntamientoAdapter
+  config:
+    ine_code: '08165'
+    eacat_code: '816530008'
+  notes: >-
+    Captura municipal del e-TAULER AOC mitjançant la seva API pública, incloent-hi
+    els anuncis actius i l'arxiu públic disponible.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://tauler.seu-e.cat/v2/inici?idEns=816530008
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No s'ha verificat un inventari públic fiable d'expedients de projectes urbanístics
+    amb els camps requerits; els avisos urbanístics es capturen al tauler general.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

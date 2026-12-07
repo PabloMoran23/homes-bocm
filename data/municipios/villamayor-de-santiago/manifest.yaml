@@ -1,0 +1,28 @@
+slug: villamayor-de-santiago
+nombre: Villamayor de Santiago
+provincia: Cuenca
+comunidad_autonoma: castilla-la-mancha
+codigo_ine: '16249'
+portal:
+  base_url: https://villamayordesantiago.sedelectronica.es
+  adapter: municipio.adapters.villamayor_de_santiago:VillamayorDeSantiagoAdapter
+  config: {}
+  notes: >-
+    Tablón oficial municipal en la sede electrónica Gestiona. No se verificó un
+    feed municipal vigente de proyectos urbanísticos separado del tablón.
+anuncios:
+  enabled: true
+  board_url: https://villamayordesantiago.sedelectronica.es/board/
+licencias:
+  enabled: false
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    Sin feed fiable municipal de proyectos o expedientes urbanísticos publicado
+    como inventario actual. La información oficial de planeamiento de JCCM
+    describe el planeamiento vigente, pero no es un feed de proyectos municipales.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

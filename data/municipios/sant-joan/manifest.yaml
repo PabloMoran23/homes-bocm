@@ -1,0 +1,30 @@
+slug: sant-joan
+nombre: Sant Joan
+provincia: Illes Balears
+comunidad_autonoma: illes-balears
+codigo_ine: '07049'
+portal:
+  base_url: https://ajsantjoan.net/ca
+  adapter: municipio.adapters.sant_joan:SantJoanAyuntamientoAdapter
+  config:
+    planning_url: https://ajsantjoan.net/en/node/2302
+  notes: >-
+    Tablón oficial Gestiona en santjoan.sedelectronica.es/board/. Planificación
+    municipal publicada en el inventario oficial de Normes Subsidiàries.
+anuncios:
+  enabled: true
+  board_url: https://santjoan.sedelectronica.es/board/
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Inventario oficial de las Normes Subsidiàries y su modificación. Recoge los
+    documentos publicados por el ayuntamiento; la página no ofrece fechas de
+    aprobación/publicación para todos los archivos.
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público de licencias concedidas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

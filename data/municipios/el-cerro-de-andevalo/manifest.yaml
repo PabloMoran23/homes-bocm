@@ -1,0 +1,33 @@
+slug: el-cerro-de-andevalo
+nombre: El Cerro de Andévalo
+provincia: Huelva
+comunidad_autonoma: andalucia
+codigo_ine: '21023'
+portal:
+  base_url: https://www.elcerrodeandevalo.es
+  adapter: municipio.adapters.el_cerro_de_andevalo:ElCerroDeAndevaloAdapter
+  config:
+    ine_code: '21023'
+    user_agent: homes-municipio-anuncios/1.0
+  notes: >-
+    El tablón Gestiona es la publicación actual; el portal municipal mantiene
+    los archivos oficiales Edictos y Tablón. No se verificó un feed vivo de
+    planeamiento para proyectos.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://elcerrodeandevalo.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se verificó un registro público fiable de licencias concedidas.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    El portal publica el PGOU y planos vigentes, pero no se verificó un feed
+    fiable de proyectos/planeamiento en curso. Los anuncios urbanísticos se
+    conservan íntegramente en anuncios; consultar https://www.elcerrodeandevalo.es/es/areas-tematicas/Urbanismo/pgou/planos/.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

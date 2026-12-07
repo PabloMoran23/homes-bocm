@@ -1,0 +1,27 @@
+slug: l-esquirol
+nombre: "L'Esquirol"
+provincia: Barcelona
+comunidad_autonoma: catalunya
+codigo_ine: '08254'
+portal:
+  base_url: https://www.lesquirol.cat
+  adapter: municipio.adapters.l_esquirol:LEsquirolAyuntamientoAdapter
+  config: {}
+  notes: >-
+    Anuncis: tauler públic e-TAULER AOC (llistat complet, inclòs l'històric) i pàgina municipal
+    pròpia del tauler. Planejament: fitxa municipal del POUM al RPUC.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://tauler.seu-e.cat/inici?idEns=825410007
+licencias:
+  enabled: false
+  notes: No s'ha verificat un registre públic de llicències concedides; les llicències s'inclouen com a anuncis quan es publiquen al tauler.
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: Fitxa pública del POUM enllaçada per l'Ajuntament al RPUC i data de publicació indicada a la seu-e; no hi ha geometria verificada.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

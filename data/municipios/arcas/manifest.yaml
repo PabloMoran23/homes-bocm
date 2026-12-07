@@ -1,0 +1,33 @@
+slug: arcas
+nombre: Arcas
+provincia: Cuenca
+comunidad_autonoma: castilla-la-mancha
+codigo_ine: '16905'
+
+portal:
+  base_url: https://arcas.sedelectronica.es
+  adapter: municipio.adapters.arcas:ArcasAyuntamientoAdapter
+  config:
+    board_url: https://arcas.sedelectronica.es/board/
+    user_agent: homes-municipio-arcas/1.0
+  notes: >-
+    Captura de anuncios mediante el lector Gestiona compartido desde el tablón
+    oficial de la sede electrónica.
+
+anuncios:
+  enabled: true
+  board_url: https://arcas.sedelectronica.es/board/
+
+proyectos:
+  enabled: false
+  notes: >-
+    No se verificó un inventario municipal fiable de planeamiento: el portal de
+    transparencia muestra cero registros en Urbanismo, Obras Públicas y Medio
+    Ambiente y la sección Urbanismo del sitio municipal no está disponible.
+
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

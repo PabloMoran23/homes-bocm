@@ -1,0 +1,34 @@
+slug: arnuero
+nombre: Arnuero
+provincia: Cantabria
+comunidad_autonoma: cantabria
+codigo_ine: '39006'
+portal:
+  base_url: https://arnuero.sedelectronica.es
+  adapter: municipio.adapters.arnuero:ArnueroAyuntamientoAdapter
+  config:
+    board_url: https://arnuero.sedelectronica.es/board/
+    request_delay_s: 0.4
+  notes: >-
+    Captura completa del tablón municipal público Gestiona. No se halló un archivo
+    público del tablón. La web municipal describe el PGOU vigente pero no ofrece un
+    inventario actualizado de expedientes de planeamiento; la captura de anuncios
+    municipales recoge las publicaciones urbanísticas.
+anuncios:
+  enabled: true
+  board_url: https://arnuero.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público de licencias concedidas.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No se ha encontrado un feed municipal fiable de proyectos de planeamiento.
+    La página institucional del PGOU describe el instrumento vigente, pero no
+    presenta un inventario de actuaciones o expedientes actualizado. Los anuncios
+    de planeamiento se capturan desde el tablón oficial.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

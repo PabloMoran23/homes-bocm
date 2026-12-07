@@ -1,0 +1,30 @@
+slug: dos-torres
+nombre: Dos Torres
+provincia: Córdoba
+comunidad_autonoma: andalucia
+codigo_ine: '14023'
+portal:
+  base_url: https://dostorres.es
+  adapter: municipio.adapters.dos_torres:DosTorresAyuntamientoAdapter
+  config:
+    user_agent: homes-municipio-dos-torres/1.0
+  notes: >-
+    Tablón oficial en la sede Eprinsa; captura vigente y caducados. No se ha
+    verificado un inventario oficial actual de expedientes de planeamiento.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://sede.eprinsa.es/dostorre/tablon-de-edictos
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No se encontró una fuente oficial fiable que exponga un inventario de
+    expedientes de planeamiento municipal. La web municipal publica documentos
+    de planificación general, pero no constituye un feed de proyectos actual.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

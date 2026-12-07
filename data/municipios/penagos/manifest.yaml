@@ -1,0 +1,29 @@
+slug: penagos
+nombre: Penagos
+provincia: Cantabria
+comunidad_autonoma: cantabria
+codigo_ine: '39048'
+portal:
+  base_url: https://penagos.sedelectronica.es
+  adapter: municipio.adapters.penagos:PenagosAyuntamientoAdapter
+  config:
+    board_url: https://penagos.sedelectronica.es/board/
+    user_agent: homes-municipio-penagos/1.0
+  notes: >-
+    Tablón oficial Gestiona leído por el lector compartido. Planeamiento municipal
+    consultado en el archivo oficial AUCAN del Gobierno de Cantabria.
+anuncios:
+  enabled: true
+  board_url: https://penagos.sedelectronica.es/board/
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Documentos y modificaciones municipales del árbol público AUCAN del Gobierno
+    de Cantabria; registros documentales sin geometría ni fechas inferidas.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

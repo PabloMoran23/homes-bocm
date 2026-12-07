@@ -1,0 +1,30 @@
+slug: ainsa-sobrarbe
+nombre: Aínsa-Sobrarbe
+provincia: Huesca
+comunidad_autonoma: aragon
+codigo_ine: '22907'
+portal:
+  base_url: https://ainsa-sobrarbe.sedelectronica.es
+  adapter: municipio.adapters.ainsa_sobrarbe:AinsaSobrarbeAyuntamientoAdapter
+  config:
+    board_url: https://ainsa-sobrarbe.sedelectronica.es/board/
+  notes: >-
+    Tablón oficial Gestiona. No se ha verificado un inventario municipal fiable
+    y estructurado de planeamiento; la web institucional solo aporta páginas
+    informativas y documentos sueltos.
+anuncios:
+  enabled: true
+  board_url: https://ainsa-sobrarbe.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público y exhaustivo de licencias.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    Sin feed municipal de planeamiento verificado. La página urbanística y las
+    publicaciones puntuales no constituyen un inventario exhaustivo fiable.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

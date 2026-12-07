@@ -1,0 +1,30 @@
+slug: el-casar-de-escalona
+nombre: El Casar de Escalona
+provincia: Toledo
+comunidad_autonoma: castilla-la-mancha
+codigo_ine: '45040'
+portal:
+  base_url: https://elcasardeescalona.sedelectronica.es
+  adapter: municipio.adapters.el_casar_de_escalona:ElCasarDeEscalonaAyuntamientoAdapter
+  config:
+    board_url: https://elcasardeescalona.sedelectronica.es/board/
+    request_delay_s: 0.4
+    user_agent: homes-municipio-el-casar-de-escalona/1.0
+  notes: >-
+    Municipal official notice board is Gestiona; captured through the shared
+    Gestiona reader. No reliable official planning feed was verified.
+anuncios:
+  enabled: true
+  board_url: https://elcasardeescalona.sedelectronica.es/board/
+licencias:
+  enabled: false
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No verifiable municipal feed of planning instruments or project records was
+    found; the notice board is captured separately and is not a planning feed.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

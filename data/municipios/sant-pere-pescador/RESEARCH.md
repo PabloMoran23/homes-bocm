@@ -1,0 +1,32 @@
+# Sant Pere Pescador: public notices and planning coverage
+
+## Official notice sources
+
+The municipal [Seu-e e-Tauler landing page](https://seu-e.cat/ca/web/santperepescador/govern-obert-i-transparencia/accio-de-govern-i-normativa/accio-de-govern-i-grups-politics/tauler-d-edictes-i-anuncis) links to the dedicated [Sant Pere Pescador e-Tauler](https://tauler.seu-e.cat/inici?idEns=1717880001). Its public organization record reports `amagarHistoric: false`, so the board exposes historical notices as well as current notices. The reader follows the board's official [RSS endpoint](https://tauler.seu-e.cat/api/rss?ens=1717880001&locale=ca&page=1), which advertises pagination, and enriches each row from the public notice detail and signed-evidence endpoints on `tauler.seu-e.cat`.
+
+The adapter reads every RSS page, without subject or date filters, then preserves the source's original classifications, procedure, public dates, description, expediente, published filename and attachment endpoint. Record IDs incorporate the e-Tauler organization and notice ID. RSS detail and evidence URLs are retained in each captured record. The portal's category catalogue includes governance, personnel, finance, regulations, planning, population, public space, property, subsidies, health and environment; all categories are included.
+
+The municipal board page is the only dedicated notice-board source found. The municipal transparency portal separately links to the [contractor profile](https://seu-e.cat/ca/web/santperepescador/govern-obert-i-transparencia/contractes-convenis-i-subvencions/relacio-de-contractes/licitacions-en-tramit-perfil-de-contractant) and [urban planning regulations](https://seu-e.cat/ca/web/santperepescador/govern-obert-i-transparencia/accio-de-govern-i-normativa/urbanisme/normativa-d-urbanisme). The contractor profile is a separate procurement service; the regulations page is a policy/document page, not another notice-board listing. The general [Girona provincial gazette](https://www.ddgi.cat/bop/) is outside this municipal notice capture because it is not a dedicated municipal board or issue archive. These links can be useful when researching a particular topic, but are not gaps in e-Tauler coverage.
+
+## Live capture
+
+Ran `municipio.anuncios_runner.update` with the manifest output directory pointed at `evidence/`. The captured files are `evidence/anuncios.jsonl` and `evidence/anuncios_state.json`.
+
+- Feed pages visited: `https://tauler.seu-e.cat/api/rss?ens=1717880001&locale=ca&page=1` and `https://tauler.seu-e.cat/api/rss?ens=1717880001&locale=ca&page=2`.
+- The first page returned 100 records; the archive page returned the remaining 70. The source advertised 170 total records, all 170 had unique IDs, and the runner reported `complete: true` (`clicks: 2`, `truncated: false`).
+- Publication dates were present on all 170 records, from `2021-12-03` through `2026-11-27`. Expiry/withdrawal dates were explicitly present on 19 records, from `2026-12-10` through `2027-08-31`; blank dates were left blank.
+- The API exposed a source category on all 170 records (including 3 `Urbanisme`) and a document procedure on 165. Source descriptions were present on all 170. Signed evidence exposed expediente and published filename on all 170. Each record also has its official detail URL and attachment-info endpoint when the source provides a document.
+- Category counts: Govern 71; Recursos Humans 44; Recursos Econòmics 36; Ordenances i reglaments 8; Urbanisme 3; Població 2; Via pública 2; and one each for Béns i Patrimoni, Subvencions i ajuts. Beques, premis i cursos, Sanitat, and Medi Ambient.
+- No inaccessible pages, repeated pages, feed caps or metadata failures were observed. The board/API is the verified coverage; this does not assert capture of the unrelated provincial gazette or procurement service.
+
+## Planning and other datasets
+
+The municipality's official [urban planning page](https://seu-e.cat/ca/web/santperepescador/govern-obert-i-transparencia/accio-de-govern-i-normativa/urbanisme/normativa-d-urbanisme) links directly to the Generalitat's [RPUC municipal search](https://dtes.gencat.cat/rpucportal/AppJava/cercaExpedient.do?reqCode=cerca&municipiSel=17178), the official Register of Urban Planning in Catalonia. The linked search now redirects to the RPUC application; its public [structured municipality query](https://planejamenturbanisme.territori.gencat.cat/RPUC-portal/rest/consulta/basica?municipi=17178&tema=&idioma=ca&firstRecord=0&rpp=100&sortColumn=&sortDirection=desc) returns a paginated list of planning records. `proyectos.enabled: true` and the adapter captures every result from that query. The live query returned 28 records (16 named Sant Pere Pescador and 12 regional plans/records also returned by the municipality filter). The source offers no geometry per listed record in this result; geometries remain unlinked and `publication_ready` is false.
+
+The municipal [contracting profile](https://contractaciopublica.cat/ca/perfils-contractant/detall/2618581?categoria=0) is useful for procurement, but remains a separate service from the municipal notice board. No public awarded-licence register was verified, so `licencias.enabled: false`. `schedule.enabled` remains false and missing geocodes are not jittered.
+
+The planning request visited was `https://planejamenturbanisme.territori.gencat.cat/RPUC-portal/rest/consulta/basica?municipi=17178&tema=&idioma=ca&firstRecord=0&rpp=100&sortColumn=&sortDirection=desc`; it returned all 28 rows in one page. All records had a title, type and source expediente string. The API marked 28 records with `vigencia: SI`; 24 included the source `data` value, normalized into `data_registro` from `1989-01-09` through `2024-01-18`. The API did not populate `dataAprovacio` or `dataPublicacio` for these results, so those output dates remain empty. The list response had no document links or per-record geometry. The separate public [MUC viewer](https://dtes.gencat.cat/muc-visor/AppJava/home.do?municipi=17178&set-locale=ca) linked by the same municipal page provides map/planning context, not a second case list.
+
+## Validation
+
+`/home/pablo/homes/artifacts/municipio-local-batches-20261107/venv/bin/python -m unittest municipio.test_sant_pere_pescador` passes. The deterministic parser tests cover pagination across two RSS pages, stable deduplication, source metadata, and a non-urbanism notice.

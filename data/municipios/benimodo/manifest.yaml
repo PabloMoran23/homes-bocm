@@ -1,0 +1,27 @@
+slug: benimodo
+nombre: Benimodo
+provincia: Valencia
+comunidad_autonoma: comunidad-valenciana
+codigo_ine: '46063'
+portal:
+  base_url: https://benimodo.sedelectronica.es
+  adapter: municipio.adapters.benimodo:BenimodoAyuntamientoAdapter
+  config:
+    board_url: https://benimodo.sedelectronica.es/board/
+    user_agent: homes-municipio-benimodo/1.0
+anuncios:
+  enabled: true
+  board_url: https://benimodo.sedelectronica.es/board/
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Registro oficial de urbanismo del portal municipal de transparencia y página
+    municipal de Urbanisme; se conserva el PGOU de 2006 con fechas sin acreditar.
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público de licencias concedidas.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

@@ -1,0 +1,35 @@
+slug: chucena
+nombre: Chucena
+provincia: Huelva
+comunidad_autonoma: andalucia
+codigo_ine: '21030'
+
+portal:
+  base_url: https://chucena.sedelectronica.es
+  adapter: municipio.adapters.chucena:ChucenaAyuntamientoAdapter
+  config:
+    board_url: https://chucena.sedelectronica.es/board/
+    verify_ssl: false
+  notes: >-
+    Publicaciones capturadas del tablón oficial de Gestiona; inventario actual
+    del PGOU enlazado desde el portal municipal de transparencia.
+
+anuncios:
+  enabled: true
+  board_url: https://chucena.sedelectronica.es/board/
+
+licencias:
+  enabled: false
+
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    El portal municipal publica el documento del PGOU vigente; no se ha
+    verificado un inventario de expedientes de planeamiento en curso.
+
+schedule:
+  enabled: false
+
+geocode:
+  jitter_missing: false

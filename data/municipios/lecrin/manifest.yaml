@@ -1,0 +1,31 @@
+slug: lecrin
+nombre: Lecrín
+provincia: Granada
+comunidad_autonoma: andalucia
+codigo_ine: '18119'
+portal:
+  base_url: https://lecrin.sedelectronica.es
+  adapter: municipio.adapters.lecrin:LecrinAyuntamientoAdapter
+  config:
+    board_url: https://lecrin.sedelectronica.es/board/
+  notes: >-
+    Tablón oficial Gestiona. La web municipal enlaza además una carpeta estática
+    de documentos de planeamiento; no se ha verificado un inventario de proyectos
+    con expedientes, fechas de publicación o geometrías.
+anuncios:
+  enabled: true
+  board_url: https://lecrin.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público fiable de licencias concedidas.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    La página de Urbanismo enlaza formularios y una carpeta Google Drive llamada
+    PGOU, Planeamiento y varios, con documentos estáticos. No es un feed fiable
+    de proyectos o expedientes municipales.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

@@ -1,0 +1,26 @@
+slug: meruelo
+nombre: Meruelo
+provincia: Cantabria
+comunidad_autonoma: cantabria
+codigo_ine: '39043'
+portal:
+  base_url: https://meruelo.es
+  adapter: municipio.adapters.meruelo:MerueloAyuntamientoAdapter
+  config:
+    board_url: https://meruelo.sedelectronica.es/board/
+  notes: >-
+    Tablón oficial en sede Gestiona y página municipal del Plan General de
+    Ordenación Urbana como inventario de planeamiento.
+anuncios:
+  enabled: true
+  board_url: https://meruelo.sedelectronica.es/board/
+licencias:
+  enabled: false
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: Inventario público de documentos urbanísticos enlazados desde la página oficial del PGOU.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

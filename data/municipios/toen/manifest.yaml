@@ -1,0 +1,37 @@
+slug: toen
+nombre: Toén
+codigo_ine: '32081'
+provincia: Ourense
+comunidad_autonoma: galicia
+
+portal:
+  base_url: https://concellodetoen.sedelectronica.es
+  adapter: municipio.adapters.toen:ToenAyuntamientoAdapter
+  config:
+    ine_code: '32081'
+    user_agent: homes-municipio-toen/1.0
+  notes: >-
+    El lector compartido Gestiona captura el tablón municipal. El inventario
+    público municipal del PXOM se usa como fuente separada de proyectos.
+
+anuncios:
+  enabled: true
+  board_url: https://concellodetoen.sedelectronica.es/board/
+
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Inventario oficial de normativa y planos del PXOM publicado por el Concello.
+    Recoge el planeamiento general disponible; no es un inventario de obras ni
+    de proyectos de ejecución.
+
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público municipal de licencias.
+
+schedule:
+  enabled: false
+
+geocode:
+  jitter_missing: false

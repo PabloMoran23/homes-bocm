@@ -1,0 +1,26 @@
+slug: balazote
+nombre: Balazote
+provincia: Albacete
+comunidad_autonoma: castilla-la-mancha
+codigo_ine: '02012'
+portal:
+  base_url: https://balazote.es
+  adapter: municipio.adapters.balazote:BalazoteAyuntamientoAdapter
+  config: {}
+  notes: >-
+    Tablón oficial Sedipualb@ y archivo municipal del Plan de Ordenación
+    Municipal documentados en RESEARCH.md.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://balazote.sedipualba.es/tablondeanuncios/default.aspx
+licencias:
+  enabled: false
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: Página oficial del Plan de Ordenación Municipal; inventario documental sin geometría.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

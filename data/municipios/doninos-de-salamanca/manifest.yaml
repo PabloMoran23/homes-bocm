@@ -1,0 +1,26 @@
+slug: doninos-de-salamanca
+nombre: Doñinos de Salamanca
+provincia: Salamanca
+comunidad_autonoma: castilla-y-leon
+codigo_ine: '37117'
+portal:
+  base_url: https://ayto-doninos.com
+  adapter: municipio.adapters.doninos_de_salamanca:DoninosDeSalamancaAyuntamientoAdapter
+  config: {}
+  notes: >-
+    Tablón oficial en la sede electrónica Gestiona. Inventario municipal oficial de
+    documentos de planeamiento en la página de Urbanismo.
+anuncios:
+  enabled: true
+  board_url: https://doninosdesalamanca.sedelectronica.es/board/
+  lector: adapter
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: Inventario oficial de planeamiento urbanístico y documentos asociados.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

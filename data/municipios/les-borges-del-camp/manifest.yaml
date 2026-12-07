@@ -1,0 +1,25 @@
+slug: les-borges-del-camp
+nombre: Les Borges del Camp
+provincia: Tarragona
+comunidad_autonoma: catalunya
+codigo_ine: '43031'
+portal:
+  base_url: https://www.lesborgesdelcamp.cat
+  adapter: municipio.adapters.les_borges_del_camp:LesBorgesDelCampAyuntamientoAdapter
+  config: {}
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://tauler.seu-e.cat/inici?idEns=4303110007
+proyectos:
+  enabled: true
+  source: ayuntamiento
+  notes: >-
+    Inventari municipal del POUM amb enllaç al RPUC de la Generalitat. Captura documental
+    del planejament vigent; no acredita geometria ni inventaria separadament projectes d'obres.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

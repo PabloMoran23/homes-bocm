@@ -1,0 +1,31 @@
+slug: la-victoria
+nombre: La Victoria
+provincia: Córdoba
+comunidad_autonoma: andalucia
+codigo_ine: '14065'
+portal:
+  base_url: https://sede.eprinsa.es/victoria
+  adapter: municipio.adapters.la_victoria:LaVictoriaAyuntamientoAdapter
+  config:
+    board_url: https://sede.eprinsa.es/victoria/tablon-de-edictos
+  notes: >-
+    El tablón oficial Eprinsa es una aplicación JavaScript cuyo HTML público no
+    expone las entradas del tablón en modo no interactivo. La web municipal y su
+    API WordPress anunciada por Eprinsa deniegan el acceso público desde la
+    captura verificada. Consultar RESEARCH.md.
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://sede.eprinsa.es/victoria/tablon-de-edictos
+licencias:
+  enabled: false
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No se verificó un inventario oficial de planeamiento accesible: la web y API
+    municipal devuelven 403 y la sede pública solo sirve la aplicación shell.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

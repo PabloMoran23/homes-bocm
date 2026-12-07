@@ -1,0 +1,22 @@
+slug: alpera
+nombre: Alpera
+provincia: Albacete
+comunidad_autonoma: castilla-la-mancha
+codigo_ine: '02010'
+portal:
+  base_url: https://alpera.es
+  adapter: municipio.adapters.alpera:AlperaAyuntamientoAdapter
+  config: {}
+anuncios:
+  enabled: true
+  lector: adapter
+  board_url: https://alpera.sedipualba.es/tablondeanuncios/default.aspx
+proyectos:
+  enabled: false
+  notes: No se verificó un inventario municipal fiable y consultable de instrumentos de planeamiento; la página de ordenanzas no equivale a un feed de expedientes urbanísticos.
+licencias:
+  enabled: false
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false

@@ -1,0 +1,33 @@
+slug: lierganes
+nombre: Liérganes
+provincia: Cantabria
+comunidad_autonoma: cantabria
+codigo_ine: '39037'
+portal:
+  base_url: https://lierganes.sedelectronica.es
+  adapter: municipio.adapters.lierganes:LierganesAyuntamientoAdapter
+  config:
+    ine_code: '39037'
+    board_url: https://lierganes.sedelectronica.es/board/
+    user_agent: homes-municipio-lierganes/1.0
+  notes: >-
+    Tablón oficial en sede Gestiona. Se captura mediante el lector compartido;
+    anuncios completos sin filtros.
+anuncios:
+  enabled: true
+  board_url: https://lierganes.sedelectronica.es/board/
+licencias:
+  enabled: false
+  notes: No se ha verificado un registro público y estructurado de licencias concedidas.
+proyectos:
+  enabled: false
+  source: ayuntamiento
+  notes: >-
+    No se ha verificado un feed actual de proyectos urbanísticos. El portal AUCAN
+    regional se declara en elaboración y las listas enlazadas revisadas son de 2023;
+    las Normas Subsidiarias vigentes son documentos de planeamiento, no un registro
+    de proyectos o expedientes vigentes.
+schedule:
+  enabled: false
+geocode:
+  jitter_missing: false
