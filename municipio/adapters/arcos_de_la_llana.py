@@ -16,6 +16,7 @@ from typing import Any
 
 from municipio.adapters.portal import AyuntamientoAdapter
 from municipio.geometry import geometry_centroid, record_geometry
+from municipio.gestiona_board import BoardResult, read_board
 
 WP_BASE = "https://www.arcosdelallana.es"
 SEDE_BASE = "https://arcosdelallana.sedelectronica.es"
@@ -155,6 +156,9 @@ class ArcosDeLaLlanaAyuntamientoAdapter(AyuntamientoAdapter):
             urllib.request.HTTPSHandler(context=self._ssl_ctx),
         )
         self._wfs_cache: list[dict[str, Any]] | None = None
+
+    def read_anuncios(self, board_url: str) -> BoardResult:
+        return read_board(board_url, delay_s=self.delay_s, insecure_ssl=self.config.get("insecure_ssl") is True)
 
     def _fetch(self, url: str) -> str:
         time.sleep(self.delay_s)
