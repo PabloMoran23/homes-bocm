@@ -1,6 +1,7 @@
 'use client';
 
-import {useEffect, useState, type ReactNode} from 'react';
+import {useEffect, useId, useState, type CSSProperties, type ReactNode} from 'react';
+import {HERO_MAP_CIUDADES, HERO_MAP_FILAS, HERO_MAP_H, HERO_MAP_PASO, HERO_MAP_W} from '@/lib/radar-hero-map';
 import styles from './RadarHero.module.css';
 
 export type RadarModo = 'texto' | 'direccion';
@@ -8,26 +9,70 @@ export type RadarModo = 'texto' | 'direccion';
 /** «6.011» y no «6011»: en español el punto de miles no sale por defecto con 4 cifras. */
 const MILES = new Intl.NumberFormat('es-ES', {useGrouping: 'always'});
 
-/** Pantalla de radar animada: anillos, barrido y señales que aparecen al pasar. */
-export function RadarScope({className = ''}: {className?: string}) {
-  const blips = [
-    {x: 68, y: 30, d: .3}, {x: 30, y: 38, d: 1.4}, {x: 74, y: 66, d: 2.1}, {x: 44, y: 72, d: 2.9},
-    {x: 58, y: 48, d: 3.5}, {x: 24, y: 60, d: 1.9}, {x: 82, y: 46, d: .9},
-  ];
+const DURACION = 9; // segundos que tarda el barrido en cruzar el mapa
+const BANDA = 150;   // anchura de la franja de luz (unidades del mapa)
+
+/** La retícula entera como un solo trazado: cada punto es un segmento nulo con extremo redondo. */
+const PUNTOS = HERO_MAP_FILAS.map(([y, ...tramos]) => {
+  let d = '';
+  for (let i = 0; i < tramos.length; i += 2) {
+    for (let k = 0; k < tramos[i + 1]; k++) d += `M${+(tramos[i] + k * HERO_MAP_PASO).toFixed(1)} ${y}h0`;
+  }
+  return d;
+}).join('');
+
+/**
+ * España en puntos con un barrido de luz de oeste a este: cada ciudad emite su señal
+ * justo cuando la franja pasa por encima. La mitad de las ciudades salta en pasadas alternas.
+ */
+export function RadarMapa({className = '', rotulos = true}: {className?: string; rotulos?: boolean}) {
+  const id = useId().replace(/:/g, '');
+  const ciclo = (x: number) => ((x + BANDA / 2) / (HERO_MAP_W + BANDA)) * DURACION;
   return (
-    <div className={`${styles.scope} ${className}`} aria-hidden="true">
-      <div className={styles.rings} />
-      <div className={styles.cross} />
-      <div className={styles.sweep} />
-      {blips.map((b, i) => <span key={i} className={styles.blip} style={{left: `${b.x}%`, top: `${b.y}%`, animationDelay: `${b.d}s`}} />)}
-      <span className={styles.core} />
-    </div>
+    <svg className={`${styles.mapa} ${className}`} viewBox={`0 0 ${HERO_MAP_W} ${HERO_MAP_H}`} aria-hidden="true"
+      style={{'--dur': `${DURACION}s`, '--banda': `${HERO_MAP_W + BANDA}px`} as CSSProperties}>
+      <defs>
+        <linearGradient id={`${id}-luz`} x1="0" x2="1" y1="0" y2="0">
+          <stop offset="0" stopColor="#fff" stopOpacity="0" />
+          <stop offset=".78" stopColor="#fff" stopOpacity=".85" />
+          <stop offset="1" stopColor="#fff" stopOpacity="0" />
+        </linearGradient>
+        <linearGradient id={`${id}-linea`} x1="0" x2="0" y1="0" y2="1">
+          <stop offset="0" stopColor="#c6efe7" stopOpacity="0" />
+          <stop offset=".5" stopColor="#c6efe7" stopOpacity=".7" />
+          <stop offset="1" stopColor="#c6efe7" stopOpacity="0" />
+        </linearGradient>
+        <mask id={`${id}-barrido`} maskUnits="userSpaceOnUse" x="0" y="0" width={HERO_MAP_W} height={HERO_MAP_H}>
+          <rect className={styles.banda} x={-BANDA} y="0" width={BANDA} height={HERO_MAP_H} fill={`url(#${id}-luz)`} />
+        </mask>
+      </defs>
+      <path className={styles.puntos} d={PUNTOS} />
+      <path className={styles.puntosLuz} d={PUNTOS} mask={`url(#${id}-barrido)`} />
+      <rect className={`${styles.banda} ${styles.linea}`} x={-BANDA * .22 - 1} y="0" width="1.5" height={HERO_MAP_H} fill={`url(#${id}-linea)`} />
+      {HERO_MAP_CIUDADES.map((c, i) => {
+        const alterna = i % 2 === 1;
+        const style = {
+          '--retraso': `${ciclo(c.x) + (alterna ? DURACION : 0)}s`,
+          '--ciclo': `${DURACION * 2}s`,
+        } as CSSProperties;
+        return (
+          <g key={c.nombre} transform={`translate(${c.x} ${c.y})`} style={style}>
+            <circle className={styles.onda} r="22" />
+            <circle className={styles.senal} r="3.6" />
+            {rotulos && c.rotulo && <g className={styles.rotulo}>
+              <rect x="10" y="-11" width={c.nombre.length * 7.4 + 18} height="22" rx="11" />
+              <text x="19" y="4">{c.nombre}</text>
+            </g>}
+          </g>
+        );
+      })}
+    </svg>
   );
 }
 
-/** Radar pequeño para los estados de carga. */
+/** Radar pequeño para los estados de carga: el mapa con su barrido. */
 export function RadarBuscando({texto = 'Buscando…'}: {texto?: string}) {
-  return <div className={styles.loading} role="status"><RadarScope className={styles.scopeMini} /><span>{texto}</span></div>;
+  return <div className={styles.loading} role="status"><span className={styles.mapaMiniCaja}><RadarMapa className={styles.mapaMini} rotulos={false} /></span><span>{texto}</span></div>;
 }
 
 const MODOS: {id: RadarModo; titulo: string; como: string; das: string; icono: ReactNode}[] = [
@@ -86,30 +131,30 @@ export function RadarHero({modo, onModo, children, cifras}: {
   /** Cifras grandes de lo que hay en el radar. */
   cifras?: RadarCifra[] | null;
 }) {
+  const elegido = MODOS.find(m => m.id === modo) || MODOS[0];
   return (
     <section className={styles.hero} aria-labelledby="radar-hero-titulo">
-      <RadarScope className={styles.scopeHero} />
-      <div className={styles.content}>
+      <div className={styles.fondo} aria-hidden="true" />
+      <div className={styles.copy}>
         <p className={styles.kicker}><span className={styles.live} /> Homes Radar · Toda España</p>
         <h1 id="radar-hero-titulo">Entérate el primero de lo que se mueve</h1>
-        <p className={styles.lead}>Proyectos urbanísticos y licencias, con su fase, sus cifras y su fuente oficial. Elige cómo quieres buscar:</p>
+        <p className={styles.lead}>Proyectos urbanísticos y licencias, con su fase, sus cifras y su fuente oficial.</p>
+      </div>
+      <div className={styles.visual}><RadarMapa /></div>
+      <div className={styles.busqueda}>
         <div className={styles.modos} role="tablist" aria-label="Cómo buscar en el radar">
           {MODOS.map(m => (
             <button key={m.id} type="button" role="tab" aria-selected={modo === m.id} className={styles.modo} onClick={() => onModo(m.id)}>
-              <span className={styles.modoIcono}>{m.icono}</span>
-              <span className={styles.modoTexto}>
-                <strong>{m.titulo}</strong>
-                <span>{m.como}</span>
-                <em><b>Te da:</b> {m.das}</em>
-              </span>
+              <span className={styles.modoIcono}>{m.icono}</span>{m.titulo}
             </button>
           ))}
         </div>
+        <p className={styles.modoAyuda}>{elegido.como} <span>Te da: {elegido.das}</span></p>
         <div className={styles.buscador}>{children}</div>
-        {cifras?.length ? <dl className={styles.cifras}>
-          {cifras.map(c => <div key={c.texto}><dt>{c.texto}</dt><dd><Contador valor={c.valor} /></dd></div>)}
-        </dl> : null}
       </div>
+      {cifras?.length ? <dl className={styles.cifras}>
+        {cifras.map(c => <div key={c.texto}><dt>{c.texto}</dt><dd><Contador valor={c.valor} /></dd></div>)}
+      </dl> : null}
     </section>
   );
 }
