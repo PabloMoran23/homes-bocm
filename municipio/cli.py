@@ -38,6 +38,7 @@ def main(argv: list[str] | None = None) -> int:
             "proyectos_update",
             "licencias_backfill",
             "licencias_update",
+            "anuncios_update",
             "enrich_geometry",
             "geocode",
             "sync_supabase",
@@ -157,6 +158,12 @@ def main(argv: list[str] | None = None) -> int:
 
     sub.add_parser("merge-review", help="JSON de PRs abiertas de onboarding (merge babysitter)")
 
+    dlq = sub.add_parser("dlq", help="Cola de fallos del refresh (solo lectura)")
+    dlq_sub = dlq.add_subparsers(dest="dlq_command", required=True)
+    dlq_list = dlq_sub.add_parser("list", help="JSON con los municipios aparcados, clasificados")
+    dlq_list.add_argument("--municipio", "-m", action="append", dest="municipios",
+                          help="Filtrar por slug (repetible)")
+
     args = parser.parse_args(argv)
 
     if args.command == "list":
@@ -263,6 +270,20 @@ def main(argv: list[str] | None = None) -> int:
         from municipio.export_admin import build_municipio_admin_payload
 
         print(json.dumps(build_municipio_admin_payload(), ensure_ascii=False, indent=2))
+        return 0
+
+    if args.command == "dlq":
+        from municipio import dlq as dmod
+
+        try:
+            payload = dmod.list_payload()
+        except Exception as exc:  # sin inventario fiable el agente debe parar
+            print(f"dlq list: {type(exc).__name__}: {exc}", file=sys.stderr)
+            return 2
+        if args.municipios:
+            wanted = set(args.municipios)
+            payload = dmod.summarize([e for e in payload["entries"] if e["slug"] in wanted])
+        print(json.dumps(payload, indent=2, ensure_ascii=False, default=str))
         return 0
 
     if args.command == "merge-review":

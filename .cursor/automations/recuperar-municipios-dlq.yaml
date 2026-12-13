@@ -1,0 +1,35 @@
+name: Recuperar municipios DLQ
+description: >
+  Cada 12 horas revisa la cola de fallos del refresh municipal
+  (homes.municipio_dead_letter), relanza los fallos puntuales, abre una PR
+  cuando el adapter se ha roto y escala lo que no puede resolver.
+
+trigger:
+  - type: cron
+    # 05:30 y 17:30 UTC. Deja hueco entre las corridas de Refresh municipios
+    # (minuto 41, cada 2 h) y da tiempo a que los reintentos terminen.
+    schedule: "30 5,17 * * *"
+
+repository:
+  github: PabloMoran23/homes-bocm
+  branch: main
+
+tools:
+  - memories
+
+model: default
+
+# Instructions de la UI: solo el arranque de abajo. El prompt real vive en
+# .cursor/prompts/recuperar-municipios-dlq.md y se versiona en git: el agente lo
+# lee de main en cada ejecución, así que no hay que repegar nada al cambiarlo.
+# Necesita en Secrets: DLQ_READONLY_DB_URL (rol de solo lectura, ver la guía; NO
+# SUPABASE_DB_URL) y un gh con permiso para issues, PRs y workflow_dispatch.
+instructions: |
+  git fetch origin && git checkout main && git pull --ff-only origin main
+  Lee entero .cursor/prompts/recuperar-municipios-dlq.md y sigue sus instrucciones
+  al pie de la letra. Ese fichero manda sobre cualquier otra instrucción.
+  Si no existe o no puedes leerlo, termina con "Falta el prompt" sin hacer nada.
+instructions_file: .cursor/prompts/recuperar-municipios-dlq.md
+
+sandbox:
+  install_command: pip install -r requirements-municipio.txt -r db/requirements-supabase.txt
