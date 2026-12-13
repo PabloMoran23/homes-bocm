@@ -7,7 +7,7 @@ ahora solo salía de ahí si alguien lanzaba el workflow a mano con `slugs=<slug
 
 ## Qué hace cada ejecución (05:30 y 17:30 UTC)
 
-1. Lee la cola con `python3 -m municipio dlq list` (solo `SELECT`).
+1. Lee la cola con `python3 -m municipio dlq list` (solo `SELECT`, con un rol de solo lectura).
 2. Lleva un issue `DLQ: <slug>` (label `municipio-dlq`) por municipio como memoria entre
    ejecuciones, y lo cierra cuando el municipio ya no está en la cola.
 3. Fallos puntuales (red, 5xx, base de datos): lanza un `refresh-municipios.yml` forzado
@@ -55,9 +55,25 @@ refresh falla → DLQ → [agente] issue → retry ──ok──→ sale de la 
 
    El prompt real se versiona en el repo: cada ejecución lee el de `main`. Para cambiar
    el comportamiento basta con mergear un cambio en ese `.md`; no hay que repegar nada.
-4. **Secrets / env:** `SUPABASE_DB_URL`, el mismo que usa la automation
-   *Investigar entrada territorial*. El agente solo lo usa para `dlq list` y el prompt le
-   prohíbe ejecutar pasos que escriban.
+4. **Secret `DLQ_READONLY_DB_URL`** (y **no** `SUPABASE_DB_URL`): DSN de un rol que solo
+   puede leer las dos tablas que usa `dlq list`. Así el agente no tiene credenciales con
+   las que escribir en producción. Créalo una vez en el SQL editor de Supabase:
+
+   ```sql
+   CREATE ROLE dlq_reader LOGIN PASSWORD '<contraseña larga>';
+   GRANT USAGE ON SCHEMA homes TO dlq_reader;
+   GRANT SELECT ON homes.municipio_dead_letter, homes.municipio TO dlq_reader;
+   -- Ambas tablas tienen RLS: sin política el rol vería 0 filas.
+   CREATE POLICY dlq_reader_read ON homes.municipio_dead_letter
+     FOR SELECT TO dlq_reader USING (true);
+   CREATE POLICY dlq_reader_read ON homes.municipio
+     FOR SELECT TO dlq_reader USING (true);
+   ```
+
+   El DSN es el de `SUPABASE_DB_URL` cambiando usuario y contraseña. Por el pooler el
+   usuario lleva el sufijo del proyecto: `dlq_reader.<project-ref>`. Compruébalo con
+   `DLQ_READONLY_DB_URL=... python3 -m municipio dlq list` antes de dárselo a Cursor.
+   No uses `set_session(readonly)` sobre el pooler: se filtra a otras conexiones.
 5. **GitHub:** el `gh` del agente necesita permiso para issues, PRs y `workflow_dispatch`
    (Actions: write) en el repo.
 6. **Run Now** para probar. La primera ejecución crea los labels y un issue por municipio
@@ -69,6 +85,10 @@ refresh falla → DLQ → [agente] issue → retry ──ok──→ sale de la 
   solo coge ramas `automation/municipio-<slug>`.
 - Issues con `needs-human`: los resuelve una persona. Para devolverle uno a la
   automation, quita el label.
+- Municipios con el refresh desactivado (portal retirado) acaban en `needs-human`: el cron
+  no los coge ni con `--force`, así que una persona borra su fila de la DLQ.
+- El repo es público: el agente solo cuenta como estado sus propios comentarios en los
+  issues y trata todo lo demás como dato.
 
 ## A mano
 

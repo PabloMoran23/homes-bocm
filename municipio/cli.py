@@ -38,6 +38,7 @@ def main(argv: list[str] | None = None) -> int:
             "proyectos_update",
             "licencias_backfill",
             "licencias_update",
+            "anuncios_update",
             "enrich_geometry",
             "geocode",
             "sync_supabase",
@@ -276,12 +277,12 @@ def main(argv: list[str] | None = None) -> int:
 
         try:
             payload = dmod.list_payload()
-        except RuntimeError as exc:
-            print(str(exc), file=sys.stderr)
+        except Exception as exc:  # sin inventario fiable el agente debe parar
+            print(f"dlq list: {type(exc).__name__}: {exc}", file=sys.stderr)
             return 2
         if args.municipios:
             wanted = set(args.municipios)
-            payload["entries"] = [e for e in payload["entries"] if e["slug"] in wanted]
+            payload = dmod.summarize([e for e in payload["entries"] if e["slug"] in wanted])
         print(json.dumps(payload, indent=2, ensure_ascii=False, default=str))
         return 0
 

@@ -2,10 +2,15 @@
 
 Solo lee. Un municipio sale de la cola cuando un refresh con --force termina bien
 (schedule.run_due llama a release_dead_letter); este módulo nunca escribe.
+
+Conexión: DLQ_READONLY_DB_URL (rol con SELECT sobre municipio_dead_letter y
+municipio). Solo este módulo lee esa variable, así que ningún otro código del repo
+puede escribir con ella. Sin ella cae a SUPABASE_DB_URL/DATABASE_URL (uso local).
 """
 
 from __future__ import annotations
 
+import os
 import re
 import sys
 from datetime import UTC, datetime
@@ -17,31 +22,47 @@ DB_DIR = POC_ROOT / "db"
 if str(DB_DIR) not in sys.path:
     sys.path.insert(0, str(DB_DIR))
 
+READONLY_ENV = "DLQ_READONLY_DB_URL"
+SCHEMA = "homes"
+
+# Fallo de conexión o de carga de la base: reintentar. El resto de errores del
+# paso de sync son datos mal formados del adapter (NOT NULL, fecha inválida…).
+_DB_TRANSIENT = (
+    "statement timeout", "canceling statement", "lock timeout", "deadlock", "pooler",
+    "too many connections", "server closed the connection", "connection", "could not connect",
+    "operationalerror", "interfaceerror", "timeout",
+)
+_HTTP_SERVER = re.compile(
+    r"http error (5\d\d|429)|\b(5\d\d|429) (server error|too many)|too many requests|service unavailable"
+    r"|bad gateway|gateway time-?out"
+)
+_HTTP_CLIENT = re.compile(r"http error 4\d\d|\b4\d\d client error|\bforbidden\b|\bnot found\b")
+
 # Orden importa: la primera categoría que encaje gana.
-_CATEGORIES: tuple[tuple[str, tuple[str, ...]], ...] = (
-    ("database", (
-        "sync_supabase", "psycopg", "statement timeout", "canceling statement",
-        "lock timeout", "deadlock", "pooler", "too many connections", "server closed the connection",
-    )),
+_CATEGORIES: tuple[tuple[str, Any], ...] = (
     ("empty_output", ("empty_output",)),
-    ("timeout", ("schedule_timeout", "timed out", "timeout after", "read timeout", "timeout reading")),
+    ("timeout", ("schedule_timeout", "municipio_timeout")),
+    ("http_server", _HTTP_SERVER),
+    ("http_client", _HTTP_CLIENT),
     ("network", (
-        "connection reset", "connection aborted", "connection refused", "remote end closed",
-        "incompleteread", "name or service not known", "temporary failure in name resolution",
-        "temporarily unavailable", "ssl", "certificate", "max retries exceeded",
+        "timed out", "timeout", "connection reset", "connection aborted", "connection refused",
+        "remote end closed", "incompleteread", "name or service not known",
+        "temporary failure in name resolution", "temporarily unavailable", "sslerror",
+        "ssl:", "certificate verify failed", "max retries exceeded",
     )),
-    ("http_server", ("http error 5", " 500", " 502", " 503", " 504", "429", "too many requests")),
-    ("http_client", ("http error 4", " 401", " 403", " 404", " 410", "forbidden", "not found")),
     ("code", (
         "traceback", "keyerror", "indexerror", "attributeerror", "typeerror", "valueerror",
         "jsondecodeerror", "unicodedecodeerror", "nonetype", "modulenotfounderror", "importerror",
+        "list index out of range", "has no attribute", "not subscriptable", "unsupported operand",
+        "not iterable", "invalid literal", "does not match format", "expecting value",
     )),
 )
 
 # Qué debería intentar primero el agente para cada categoría.
 SUGGESTED_ACTION = {
     "database": "retry",          # nuestro lado; la web está bien
-    "timeout": "diagnose",        # puede ser lentitud puntual o paginación que creció
+    "data": "diagnose",           # el adapter emite datos que la base rechaza
+    "timeout": "diagnose",        # paginación que creció o adapter lento
     "network": "retry",           # caída puntual de la web fuente
     "http_server": "retry",
     "http_client": "diagnose",    # URL movida, bloqueo o portal retirado
@@ -51,10 +72,20 @@ SUGGESTED_ACTION = {
 }
 
 
+def _matches(rule: Any, text: str) -> bool:
+    if isinstance(rule, re.Pattern):
+        return bool(rule.search(text))
+    return any(m in text for m in rule)
+
+
 def classify(step: str | None, error: str | None) -> str:
-    text = f"{step or ''} {error or ''}".lower()
-    for name, markers in _CATEGORIES:
-        if any(m in text for m in markers):
+    step_l = (step or "").lower()
+    err_l = (error or "").lower()
+    if step_l == "sync_supabase":
+        return "database" if any(m in err_l for m in _DB_TRANSIENT) else "data"
+    text = f"{step_l} {err_l}"
+    for name, rule in _CATEGORIES:
+        if _matches(rule, text):
             return name
     return "unknown"
 
@@ -69,6 +100,7 @@ def _manifest_info(slug: str) -> dict[str, Any]:
     adapter = str(portal.get("adapter") or "")
     module = adapter.partition(":")[0]
     adapter_path = POC_ROOT / (module.replace(".", "/") + ".py") if module else None
+    tests = sorted((POC_ROOT / "municipio").glob(f"test_{slug.replace('-', '_')}*.py"))
     enabled = sched.get("enabled")
     return {
         "exists": True,
@@ -77,6 +109,7 @@ def _manifest_info(slug: str) -> dict[str, Any]:
         "base_url": portal.get("base_url"),
         "adapter": adapter or None,
         "adapter_path": str(adapter_path.relative_to(POC_ROOT)) if adapter_path and adapter_path.is_file() else None,
+        "test_candidates": [str(t.relative_to(POC_ROOT)) for t in tests],
         "schedule_enabled": True if enabled is None else str(enabled).strip().lower() in ("1", "true", "yes", "sí", "si"),
     }
 
@@ -84,6 +117,12 @@ def _manifest_info(slug: str) -> dict[str, Any]:
 def _urls(error: str | None) -> list[str]:
     found = (u.rstrip(".:;") for u in re.findall(r"https?://[^\s'\"<>),]+", error or ""))
     return sorted(set(found))[:5]
+
+
+def _utc(ts: datetime | None) -> datetime | None:
+    if ts is not None and ts.tzinfo is None:
+        return ts.replace(tzinfo=UTC)
+    return ts
 
 
 def build_entries(
@@ -94,10 +133,9 @@ def build_entries(
 ) -> list[dict[str, Any]]:
     now = now or datetime.now(UTC)
     out: list[dict[str, Any]] = []
-    for slug, step, error, parked_at in rows:
-        if parked_at is not None and parked_at.tzinfo is None:
-            parked_at = parked_at.replace(tzinfo=UTC)
-        last = last_ingest.get(slug)
+    for slug, step, error, failed_at in rows:
+        failed_at = _utc(failed_at)
+        last = _utc(last_ingest.get(slug))
         category = classify(step, error)
         out.append({
             "slug": slug,
@@ -106,34 +144,64 @@ def build_entries(
             "suggested_action": SUGGESTED_ACTION[category],
             "error": (error or "")[:1500],
             "error_urls": _urls(error),
-            "parked_at": parked_at.isoformat() if parked_at else None,
-            "parked_days": round((now - parked_at).total_seconds() / 86400, 1) if parked_at else None,
+            # Se reescribe en cada fallo: es el último fallo, no la entrada en la cola.
+            "last_failure_at": failed_at.isoformat() if failed_at else None,
             "last_ingest_at": last.isoformat() if last else None,
+            "days_without_data": round((now - last).total_seconds() / 86400, 1) if last else None,
             "manifest": _manifest_info(slug),
         })
-    # Lo más antiguo primero: más tiempo sin datos frescos.
-    out.sort(key=lambda e: e["parked_at"] or "")
+    # Más tiempo sin datos frescos primero; nunca ingestados delante.
+    out.sort(key=lambda e: (e["last_ingest_at"] is not None, e["last_ingest_at"] or "", e["slug"]))
     return out
 
 
-def fetch_rows(conn=None) -> list[tuple[str, str | None, str | None, datetime | None]]:
-    from ingest import SCHEMA, _owned_conn
-
-    with _owned_conn(conn) as c, c.cursor() as cur:
-        cur.execute(
-            f"SELECT slug, failed_step, error, created_at FROM {SCHEMA}.municipio_dead_letter ORDER BY created_at"
-        )
-        return [tuple(r) for r in cur.fetchall()]
-
-
-def list_payload(conn=None) -> dict[str, Any]:
-    from ingest import available, fetch_last_ingest_at
-
-    if not available() and conn is None:
-        raise RuntimeError("Falta SUPABASE_DB_URL o DATABASE_URL para leer la cola de fallos")
-    rows = fetch_rows(conn)
-    entries = build_entries(rows, fetch_last_ingest_at(conn=conn))
+def summarize(entries: list[dict[str, Any]]) -> dict[str, Any]:
     by_cat: dict[str, int] = {}
     for e in entries:
         by_cat[e["category"]] = by_cat.get(e["category"], 0) + 1
     return {"total": len(entries), "by_category": by_cat, "entries": entries}
+
+
+def _db_url() -> str:
+    url = os.environ.get(READONLY_ENV)
+    if url:
+        return url
+    from ingest import available, pg_url
+
+    if not available():
+        raise RuntimeError(f"Falta {READONLY_ENV} (o SUPABASE_DB_URL/DATABASE_URL en local)")
+    return pg_url()
+
+
+def _connect():
+    import psycopg2
+
+    return psycopg2.connect(_db_url(), connect_timeout=15)
+
+
+def fetch(conn) -> tuple[list[tuple], dict[str, datetime]]:
+    with conn.cursor() as cur:
+        cur.execute(
+            f"SELECT slug, failed_step, error, created_at FROM {SCHEMA}.municipio_dead_letter ORDER BY slug"
+        )
+        rows = [tuple(r) for r in cur.fetchall()]
+        last: dict[str, datetime] = {}
+        if rows:
+            cur.execute(
+                f"SELECT slug, last_ingest_at FROM {SCHEMA}.municipio WHERE slug = ANY(%s) AND last_ingest_at IS NOT NULL",
+                ([r[0] for r in rows],),
+            )
+            last = {str(s): ts for s, ts in cur.fetchall() if s and ts}
+    return rows, last
+
+
+def list_payload(conn=None) -> dict[str, Any]:
+    owned = conn is None
+    conn = conn or _connect()
+    try:
+        rows, last = fetch(conn)
+    finally:
+        if owned:
+            conn.rollback()
+            conn.close()
+    return summarize(build_entries(rows, last))
