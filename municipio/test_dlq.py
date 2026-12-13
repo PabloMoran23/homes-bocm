@@ -18,6 +18,9 @@ class ClassifyTest(unittest.TestCase):
             ("proyectos_update", "HTTPSConnectionPool: Read timed out. (read timeout=30)"): "network",
             ("sync_supabase", "canceling statement due to statement timeout"): "database",
             ("sync_supabase", "server closed the connection unexpectedly"): "database",
+            ("sync_supabase", "cannot execute INSERT in a read-only transaction"): "database",
+            ("sync_supabase", "SSL SYSCALL error: EOF detected"): "database",
+            ("schedule_timeout", "municipio_timeout: x exceeded 1800 seconds (sync_supabase)"): "database",
             ("sync_supabase", 'null value in column "fecha" violates not-null constraint'): "data",
             ("sync_supabase", 'invalid input syntax for type date: "31/02/2024"'): "data",
             ("empty_output", "empty_output: sin filas"): "empty_output",
@@ -66,6 +69,12 @@ class BuildEntriesTest(unittest.TestCase):
         self.assertTrue(oviedo["manifest"]["exists"])
         self.assertEqual(oviedo["manifest"]["adapter_path"], "municipio/adapters/oviedo.py")
         self.assertFalse(entries[0]["manifest"]["exists"])
+
+
+class TestCandidatesTest(unittest.TestCase):
+    def test_other_municipio_tests_are_excluded(self):
+        self.assertEqual(dlq._manifest_info("alameda")["test_candidates"], ["municipio/test_alameda.py"])
+        self.assertEqual(dlq._manifest_info("oviedo")["test_candidates"], ["municipio/test_oviedo_sources.py"])
 
 
 class ConnectionTest(unittest.TestCase):

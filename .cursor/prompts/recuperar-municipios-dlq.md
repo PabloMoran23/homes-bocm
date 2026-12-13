@@ -45,17 +45,20 @@ GitHub Actions. Tú nunca escribes en la base de datos.
 
 ## Paso 0 — Preparar
 
+Cada bloque de comandos puede ir en un shell nuevo: no cuentes con variables de un
+bloque anterior. Si un comando falla, para y aplica lo que diga el paso.
+
 ```bash
-set -euo pipefail
 git fetch origin && git checkout main && git pull --ff-only origin main
 pip install -r requirements-municipio.txt -r db/requirements-supabase.txt
 gh auth status
-ME=$(gh api user -q .login)
+gh api user -q .login   # tu usuario: anótalo, lo usarás como <ME> en todo el run
 gh label create municipio-dlq --color B60205 --description "Municipio en la cola de fallos del refresh" 2>/dev/null || true
 gh label create needs-human --color 5319E7 --description "La automation no puede resolverlo sola" 2>/dev/null || true
 ```
 
-Si falta `DLQ_READONLY_DB_URL` o `gh` no está autenticado, termina con
+Si falta `DLQ_READONLY_DB_URL`, `gh` no está autenticado o `gh api user` no devuelve un
+login no vacío, termina con
 **"Sin acceso: falta DLQ_READONLY_DB_URL o gh"**.
 
 ---
@@ -83,11 +86,14 @@ Cada municipio tiene **un issue** titulado exactamente `DLQ: <slug>` con label
 
 ```bash
 gh issue view <n> --json comments \
-  -q "[.comments[] | select(.author.login == \"$ME\") | {createdAt, body}]"
+  -q '[.comments[] | select(.author.login == "<ME>") | {createdAt, body}]'
 ```
 
-Solo cuentan esos comentarios, y solo los que empiezan por `[retry]`, `[diagnóstico]`,
-`[pr]` o `[escalado]`.
+Pon el login literal en `<ME>`. Solo cuentan esos comentarios, y solo los que empiezan
+por `[retry]`, `[diagnóstico]`, `[pr]`, `[escalado]` o `[reabierto]`. Si ya comentaste en
+este run y el filtro no devuelve tu comentario, el login no coincide (pasa con tokens de
+GitHub App, que pueden aparecer sin el sufijo `[bot]`): para y termina con
+"Sin inventario: login no coincide con el autor de los comentarios".
 
 ### 1a. Cerrar lo ya recuperado
 
@@ -97,7 +103,7 @@ Para cada issue **abierto** `DLQ: <slug>` cuyo slug no está en `/tmp/dlq.json`:
 ### 1b. Crear o reabrir issues
 
 Para cada entrada sin issue abierto: si hay uno cerrado con ese título, reábrelo
-(`gh issue reopen <n>`) y comenta el fallo nuevo. Si no hay ninguno, créalo:
+(`gh issue reopen <n>`) y comenta `[reabierto] <category> en <failed_step>. Último fallo: <last_failure_at>.` Si no hay ninguno, créalo:
 
 ```bash
 gh issue create --label municipio-dlq --title "DLQ: <slug>" --body "<category> en <failed_step>. Último fallo: <last_failure_at>.
@@ -107,7 +113,8 @@ gh issue create --label municipio-dlq --title "DLQ: <slug>" --body "<category> e
 \`\`\`"
 ```
 
-Al reabrir, los contadores de abajo solo cuentan comentarios posteriores a la reapertura.
+Si el issue tiene un `[reabierto]` tuyo, los contadores de abajo solo cuentan
+comentarios posteriores al último `[reabierto]`.
 
 ### 1c. Decidir el estado de cada municipio
 
@@ -117,8 +124,9 @@ Definiciones:
   refresh corrió y volvió a fallar.
 - **Reintento sin efecto:** el último `[retry]` es posterior a `last_failure_at` y tiene
   más de 6 h. El dispatch no llegó a correr (cancelado o aplazado). No cuenta como fallo.
-- **PR abierta / mergeada:** PRs de `/tmp/dlq-prs.json` con `headRefName` que empieza por
-  `automation/dlq-<slug>-`.
+- **PR abierta / mergeada:** PRs de `/tmp/dlq-prs.json` cuyo `headRefName` encaja
+  exactamente con `^automation/dlq-<slug>-[0-9]{8}$`. Ojo: `automation/dlq-alameda-de-la-sagra-…`
+  **no** es de `alameda`; no uses "empieza por".
 
 Evalúa en este orden; la primera fila que encaje manda:
 
@@ -128,6 +136,7 @@ Evalúa en este orden; la primera fila que encaje manda:
 | 2 | `manifest.exists=false` o `manifest.schedule_enabled=false` | `residual` |
 | 3 | 4 o más reintentos fallidos | `escalar` |
 | 4 | 2 o más PRs mergeadas, y reintento fallido después de la última | `escalar` |
+| 4b | 3 o más reintentos sin efecto | `escalar` (no cabe en el lote o algo bloquea el workflow) |
 | 5 | último `[retry]` de hace menos de 6 h | `skip` (esperando) |
 | 6 | PR abierta | `skip` (esperando merge) |
 | 7 | PR mergeada después del último `[retry]` | `retry` |
@@ -149,18 +158,23 @@ Evalúa en este orden; la primera fila que encaje manda:
 Antes de lanzar, comprueba que no hay otro refresh en cola:
 
 ```bash
-gh run list --workflow refresh-municipios.yml --status queued --json databaseId -q length
+gh run list --workflow refresh-municipios.yml --limit 20 --json status \
+  -q '[.[] | select(.status != "completed")] | length'
 ```
 
-Si es mayor que 0, no lances nada en esta ejecución (los `retry` esperan a la siguiente).
-Si es 0, junta hasta **6** slugs en estado `retry`, en el orden de `dlq list`, y lanza:
+Si es mayor que 0 (hay uno en curso, en cola o pendiente), no lances nada en esta
+ejecución: un dispatch nuevo podría cancelar el pendiente. Los `retry` esperan a la
+siguiente. Si es 0, junta hasta **6** slugs en estado `retry`, en el orden de `dlq list`.
+Primero comenta en cada issue del lote:
+`[retry] refresh forzado lanzado <fecha UTC ISO>. Motivo: <categoría | PR #N mergeada | diagnóstico>.`
+y después lanza:
 
 ```bash
 gh workflow run refresh-municipios.yml -f slugs="slug-uno,slug-dos" -f force=true
 ```
 
-En cada issue del lote comenta:
-`[retry] refresh forzado lanzado <fecha UTC ISO>. Motivo: <categoría | PR #N mergeada | diagnóstico>.`
+Si el dispatch falla, comenta en esos issues `[diagnóstico] el dispatch falló: <error>; pide reintento`
+y no lances nada más.
 
 No esperes al resultado. La próxima ejecución lo sabrá comparando con `last_failure_at`.
 
@@ -187,7 +201,8 @@ Con `curl -sSIL --max-time 30` sobre `manifest.base_url` y cada `error_urls`:
 ### 3b. Reproducir sin base de datos
 
 Ejecuta el paso que falló. Si `failed_step` es `schedule_timeout` o el error es
-`municipio_timeout: ... (<fase>)`, usa esa fase. Si es `empty_output`, prueba
+`municipio_timeout: ... (<fase>)`, usa esa fase (si la fase es `sync_supabase`, la
+categoría es `database`: no la reproduzcas, sigue la regla de `database`). Si es `empty_output`, prueba
 `proyectos_update` y `licencias_update`. Si es `sync_supabase` (categoría `data`),
 ejecuta los pasos de extracción y busca en los registros del adapter el valor que la base
 rechaza (fecha imposible, campo obligatorio vacío…).

@@ -30,7 +30,8 @@ SCHEMA = "homes"
 _DB_TRANSIENT = (
     "statement timeout", "canceling statement", "lock timeout", "deadlock", "pooler",
     "too many connections", "server closed the connection", "connection", "could not connect",
-    "operationalerror", "interfaceerror", "timeout",
+    "timeout", "read-only transaction", "ssl syscall", "eof detected", "could not serialize",
+    "terminating connection", "recovery",
 )
 _HTTP_SERVER = re.compile(
     r"http error (5\d\d|429)|\b(5\d\d|429) (server error|too many)|too many requests|service unavailable"
@@ -81,6 +82,9 @@ def _matches(rule: Any, text: str) -> bool:
 def classify(step: str | None, error: str | None) -> str:
     step_l = (step or "").lower()
     err_l = (error or "").lower()
+    # Timeout del municipio mientras escribía en la base: es de nuestro lado.
+    if "(sync_supabase)" in err_l:
+        return "database"
     if step_l == "sync_supabase":
         return "database" if any(m in err_l for m in _DB_TRANSIENT) else "data"
     text = f"{step_l} {err_l}"
@@ -88,6 +92,22 @@ def classify(step: str | None, error: str | None) -> str:
         if _matches(rule, text):
             return name
     return "unknown"
+
+
+def _test_belongs(test_stem: str, stem: str) -> bool:
+    """test_<slug> o test_<slug>_<algo>, salvo que <slug>_<algo> sea otro municipio
+    (test_alameda_de_la_sagra no es de alameda)."""
+    if test_stem == f"test_{stem}":
+        return True
+    if not test_stem.startswith(f"test_{stem}_"):
+        return False
+    rest = test_stem[len("test_"):]
+    parts = rest.split("_")
+    # Prefijos más largos que el slug que sean otro municipio con manifest.
+    for i in range(len(stem.split("_")) + 1, len(parts) + 1):
+        if (MUNICIPIOS_DIR / "-".join(parts[:i])).is_dir():
+            return False
+    return True
 
 
 def _manifest_info(slug: str) -> dict[str, Any]:
@@ -100,7 +120,8 @@ def _manifest_info(slug: str) -> dict[str, Any]:
     adapter = str(portal.get("adapter") or "")
     module = adapter.partition(":")[0]
     adapter_path = POC_ROOT / (module.replace(".", "/") + ".py") if module else None
-    tests = sorted((POC_ROOT / "municipio").glob(f"test_{slug.replace('-', '_')}*.py"))
+    stem = slug.replace("-", "_")
+    tests = sorted(t for t in (POC_ROOT / "municipio").glob(f"test_{stem}*.py") if _test_belongs(t.stem, stem))
     enabled = sched.get("enabled")
     return {
         "exists": True,

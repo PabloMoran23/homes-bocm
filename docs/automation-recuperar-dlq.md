@@ -74,6 +74,8 @@ refresh falla → DLQ → [agente] issue → retry ──ok──→ sale de la 
    usuario lleva el sufijo del proyecto: `dlq_reader.<project-ref>`. Compruébalo con
    `DLQ_READONLY_DB_URL=... python3 -m municipio dlq list` antes de dárselo a Cursor.
    No uses `set_session(readonly)` sobre el pooler: se filtra a otras conexiones.
+   Si en Cursor hay un `SUPABASE_DB_URL` a nivel de equipo, quítalo de esta automation:
+   sin `DLQ_READONLY_DB_URL`, `dlq list` usaría esa credencial de escritura.
 5. **GitHub:** el `gh` del agente necesita permiso para issues, PRs y `workflow_dispatch`
    (Actions: write) en el repo.
 6. **Run Now** para probar. La primera ejecución crea los labels y un issue por municipio
