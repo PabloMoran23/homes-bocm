@@ -1,0 +1,69 @@
+# Automation: recuperar municipios de la cola de fallos
+
+Cuando el refresh de un municipio falla, `schedule run` lo aparta en
+`homes.municipio_dead_letter` y el cron **Refresh municipios** deja de elegirlo. Hasta
+ahora solo salía de ahí si alguien lanzaba el workflow a mano con `slugs=<slug>` y
+`force=true`. Esta automation de Cursor hace ese trabajo.
+
+## Qué hace cada ejecución (05:30 y 17:30 UTC)
+
+1. Lee la cola con `python3 -m municipio dlq list` (solo `SELECT`).
+2. Lleva un issue `DLQ: <slug>` (label `municipio-dlq`) por municipio como memoria entre
+   ejecuciones, y lo cierra cuando el municipio ya no está en la cola.
+3. Fallos puntuales (red, 5xx, base de datos): lanza un `refresh-municipios.yml` forzado
+   con hasta 6 municipios. Si salen bien, `run_due` los quita de la cola.
+4. Lo demás, o tras 2 reintentos fallidos: diagnostica **un** municipio, lo reproduce en
+   local sin credenciales de base de datos y abre como mucho **una** PR
+   (`automation/dlq-<slug>`) que arregla el adapter, ajusta el manifest o desactiva el
+   refresh si el portal ya no existe.
+5. Tras el merge de esa PR, la siguiente ejecución lanza el refresh forzado.
+6. Si no puede resolverlo (anti-bot, código compartido, base de datos, login), comenta el
+   motivo y pone el label `needs-human`. Ya no vuelve a tocar ese municipio.
+
+```
+refresh falla → DLQ → [agente] issue → retry ──ok──→ sale de la DLQ → cierra issue
+                                    └─ falla ×2 → diagnóstico → PR → (merge humano) → retry
+                                                             └─ needs-human
+```
+
+## Archivos
+
+| Archivo | Rol |
+|---------|-----|
+| `.cursor/automations/recuperar-municipios-dlq.yaml` | Definición (referencia; se configura en la UI) |
+| `.cursor/prompts/recuperar-municipios-dlq.md` | Prompt: pegar entero en Instructions |
+| `municipio/dlq.py` | `dlq list`: inventario clasificado de la cola (solo lectura) |
+| `.github/workflows/refresh-municipios.yml` | El reintento: `slugs` + `force=true` |
+
+`dlq list` devuelve por municipio `category` (`timeout`, `network`, `http_server`,
+`http_client`, `empty_output`, `code`, `database`, `unknown`) y `suggested_action`
+(`retry`, `diagnose`, `fix`), además del manifest, las URLs del error y los días aparcado.
+
+## Activar en Cursor
+
+1. [cursor.com/automations](https://cursor.com/automations) → nueva automation, repo
+   `PabloMoran23/homes-bocm`, rama `main`.
+2. **Trigger:** cron `30 5,17 * * *`.
+3. **Instructions:** pega todo `.cursor/prompts/recuperar-municipios-dlq.md`.
+4. **Secrets / env:** `SUPABASE_DB_URL`, el mismo que usa la automation
+   *Investigar entrada territorial*. El agente solo lo usa para `dlq list` y el prompt le
+   prohíbe ejecutar pasos que escriban.
+5. **GitHub:** el `gh` del agente necesita permiso para issues, PRs y `workflow_dispatch`
+   (Actions: write) en el repo.
+6. **Run Now** para probar. La primera ejecución crea los labels y un issue por municipio
+   aparcado.
+
+## Revisión humana
+
+- PRs con label `municipio-dlq`: las revisa y mergea una persona. El babysitter de merges
+  solo coge ramas `automation/municipio-<slug>`.
+- Issues con `needs-human`: los resuelve una persona. Para devolverle uno a la
+  automation, quita el label.
+
+## A mano
+
+```bash
+PYTHONPATH=. python3 -m municipio dlq list                 # toda la cola
+PYTHONPATH=. python3 -m municipio dlq list -m oviedo       # un municipio
+gh workflow run refresh-municipios.yml -f slugs=oviedo -f force=true
+```
