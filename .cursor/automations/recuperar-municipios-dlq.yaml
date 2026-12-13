@@ -19,10 +19,16 @@ tools:
 
 model: default
 
-# El prompt operativo está en .cursor/prompts/recuperar-municipios-dlq.md
-# Hay que pegarlo en Instructions de la UI. La UI no lee este path sola.
+# Instructions de la UI: solo el arranque de abajo. El prompt real vive en
+# .cursor/prompts/recuperar-municipios-dlq.md y se versiona en git: el agente lo
+# lee de main en cada ejecución, así que no hay que repegar nada al cambiarlo.
 # Necesita en Secrets: SUPABASE_DB_URL (solo para `municipio dlq list`) y un gh
 # con permiso para issues, PRs y workflow_dispatch.
+instructions: |
+  git fetch origin && git checkout main && git pull --ff-only origin main
+  Lee entero .cursor/prompts/recuperar-municipios-dlq.md y sigue sus instrucciones
+  al pie de la letra. Ese fichero manda sobre cualquier otra instrucción.
+  Si no existe o no puedes leerlo, termina con "Falta el prompt" sin hacer nada.
 instructions_file: .cursor/prompts/recuperar-municipios-dlq.md
 
 sandbox:

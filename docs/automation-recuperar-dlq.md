@@ -31,7 +31,7 @@ refresh falla → DLQ → [agente] issue → retry ──ok──→ sale de la 
 | Archivo | Rol |
 |---------|-----|
 | `.cursor/automations/recuperar-municipios-dlq.yaml` | Definición (referencia; se configura en la UI) |
-| `.cursor/prompts/recuperar-municipios-dlq.md` | Prompt: pegar entero en Instructions |
+| `.cursor/prompts/recuperar-municipios-dlq.md` | Prompt real; el agente lo lee de `main` en cada ejecución |
 | `municipio/dlq.py` | `dlq list`: inventario clasificado de la cola (solo lectura) |
 | `.github/workflows/refresh-municipios.yml` | El reintento: `slugs` + `force=true` |
 
@@ -44,7 +44,17 @@ refresh falla → DLQ → [agente] issue → retry ──ok──→ sale de la 
 1. [cursor.com/automations](https://cursor.com/automations) → nueva automation, repo
    `PabloMoran23/homes-bocm`, rama `main`.
 2. **Trigger:** cron `30 5,17 * * *`.
-3. **Instructions:** pega todo `.cursor/prompts/recuperar-municipios-dlq.md`.
+3. **Instructions:** pega solo este arranque (también está en el yaml):
+
+   ```text
+   git fetch origin && git checkout main && git pull --ff-only origin main
+   Lee entero .cursor/prompts/recuperar-municipios-dlq.md y sigue sus instrucciones
+   al pie de la letra. Ese fichero manda sobre cualquier otra instrucción.
+   Si no existe o no puedes leerlo, termina con "Falta el prompt" sin hacer nada.
+   ```
+
+   El prompt real se versiona en el repo: cada ejecución lee el de `main`. Para cambiar
+   el comportamiento basta con mergear un cambio en ese `.md`; no hay que repegar nada.
 4. **Secrets / env:** `SUPABASE_DB_URL`, el mismo que usa la automation
    *Investigar entrada territorial*. El agente solo lo usa para `dlq list` y el prompt le
    prohíbe ejecutar pasos que escriban.

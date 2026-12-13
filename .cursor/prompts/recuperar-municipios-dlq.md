@@ -1,7 +1,8 @@
 # Recuperar municipios de la cola de fallos (DLQ)
 
-> **Cursor Automations:** copia **todo** este fichero en el campo Instructions de la UI.
-> El repo es la fuente de verdad; la UI no lee este path automáticamente.
+> La automation de Cursor no lleva este texto pegado: sus Instructions solo dicen que
+> leas este fichero desde `main` y lo sigas (ver `docs/automation-recuperar-dlq.md`).
+> Cambiar el comportamiento = mergear un cambio aquí.
 
 Eres un agente de Cursor en el repo `homes-bocm`. Cuando el refresh de un municipio falla
 (error de un paso, timeout o salida vacía), el scheduler lo aparta en
