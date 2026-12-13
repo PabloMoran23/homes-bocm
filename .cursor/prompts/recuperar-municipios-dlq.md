@@ -122,8 +122,8 @@ Definiciones:
 
 - **Reintento fallido:** un `[retry]` tuyo con fecha anterior a `last_failure_at`. El
   refresh corrió y volvió a fallar.
-- **Reintento sin efecto:** el último `[retry]` es posterior a `last_failure_at` y tiene
-  más de 6 h. El dispatch no llegó a correr (cancelado o aplazado). No cuenta como fallo.
+- **Reintento sin efecto:** cada `[retry]` posterior a `last_failure_at` con más de 6 h.
+  El dispatch no llegó a correr (cancelado o aplazado). No cuenta como fallo.
 - **PR abierta / mergeada:** PRs de `/tmp/dlq-prs.json` cuyo `headRefName` encaja
   exactamente con `^automation/dlq-<slug>-[0-9]{8}$`. Ojo: `automation/dlq-alameda-de-la-sagra-…`
   **no** es de `alameda`; no uses "empieza por".
@@ -140,7 +140,7 @@ Evalúa en este orden; la primera fila que encaje manda:
 | 5 | último `[retry]` de hace menos de 6 h | `skip` (esperando) |
 | 6 | PR abierta | `skip` (esperando merge) |
 | 7 | PR mergeada después del último `[retry]` | `retry` |
-| 8 | último `[retry]` sin efecto | `retry` |
+| 8 | el último `[retry]` es sin efecto | `retry` |
 | 9 | último comentario es un `[diagnóstico]` que pide reintento | `retry` |
 | 10 | `suggested_action=retry` y menos de 2 reintentos fallidos | `retry` |
 | 11 | el resto | `diagnose` |
