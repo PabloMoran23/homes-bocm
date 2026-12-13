@@ -20,6 +20,7 @@ import json
 import logging
 import os
 import sys
+import threading
 import time
 from collections import Counter
 from contextlib import contextmanager
@@ -88,8 +89,20 @@ def pg_url() -> str:
     return url
 
 
+# TCP keepalives so a connection the pooler dropped fails in ~2 min instead of
+# blocking recv() forever (refresh-web-data 2026-12-07 hung 48 min this way).
+_CONNECT_KWARGS = {
+    "connect_timeout": 15,
+    "keepalives": 1,
+    "keepalives_idle": 30,
+    "keepalives_interval": 10,
+    "keepalives_count": 6,
+    "tcp_user_timeout": 120000,
+}
+
+
 def connect():
-    return psycopg2.connect(pg_url())
+    return psycopg2.connect(pg_url(), **_CONNECT_KWARGS)
 
 
 def _now() -> datetime:
@@ -1568,6 +1581,21 @@ def persist_boletin_row(session: IngestSession | None, row: dict[str, Any], *, b
         print(f"  aviso supabase: {exc}", flush=True)
 
 
+# Per-transaction limits for the Madrid publisher. 100 projects normally take
+# 5-30 s; five minutes only trips when the database is stuck.
+_MADRID_TX_LIMITS = "SET LOCAL statement_timeout = '5min'; SET LOCAL lock_timeout = '30s'"
+_MADRID_TX_WATCHDOG_S = 6 * 60
+
+
+def _cancel_quietly(conn) -> None:
+    try:
+        if not conn.closed:
+            print("Madrid: sin respuesta del servidor, se cancela la consulta", flush=True)
+            conn.cancel()
+    except Exception as exc:  # The retry loop reports the failure itself.
+        print(f"Madrid: no se pudo cancelar la consulta: {exc}", flush=True)
+
+
 def _publish_madrid(manifest, projects, children, documents, licenses, *, projects_only: bool) -> dict[str, Any]:
     from contextlib import ExitStack, closing
     from db.madrid_license_snapshot import sync_snapshot
@@ -1583,9 +1611,17 @@ def _publish_madrid(manifest, projects, children, documents, licenses, *, projec
         def transaction(label, action):
             nonlocal conn
             for attempt in range(1, 4):
+                # Last resort if the server never answers: cancel from the client.
+                watchdog = None
                 try:
                     if conn.closed:
                         conn = connections.enter_context(closing(connect()))
+                    # The transaction pooler (6543) ignores PGOPTIONS: set limits per transaction.
+                    with conn.cursor() as cur:
+                        cur.execute(_MADRID_TX_LIMITS)
+                    watchdog = threading.Timer(_MADRID_TX_WATCHDOG_S, _cancel_quietly, (conn,))
+                    watchdog.daemon = True
+                    watchdog.start()
                     result = action(conn)
                     conn.commit()
                     return result
@@ -1606,7 +1642,10 @@ def _publish_madrid(manifest, projects, children, documents, licenses, *, projec
                         raise
                     print(f"Madrid: {label} interrumpido ({code or type(exc).__name__}), reintento {attempt + 1}/3",
                           flush=True)
-                    time.sleep(2 ** attempt)
+                    time.sleep(10 * attempt)
+                finally:
+                    if watchdog is not None:
+                        watchdog.cancel()
 
         def prepare_history(c):
             with c.cursor() as cur:
