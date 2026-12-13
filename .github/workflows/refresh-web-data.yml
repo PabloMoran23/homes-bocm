@@ -204,7 +204,7 @@ jobs:
           fi
 
       - name: Publish Madrid datasets in Supabase
-        timeout-minutes: 60
+        timeout-minutes: 75
         env:
           SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
         run: |
@@ -216,7 +216,7 @@ jobs:
           # attempt only redoes what is left. Each attempt has a hard limit;
           # SIGABRT makes faulthandler print where it was stuck.
           for attempt in 1 2; do
-            if timeout --signal=ABRT --kill-after=60 27m python3 -X faulthandler -m db.refresh_madrid "${args[@]}"; then
+            if timeout --signal=ABRT --kill-after=60 35m python3 -X faulthandler -m db.refresh_madrid "${args[@]}"; then
               exit 0
             fi
             echo "::warning::Publicación de Madrid, intento $attempt fallido"
