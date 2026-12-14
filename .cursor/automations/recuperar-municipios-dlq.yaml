@@ -22,8 +22,9 @@ model: default
 # Instructions de la UI: solo el arranque de abajo. El prompt real vive en
 # .cursor/prompts/recuperar-municipios-dlq.md y se versiona en git: el agente lo
 # lee de main en cada ejecución, así que no hay que repegar nada al cambiarlo.
-# Necesita en Secrets: DLQ_READONLY_DB_URL (rol de solo lectura, ver la guía; NO
-# SUPABASE_DB_URL) y un gh con permiso para issues, PRs y workflow_dispatch.
+# Necesita SUPABASE_DB_URL (solo para `municipio dlq list`; opcional un rol de solo
+# lectura en DLQ_READONLY_DB_URL, ver la guía) y un gh con permiso para issues, PRs y
+# workflow_dispatch.
 instructions: |
   git fetch origin && git checkout main && git pull --ff-only origin main
   Lee entero .cursor/prompts/recuperar-municipios-dlq.md y sigue sus instrucciones
