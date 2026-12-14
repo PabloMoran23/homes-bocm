@@ -7,7 +7,7 @@ ahora solo salía de ahí si alguien lanzaba el workflow a mano con `slugs=<slug
 
 ## Qué hace cada ejecución (05:30 y 17:30 UTC)
 
-1. Lee la cola con `python3 -m municipio dlq list` (solo `SELECT`, con un rol de solo lectura).
+1. Lee la cola con `python3 -m municipio dlq list` (solo `SELECT`).
 2. Lleva un issue `DLQ: <slug>` (label `municipio-dlq`) por municipio como memoria entre
    ejecuciones, y lo cierra cuando el municipio ya no está en la cola.
 3. Fallos puntuales (red, 5xx, base de datos): lanza un `refresh-municipios.yml` forzado
@@ -55,9 +55,12 @@ refresh falla → DLQ → [agente] issue → retry ──ok──→ sale de la 
 
    El prompt real se versiona en el repo: cada ejecución lee el de `main`. Para cambiar
    el comportamiento basta con mergear un cambio en ese `.md`; no hay que repegar nada.
-4. **Secret `DLQ_READONLY_DB_URL`** (y **no** `SUPABASE_DB_URL`): DSN de un rol que solo
-   puede leer las dos tablas que usa `dlq list`. Así el agente no tiene credenciales con
-   las que escribir en producción. Créalo una vez en el SQL editor de Supabase:
+4. **Base de datos:** `SUPABASE_DB_URL` en el entorno de la automation, igual que
+   *Investigar entrada territorial*. El agente solo lo usa para `dlq list` (un `SELECT`) y
+   el prompt le obliga a quitarlo del entorno en el resto de comandos.
+
+   Opcional, para que el agente no tenga credenciales de escritura: un rol de solo
+   lectura y su DSN en `DLQ_READONLY_DB_URL` (tiene prioridad sobre `SUPABASE_DB_URL`).
 
    ```sql
    CREATE ROLE dlq_reader LOGIN PASSWORD '<contraseña larga>';
@@ -70,12 +73,8 @@ refresh falla → DLQ → [agente] issue → retry ──ok──→ sale de la 
      FOR SELECT TO dlq_reader USING (true);
    ```
 
-   El DSN es el de `SUPABASE_DB_URL` cambiando usuario y contraseña. Por el pooler el
-   usuario lleva el sufijo del proyecto: `dlq_reader.<project-ref>`. Compruébalo con
-   `DLQ_READONLY_DB_URL=... python3 -m municipio dlq list` antes de dárselo a Cursor.
+   Por el pooler el usuario lleva el sufijo del proyecto: `dlq_reader.<project-ref>`.
    No uses `set_session(readonly)` sobre el pooler: se filtra a otras conexiones.
-   Si en Cursor hay un `SUPABASE_DB_URL` a nivel de equipo, quítalo de esta automation:
-   sin `DLQ_READONLY_DB_URL`, `dlq list` usaría esa credencial de escritura.
 5. **GitHub:** el `gh` del agente necesita permiso para issues, PRs y `workflow_dispatch`
    (Actions: write) en el repo.
 6. **Run Now** para probar. La primera ejecución crea los labels y un issue por municipio
