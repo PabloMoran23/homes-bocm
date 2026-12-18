@@ -15,7 +15,7 @@
 
 - **Tablón RSS**: títulos de anuncios BOP/DOGV/edictos (modificaciones PGOU, información pública, aprobaciones OOFF, etc.). Detalle en `anuncio.aspx?id=` con PDFs en `documento.aspx?id=`.
 - **No hay** registro público indexable de expedientes urbanísticos en sede (consulta telemática bajo solicitud, ver edictos actividad).
-- **Web Drupal**: páginas informativas; PDFs enlazados en taxonomía urbanismo cuando la página carga.
+- **Web Drupal**: la taxonomía `/va/taxonomy/term/351` es actualidad. El inventario de instrumentos está en `/va/seccion/urbanismo` → `/va/node/1609` (modificaciones puntuales y normas, PDF bajo `/files/users/urbanisme/`).
 
 ## Licencias
 
