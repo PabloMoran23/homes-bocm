@@ -16,7 +16,7 @@ portal:
     wfs_c_mun: "09086"
   notes: |
     Fuentes: tablón sede (/board), PlanPublica CyL (mun=086, prov=9),
-    IDECyL WFS (c_mun 09086), noticias Drupal Toools.
+    IDECyL WFS (c_prov_mun 09086), noticias Drupal Toools.
     Transparencia sección urbanismo vacía (0 docs).
 
 licencias:
