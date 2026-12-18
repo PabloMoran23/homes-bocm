@@ -45,6 +45,24 @@ class LaAlgabaTests(unittest.TestCase):
         self.assertEqual(len(rows), 3)
         self.assertEqual(len(rows[-1]["documentos"]), 1)
 
+    def test_plain_modification_report_is_not_the_reformado(self):
+        title = "Documento Modificacion Puntual 3 PGOU.report"
+        rows = parse_inventory(fixture(DOCUMENTS + [(8, title)]))
+        self.assertEqual([row["id"] for row in rows], [
+            "la-algaba-pgou",
+            "la-algaba-pgou-modificacion-3-reformado",
+            "la-algaba-pgou-modificacion-3",
+        ])
+        plain = rows[-1]
+        self.assertEqual(plain["titulo"], "Modificación Puntual n.º 3 del PGOU de La Algaba")
+        self.assertEqual(plain["tipo"], "modificacion_planeamiento")
+        self.assertEqual(plain["documentos"], [{
+            "titulo": title,
+            "url": "https://laalgaba.sedelectronica.es/preview-document/00000000-0000-0000-0000-000000000008",
+            "inventory_url": SOURCE,
+        }])
+        self.assertEqual(len(rows[1]["documentos"]), 2)
+
     def test_reject_empty_wrong_folder_and_login(self):
         for html in (fixture([]), "<h1>Identifícate</h1>", fixture(DOCUMENTS).replace("/PGOU", "/OTRA")):
             with self.subTest(html=html[:50]), self.assertRaises(ValueError):
