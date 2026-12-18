@@ -9,10 +9,11 @@ portal:
   config:
     request_delay_s: 0.35
     user_agent: "poc-bocm-coslada/1.0 (+urbanismo research)"
-    fetch_base: "https://cosladapre.toools.es"
     proyecto_pages:
-      - "https://coslada.es/politica-territorial/urbanismo/planes-y-proyectos/planes-planeamiento/"
-      - "https://coslada.es/politica-territorial/urbanismo/planes-y-proyectos/planes-pgou/"
+      - "https://coslada.es/politica-territorial/urbanismo/planes-y-proyectos/planeaminentos/"
+      - "https://coslada.es/politica-territorial/urbanismo/planes-y-proyectos/estudios-detalle/"
+      - "https://coslada.es/politica-territorial/urbanismo/planes-y-proyectos/urbanizacion/"
+      - "https://coslada.es/politica-territorial/urbanismo/pgou/"
       - "https://coslada.es/politica-territorial/urbanismo/convenios-urbanisticos/"
     licencia_pages:
       - "https://coslada.es/politica-territorial/urbanismo/impresos-administrativos/tramites-obra/"
@@ -21,8 +22,10 @@ portal:
       - "https://coslada.es/politica-territorial/urbanismo/impresos-administrativos/ocupacion-via-publica/"
   notes: |
     WordPress multisite (política territorial): rejillas document-icon-row con PDFs de
-    planeamiento/PGOU/convenios. Sede sede.ayto-coslada.es inaccesible desde scraping;
-    licencias vía páginas de trámites informativos. Visor PGOU regional SITCM (sin enlace por expediente).
+    planeamiento/PGOU/convenios. El espejo cosladapre.toools.es ya no resuelve; se lee
+    coslada.es completando el intermedio Sectigo que el servidor no envía. El listado
+    de planeamiento vive en el slug planeaminentos (planes-planeamiento y planes-pgou
+    responden 404). Licencias vía páginas de trámites informativos.
 
 licencias:
   enabled: true

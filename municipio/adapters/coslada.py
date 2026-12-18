@@ -3,11 +3,13 @@ from __future__ import annotations
 import hashlib
 import json
 import re
+import ssl
 import time
 import urllib.error
 import urllib.parse
 import urllib.request
 from datetime import datetime, timezone
+from functools import lru_cache
 from html import unescape
 from pathlib import Path
 from typing import Any
@@ -15,14 +17,19 @@ from typing import Any
 from municipio.adapters.portal import AyuntamientoAdapter
 
 PROD_BASE = "https://coslada.es"
-MIRROR_BASE = "https://cosladapre.toools.es"
 POLITICA_PATH = "/politica-territorial"
+# Same public intermediate IDECyL already vendors. coslada.es sends Camerfirma
+# roots instead of this Sectigo issuer, so the default trust store rejects it.
+_SECTIGO_CA = Path(__file__).resolve().parents[1] / "gis" / "sectigo-public-server-authentication-ca-ov-r36.pem"
 MUNICIPIO = "Coslada"
 ID_PREFIX = "coslada"
 
+# `planeaminentos` is the live slug (the old `planes-planeamiento` path is 404).
 DEFAULT_PROYECTO_PAGES: list[str] = [
-    f"{PROD_BASE}{POLITICA_PATH}/urbanismo/planes-y-proyectos/planes-planeamiento/",
-    f"{PROD_BASE}{POLITICA_PATH}/urbanismo/planes-y-proyectos/planes-pgou/",
+    f"{PROD_BASE}{POLITICA_PATH}/urbanismo/planes-y-proyectos/planeaminentos/",
+    f"{PROD_BASE}{POLITICA_PATH}/urbanismo/planes-y-proyectos/estudios-detalle/",
+    f"{PROD_BASE}{POLITICA_PATH}/urbanismo/planes-y-proyectos/urbanizacion/",
+    f"{PROD_BASE}{POLITICA_PATH}/urbanismo/pgou/",
     f"{PROD_BASE}{POLITICA_PATH}/urbanismo/convenios-urbanisticos/",
 ]
 
@@ -47,6 +54,15 @@ RE_FECHA_DMY = re.compile(r"(\d{1,2})[/-](\d{1,2})[/-](\d{4})")
 RE_FECHA_YM = re.compile(r"/(\d{4})/(\d{2})/")
 RE_YEAR = re.compile(r"\b((?:19|20)\d{2})\b")
 RE_DOC_ROW = re.compile(r"<div class='document-icon-row'>(.*?)</div>\s*</div>", re.S | re.I)
+
+
+@lru_cache(maxsize=1)
+def ssl_context() -> ssl.SSLContext:
+    context = ssl.create_default_context()
+    if hasattr(ssl, "VERIFY_X509_PARTIAL_CHAIN"):
+        context.verify_flags &= ~ssl.VERIFY_X509_PARTIAL_CHAIN
+    context.load_verify_locations(cafile=_SECTIGO_CA)
+    return context
 RE_DOC_TITLE = re.compile(r'class="title">([^<]+)', re.I)
 RE_PDF_HREF = re.compile(r'href="([^"]+\.pdf[^"]*)"', re.I)
 
@@ -132,7 +148,7 @@ class CosladaAyuntamientoAdapter(AyuntamientoAdapter):
     def __init__(self, slug: str, config: dict[str, Any] | None = None, base_url: str = ""):
         super().__init__(slug, config, base_url or PROD_BASE)
         self.prod_base = self.base_url.rstrip("/")
-        self.fetch_base = str(self.config.get("fetch_base") or MIRROR_BASE).rstrip("/")
+        self.fetch_base = str(self.config.get("fetch_base") or self.prod_base).rstrip("/")
         self.delay_s = float(self.config.get("request_delay_s", 0.35))
         self.proyecto_pages = [str(u) for u in (self.config.get("proyecto_pages") or DEFAULT_PROYECTO_PAGES)]
         self.licencia_pages = [str(u) for u in (self.config.get("licencia_pages") or DEFAULT_LICENCIA_PAGES)]
@@ -146,11 +162,13 @@ class CosladaAyuntamientoAdapter(AyuntamientoAdapter):
     def _fetch(self, url: str) -> str:
         time.sleep(self.delay_s)
         fetch_url = self._to_fetch_url(url)
+        host = urllib.parse.urlsplit(fetch_url).hostname or ""
+        context = ssl_context() if host == "coslada.es" or host.endswith(".coslada.es") else None
         req = urllib.request.Request(
             fetch_url,
             headers={"User-Agent": self.config.get("user_agent", "poc-bocm-coslada/1.0")},
         )
-        with urllib.request.urlopen(req, timeout=60) as resp:
+        with urllib.request.urlopen(req, timeout=60, context=context) as resp:
             return resp.read().decode("utf-8", errors="replace")
 
     def _abs_url(self, href: str, page_url: str) -> str:
