@@ -48,6 +48,30 @@ class InventoryTests(unittest.TestCase):
         self.assertEqual(row["fase"], "exposición pública")
         self.assertEqual(row["id"], parse_inventory(html.replace("project-entorn", "replacement-entorn"), PROJECTS)[0]["id"])
 
+    def test_specific_action_project_with_dotted_file_number(self):
+        html = page(
+            "<h4>6518/2025. Projecte d’Actuació Específica referent a la implantació d’una protectora.</h4>"
+            "<p>Informació pública:</p><ul><li>"
+            '<a href="/wp-content/uploads/resolucio.pdf">Resolució</a></li></ul>'
+            "<p>Documentació:</p><ul><li>"
+            '<a href="/wp-content/uploads/projecte.pdf">Projecte</a></li></ul>'
+            + project()
+        )
+        rows = parse_inventory(html, PLANNING)
+        self.assertEqual([row["expediente"] for row in rows], ["6518/2025", "13218/2026"])
+        self.assertEqual(rows[0]["tipo"], "proyecto de actuación específica")
+        self.assertEqual(rows[0]["fase"], "información pública")
+        self.assertEqual(len(rows[0]["documentos"]), 2)
+        self.assertEqual(rows[1]["tipo"], "proyecto de urbanización")
+        self.assertEqual(rows[1]["fase"], "aprobación inicial")
+        bare = page(
+            "<h4>6518/2025. Projecte d’Actuació Específica sense context.</h4>"
+            "<p>Documentació:</p><ul><li>"
+            '<a href="/wp-content/uploads/projecte.pdf">Projecte</a></li></ul>'
+        )
+        with self.assertRaisesRegex(ValueError, "public-information"):
+            parse_inventory(bare, PLANNING)
+
     def test_reject_missing_or_non_project_content(self):
         for html in ("<h1>Login</h1>", page('<a href="form.pdf">Llicència d’obres</a>'),
                      page('<h4>Sol·licitud de llicència</h4>'), page('<h4>Projecte d’urbanització X</h4>'),
