@@ -15,8 +15,8 @@
 ## Expedientes / planeamiento
 
 - **Transparència seu-e:** pàgines d'indicadors AOC amb text descriptiu i enllaços externs (no llistat d'expedients en HTML estàtic).
-- **RPUC:** https://dtes.gencat.cat/rpucportal/AppJava/cercaExpedient.do?reqCode=cerca&municipiSel=08179 (formulari; sense llistat JSON públic simple).
-- **MUC:** municipi INE **08179** (la pàgina municipal enllaça erròniament 08180).
+- **RPUC:** `GET /RPUC-portal/rest/consulta/basica?municipi=08180`. El HTML antiguo de `cercaExpedient.do` redirige al portal Angular vacío. `infoFiltre` de 08180 es Ripollet; 08179 es Rellinars.
+- **MUC:** municipi INE **08180**.
 - **AMB:** https://geoportalplanejament.amb.cat/AppGeoportalPlanejament2/index.html (consulta planejament refós àrea metropolitana).
 
 ## Licencias
@@ -27,7 +27,7 @@
 ## Geometría / visor
 
 - **geometry_status:** `partial`
-- **Fuentes:** MUC Gencat (08179), geoportal AMB, enllaç històric `http://oslo.geodata.es/ripollet/planejament.php` (domini reassignat / no operatiu).
+- **Fuentes:** RPUC REST (08180), MUC Gencat, geoportal AMB. L'enllaç històric `http://oslo.geodata.es/ripollet/planejament.php` ja no és operatiu.
 - **Estrategia:** referències de planejament via visors autonòmics/metropolitans; sense join determinista expedient municipal → polígon.
 - **Limitaciones:** www.ripollet.cat inaccessible (503); edictes en portlet JS; visors sense API d'expedient per codi des del portal municipal.
 
