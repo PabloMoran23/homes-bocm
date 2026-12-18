@@ -16,15 +16,17 @@
 |---------|-----|
 | Portal principal | https://coslada.es |
 | Política territorial / urbanismo | https://coslada.es/politica-territorial/urbanismo/ |
-| Planeamiento (PERI, estudios detalle, reparcelación) | https://coslada.es/politica-territorial/urbanismo/planes-y-proyectos/planes-planeamiento/ |
-| PGOU y modificaciones | https://coslada.es/politica-territorial/urbanismo/planes-y-proyectos/planes-pgou/ |
+| Planeamiento (PERI, estudios detalle, reparcelación) | https://coslada.es/politica-territorial/urbanismo/planes-y-proyectos/planeaminentos/ |
+| Estudios de detalle | https://coslada.es/politica-territorial/urbanismo/planes-y-proyectos/estudios-detalle/ |
+| Proyectos de urbanización | https://coslada.es/politica-territorial/urbanismo/planes-y-proyectos/urbanizacion/ |
+| PGOU y modificaciones | https://coslada.es/politica-territorial/urbanismo/pgou/ |
 | Convenios urbanísticos | https://coslada.es/politica-territorial/urbanismo/convenios-urbanisticos/ |
 | Trámites obra (informativo) | https://coslada.es/politica-territorial/urbanismo/impresos-administrativos/tramites-obra/ |
 | Trámites actividad | https://coslada.es/politica-territorial/urbanismo/impresos-administrativos/tramites-actividad/ |
 | Transparencia urbanismo | https://coslada.es/transparencia/urbanismo-y-obras-publicas/ |
 | Sede / registro | https://sede.ayto-coslada.es |
 
-**Nota entorno agente:** `coslada.es` y `sede.ayto-coslada.es` no resuelven desde el sandbox (timeout/SSL). El espejo accesible `https://cosladapre.toools.es` replica la misma estructura WordPress; el adapter usa `fetch_base` para scrape y normaliza URLs a `coslada.es`.
+**Nota entorno agente:** `cosladapre.toools.es` ya no resuelve. `coslada.es` publica un certificado Sectigo cuyo servidor no envía el intermedio (AIA `SectigoPublicServerAuthenticationCAOVR36`); el adapter completa esa cadena con el PEM de `municipio/gis/` y mantiene la raíz del sistema. `planes-planeamiento/` y `planes-pgou/` responden 404; el inventario vigente está en `planeaminentos/` (slug del ayuntamiento), `estudios-detalle/`, `urbanizacion/` y `pgou/`.
 
 ## Cómo se listan expedientes / proyectos
 
@@ -50,15 +52,14 @@
   - PDFs de planeamiento (planos, fichas) sin GeoJSON embebido ni servicio ArcGIS municipal detectado.
   - Sede y tablón no accesibles para comprobar visor embebido.
 - **Estrategia:** no implementar `_fetch_geometry`; el orquestador usará centroide municipio + jitter.
-- **Limitaciones:** solo documentación PDF; visor regional no enlazable a expediente; producción `coslada.es` bloqueada en red del agente (espejo toools para desarrollo).
+- **Limitaciones:** solo documentación PDF; visor regional no enlazable a expediente.
 
 ## Limitaciones
 
-- Dominio producción y sede inaccesibles desde CI/agente (timeout).
 - Sin listado público de licencias concedidas.
 - Sin geometría por expediente.
 - Paginación en blog urbanismo (noticias de obras) — excluido del adapter (no son expedientes).
-- Espejo `cosladapre.toools.es` marcado `noindex` (staging); URLs canónicas en salida apuntan a `coslada.es`.
+- El servidor TLS de `coslada.es` omite el intermedio Sectigo; sin ese PEM la verificación falla y el adapter devolvía cero filas.
 
 ## Adapter implementado
 
