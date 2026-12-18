@@ -23,6 +23,15 @@ SOURCE = (
     "5985c8b3-4e2b-44ac-be3d-bd5515df4147/"
 )
 HOST = "laalgaba.sedelectronica.es"
+# Reformado primero: el documento homónimo sin esa palabra es otro instrumento.
+_REFORMADO = re.compile(
+    r"documento (?:de )?reformado de modificacion puntual (?:del pgou )?"
+    r"n[o.]?\s*(\d+)(?: del pgou)?(?:\.?diligenciado)?"
+)
+_MODIFICACION = re.compile(
+    r"documento (?:de )?modificacion puntual (?:del pgou )?(?:n[o.]?\s*)?(\d+)"
+    r"(?: del pgou| pgou)(?:\.[a-z0-9]+)?"
+)
 
 
 def normalized(text: str) -> str:
@@ -60,15 +69,19 @@ def parse_inventory(html: str, url: str = SOURCE) -> list[dict]:
             key, instrument = "pgou", "Plan General de Ordenación Urbanística de La Algaba"
             kind = "plan_general_ordenacion_urbanistica"
         else:
-            modification = re.fullmatch(
-                r"documento (?:de )?reformado de modificacion puntual (?:del pgou )?"
-                r"n[o.]?\s*(\d+)(?: del pgou)?(?:\.?diligenciado)?", key_title
-            )
-            if not modification:
+            reformado = _REFORMADO.fullmatch(key_title)
+            plain = None if reformado else _MODIFICACION.fullmatch(key_title)
+            if reformado:
+                number = reformado.group(1)
+                key = f"pgou-modificacion-{number}-reformado"
+                instrument = f"Reformado de la Modificación Puntual n.º {number} del PGOU de La Algaba"
+            elif plain:
+                # El título publicado no dice «reformado»; no se pliega en ese grupo.
+                number = plain.group(1)
+                key = f"pgou-modificacion-{number}"
+                instrument = f"Modificación Puntual n.º {number} del PGOU de La Algaba"
+            else:
                 raise ValueError(f"Unclassified PGOU document; review grouping: {title}")
-            number = modification.group(1)
-            key = f"pgou-modificacion-{number}-reformado"
-            instrument = f"Reformado de la Modificación Puntual n.º {number} del PGOU de La Algaba"
             kind = "modificacion_planeamiento"
         if target in seen:
             continue

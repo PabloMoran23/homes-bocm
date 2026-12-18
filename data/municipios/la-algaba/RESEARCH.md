@@ -49,7 +49,14 @@ convierten formularios, anuncios de contratación, empleo, ordenanzas ni noticia
 en proyectos. `licencias.enabled=false` porque no se ha verificado un registro
 público de concesiones. Los métodos de licencias generan cero registros.
 
-La carpeta PGOU revisada contiene los cinco documentos en una sola página y
+El 2026-12-12 la carpeta publicó además `Documento Modificacion Puntual 3 PGOU.report`.
+Ese título no dice «reformado», así que no entra en el reformado de la n.º 3:
+queda como instrumento propio, «Modificación Puntual n.º 3 del PGOU de La Algaba»,
+conservando el título publicado con el sufijo `.report`. El 2026-12-18 la sede
+no completó el TLS desde el entorno de recuperación; la comprobación es el
+parser sobre ese título, no una nueva extracción en vivo.
+
+La carpeta PGOU revisada en noviembre contiene los cinco documentos en una sola página y
 no muestra «Mostrar más». El adaptador aborta ante controles de paginación,
 subcarpetas, documentos desconocidos, respuestas vacías, cambios de carpeta
 o redirecciones inesperadas. Así no sustituye una extracción previa por otra
