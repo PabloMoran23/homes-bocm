@@ -48,7 +48,10 @@ No hay listado público de concesiones de licencia con fecha/distrito/coordenada
 
 ## Estrategia adapter
 
-- Cookie `browser_verified=1` en todas las peticiones al portal Liferay.
-- Parseo determinista de acordeones en Anuncios Oficiales + crawl páginas urbanismo del mapa web.
-- PGOU: un registro por capítulo PDF.
-- Licencias: páginas de trámites urbanísticos (como Pozuelo).
+- Cookie `browser_verified=1` en todas las peticiones al portal.
+- Parseo determinista de acordeones en Anuncios Oficiales cuando esa página existe.
+- Licencias: formularios del catálogo de urbanismo cuyo enlace dice licencia o declaración responsable. No son concesiones y no llevan fecha ni coordenadas.
+
+## Verificación 2026-12-18
+
+La portada responde 200 en `/es` (Drupal, tema `daudo_subtheme`). Estas rutas Liferay responden 404: anuncios oficiales, PGOU (`/es_ES/sede-electronica/plan-general-de-ordenacion-urbana`) y planeamiento en tramitación. El catálogo vigente es `/es/areas-y-servicios/servicios-tecnicos/urbanismo`, con los PDF de trámites en `/sites/default/files/`. `https://transparencia.aytovillaviciosadeodon.es/t/p/1353-normativa-urbanistica` redirige a sí misma. No hay inventario de planeamiento que sustituya al PGOU en el sitemap municipal.
