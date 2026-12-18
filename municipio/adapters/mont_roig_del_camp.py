@@ -48,7 +48,12 @@ def parse_inventory(html: str, source_url: str) -> list[dict]:
         headings = container.find_all("h4", recursive=False)
         for heading in headings:
             title = heading.get_text(" ", strip=True)
-            match = re.fullmatch(r"(?:(\d+/\d{4})\s+)?(Projecte\s+d[’']urbanització\b.+)", title, re.I)
+            # The file number is sometimes followed by a period ("6518/2025. Projecte…").
+            match = re.fullmatch(
+                r"(?:(\d+/\d{4})\.?\s+)?(Projecte\s+d[’'](?:urbanització|actuació\s+específica)\b.+)",
+                title,
+                re.I,
+            )
             if not match:
                 raise ValueError(f"Unrecognized inventory heading: {title}")
             nodes = []
@@ -70,15 +75,32 @@ def parse_inventory(html: str, source_url: str) -> list[dict]:
             if not documents:
                 raise ValueError(f"Project without document provenance: {title}")
             narrative = " ".join(node.get_text(" ", strip=True) for node in nodes if node.name == "p")
-            if "Aprovació inicial:" not in narrative and "Exposició pública:" not in narrative and "exposició pública" not in container.get_text(" ", strip=True):
+            container_text = container.get_text(" ", strip=True)
+            has_context = (
+                "Aprovació inicial:" in narrative
+                or "Exposició pública:" in narrative
+                or "Informació pública:" in narrative
+                or "exposició pública" in container_text
+            )
+            if not has_context:
                 raise ValueError("Missing explicit public-information/approval context")
-            phase = "aprobación inicial" if "Aprovació inicial:" in narrative else "exposición pública"
+            if "Aprovació inicial:" in narrative:
+                phase = "aprobación inicial"
+            elif "Informació pública:" in narrative and "Exposició pública:" not in narrative:
+                phase = "información pública"
+            else:
+                phase = "exposición pública"
+            tipo = (
+                "proyecto de actuación específica"
+                if re.search(r"actuació\s+específica", match[2], re.I)
+                else "proyecto de urbanización"
+            )
             # Identity is independent of document ordering or file replacements.
             identity = match[1] or " ".join(match[2].casefold().split())
             records.append({
                 "id": "mont-roig-del-camp-proy-" + hashlib.sha256(identity.encode()).hexdigest()[:16],
                 "municipio": "Mont-roig del Camp", "codigo_ine": "43092", "provincia": "Tarragona",
-                "titulo": title, "expediente": match[1], "tipo": "proyecto de urbanización",
+                "titulo": title, "expediente": match[1], "tipo": tipo,
                 "fase": phase, "fecha": None, "fecha_publicacion": None,
                 "fecha_acuerdo": None, "fecha_aprob": None,
                 "url": source_url, "url_documento": next(iter(documents)),
