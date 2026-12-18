@@ -6,7 +6,8 @@ y los ejemplos de Chipiona y Hernani. No hay cambios en código compartido.
 
 ## Fuentes oficiales y alcance
 
-- [PGOM: Plan General de Ordenación Municipal](https://www.lascabezasdesanjuan.es/es/pgom/).
+- [PGOM: Plan General de Ordenación Municipal](https://www.lascabezasdesanjuan.es/es/planteamientos-urbanisitico/pgom/).
+  El 2026-12-18 `/es/pgom/` respondía 404; la sección vive bajo «Planteamiento Urbanísitico».
   La sección municipal contiene una tabla documental de **44 enlaces**: inicio
   de redacción, programa de trabajo y participación, diagnóstico, avance,
   documento inicial estratégico, memoria, anexos, cartografía y otros documentos
@@ -14,9 +15,11 @@ y los ejemplos de Chipiona y Hernani. No hay cambios en código compartido.
   PDF que el propio inventario etiqueta como PDF. No se presupone que dos enlaces
   de títulos similares correspondan a archivos distintos: se retienen como
   enlaces publicados, sin afirmar un recuento de documentos binarios únicos.
-- [Plan parcial sector SUBS-R.2 Ranchillo](https://www.lascabezasdesanjuan.es/es/plan-parcial-sector-subs-r.2.-ranchillo/).
-  Descubierto en la navegación de la web municipal. Contiene **un enlace** al
-  documento de avance del plan parcial de ordenación del sector SUBS-R.2.
+- [Plan parcial sector SUBS-R2 Ranchillo](https://www.lascabezasdesanjuan.es/es/planteamientos-urbanisitico/plan-parcial-sector-subs-r.2.-ranchillo/).
+  Descubierto en la navegación de la web municipal. El encabezado publicado es
+  «Plan Parcial Sector SUBS-R2 Ranchillo». El 7 de noviembre de 2026 la sección
+  tenía un enlace al documento de avance; hay que leer la tabla actual, no
+  congelar ese recuento.
 
 Ambas son secciones documentales de instrumentos identificados, no noticias,
 formularios ni anuncios de contratación. Cada una produce **un registro** con
