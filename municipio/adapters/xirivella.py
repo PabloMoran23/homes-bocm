@@ -61,7 +61,12 @@ RE_NOISE = re.compile(
 RE_SECTOR_TOKEN = re.compile(
     r"(?i)\b((?:UE|SD|PP|PRI|PERI|PE|PAI|RES|SUZ[R]?)[\s\-]?(?:IND\s*)?[\dA-Z]+(?:[\s,\-yY/]+[\dA-Z]+)*)\b",
 )
-RE_FECHA_DMY = re.compile(r"(\d{1,2})/(\d{1,2})/(\d{4})")
+RE_FECHA_DMY = re.compile(r"(\d{1,2})[./](\d{1,2})[./](\d{4})")
+RE_PDF_ANCHOR = re.compile(
+    r'<a[^>]+href="(https://www\.xirivella\.es/[^"]+\.pdf)"[^>]*>([^<]{3,240})</a>',
+    re.I,
+)
+PGOU_PAGE = f"{BASE}/va/node/1609"
 RE_YEAR = re.compile(r"\b((?:19|20)\d{2})\b")
 RE_GVA_FOLDER = re.compile(r'href="([^"]+)"[^>]*>([^<]+)</a>', re.I)
 
@@ -127,6 +132,45 @@ def _proyecto_tipo(blob: str) -> str:
     if "informaci" in n:
         return "información pública"
     return "planeamiento"
+
+
+def parse_pgou_pdfs(html: str, page_url: str) -> list[dict[str, Any]]:
+    """PDFs del inventario PGOU. El tablón rota y no basta como única fuente."""
+    page_is_pgou = "pgou" in page_url.lower() or bool(
+        re.search(r"<title>[^<]*\bPGOU\b", html or "", re.I)
+    )
+    rows: list[dict[str, Any]] = []
+    seen: set[str] = set()
+    for href, raw_title in RE_PDF_ANCHOR.findall(html or ""):
+        title = _clean(raw_title)
+        url = unescape(href)
+        if not title or url in seen:
+            continue
+        # «Modificació» (sin n final) no entra en el regex castellano del tablón.
+        planning_title = bool(
+            RE_PROYECTO.search(title) or re.search(r"(?i)modificaci|normes urban", title)
+        )
+        if "urbanisme" not in url.lower() and not planning_title:
+            continue
+        seen.add(url)
+        blob = f"{title} PGOU" if page_is_pgou else title
+        low = title.lower()
+        if "modificaci" in low:
+            tipo = "modificación PGOU"
+        elif "norm" in low:
+            tipo = "normas urbanísticas"
+        else:
+            tipo = _proyecto_tipo(blob)
+        rows.append(
+            {
+                "titulo": title[:500],
+                "url": url,
+                "fecha": _parse_fecha_dmy(title),
+                "tipo": tipo,
+                "origen": "pgou_pdf",
+            }
+        )
+    return rows
 
 
 def _sector_tokens(text: str) -> list[str]:
@@ -240,6 +284,14 @@ class XirivellaAyuntamientoAdapter(AyuntamientoAdapter):
                 continue
             rows.append({"titulo": title, "url": link, "fecha": fecha, "origen": "tablon_rss"})
         return rows
+
+    def _collect_pgou_pdfs(self) -> list[dict[str, Any]]:
+        page = str(self.config.get("pgou_page") or PGOU_PAGE)
+        try:
+            html = self._fetch(page, timeout=30, retries=2)
+        except urllib.error.URLError:
+            return []
+        return parse_pgou_pdfs(html, page)
 
     def _collect_web_portal(self) -> list[dict[str, Any]]:
         rows: list[dict[str, Any]] = []
@@ -528,6 +580,8 @@ class XirivellaAyuntamientoAdapter(AyuntamientoAdapter):
         if self.config.get("wfs_as_proyectos", False):
             for item in self._collect_icv_wfs():
                 add(self._to_proyecto(item))
+        for item in self._collect_pgou_pdfs():
+            add(self._to_proyecto(item))
         for item in self._collect_web_portal():
             add(self._portal_to_proyecto(item))
         for item in self._collect_tablon_rss():
@@ -539,6 +593,7 @@ class XirivellaAyuntamientoAdapter(AyuntamientoAdapter):
             "rows": len(rows),
             "status": "ok",
             "icv_wfs": sum(1 for r in rows if r.get("origen") == "icv_wfs"),
+            "pgou": sum(1 for r in rows if r.get("origen") == "pgou_pdf"),
             "web": sum(1 for r in rows if str(r.get("origen", "")).startswith("web_")),
             "tablon": sum(1 for r in rows if r.get("origen") == "tablon_rss"),
             "with_geometry": with_geom,
