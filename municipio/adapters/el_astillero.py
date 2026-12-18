@@ -1,50 +1,74 @@
-"""Official current planning inventory, without inferred dates or geometry."""
+"""Official current planning inventory, without inferred dates or geometry.
+
+The inventory moved from three Drupal pages under /content/ to the tabs on
+/servicios/urbanismo. Licence forms elsewhere on that page are not planning
+documents. A new tab or an unexpected link fails closed.
+"""
 from __future__ import annotations
 import hashlib
 import json
 from pathlib import Path
-from urllib.parse import urljoin, urlparse
+from urllib.parse import parse_qs, urljoin, urlparse
 import requests
 from bs4 import BeautifulSoup
 from municipio.adapters.portal import AyuntamientoAdapter
 
-SETTINGS = {'slug': 'el-astillero', 'nombre': 'El Astillero', 'ine': '39008', 'url': 'https://www.astillero.es/content/urbanismo'}
+SETTINGS = {
+    'slug': 'el-astillero', 'nombre': 'El Astillero', 'ine': '39008',
+    'url': 'https://www.astillero.es/servicios/urbanismo',
+}
 PLAN_TITLE = 'Revisión de las Normas Subsidiarias de Planeamiento Municipal de Astillero'
+TABS = (
+    'seccion-planos',
+    'seccion-normativa-urbanistica',
+    'seccion-anexos',
+    'seccion-memoria',
+    'seccion-ordenanzas',
+)
+DOCUMENT_TABS = TABS[1:]
 
 
-def discover_sections(html, url):
-    content = BeautifulSoup(html, 'html.parser').select_one('.field-name-body')
-    if content is None:
-        raise ValueError('Urbanism inventory missing')
-    sections = {}
-    for anchor in content.select('a[href]'):
-        target = urljoin(url, anchor['href'])
-        path = urlparse(target).path
-        if urlparse(target).hostname == urlparse(url).hostname and path in (
-            '/content/normas-urbanismo', '/content/anexos-urbanismo', '/content/memoria-urbanismo'
-        ):
-            sections[path] = target
-    if len(sections) != 3:
-        raise ValueError('Expected linked norms, annexes and memory inventory')
-    return list(sections.values())
+def _planning_document(url, page_host):
+    parsed = urlparse(url)
+    if parsed.scheme not in {'http', 'https'} or parsed.fragment:
+        return False
+    if (parsed.hostname == page_host and parsed.path.startswith('/sites/default/files/')
+            and parsed.path.lower().endswith('.pdf')):
+        return True
+    query = parse_qs(parsed.query)
+    return (parsed.hostname == 'boc.cantabria.es' and parsed.path == '/boces/verAnuncioAction.do'
+            and list(query) == ['idAnuBlob'] and query['idAnuBlob'][0].isdigit())
 
 
-def parse_documents(html, url):
-    content = BeautifulSoup(html, 'html.parser').select_one('.field-name-body')
-    if content is None:
-        raise ValueError('Document inventory missing')
-    docs = {}
-    for anchor in content.select('a[href]'):
-        target = urljoin(url, anchor['href'])
-        parsed = urlparse(target)
-        if parsed.hostname != urlparse(url).hostname or not parsed.path.startswith('/ckfinder/userfiles/files/') or not parsed.path.lower().endswith('.pdf'):
-            continue
-        title = anchor.get_text(' ', strip=True)
-        if title:
-            docs[target] = {'titulo': title, 'url': target, 'pagina_inventario': url}
-    if not docs:
-        raise ValueError('No planning PDF documents in linked section')
-    return list(docs.values())
+def parse_inventory(html, url):
+    soup = BeautifulSoup(html, 'html.parser')
+    buttons = [button.get('data-filtro') for button in soup.select('nav.tabs-nav button[data-filtro]')]
+    if buttons != list(TABS):
+        raise ValueError('Planning tabs changed')
+    page_host = urlparse(url).hostname
+    planos = soup.select('.seccion-planos')
+    if len(planos) != 1 or not planos[0].select('img, a[href]'):
+        raise ValueError('Planos section missing')
+    documents = {}
+    for tab in TABS:
+        blocks = soup.select('.' + tab)
+        if not blocks:
+            raise ValueError(f'Missing planning section: {tab}')
+        found = 0
+        for anchor in (a for block in blocks for a in block.select('a[href]')):
+            target = urljoin(url, anchor['href'])
+            if not _planning_document(target, page_host):
+                raise ValueError(f'Unexpected planning link: {target}')
+            title = anchor.get_text(' ', strip=True)
+            if not title:
+                raise ValueError(f'Untitled planning document: {target}')
+            documents[target] = {'titulo': title, 'url': target, 'pagina_inventario': url}
+            found += 1
+        if tab in DOCUMENT_TABS and found == 0:
+            raise ValueError(f'No planning documents in {tab}')
+    if not documents:
+        raise ValueError('Empty planning inventory')
+    return list(documents.values())
 
 
 def build_record(documents):
@@ -58,18 +82,16 @@ def build_record(documents):
 
 class ElAstilleroAyuntamientoAdapter(AyuntamientoAdapter):
     def backfill_proyectos(self, out_jsonl: Path):
-        def fetch(url):
-            response = requests.get(url, timeout=30, headers={'User-Agent': 'Mozilla/5.0 (compatible; municipal-inventory/1.0)'})
-            response.raise_for_status()
-            if urlparse(response.url).hostname != urlparse(SETTINGS['url']).hostname:
-                raise ValueError('Unexpected inventory redirect')
-            return response
-        response = fetch(SETTINGS['url'])
-        documents = []
-        for url in discover_sections(response.text, response.url):
-            section = fetch(url)
-            documents.extend(parse_documents(section.text, section.url))
-        rows = [build_record(documents)]
+        response = requests.get(
+            SETTINGS['url'], timeout=30,
+            headers={'User-Agent': 'Mozilla/5.0 (compatible; municipal-inventory/1.0)'},
+        )
+        response.raise_for_status()
+        final = urlparse(response.url)
+        expected = urlparse(SETTINGS['url'])
+        if final.hostname != expected.hostname or final.path.rstrip('/') != expected.path.rstrip('/'):
+            raise ValueError('Unexpected inventory redirect')
+        rows = [build_record(parse_inventory(response.text, response.url))]
         output = Path(out_jsonl)
         output.parent.mkdir(parents=True, exist_ok=True)
         output.write_text(''.join(json.dumps(row, ensure_ascii=False) + '\n' for row in rows), encoding='utf-8')
