@@ -185,7 +185,7 @@ class ArcosDeLaLlanaAyuntamientoAdapter(AyuntamientoAdapter):
                 "outputFormat": "application/json",
                 "srsName": "EPSG:4326",
                 "count": "120",
-                "CQL_FILTER": f"c_mun = '{self.wfs_c_mun}'",
+                "CQL_FILTER": f"c_prov_mun = '{self.wfs_c_mun}'",
             }
         )
         return f"{self.wfs_base}?{params}"
