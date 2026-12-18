@@ -21,7 +21,7 @@
 
 - **Tablón `/board`:** tabla HTML con columnas documento, expediente, procedimiento, categoría, descripción, fecha. Enlaces `preview-document/{uuid}`.
 - **PlanPublica:** listado JSP de instrumentos de planeamiento (NNSS, PP) aprobados y en información pública.
-- **IDECyL WFS:** 1 instrumento (NNSS), 3 planes parciales, 7 sectores con geometría en EPSG:4326.
+- **IDECyL WFS:** 1 instrumento (NNSS), 3 planes parciales, 7 sectores con geometría en EPSG:4326 (`c_prov_mun=09086`). El atributo `c_mun` ya no existe en la capa y el GetFeature responde 400.
 
 ## Cómo se publican licencias
 
@@ -36,7 +36,7 @@
 - **Fuentes:**
   - IDECyL WFS `https://idecyl.jcyl.es/geoserver/urbanismo/ows`
   - Capas: `plau_cyl_instrumentos_ambito` (1), `plau_cyl_planes_parciales` (3), `plau_cyl_sectores` (7)
-  - Filtro: `CQL_FILTER=c_mun='09086'` (`srsName=EPSG:4326`)
+  - Filtro: `CQL_FILTER=c_prov_mun='09086'` (`srsName=EPSG:4326`)
 - **Estrategia:** ingestión directa de features WFS con `geom_geojson`; enriquecimiento heurístico de tablón por coincidencia de título.
 - **Limitaciones:** WFS cubre planeamiento histórico (NNSS, PP Los Tomillares), no licencias puntuales ni expedientes de tablón sin sector asociado. Sin visor municipal ArcGIS. Transparencia urbanismo vacía.
 
