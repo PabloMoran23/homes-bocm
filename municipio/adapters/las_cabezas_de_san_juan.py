@@ -16,9 +16,9 @@ from municipio.adapters.portal import AyuntamientoAdapter
 
 BASE = "https://www.lascabezasdesanjuan.es"
 SOURCES = (
-    ("pgom", BASE + "/es/pgom/", "Plan General de Ordenación Municipal"),
-    ("ranchillo", BASE + "/es/plan-parcial-sector-subs-r.2.-ranchillo/",
-     "PLAN PARCIAL SECTOR SUBS-R.2. RANCHILLO"),
+    ("pgom", BASE + "/es/planteamientos-urbanisitico/pgom/", "Plan General de Ordenación Municipal"),
+    ("ranchillo", BASE + "/es/planteamientos-urbanisitico/plan-parcial-sector-subs-r.2.-ranchillo/",
+     "Plan Parcial Sector SUBS-R2 Ranchillo"),
 )
 LIMITATIONS = [
     "Cobertura parcial: solo las dos secciones documentales PGOM y Ranchillo; no incluye el PGOU histórico del portal de transparencia ni todas sus modificaciones.",

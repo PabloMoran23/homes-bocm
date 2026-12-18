@@ -52,6 +52,10 @@ class InventoryTests(unittest.TestCase):
             with self.subTest(html=html), self.assertRaises(ValueError):
                 parse_inventory(html, SOURCES[0][1])
 
+    def test_retired_pgom_path_is_not_a_source(self):
+        with self.assertRaises(ValueError):
+            parse_inventory(inventory(), 'https://www.lascabezasdesanjuan.es/es/pgom/')
+
     def test_manifest(self):
         manifest = load_manifest('las-cabezas-de-san-juan')
         raw = load_yaml(manifest.path)
