@@ -11,7 +11,10 @@ portal:
     user_agent: "poc-bocm-villaviciosa-de-odon/1.0 (+urbanismo research)"
     browser_cookie: "browser_verified=1"
   notes: |
-    Liferay: Anuncios Oficiales (acordeón asset publisher) + páginas urbanismo/PGOU.
+    Desde 2026-12-18 el portal es Drupal. Las rutas Liferay de anuncios, PGOU y
+    planeamiento en tramitación responden 404. Los trámites de licencia salen de
+    /es/areas-y-servicios/servicios-tecnicos/urbanismo (formularios, no concesiones).
+    La normativa en transparencia.aytovillaviciosadeodon.es redirige en bucle.
     Sede tablón virtual (sede.aytovillaviciosadeodon.es) inaccesible por reset TLS.
 
 licencias:
