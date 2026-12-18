@@ -8,7 +8,7 @@ portal:
   adapter: municipio.adapters.figueres:FigueresAyuntamientoAdapter
   config:
     request_delay_s: 0.35
-    user_agent: "poc-bocm-figueres/1.0"
+    user_agent: "Mozilla/5.0 (compatible; poc-bocm-figueres/1.0; +https://github.com/PabloMoran23/homes-bocm)"
     fetch_timeout_s: 90
     centroid: [42.267, 2.961]
     seed_pages:
@@ -18,6 +18,8 @@ portal:
       - "https://www.figueres.cat/temes/urbanisme/poum"
   notes: |
     Web corporativa Plone: planejament urbanístic + projectes (RSS) y trámites de licencias.
+    CloudFront bloquea el user-agent corto poc-bocm-figueres/1.0 (403) y el refresh
+    acababa en salida vacía; hace falta un UA que empiece por Mozilla/5.0.
     Consulta de expedientes en tramit.figueres.org (OAC). Visor wgis.figueres.org sin API REST pública enlazada a expediente.
 
 licencias:
