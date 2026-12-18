@@ -10,11 +10,11 @@ portal:
     request_delay_s: 0.35
     user_agent: "poc-bocm-ripollet/1.0"
     fetch_timeout_s: 60
-    cod_ine_mun: "08179"
+    cod_ine_mun: "08180"
     centroid: [41.4964, 2.1570]
   notes: |
-    Seu-e AOC (transparència + catàleg tràmits). Urbanisme i tauler d'edictes en govern obert.
-    Web corporativa www.ripollet.cat (Varnish 503 des de cloud). Visors AMB/MUC/RPUC enllaçats.
+    Seu-e AOC queda en el reto de Cloudflare. El planeamiento se lee del RPUC
+    (municipi 08180, Ripollet). 08179 es Rellinars. www.ripollet.cat sigue en 503.
 
 licencias:
   enabled: true
