@@ -8,7 +8,7 @@ portal:
   adapter: municipio.adapters.mollet_del_valles:MolletDelVallesAyuntamientoAdapter
   config:
     request_delay_s: 0.35
-    user_agent: "poc-bocm-mollet-del-valles/1.0"
+    user_agent: "Mozilla/5.0 (compatible; poc-bocm-mollet-del-valles/1.0; +https://github.com/PabloMoran23/homes-bocm)"
     web_base: "https://www.molletvalles.cat"
     tramits_base: "https://tramits.molletvalles.cat/Ciutadania"
     max_search_pages: 5
@@ -16,6 +16,8 @@ portal:
     cod_ine_mun: "08120"
   notes: |
     Plone (urbanisme, POUM, notícies RSS) + cerca @@search planejament.
+    CloudFront bloquea el user-agent corto poc-bocm-mollet-del-valles/1.0 (403)
+    y el refresh acababa en salida vacía; hace falta un UA que empiece por Mozilla/5.0.
     Catàleg tràmits ASP.NET (tramits.molletvalles.cat) — sense tablón públic de licencias concedidas.
     Seu própia (seu.molletvalles.cat) sense opensiac/STA.
     Geoportal Nexus (molletgp42) enlazado desde POUM; capa AMB Expedients vacía per INE 08120.

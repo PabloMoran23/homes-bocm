@@ -23,6 +23,13 @@ TRAMITS_BASE = "https://tramits.molletvalles.cat/Ciutadania"
 TRANSP_BASE = "https://transparencia.molletvalles.cat"
 MUNICIPIO = "Mollet del Vallès"
 ID_PREFIX = "mollet-del-valles"
+# CloudFront de molletvalles.cat y transparencia.molletvalles.cat responde 403
+# a un UA que no empieza por Mozilla/5.0. El adapter lo tragaba y el refresh
+# quedaba en salida vacía. El token compatible sigue identificando el scraper.
+DEFAULT_USER_AGENT = (
+    "Mozilla/5.0 (compatible; poc-bocm-mollet-del-valles/1.0; "
+    "+https://github.com/PabloMoran23/homes-bocm)"
+)
 
 POUM_URL = f"{WEB_BASE}/ca/serveis/urbanisme/poum-de-mollet"
 URBANISME_URL = f"{WEB_BASE}/ca/serveis/urbanisme"
@@ -179,7 +186,7 @@ class MolletDelVallesAyuntamientoAdapter(AyuntamientoAdapter):
         self.max_search_pages = int(self.config.get("max_search_pages", 4))
 
     def _ua(self) -> str:
-        return str(self.config.get("user_agent") or "poc-bocm-mollet-del-valles/1.0")
+        return str(self.config.get("user_agent") or DEFAULT_USER_AGENT)
 
     def _fetch(self, url: str) -> str:
         time.sleep(self.delay_s)
