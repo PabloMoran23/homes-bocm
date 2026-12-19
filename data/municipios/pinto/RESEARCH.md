@@ -48,6 +48,12 @@ Pinto publica urbanismo en portales Liferay fragmentados (web corporativa + gobi
 | `www.agendaurbanapinto.com` | Certificado autofirmado; fuera del dominio ayuntamiento |
 | Pipeline Madrid (`sector_geometry/madrid_*`) | Fuera de alcance |
 
+### 5. SIT Comunidad de Madrid (cuando la biblioteca no lista ficheros)
+
+- **URL:** `https://idem.comunidad.madrid/geoserver3/ows` (`sitcm:VPLA_V_AMBITO`, `DS_MUNICIPIO='PINTO'`).
+- **Visor:** `https://idem.comunidad.madrid/cartografia/sitcm/html/visor.htm?municipio=113`.
+- **Motivo:** el 2026-09-03 la biblioteca de gobierno abierto pasó a «No hay documentos» en las carpetas de planeamiento. Los PDF sueltos siguen en el servidor, pero ya no hay índice. El WFS publica 74 ámbitos (estudios de detalle, planes parciales, unidades de ejecución) con fecha de acuerdo y geometría.
+
 ## Estrategia de ingesta
 
 - **proyectos.jsonl:** biblioteca documental planeamiento (carpetas PGOU, PE, estudios detalle, convenios) + PDFs urbanos de planes-programas.

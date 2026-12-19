@@ -14,11 +14,21 @@ from typing import Any
 from urllib.parse import urljoin, unquote
 
 from municipio.adapters.portal import AyuntamientoAdapter
+from municipio.geometry import geometry_centroid
 
 BASE = "https://www.ayto-pinto.es"
 GOBIERNO = "https://gobiernoabierto.ayto-pinto.es"
 MUNICIPIO = "Pinto"
 ID_PREFIX = "pinto"
+
+# La biblioteca Liferay de planeamiento dejó las carpetas vacías (ficha del
+# 2026-09-03). El visor SIT de la Comunidad de Madrid sigue publicando los
+# ámbitos de Pinto en sitcm:VPLA_V_AMBITO (CD_MUNICIPIO 113).
+WFS_BASE = "https://idem.comunidad.madrid/geoserver3/ows"
+WFS_TYPE = "sitcm:VPLA_V_AMBITO"
+WFS_MUNICIPIO = "PINTO"
+SIT_VISOR = "https://idem.comunidad.madrid/cartografia/sitcm/html/visor.htm?municipio=113"
+_GEOM_TYPES = {"Polygon", "MultiPolygon", "MultiPoint", "MultiLineString", "LineString", "Point"}
 
 DL_BASE = (
     f"{GOBIERNO}/planeamiento-urbanistico/-/document_library/kjPbdvcB2YEh/view"
@@ -124,6 +134,81 @@ def _iso_from_year(text: str) -> str | None:
     return f"{max(years)}-01-01"
 
 
+def _iso_date(value: Any) -> str | None:
+    text = str(value or "").strip()
+    if re.fullmatch(r"\d{4}-\d{2}-\d{2}", text[:10]):
+        return text[:10]
+    return None
+
+
+def _tipo_from_figura(figura: str, title: str) -> str:
+    blob = f"{figura} {title}".lower()
+    if "estudio de detalle" in blob or "estudio detalle" in blob:
+        return "estudio de detalle"
+    if "plan parcial" in blob:
+        return "plan parcial"
+    if "plan especial" in blob:
+        return "plan especial"
+    if "programa de actuaci" in blob or "programa actuaci" in blob:
+        return "programa de actuación urbanística"
+    if "modificaci" in blob:
+        return "modificación PGOU"
+    if figura.strip():
+        return figura.strip()
+    return "ámbito urbanístico"
+
+
+def sit_rows_from_features(features: list[Any]) -> list[dict[str, Any]]:
+    """Ámbitos de sitcm:VPLA_V_AMBITO ya filtrados; descarta otros municipios."""
+    rows: list[dict[str, Any]] = []
+    seen: set[str] = set()
+    cql = f"DS_MUNICIPIO='{WFS_MUNICIPIO}'"
+    source_url = (
+        f"{WFS_BASE}?service=WFS&version=2.0.0&request=GetFeature"
+        f"&typeName={urllib.parse.quote(WFS_TYPE)}&CQL_FILTER={urllib.parse.quote(cql)}"
+    )
+    for feat in features:
+        if not isinstance(feat, dict):
+            continue
+        props = feat.get("properties") if isinstance(feat.get("properties"), dict) else {}
+        if str(props.get("DS_MUNICIPIO") or "").strip().upper() != WFS_MUNICIPIO:
+            continue
+        name = str(props.get("DS_NOMB_AMB") or "").strip()
+        if not name:
+            continue
+        key = str(props.get("CD_UNI") or name).strip()
+        if key in seen:
+            continue
+        seen.add(key)
+        figura = str(props.get("DS_FIG_DES") or props.get("DS_CLAS_SUE") or "").strip()
+        titulo = f"{name} — {figura}" if figura else name
+        rec: dict[str, Any] = {
+            "id": _stable_id("proy", f"sit:{key}"),
+            "municipio": MUNICIPIO,
+            "titulo": titulo[:500],
+            "fecha": _iso_date(props.get("FC_AC")) or _iso_date(props.get("FC_BOCM")),
+            "tipo": _tipo_from_figura(figura, name),
+            "url": SIT_VISOR,
+            "source": "ayuntamiento",
+            "origen": "sit_wfs",
+            "ambito_sit": name,
+        }
+        documento = str(props.get("DS_DOCU") or "").strip()
+        if documento:
+            rec["documento"] = documento
+        geom = feat.get("geometry")
+        if isinstance(geom, dict) and str(geom.get("type") or "") in _GEOM_TYPES:
+            rec["geom_geojson"] = geom
+            rec["geometry_source"] = "sitcm_wfs"
+            rec["geometry_source_url"] = source_url
+            rec["coord_source"] = "portal_geometry_centroid"
+            cen = geometry_centroid(geom)
+            if cen:
+                rec["lat"], rec["lon"] = cen
+        rows.append(rec)
+    return rows
+
+
 def _tipo_from_folder(folder: str, title: str) -> str:
     blob = f"{folder} {title}".lower()
     if "convenio" in blob:
@@ -163,6 +248,31 @@ class PintoAyuntamientoAdapter(AyuntamientoAdapter):
         )
         with urllib.request.urlopen(req, timeout=60) as resp:
             return resp.read().decode("utf-8", errors="replace")
+
+    def _fetch_json(self, url: str) -> Any:
+        return json.loads(self._fetch(url))
+
+    def _collect_sit_ambitos(self) -> list[dict[str, Any]]:
+        params = urllib.parse.urlencode(
+            {
+                "service": "WFS",
+                "version": "2.0.0",
+                "request": "GetFeature",
+                "typeName": WFS_TYPE,
+                "outputFormat": "application/json",
+                "srsName": "EPSG:4326",
+                "count": "500",
+                "CQL_FILTER": f"DS_MUNICIPIO='{WFS_MUNICIPIO}'",
+            }
+        )
+        try:
+            data = self._fetch_json(f"{WFS_BASE}?{params}")
+        except (urllib.error.URLError, TimeoutError, json.JSONDecodeError, OSError):
+            return []
+        features = data.get("features") if isinstance(data, dict) else None
+        if not isinstance(features, list):
+            return []
+        return sit_rows_from_features(features)
 
     def _abs_url(self, href: str, base: str = BASE) -> str:
         return urljoin(base, href)
@@ -399,13 +509,20 @@ class PintoAyuntamientoAdapter(AyuntamientoAdapter):
             add(rec)
         for rec in self._collect_seed_proyectos():
             add(rec)
+        for rec in self._collect_sit_ambitos():
+            add(rec)
 
         self._write_jsonl(out_jsonl, rows)
         return {
             "rows": len(rows),
             "status": "ok",
             "document_library": sum(1 for r in rows if str(r.get("origen", "")).startswith("dl:")),
-            "seed_pages": sum(1 for r in rows if not str(r.get("origen", "")).startswith("dl:")),
+            "sit_wfs": sum(1 for r in rows if r.get("origen") == "sit_wfs"),
+            "seed_pages": sum(
+                1
+                for r in rows
+                if not str(r.get("origen", "")).startswith("dl:") and r.get("origen") != "sit_wfs"
+            ),
         }
 
     def update_proyectos(self, out_jsonl: Path, state_path: Path) -> dict[str, Any]:
