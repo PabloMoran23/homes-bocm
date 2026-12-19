@@ -167,7 +167,7 @@ class LosMarinesAyuntamientoAdapter(AyuntamientoAdapter):
     def _collect_gtablon(self) -> list[dict[str, Any]]:
         try:
             html = self._fetch(self.tablon_url)
-        except urllib.error.URLError:
+        except (urllib.error.URLError, TimeoutError):
             return []
 
         rows: list[dict[str, Any]] = []
@@ -232,7 +232,7 @@ class LosMarinesAyuntamientoAdapter(AyuntamientoAdapter):
         for page_url in self.pgou_pages:
             try:
                 html = self._fetch(page_url)
-            except urllib.error.URLError:
+            except (urllib.error.URLError, TimeoutError):
                 continue
             for m in RE_PDF_HREF.finditer(html):
                 href = m.group(1)
