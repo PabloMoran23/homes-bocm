@@ -27,6 +27,12 @@ INE_MUNICIPIO = "12004"
 
 WFS_BASE = "https://terramapas.icv.gva.es/0702_Planeamiento"
 WFS_TYPE = "InventarioSuSuz"
+# El WFS ignora CQL_FILTER y un GetFeature sin recorte descarga el inventario
+# autonómico (el cuerpo no cabe en el timeout de lectura). WFS 2.0 con
+# EPSG:4326 pide la bbox en orden lat,lon. El margen cubre el término.
+WFS_BBOX_DLAT = 0.20
+WFS_BBOX_DLON = 0.30
+WFS_PAGE_SIZE = 200
 
 DEFAULT_SEED_PAGES: list[str] = [
     f"{WP_BASE}/es/pgou",
@@ -139,7 +145,21 @@ def _gml_poslist_to_geojson(poslist: str) -> dict[str, Any] | None:
     return {"type": "Polygon", "coordinates": [coords]}
 
 
-def _parse_gml_feature(member: ET.Element) -> dict[str, Any] | None:
+def wfs_bbox(centroid: Any, *, dlat: float = WFS_BBOX_DLAT, dlon: float = WFS_BBOX_DLON) -> str | None:
+    """BBOX WFS 2.0 (lat,lon,lat,lon,EPSG:4326) alrededor del centro municipal."""
+    if not isinstance(centroid, (list, tuple)) or len(centroid) < 2:
+        return None
+    try:
+        lat = float(centroid[0])
+        lon = float(centroid[1])
+    except (TypeError, ValueError):
+        return None
+    return (
+        f"{lat - dlat:.4f},{lon - dlon:.4f},{lat + dlat:.4f},{lon + dlon:.4f},EPSG:4326"
+    )
+
+
+def _parse_gml_feature(member: ET.Element, ine: str = INE_MUNICIPIO) -> dict[str, Any] | None:
     feat = member[0]
     props: dict[str, str | None] = {}
     geom: dict[str, Any] | None = None
@@ -155,7 +175,7 @@ def _parse_gml_feature(member: ET.Element) -> dict[str, Any] | None:
         if tag == "boundedBy":
             continue
         props[tag] = (child.text or "").strip() or None
-    if props.get("cod_ine_mun") != INE_MUNICIPIO:
+    if props.get("cod_ine_mun") != ine:
         return None
     return {"props": props, "geom": geom}
 
@@ -211,8 +231,12 @@ class AlcalaDeXivertAyuntamientoAdapter(AyuntamientoAdapter):
             return self._wfs_cache
 
         rows: list[dict[str, Any]] = []
+        bbox = wfs_bbox(self.config.get("centroid"))
+        if not bbox:
+            self._wfs_cache = rows
+            return rows
         start = 0
-        while start < 10_000:
+        while start < 2_000:
             params = urllib.parse.urlencode(
                 {
                     "service": "WFS",
@@ -221,25 +245,26 @@ class AlcalaDeXivertAyuntamientoAdapter(AyuntamientoAdapter):
                     "typeNames": self.wfs_type,
                     "outputFormat": "GML3",
                     "srsName": "EPSG:4326",
-                    "count": "200",
+                    "count": str(WFS_PAGE_SIZE),
                     "STARTINDEX": str(start),
+                    "BBOX": bbox,
                 }
             )
             url = f"{self.wfs_base}?{params}"
             try:
                 raw = self._fetch_bytes(url, timeout=120)
                 root = ET.fromstring(raw)
-            except (urllib.error.URLError, ET.ParseError):
+            except (urllib.error.URLError, TimeoutError, ET.ParseError):
                 break
             members = root.findall(".//wfs:member", GML_NS)
             if not members:
                 break
             for member in members:
-                parsed = _parse_gml_feature(member)
+                parsed = _parse_gml_feature(member, self.ine_municipio)
                 if parsed:
                     rows.append(parsed)
             start += len(members)
-            if len(members) < 200:
+            if len(members) < WFS_PAGE_SIZE:
                 break
 
         self._wfs_cache = rows
@@ -305,7 +330,7 @@ class AlcalaDeXivertAyuntamientoAdapter(AyuntamientoAdapter):
         for page_url in self.seed_pages:
             try:
                 html = self._fetch(page_url)
-            except urllib.error.URLError:
+            except (urllib.error.URLError, TimeoutError):
                 continue
             h1_m = re.search(r"<h1[^>]*>(.*?)</h1>", html, re.I | re.S)
             page_title = _strip_html(h1_m.group(1)) if h1_m else page_url
@@ -332,7 +357,7 @@ class AlcalaDeXivertAyuntamientoAdapter(AyuntamientoAdapter):
     def _collect_board(self) -> list[dict[str, Any]]:
         try:
             html = self._fetch(self.board_url)
-        except urllib.error.URLError:
+        except (urllib.error.URLError, TimeoutError):
             return []
 
         rows: list[dict[str, Any]] = []
