@@ -17,6 +17,8 @@ portal:
     pmvs_url: "https://huetortajar.org/transparencia/plan-municipal-de-vivienda-y-suelo/"
     obras_citizen_url: "https://huetortajar.sedelectronica.es/citizen-service/84d48a70-c98d-4e64-9932-c9e6f9d38a40"
     request_delay_s: 0.35
+    sede_timeout_s: 30
+    sede_attempts: 2
     insecure_ssl: true
     user_agent: "poc-bocm-huetor-tajar/1.0"
     centroid: [37.1944, -4.0467]
@@ -24,6 +26,10 @@ portal:
     Fuentes: WordPress huetortajar.org (transparencia: normativa urbanismo, NNSS, PMVS) +
     sede espublico gestiona (tablón /board/, dossier trámites DIPGR Obras y Urbanismo).
     Sin visor GIS público; SITUA/VITUA Junta sin WFS por expediente.
+    El catálogo /dossier no termina (el refresh de licencias agotaba 1800s en
+    4 reintentos de 120s, y otra vez al calentar el tablón). Cada URL de la sede
+    tiene 2 intentos de 30s y como mucho 3 redirecciones. Si el dossier no
+    responde, se guardan el tablón y la web.
 
 licencias:
   enabled: true
