@@ -22,7 +22,7 @@
 - **Tablón `/board`:** tabla HTML con columnas documento, expediente, procedimiento, categoría, descripción, fecha. Enlaces `preview-document/{uuid}`.
 - **Transparencia:** carpetas anidadas bajo `/transparency/{uuid}/` con tabla de PDFs (p. ej. modificación puntual NUM 307/2026).
 - **Noticias Drupal:** artículos con título, fecha y enlaces a carpetas de transparencia (licencias fibra óptica, modificación NUM).
-- **IDECyL WFS:** instrumentos, planes parciales y sectores del municipio (`c_mun=09023`, nombre corto `Arcos`).
+- **IDECyL WFS:** instrumentos, planes parciales y sectores del municipio (`c_prov_mun=09023`, nombre corto `Arcos`). El atributo `c_mun` ya no existe en la capa y el GetFeature responde 400.
 
 ## Cómo se publican licencias
 
@@ -36,7 +36,7 @@
 - **Fuentes:**
   - IDECyL WFS `https://idecyl.jcyl.es/geoserver/urbanismo/ows`
   - Capas: `plau_cyl_instrumentos_ambito` (1), `plau_cyl_planes_parciales` (2), `plau_cyl_sectores` (15)
-  - Filtro: `CQL_FILTER=c_mun='09023'` (`srsName=EPSG:4326`)
+  - Filtro: `CQL_FILTER=c_prov_mun='09023'` (`srsName=EPSG:4326`)
 - **Estrategia:** ingestión directa de features WFS con `geom_geojson`; enriquecimiento heurístico de tablón/noticias por coincidencia de título.
 - **Limitaciones:** WFS cubre planeamiento histórico (PP 2007), no licencias puntuales ni expedientes de tablón sin sector asociado. Sin visor municipal ArcGIS. `/dossier` no responde en CI.
 
