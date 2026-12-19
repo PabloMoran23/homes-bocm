@@ -46,5 +46,5 @@ Municipio: **Los Marines** (`los-marines`), provincia Huelva, Andalucía. Bolet�
 
 - Web municipal `www.losmarines.es`: certificado SSL inválido → `insecure_ssl: true`.
 - Sede `sede.losmarines.es`: certificado válido, accesible sin flag.
-- G·TABLÓN RichFaces con sesión; pocas filas actualmente.
+- G·TABLÓN RichFaces con sesión; pocas filas actualmente. La sede abre la conexión y no cierra el cuerpo (`The read operation timed out`). Si esa lectura falla, el adapter sigue con los PDF del PGOU.
 - Municipio pequeño (~300 hab.); publicaciones urbanísticas limitadas al PGOU histórico.
