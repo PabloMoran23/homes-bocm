@@ -11,6 +11,7 @@ portal:
 proyectos:
   enabled: true
   source: ayuntamiento
+  notes: wp-json responde 429; el listado sale de la búsqueda HTML /?s=obras.
 licencias:
   enabled: false
   notes: No public granted-licence register verified; application forms excluded.
