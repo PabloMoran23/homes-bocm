@@ -18,7 +18,15 @@ from municipio.adapters.portal import AyuntamientoAdapter
 SEU_E_BASE = "https://seu-e.cat/ca/web/ripollet"
 MUNICIPIO = "Ripollet"
 ID_PREFIX = "ripollet"
-INE_MUN = "08179"
+# RPUC etiqueta 08180 como Ripollet y 08179 como Rellinars.
+INE_MUN = "08180"
+RPUC_API = (
+    "https://planejamenturbanisme.territori.gencat.cat/RPUC-portal/rest/consulta/basica"
+)
+RPUC_DETAIL = (
+    "https://planejamenturbanisme.territori.gencat.cat/rpucportal/index.html"
+    "#/consulta/detallExpedient/{code}"
+)
 
 PLANEJAMENT_URL = (
     f"{SEU_E_BASE}/govern-obert-i-transparencia/accio-de-govern-i-normativa/"
@@ -114,6 +122,52 @@ def _title_from_path(url: str) -> str:
     return slug.replace("-", " ").strip().title() or url
 
 
+def _iso_datetime(value: Any) -> str | None:
+    if not value:
+        return None
+    match = re.match(r"^(\d{4})-(\d{2})-(\d{2})", str(value).strip())
+    if not match:
+        return None
+    return f"{match.group(1)}-{match.group(2)}-{match.group(3)}"
+
+
+def parse_rpuc_payload(payload: dict[str, Any]) -> list[dict[str, Any]]:
+    """Expedientes del propio municipio. El listado también trae planes supramunicipales."""
+    rows: list[dict[str, Any]] = []
+    seen: set[str] = set()
+    for record in payload.get("llistat") or []:
+        if not isinstance(record, dict):
+            continue
+        if str(record.get("municipi") or "").strip() != MUNICIPIO:
+            continue
+        code = str(record.get("codi") or "").strip()
+        title = str(record.get("tema") or record.get("instrumentca") or "").strip()
+        if not code or not title or code in seen:
+            continue
+        seen.add(code)
+        expte = str(record.get("nomComplet") or "").strip() or None
+        rows.append(
+            {
+                "id": _stable_id("proy", f"rpuc:{code}"),
+                "municipio": MUNICIPIO,
+                "titulo": title[:500],
+                "fecha": (
+                    _iso_datetime(record.get("dataPublicacio"))
+                    or _iso_datetime(record.get("dataAprovacio"))
+                    or _iso_datetime(record.get("data"))
+                ),
+                "tipo": str(record.get("instrumentca") or "planeamiento").strip(),
+                "url": RPUC_DETAIL.format(code=code),
+                "source": "ayuntamiento",
+                "origen": "rpuc",
+                "expte": expte,
+                "rpuc_id": code,
+                "codigo_ine": INE_MUN,
+            }
+        )
+    return rows
+
+
 def _proyecto_tipo(text: str) -> str:
     n = (text or "").lower()
     if "habitatge" in n or "habitatge" in n:
@@ -151,6 +205,58 @@ class RipolletAyuntamientoAdapter(AyuntamientoAdapter):
         if "Just a moment" in text[:800]:
             return None
         return text
+
+    def _fetch_json(self, url: str) -> dict[str, Any]:
+        time.sleep(self.delay_s)
+        req = urllib.request.Request(
+            url,
+            headers={"User-Agent": self.ua, "Accept": "application/json"},
+        )
+        with urllib.request.urlopen(req, timeout=self.fetch_timeout) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+        if not isinstance(data, dict) or not isinstance(data.get("llistat"), list):
+            raise ValueError("RPUC response missing llistat")
+        return data
+
+    def _collect_rpuc(self) -> list[dict[str, Any]]:
+        rows: list[dict[str, Any]] = []
+        seen: set[str] = set()
+        first = 0
+        page_size = 100
+        total: int | None = None
+        for page in range(1, 6):
+            if total is not None and first >= total:
+                break
+            query = urllib.parse.urlencode(
+                {
+                    "municipi": INE_MUN,
+                    "tema": "",
+                    "idioma": "ca",
+                    "firstRecord": str(first),
+                    "rpp": str(page_size),
+                    "sortColumn": "",
+                    "sortDirection": "desc",
+                }
+            )
+            payload = self._fetch_json(f"{RPUC_API}?{query}")
+            if page == 1 and str(payload.get("infoFiltre") or "").strip() != MUNICIPIO:
+                raise ValueError(
+                    f"RPUC filter {payload.get('infoFiltre')!r} is not {MUNICIPIO}"
+                )
+            batch = parse_rpuc_payload(payload)
+            for rec in batch:
+                if rec["id"] in seen:
+                    continue
+                seen.add(rec["id"])
+                rows.append(rec)
+            listed = payload.get("llistat") or []
+            if not listed:
+                break
+            total = int(payload.get("totals") or 0)
+            first += len(listed)
+        if not rows:
+            raise ValueError("RPUC returned no Ripollet instruments")
+        return rows
 
     def _tramits_from_html(self, html: str, origen: str) -> list[dict[str, Any]]:
         rows: list[dict[str, Any]] = []
@@ -254,6 +360,8 @@ class RipolletAyuntamientoAdapter(AyuntamientoAdapter):
 
     def _collect_proyectos(self) -> list[dict[str, Any]]:
         by_id: dict[str, dict[str, Any]] = {}
+        for row in self._collect_rpuc():
+            by_id[row["id"]] = row
         seeds = list(dict.fromkeys(self.proyecto_seeds))
 
         index_html = self._fetch(URBANISME_INDEX)
