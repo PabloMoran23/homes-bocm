@@ -144,6 +144,7 @@ class HuelvaAyuntamientoAdapter(AyuntamientoAdapter):
     def __init__(self, slug: str, config: dict[str, Any] | None = None, base_url: str = ""):
         super().__init__(slug, config, base_url or SEDE_BASE)
         self.delay_s = float(self.config.get("request_delay_s", 0.35))
+        self.fetch_timeout_s = float(self.config.get("fetch_timeout_s", 20))
         self.sede_base = str(self.config.get("sede_base") or SEDE_BASE).rstrip("/")
         self.search_url = str(self.config.get("search_url") or SEARCH_URL)
         self.search_terms = [str(t) for t in (self.config.get("search_terms") or SEARCH_TERMS)]
@@ -161,7 +162,7 @@ class HuelvaAyuntamientoAdapter(AyuntamientoAdapter):
         if data is not None:
             headers["Content-Type"] = "application/x-www-form-urlencoded"
         req = urllib.request.Request(url, data=data, headers=headers)
-        with self._opener.open(req, timeout=90) as resp:
+        with self._opener.open(req, timeout=self.fetch_timeout_s) as resp:
             charset = resp.headers.get_content_charset() or "iso-8859-15"
             return resp.read().decode(charset, errors="replace")
 
@@ -176,7 +177,7 @@ class HuelvaAyuntamientoAdapter(AyuntamientoAdapter):
         referencia: str,
         descripcion: str | None = None,
         todos: bool = False,
-    ) -> list[dict[str, Any]]:
+    ) -> tuple[list[dict[str, Any]], bool]:
         params: dict[str, str] = {
             "edictos": edictos,
             "descripcionTipoTablon": descripcion_tipo,
@@ -190,8 +191,8 @@ class HuelvaAyuntamientoAdapter(AyuntamientoAdapter):
         data = urllib.parse.urlencode(params).encode("iso-8859-15", errors="replace")
         try:
             html = self._fetch(self.search_url, data=data)
-        except urllib.error.URLError:
-            return []
+        except (urllib.error.URLError, TimeoutError, OSError):
+            return [], False
 
         rows: list[dict[str, Any]] = []
         seen: set[str] = set()
@@ -229,12 +230,12 @@ class HuelvaAyuntamientoAdapter(AyuntamientoAdapter):
                         row["titulo"] = titulo[:500]
                         row["blob"] = titulo
                     break
-        return rows
+        return rows, True
 
     def _enrich_publication(self, row: dict[str, Any]) -> dict[str, Any]:
         try:
             html = self._fetch(row["url"])
-        except urllib.error.URLError:
+        except (urllib.error.URLError, TimeoutError, OSError):
             return row
 
         fields: dict[str, str] = {}
@@ -283,38 +284,41 @@ class HuelvaAyuntamientoAdapter(AyuntamientoAdapter):
                 else:
                     merged[pid] = dict(row)
 
-        add_rows(
-            self._search_publications(
-                edictos="OTROS",
-                descripcion_tipo="Ayuntamiento de Huelva",
-                referencia="OTROS",
-                todos=True,
-            ),
-            "tablon_todos",
+        otros, reached = self._search_publications(
+            edictos="OTROS",
+            descripcion_tipo="Ayuntamiento de Huelva",
+            referencia="OTROS",
+            todos=True,
         )
-        for term in self.search_terms:
-            add_rows(
-                self._search_publications(
+        add_rows(otros, "tablon_todos")
+        # «Todos» ya es el tablón completo. Las búsquedas por término solo
+        # aportan si la sede respondió y ese listado vino vacío. Si la sede
+        # no contesta, repetirlas 14 veces (y otra vez en licencias) agota
+        # los 1800 s del refresh.
+        if reached and not otros:
+            for term in self.search_terms:
+                found, _term_reached = self._search_publications(
                     edictos="OTROS",
                     descripcion_tipo="Ayuntamiento de Huelva",
                     referencia="OTROS",
                     descripcion=term,
-                ),
-                f"tablon_busqueda_{term.lower().replace(' ', '_')}",
-            )
-        add_rows(
-            self._search_publications(
-                edictos="CP",
-                descripcion_tipo="Consultas Públicas",
-                referencia="CP",
-                todos=True,
-            ),
-            "consultas_publicas",
+                )
+                add_rows(found, f"tablon_busqueda_{term.lower().replace(' ', '_')}")
+        consultas, _cp_reached = self._search_publications(
+            edictos="CP",
+            descripcion_tipo="Consultas Públicas",
+            referencia="CP",
+            todos=True,
         )
+        add_rows(consultas, "consultas_publicas")
 
         enriched: list[dict[str, Any]] = []
         for row in merged.values():
-            enriched.append(self._enrich_publication(row))
+            blob = row.get("blob") or row.get("titulo") or ""
+            if self._is_urban(blob):
+                enriched.append(self._enrich_publication(row))
+            else:
+                enriched.append(row)
         return enriched
 
     def _collect_pgou_seeds(self) -> list[dict[str, Any]]:
@@ -492,8 +496,46 @@ class HuelvaAyuntamientoAdapter(AyuntamientoAdapter):
                     rows.append(json.loads(line))
         return rows
 
+    def _tablon_cache_path(self, directory: Path) -> Path:
+        return directory / "huelva_tablon_cache.json"
+
+    def _read_tablon_cache(self, directory: Path) -> list[dict[str, Any]] | None:
+        path = self._tablon_cache_path(directory)
+        if not path.is_file():
+            return None
+        try:
+            payload = json.loads(path.read_text(encoding="utf-8"))
+            saved = datetime.fromisoformat(str(payload["saved_at"]))
+            rows = payload["rows"]
+        except (OSError, json.JSONDecodeError, KeyError, TypeError, ValueError):
+            return None
+        if saved.tzinfo is None:
+            saved = saved.replace(tzinfo=timezone.utc)
+        age = (datetime.now(timezone.utc) - saved).total_seconds()
+        if age < 0 or age > 3 * 3600 or not isinstance(rows, list):
+            return None
+        return rows
+
+    def _write_tablon_cache(self, directory: Path, rows: list[dict[str, Any]]) -> None:
+        directory.mkdir(parents=True, exist_ok=True)
+        self._tablon_cache_path(directory).write_text(
+            json.dumps(
+                {"saved_at": datetime.now(timezone.utc).isoformat(), "rows": rows},
+                ensure_ascii=False,
+            ),
+            encoding="utf-8",
+        )
+
+    def _tablon_for(self, directory: Path) -> list[dict[str, Any]]:
+        cached = self._read_tablon_cache(directory)
+        if cached is not None:
+            return cached
+        rows = self._collect_tablon()
+        self._write_tablon_cache(directory, rows)
+        return rows
+
     def backfill_licencias(self, out_jsonl: Path) -> dict[str, Any]:
-        tablon = self._collect_tablon()
+        tablon = self._tablon_for(out_jsonl.parent)
         rows = self._collect_licencia_info_pages()
         seen = {r["id"] for r in rows}
         for item in tablon:
@@ -513,7 +555,7 @@ class HuelvaAyuntamientoAdapter(AyuntamientoAdapter):
         return self.backfill_licencias(out_jsonl)
 
     def backfill_proyectos(self, out_jsonl: Path) -> dict[str, Any]:
-        tablon = self._collect_tablon()
+        tablon = self._tablon_for(out_jsonl.parent)
         seeds = self._collect_pgou_seeds()
         merged = self._merge_rows(tablon, seeds)
         rows: list[dict[str, Any]] = []
