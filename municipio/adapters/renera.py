@@ -21,6 +21,13 @@ from municipio.adapters.portal import AyuntamientoAdapter
 SEDE_BASE = "https://renera.sedelectronica.es"
 MUNICIPIO = "Renera"
 ID_PREFIX = "renera"
+RENERA_INE = "19233"
+SIU_LAYER = (
+    "https://geoservicios.castillalamancha.es/arcgis/rest/services/"
+    "Vector/Planeamiento_Municipal/MapServer/0"
+)
+SIU_QUERY = SIU_LAYER + "/query"
+SIU_DOWNLOAD_HOST = "ficheroscomunes.castillalamancha.es"
 
 RE_LICENCIA = re.compile(
     r"(?i)(licencia|licencias|solicitud de licencia|comunicaci[oó]n previa|"
@@ -69,6 +76,67 @@ def _fecha_from_blob(text: str) -> str | None:
         except ValueError:
             pass
     return None
+
+
+def _siu_date(value: Any) -> str | None:
+    if value is None:
+        return None
+    try:
+        return datetime.fromtimestamp(int(value) / 1000, tz=timezone.utc).date().isoformat()
+    except (TypeError, ValueError, OSError):
+        return None
+
+
+def parse_siu_features(payload: dict[str, Any]) -> list[dict[str, Any]]:
+    """Instrumentos de Renera en el SIU regional. No inventa filas si el registro no cuadra."""
+    features = payload.get("features") if isinstance(payload, dict) else None
+    if not isinstance(features, list) or not features:
+        raise ValueError("The Castilla-La Mancha planning layer returned no Renera record")
+    rows: list[dict[str, Any]] = []
+    for feature in features:
+        attrs = feature.get("attributes") or {}
+        if str(attrs.get("COD_INE") or "") != RENERA_INE:
+            continue
+        if str(attrs.get("MUNICIPIO") or "").strip().casefold() != "renera":
+            continue
+        code = str(attrs.get("PLAN_") or "").strip()
+        name = str(attrs.get("NOM_PLAN") or "").strip()
+        download = str(attrs.get("DESCARGA") or "").strip()
+        parsed = urllib.parse.urlparse(download)
+        if not code or not name:
+            raise ValueError("Renera planning record lacks plan name or type")
+        if parsed.scheme != "https" or parsed.hostname != SIU_DOWNLOAD_HOST:
+            raise ValueError("Renera planning package link is missing or unexpected")
+        if str(attrs.get("DISPONIBLE") or "").strip().upper() != "SI":
+            raise ValueError("Renera planning package is not marked available")
+        row: dict[str, Any] = {
+            "id": f"renera-siu-{RENERA_INE}-{code.lower()}",
+            "municipio": MUNICIPIO,
+            "codigo_ine": RENERA_INE,
+            "provincia": "Guadalajara",
+            "titulo": f"{name} de Renera",
+            "tipo": code,
+            "fase": "instrumento municipal identificado en el SIU regional",
+            "url": download,
+            "url_documento": download,
+            "source": "Junta de Comunidades de Castilla-La Mancha",
+            "origen": "planeamiento_municipal_siu",
+            "publication_ready": False,
+            "documentos": [{"titulo": name, "url": download}],
+        }
+        approved = _siu_date(attrs.get("FECHA_APRO"))
+        updated = _siu_date(attrs.get("FECHA_ACTU"))
+        if approved:
+            row["fecha_aprobacion"] = approved
+        if updated:
+            row["fecha_actualizacion"] = updated
+        observation = str(attrs.get("OBSERVAC") or "").strip()
+        if observation:
+            row["descripcion"] = observation
+        rows.append(row)
+    if not rows:
+        raise ValueError(f"The planning layer returned no record for INE {RENERA_INE}")
+    return rows
 
 
 class ReneraAyuntamientoAdapter(AyuntamientoAdapter):
@@ -204,6 +272,26 @@ class ReneraAyuntamientoAdapter(AyuntamientoAdapter):
             for rec in items:
                 by_url[rec["url"]] = rec
         return list(by_url.values())
+
+    def _collect_siu(self) -> list[dict[str, Any]]:
+        params = urllib.parse.urlencode(
+            {
+                "where": f"COD_INE='{RENERA_INE}'",
+                "outFields": (
+                    "COD_INE,COD_PROV,MUNICIPIO,PLAN_,NOM_PLAN,"
+                    "FECHA_APRO,FECHA_ACTU,DESCARGA,OBSERVAC,DISPONIBLE"
+                ),
+                "returnGeometry": "false",
+                "f": "json",
+            }
+        )
+        req = urllib.request.Request(
+            f"{SIU_QUERY}?{params}",
+            headers={"User-Agent": self.config.get("user_agent", "poc-bocm-renera/1.0")},
+        )
+        with urllib.request.urlopen(req, timeout=30) as resp:
+            payload = json.loads(resp.read().decode("utf-8"))
+        return parse_siu_features(payload)
 
     def _collect_tramites(self) -> list[dict[str, Any]]:
         try:
@@ -403,6 +491,8 @@ class ReneraAyuntamientoAdapter(AyuntamientoAdapter):
             add(self._board_to_proyecto(item))
         for item in self._collect_tramites():
             add(self._tramite_to_proyecto(item))
+        for rec in self._collect_siu():
+            add(rec)
 
         self._write_jsonl(out_jsonl, rows)
         return {
@@ -410,6 +500,7 @@ class ReneraAyuntamientoAdapter(AyuntamientoAdapter):
             "status": "ok",
             "tablon": sum(1 for r in rows if r.get("origen") in ("tablon", "info_tablon", "transparencia")),
             "tramites": sum(1 for r in rows if r.get("origen") == "catalogo_tramites"),
+            "siu": sum(1 for r in rows if r.get("origen") == "planeamiento_municipal_siu"),
         }
 
     def update_proyectos(self, out_jsonl: Path, state_path: Path) -> dict[str, Any]:
@@ -424,6 +515,8 @@ class ReneraAyuntamientoAdapter(AyuntamientoAdapter):
             rec = self._tramite_to_proyecto(item)
             if rec:
                 existing[rec["id"]] = rec
+        for rec in self._collect_siu():
+            existing[rec["id"]] = rec
         rows = list(existing.values())
         self._write_jsonl(out_jsonl, rows)
         after = len(rows)
