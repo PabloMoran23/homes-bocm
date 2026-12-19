@@ -20,6 +20,12 @@ from municipio.adapters.portal import AyuntamientoAdapter
 WEB_BASE = "https://www.figueres.cat"
 MUNICIPIO = "Figueres"
 ID_PREFIX = "figueres"
+# CloudFront de figueres.cat responde 403 a un UA que no empieza por Mozilla/5.0
+# y el adapter lo tragaba como salida vacía. El token compatible sigue identificando el scraper.
+DEFAULT_USER_AGENT = (
+    "Mozilla/5.0 (compatible; poc-bocm-figueres/1.0; "
+    "+https://github.com/PabloMoran23/homes-bocm)"
+)
 
 PLANEJAMENT_RSS = f"{WEB_BASE}/temes/urbanisme/planejament-urbanistic/rss.xml"
 PROJECTES_RSS = f"{WEB_BASE}/temes/urbanisme/projectes/rss.xml"
@@ -152,7 +158,7 @@ class FigueresAyuntamientoAdapter(AyuntamientoAdapter):
         time.sleep(self.delay_s)
         req = urllib.request.Request(
             url,
-            headers={"User-Agent": self.config.get("user_agent", "poc-bocm-figueres/1.0")},
+            headers={"User-Agent": self.config.get("user_agent", DEFAULT_USER_AGENT)},
         )
         with urllib.request.urlopen(req, timeout=timeout or self.fetch_timeout_s) as resp:
             charset = resp.headers.get_content_charset() or "utf-8"
