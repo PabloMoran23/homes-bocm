@@ -13,6 +13,9 @@ portal:
   notes: |
     Fuentes: biblioteca documental planeamiento (gobierno abierto),
     impresos urbanismo y modelos licencia (web corporativa Liferay).
+    Desde 2026-09-03 las carpetas de la biblioteca dicen que no hay
+    documentos. Los ámbitos vigentes salen del WFS SIT
+    (sitcm:VPLA_V_AMBITO, DS_MUNICIPIO=PINTO).
 
 licencias:
   enabled: true
