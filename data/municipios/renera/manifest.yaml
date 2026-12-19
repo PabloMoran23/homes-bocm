@@ -16,6 +16,8 @@ portal:
     Sede espublico gestiona: tablón (/board), transparencia, catálogo (/dossier).
     /info y /dossier requieren cookie JSESSIONID (bootstrap vía /board).
     Sin web corporativa propia; municipio en provincia de Guadalajara (CP 19145).
+    El tablón no publica planeamiento. Las normas subsidiarias (INE 19233, NNSS-B)
+    salen del SIU de Castilla-La Mancha, con el ZIP en ficheroscomunes.castillalamancha.es.
 
 licencias:
   enabled: true
