@@ -17,6 +17,9 @@ portal:
     consultas públicas (edictos=CP), trámites licencias urbanismo (id=35).
     Web institucional www.huelva.es (PGOU PDFs) inaccesible por timeout SSL desde CI;
     referencias estáticas en adapter. SITUA Junta de Andalucía para planeamiento general.
+    El tablón se pide una vez (Todos + consultas públicas, 20 s) y se reutiliza
+    entre proyectos y licencias. Si la sede no contesta no se lanzan las 14
+    búsquedas por término: eso agotaba los 1800 s del refresh.
 
 licencias:
   enabled: true
