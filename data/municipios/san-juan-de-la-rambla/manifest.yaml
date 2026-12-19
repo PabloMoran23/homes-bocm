@@ -17,6 +17,8 @@ portal:
     centroid: [28.3897, -16.6472]
   notes: |
     WordPress Divi (noticias PMUS/urbanismo) + sede Galileo GIYS (edictos RSS, tablón, procedimientos).
+    Yoast publica post-sitemap.xml; post-sitemapN.xml no responde y no se pide.
+    La sede devuelve el shell SPA de ATM-Maggioli en tablón, edictos y RSS.
     Planeamiento sistematizado SITCAN/GRAFCAN (9 recursos, 3 instrumentos) con geometría GeoBDP.
     Visor expedientes sede (mapa 38034_CEXP) vía cit.galileoiys.es — no accesible desde CI.
 

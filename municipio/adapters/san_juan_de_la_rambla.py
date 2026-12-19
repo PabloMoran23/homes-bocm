@@ -125,6 +125,14 @@ def _fecha_from_blob(text: str) -> str | None:
     return None
 
 
+def _is_sede_shell(html: str) -> bool:
+    """La sede Galileo ahora responde el shell SPA de ATM-Maggioli en cualquier ruta."""
+    sample = html[:5000]
+    return "ATM-Maggioli" in sample or (
+        "Sede Electrónica" in sample and 'base href="/"' in sample and "/publico/edictos/" not in sample
+    )
+
+
 def _strip_html(text: str) -> str:
     t = re.sub(r"<[^>]+>", " ", text or "")
     return unescape(re.sub(r"\s+", " ", t)).strip()
@@ -250,8 +258,13 @@ class SanJuanDeLaRamblaAyuntamientoAdapter(AyuntamientoAdapter):
             url,
             headers={"User-Agent": self.config.get("user_agent", "poc-bocm-san-juan-de-la-rambla/1.0")},
         )
-        with urllib.request.urlopen(req, timeout=60) as resp:
-            return resp.read().decode("utf-8", errors="replace")
+        try:
+            with urllib.request.urlopen(req, timeout=60) as resp:
+                return resp.read().decode("utf-8", errors="replace")
+        except TimeoutError as exc:
+            # urlopen deja salir "The read operation timed out" sin envolverlo
+            # en URLError. Un sitemap colgado abortaba licencias_update entero.
+            raise urllib.error.URLError(exc) from exc
 
     def _fetch_json(self, url: str) -> Any:
         return json.loads(self._fetch(url))
@@ -371,6 +384,8 @@ class SanJuanDeLaRamblaAyuntamientoAdapter(AyuntamientoAdapter):
             xml = self._fetch(self.edictos_rss)
         except urllib.error.URLError:
             return rows
+        if _is_sede_shell(xml):
+            return rows
         try:
             root = ET.fromstring(xml)
         except ET.ParseError:
@@ -417,6 +432,8 @@ class SanJuanDeLaRamblaAyuntamientoAdapter(AyuntamientoAdapter):
             html = self._fetch(f"{self.sede_base}/publico/tablon")
         except urllib.error.URLError:
             return rows
+        if _is_sede_shell(html):
+            return rows
         seen: set[str] = set()
         for m in re.finditer(r'/publico/edictos/(\d+)', html):
             eid = m.group(1)
@@ -456,11 +473,27 @@ class SanJuanDeLaRamblaAyuntamientoAdapter(AyuntamientoAdapter):
             )
         return rows
 
+    def _wordpress_sitemaps(self) -> list[str]:
+        """Yoast lista post-sitemap.xml. post-sitemap1.xml no existe y la lectura no vuelve."""
+        fallback = [
+            f"{self.wp_base}/post-sitemap.xml",
+            f"{self.wp_base}/page-sitemap.xml",
+        ]
+        try:
+            index = self._fetch(f"{self.wp_base}/sitemap_index.xml")
+        except urllib.error.URLError:
+            return fallback
+        found: list[str] = []
+        for match in RE_SITEMAP_LOC.finditer(index):
+            loc = match.group(1).strip()
+            if re.search(r"/(?:post|page)-sitemap\d*\.xml$", loc, re.I):
+                found.append(loc)
+        return found or fallback
+
     def _discover_wp_posts(self) -> list[str]:
         urls: list[str] = []
         seen: set[str] = set()
-        for i in range(1, 5):
-            sitemap = f"{self.wp_base}/post-sitemap{i}.xml"
+        for sitemap in self._wordpress_sitemaps():
             try:
                 xml = self._fetch(sitemap)
             except urllib.error.URLError:
@@ -500,6 +533,8 @@ class SanJuanDeLaRamblaAyuntamientoAdapter(AyuntamientoAdapter):
             try:
                 html = self._fetch(page_url)
             except urllib.error.URLError:
+                continue
+            if _is_sede_shell(html):
                 continue
             title = _page_title(html, page_url.rstrip("/").rsplit("/", 1)[-1].replace("-", " "))
             blob = f"{title} {page_url}"
