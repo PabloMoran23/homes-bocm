@@ -129,6 +129,13 @@ def _proyecto_tipo(blob: str) -> str:
     return "urbanismo"
 
 
+class _FewRedirects(urllib.request.HTTPRedirectHandler):
+    """Un bucle 302 del dossier no puede multiplicar el timeout del tablón."""
+
+    max_repeats = 2
+    max_redirections = 3
+
+
 class HuetorTajarAyuntamientoAdapter(AyuntamientoAdapter):
     """WordPress huetortajar.org + sede espublico gestiona (tablón, dossier DIPGR)."""
 
@@ -144,6 +151,8 @@ class HuetorTajarAyuntamientoAdapter(AyuntamientoAdapter):
         self.pmvs_url = str(self.config.get("pmvs_url") or PMVS_URL)
         self.obras_citizen_url = str(self.config.get("obras_citizen_url") or OBRAS_CITIZEN_URL)
         self.seed_pages = [str(u) for u in (self.config.get("seed_pages") or DEFAULT_SEED_PAGES)]
+        self.sede_timeout_s = float(self.config.get("sede_timeout_s", 30))
+        self.sede_attempts = max(1, int(self.config.get("sede_attempts", 2)))
         self._ssl_ctx = ssl.create_default_context()
         if self.config.get("insecure_ssl", True):
             self._ssl_ctx.check_hostname = False
@@ -152,17 +161,19 @@ class HuetorTajarAyuntamientoAdapter(AyuntamientoAdapter):
         self._opener = urllib.request.build_opener(
             urllib.request.HTTPCookieProcessor(self._jar),
             urllib.request.HTTPSHandler(context=self._ssl_ctx),
+            _FewRedirects(),
         )
         self._warmed = False
 
-    def _request_with_retry(self, url: str, timeout: int = 90) -> bytes:
+    def _request_with_retry(self, url: str, timeout: float | None = None) -> bytes:
         ua = self.config.get("user_agent", "poc-bocm-huetor-tajar/1.0")
+        timeout_s = self.sede_timeout_s if timeout is None else timeout
         last_err: Exception | None = None
-        for attempt in range(4):
+        for attempt in range(self.sede_attempts):
             time.sleep(self.delay_s)
             req = urllib.request.Request(url, headers={"User-Agent": ua})
             try:
-                with self._opener.open(req, timeout=timeout) as resp:
+                with self._opener.open(req, timeout=timeout_s) as resp:
                     return resp.read()
             except (urllib.error.URLError, TimeoutError, ConnectionResetError) as exc:
                 last_err = exc
@@ -170,7 +181,7 @@ class HuetorTajarAyuntamientoAdapter(AyuntamientoAdapter):
         raise urllib.error.URLError(last_err or "fetch failed")
 
     def _fetch(self, url: str) -> str:
-        raw = self._request_with_retry(url, timeout=120)
+        raw = self._request_with_retry(url)
         return raw.decode("utf-8", errors="replace")
 
     def _warm_sede(self) -> None:
@@ -193,6 +204,8 @@ class HuetorTajarAyuntamientoAdapter(AyuntamientoAdapter):
         return low.startswith("/") or "huetortajar.org" in low or "huetortajar.sedelectronica.es" in low
 
     def _collect_board(self) -> list[dict[str, Any]]:
+        # El dossier vuelve a calentar la sede. El tablón ya dejó la cookie.
+        self._warmed = True
         try:
             html = self._fetch(self.board_url)
         except urllib.error.URLError:
