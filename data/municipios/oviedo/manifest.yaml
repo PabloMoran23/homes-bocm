@@ -16,9 +16,14 @@ portal:
     wfs_layer: "E79_ENTIDADES_URBANISTICAS:n01_AMBITO_INSTRUMENTO_CONSULTAS"
     max_rpgur_pages: 30
     fetch_rpgur_details: false
+    visor_base: "https://visorasturias.es/arcgis/rest/services/Asturias/Urbanismo/MapServer"
+    visor_concejo: "33044"
   notes: |
     Liferay www.oviedo.es + transparencia.oviedo.es (PGO, planes parciales, convenios).
     Registro regional RPGUR (www54.asturias.es) — 407 instrumentos vigentes concejo OVIEDO.
+    Si el RPGUR no conecta, el MapServer de visorasturias.es (INE 33044): plan general
+    vigente (capa 13) y planeamiento de desarrollo (capa 16). El servidor omite el
+    intermedio DigiCert Global G2; el PEM está en este directorio.
     Geometría parcial vía WFS visorrpgur (1 polígono municipal PGO).
     Sede sede.oviedo.es con trámites licencias; sin tablón público de concesiones.
 

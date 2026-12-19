@@ -3,6 +3,7 @@ from __future__ import annotations
 import hashlib
 import json
 import re
+import ssl
 import time
 import urllib.error
 import urllib.parse
@@ -14,7 +15,7 @@ from typing import Any
 
 from municipio.adapters.portal import AyuntamientoAdapter
 from municipio.geometry import geometry_centroid, record_geometry
-from municipio.http import fetch_text
+from municipio.http import PortalReadError, fetch_text
 
 WEB_BASE = "https://www.oviedo.es"
 TRANSPARENCIA_BASE = "https://transparencia.oviedo.es"
@@ -25,6 +26,15 @@ ID_PREFIX = "oviedo"
 
 WFS_BASE = "http://visorrpgur.asturias.es:8090/geoserver/E79_ENTIDADES_URBANISTICAS/ows"
 WFS_LAYER = "E79_ENTIDADES_URBANISTICAS:n01_AMBITO_INSTRUMENTO_CONSULTAS"
+VISOR_BASE = "https://visorasturias.es/arcgis/rest/services/Asturias/Urbanismo/MapServer"
+VISOR_CONCEJO = "33044"
+VISOR_CA = Path(__file__).resolve().parents[2] / "data" / "municipios" / "oviedo" / "digicert-global-g2.pem"
+# Planeamiento general vigente y planeamiento de desarrollo. El MapServer no
+# manda el intermedio de DigiCert; el PEM es solo esa CA pública.
+VISOR_LAYERS: tuple[tuple[int, str, str, tuple[str, ...]], ...] = (
+    (13, "ID_Concejo", "NAME", ("AD_BOPA", "TR_BOPA", "AI_BOPA")),
+    (16, "id_municip", "Nombre", ()),
+)
 
 DEFAULT_SEED_PAGES: list[str] = [
     f"{TRANSPARENCIA_BASE}/urbanismo-y-medio-ambiente/pgo",
@@ -158,12 +168,15 @@ class OviedoAyuntamientoAdapter(AyuntamientoAdapter):
         self.rpgur_concejo_id = str(self.config.get("rpgur_concejo_id") or "44")
         self.wfs_url = str(self.config.get("wfs_url") or WFS_BASE)
         self.wfs_layer = str(self.config.get("wfs_layer") or WFS_LAYER)
+        self.visor_base = str(self.config.get("visor_base") or VISOR_BASE).rstrip("/")
+        self.visor_concejo = str(self.config.get("visor_concejo") or VISOR_CONCEJO)
         self.seed_pages = [str(u) for u in (self.config.get("seed_pages") or DEFAULT_SEED_PAGES)]
         self.licencia_pages = [str(u) for u in (self.config.get("licencia_pages") or DEFAULT_LICENCIA_PAGES)]
         self.max_crawl_pages = int(self.config.get("max_crawl_pages", 25))
         self.max_rpgur_pages = int(self.config.get("max_rpgur_pages", 30))
         self.fetch_rpgur_details = bool(self.config.get("fetch_rpgur_details", False))
         self._geom_index: dict[str, dict[str, Any]] | None = None
+        self._rpgur_started = False
 
     def _fetch(self, url: str, *, data: bytes | None = None, encoding: str = "utf-8") -> str:
         time.sleep(self.delay_s)
@@ -177,6 +190,103 @@ class OviedoAyuntamientoAdapter(AyuntamientoAdapter):
 
     def _fetch_json(self, url: str) -> Any:
         return json.loads(self._fetch(url))
+
+    def _visor_ssl_context(self) -> ssl.SSLContext:
+        context = ssl.create_default_context()
+        if hasattr(ssl, "VERIFY_X509_PARTIAL_CHAIN"):
+            context.verify_flags &= ~ssl.VERIFY_X509_PARTIAL_CHAIN
+        context.load_verify_locations(cafile=str(VISOR_CA))
+        return context
+
+    def _fetch_visor_json(self, url: str) -> Any:
+        time.sleep(self.delay_s)
+        request = urllib.request.Request(
+            url,
+            headers={"User-Agent": self.config.get("user_agent", "poc-bocm-oviedo/1.0")},
+        )
+        with urllib.request.urlopen(request, timeout=45, context=self._visor_ssl_context()) as response:
+            return json.loads(response.read().decode("utf-8", errors="replace"))
+
+    def _parse_bopa_date(self, value: str) -> str | None:
+        match = re.fullmatch(r"(\d{4})/(\d{2})/(\d{2})", (value or "").strip())
+        if not match:
+            return _parse_fecha_dmy(value)
+        try:
+            return datetime(int(match.group(1)), int(match.group(2)), int(match.group(3))).strftime("%Y-%m-%d")
+        except ValueError:
+            return None
+
+    def _query_visor_layer(self, layer: int, where: str, fields: str) -> list[dict[str, Any]]:
+        features: list[dict[str, Any]] = []
+        seen: set[int] = set()
+        offset = 0
+        for _ in range(5):
+            params = {
+                "where": where,
+                "outFields": fields,
+                "returnGeometry": "false",
+                "f": "json",
+                "resultOffset": str(offset),
+            }
+            url = f"{self.visor_base}/{layer}/query?{urllib.parse.urlencode(params)}"
+            data = self._fetch_visor_json(url)
+            if not isinstance(data, dict):
+                break
+            batch = [row for row in data.get("features") or [] if isinstance(row, dict)]
+            fresh: list[dict[str, Any]] = []
+            for row in batch:
+                attrs = row.get("attributes") or {}
+                object_id = attrs.get("OBJECTID")
+                if not isinstance(object_id, int) or object_id in seen:
+                    continue
+                seen.add(object_id)
+                fresh.append(row)
+            features.extend(fresh)
+            if not fresh or not data.get("exceededTransferLimit"):
+                break
+            offset += len(batch)
+        return features
+
+    def _visor_record(self, layer: int, attrs: dict[str, Any], title_field: str, date_fields: tuple[str, ...]) -> dict[str, Any] | None:
+        object_id = attrs.get("OBJECTID")
+        title = str(attrs.get(title_field) or "").strip()
+        if not isinstance(object_id, int) or not title:
+            return None
+        fecha = None
+        for field in date_fields:
+            fecha = self._parse_bopa_date(str(attrs.get(field) or ""))
+            if fecha:
+                break
+        etiqueta = str(attrs.get("Etiqueta") or "").strip()
+        url = f"{self.visor_base}/{layer}/{object_id}"
+        return {
+            "id": _stable_id("proy", f"visor:{layer}:{object_id}"),
+            "municipio": MUNICIPIO,
+            "titulo": title[:500],
+            "fecha": fecha,
+            "tipo": _tipo_proyecto(f"{title} {etiqueta}".strip()),
+            "url": url,
+            "source": "ayuntamiento",
+            "origen": "visorasturias",
+            "estado": "vigente" if layer == 13 else None,
+        }
+
+    def _collect_visor_proyectos(self) -> list[dict[str, Any]]:
+        rows: list[dict[str, Any]] = []
+        for layer, where_field, title_field, date_fields in VISOR_LAYERS:
+            names = ["OBJECTID", title_field, *date_fields]
+            if layer == 16:
+                names.append("Etiqueta")
+            fields = ",".join(dict.fromkeys(names))
+            where = f"{where_field}={self.visor_concejo}"
+            for feature in self._query_visor_layer(layer, where, fields):
+                attrs = feature.get("attributes") or {}
+                if not isinstance(attrs, dict):
+                    continue
+                record = self._visor_record(layer, attrs, title_field, date_fields)
+                if record:
+                    rows.append(record)
+        return rows
 
     def _abs_url(self, href: str, base: str = TRANSPARENCIA_BASE) -> str:
         return urllib.parse.urljoin(base, href)
@@ -258,6 +368,7 @@ class OviedoAyuntamientoAdapter(AyuntamientoAdapter):
         rows: list[dict[str, str]] = []
         seen: set[str] = set()
         expected_total: int | None = None
+        self._rpgur_started = False
         for page in range(1, self.max_rpgur_pages + 1):
             params = {
                 "method": "listPublico",
@@ -296,6 +407,7 @@ class OviedoAyuntamientoAdapter(AyuntamientoAdapter):
                         "estado": _strip_html(m.group(7)),
                     }
                 )
+            self._rpgur_started = True
             if len(rows) == expected_total:
                 return rows
             if len(rows) > expected_total or not re.search(rf"[?&]page={page + 1}(?!\d)", unescape(html)):
@@ -566,8 +678,17 @@ class OviedoAyuntamientoAdapter(AyuntamientoAdapter):
                 seen.add(rec["id"])
                 rows.append(rec)
 
-        for rec in self._collect_rpgur_proyectos():
-            add(rec)
+        try:
+            for rec in self._collect_rpgur_proyectos():
+                add(rec)
+        except (urllib.error.URLError, TimeoutError, OSError, PortalReadError) as exc:
+            if rows or self._rpgur_started:
+                raise
+            visor_rows = self._collect_visor_proyectos()
+            if not visor_rows:
+                raise exc
+            for rec in visor_rows:
+                add(rec)
         for rec in self._crawl_liferay_documents():
             add(rec)
 
@@ -577,6 +698,7 @@ class OviedoAyuntamientoAdapter(AyuntamientoAdapter):
             "rows": len(rows),
             "status": "ok",
             "rpgur": sum(1 for r in rows if r.get("origen") == "rpgur"),
+            "visor": sum(1 for r in rows if r.get("origen") == "visorasturias"),
             "liferay": sum(1 for r in rows if str(r.get("origen", "")).startswith("liferay")),
             "with_geometry": with_geom,
         }

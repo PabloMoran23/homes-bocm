@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 import tempfile
 import unittest
 import urllib.error
@@ -57,6 +58,44 @@ class OviedoRegistryTest(unittest.TestCase):
                     self.adapter.update_proyectos(out, state)
             self.assertEqual(out.read_text(), '{"id":"previous"}\n')
             self.assertEqual(state.read_text(), '{"count":1}')
+
+    def test_registry_timeout_uses_the_asturias_mapserver(self):
+        general = {
+            "features": [{
+                "attributes": {
+                    "OBJECTID": 36,
+                    "NAME": "Plan General de Ordenación de Oviedo",
+                    "AD_BOPA": "2005/03/30",
+                    "AI_BOPA": "2004/05/31",
+                    "TR_BOPA": "2006/03/25",
+                },
+            }],
+        }
+        development = {
+            "exceededTransferLimit": False,
+            "features": [{
+                "attributes": {
+                    "OBJECTID": 985,
+                    "Nombre": "Plan Parcial SAN CLAUDIO - EL PAYAN",
+                    "Etiqueta": "PP AUS-SCP",
+                },
+            }],
+        }
+        self.adapter.delay_s = 0
+        with tempfile.TemporaryDirectory() as directory:
+            out = Path(directory) / "proyectos.jsonl"
+            state = Path(directory) / "proyectos.state.json"
+            with patch.object(self.adapter, "_fetch", side_effect=TimeoutError("rpgur down")), patch.object(
+                self.adapter, "_fetch_visor_json", side_effect=[general, development]
+            ), patch.object(self.adapter, "_crawl_liferay_documents", return_value=[]):
+                result = self.adapter.update_proyectos(out, state)
+            self.assertEqual(result["rows"], 2)
+            rows = [json.loads(line) for line in out.read_text().splitlines()]
+        self.assertEqual(rows[0]["fecha"], "2005-03-30")
+        self.assertEqual(rows[0]["tipo"], "PGO")
+        self.assertEqual(rows[0]["origen"], "visorasturias")
+        self.assertEqual(rows[1]["tipo"], "plan parcial")
+        self.assertIn("/16/985", rows[1]["url"])
 
     def test_wfs_geometry_uses_the_declared_crs(self):
         crs = 'urn:ogc:def:crs:EPSG::4326'
