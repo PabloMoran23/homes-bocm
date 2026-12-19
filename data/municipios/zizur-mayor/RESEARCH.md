@@ -23,7 +23,13 @@ Hernani y Chipiona. No se modifican fuentes compartidas ni dependencias.
 La búsqueda web de planeamiento municipal permitió localizar ambos inventarios;
 no se usa como semilla una noticia ni se extrae el archivo paginado de noticias.
 El adaptador vuelve a descargar las dos páginas oficiales en cada ejecución.
-No requiere credenciales, navegador, servicios externos ni instalaciones.
+No requiere credenciales, navegador ni instalaciones.
+
+Si esas dos páginas no completan la conexión, el adaptador lee el instrumento
+vigente en el WFS IDENA `IDENA:INFOTU_Pol_PlanUrbMun` (`CMUNICIPIO = 907`):
+un Plan Municipal, su ficha SIUN y la publicación en el BON. `BEGINLIFE` es la
+fecha de la capa, no una aprobación, y no se copia. Un HTML que ya no encaja
+con el inventario sigue siendo un error: no se sustituye por IDENA.
 
 ## Resultado real y agrupación
 

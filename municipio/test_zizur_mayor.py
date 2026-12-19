@@ -4,10 +4,13 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
+import requests
+
 from municipio.adapters.zizur_mayor import (
-    EXPOSURE, INVENTORY, ZizurMayorAyuntamientoAdapter, parse_exposure, parse_inventory,
+    EXPOSURE, INVENTORY, ZizurMayorAyuntamientoAdapter, parse_exposure, parse_idena, parse_inventory,
 )
 from municipio.manifest import load_manifest, load_yaml
+from municipio.onboarding_snapshot import reviewed_records
 
 
 def wrap(body):
@@ -32,6 +35,21 @@ EXPOSURE_HTML = wrap('''<div><p><strong>Aprobación inicial del Plan Urbanístic
 <p>Aprobado por acuerdo adoptado por el Pleno en sesión de fecha 25 de agosto de 2026, conforme a la ley de 26 de julio de 2017.</p>
 <ul><li>''' + link('Memoria informativa', 'mem-info') + '</li><li>'
     + link('Planos ordenación', 'planos') + '</li></ul></div>')
+
+
+IDENA_PAYLOAD = {
+    'features': [{
+        'properties': {
+            'FEATURE': 3600002, 'CMUNICIPIO': 907,
+            'MUNICIPIO': 'Zizur Mayor / Zizur Nagusia',
+            'INSTRUMENT': 'Plan Municipal',
+            'URLSIUN': 'https://administracionelectronica.navarra.es/SIUN_Consulta/Index.html#/instrumento/11888',
+            'URLBON': 'http://www.navarra.es/home_es/Actualidad/BON/Boletines/2004/9/Anuncio-14/',
+            'BEGINLIFE': '31/12/2025',
+        },
+        'geometry': {'type': 'MultiPolygon', 'coordinates': [[[[-1.70, 42.79], [-1.66, 42.79], [-1.66, 42.82], [-1.70, 42.79]]]]},
+    }],
+}
 
 
 class ZizurMayorTests(unittest.TestCase):
@@ -87,6 +105,47 @@ class ZizurMayorTests(unittest.TestCase):
             self.assertEqual(out.read_text(), previous)
             self.assertTrue(adapter.backfill_licencias(out)['disabled'])
             self.assertEqual(out.read_text(), '')
+
+    def test_idena_plan_when_the_municipal_site_does_not_connect(self):
+        rows = parse_idena(IDENA_PAYLOAD)
+        self.assertEqual(len(rows), 1)
+        row = rows[0]
+        self.assertEqual(row['origen'], 'idena_wfs')
+        self.assertEqual(row['titulo'], 'Plan Municipal — Zizur Mayor / Zizur Nagusia')
+        self.assertTrue(row['url'].startswith('https://administracionelectronica.navarra.es/'))
+        self.assertEqual(len(row['documentos']), 2)
+        self.assertNotIn('fecha_publicacion', row)
+        self.assertNotIn('fecha_acuerdo', row)
+        self.assertNotIn('31/12/2025', json.dumps(row))
+        self.assertAlmostEqual(row['lon'], -1.68, places=2)
+        self.assertEqual(len(reviewed_records(Path('proyectos.jsonl'), rows)), 1)
+        swapped = json.loads(json.dumps(IDENA_PAYLOAD))
+        swapped['features'][0]['geometry']['coordinates'] = [[[[42.79, -1.70], [42.82, -1.66], [42.79, -1.70]]]]
+        self.assertNotIn('lat', parse_idena(swapped)[0])
+        for payload in ({'features': []}, {'features': [{**IDENA_PAYLOAD['features'][0], 'properties': {**IDENA_PAYLOAD['features'][0]['properties'], 'CMUNICIPIO': 1}}]}):
+            with self.subTest(payload=payload), self.assertRaises(ValueError):
+                parse_idena(payload)
+
+        adapter = ZizurMayorAyuntamientoAdapter('zizur-mayor')
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / 'proyectos.jsonl'
+            with patch.object(adapter, '_fetch', side_effect=requests.ConnectTimeout('timed out')):
+                with patch.object(adapter, '_fetch_idena', return_value=IDENA_PAYLOAD) as idena:
+                    result = adapter.backfill_proyectos(out)
+                    idena.assert_called_once()
+            self.assertEqual(result['count'], 1)
+            self.assertEqual(result['coverage'], 'idena_plan_municipal_vigente')
+            self.assertIn('IDENA', result['limitations'][-1])
+            with patch.object(adapter, '_fetch', side_effect=[INVENTORY_HTML, requests.ConnectTimeout('timed out')]):
+                with patch.object(adapter, '_fetch_idena') as idena:
+                    kept = adapter.backfill_proyectos(out)
+                    idena.assert_not_called()
+            self.assertEqual(kept['count'], 4)
+            with patch.object(adapter, '_fetch', return_value=wrap('')):
+                with patch.object(adapter, '_fetch_idena') as idena:
+                    with self.assertRaises(ValueError):
+                        adapter.backfill_proyectos(out)
+                    idena.assert_not_called()
 
     def test_manifest_safety_and_identity(self):
         manifest = load_manifest('zizur-mayor')

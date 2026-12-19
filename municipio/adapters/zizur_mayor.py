@@ -6,16 +6,27 @@ import json
 import re
 from datetime import date
 from pathlib import Path
-from urllib.parse import urljoin, urlparse
+from urllib.parse import urlencode, urljoin, urlparse
 
 import requests
 from bs4 import BeautifulSoup
 
 from municipio.adapters.portal import AyuntamientoAdapter
+from municipio.geometry import geometry_bbox, geometry_centroid
 
 BASE = 'https://www.zizurmayor.es'
 INVENTORY = BASE + '/plan-municipal/'
 EXPOSURE = BASE + '/ayuntamiento/exposicion-publica-de-normativas/'
+WFS_URL = 'https://idena.navarra.es/ogc/wfs'
+WFS_LAYER = 'IDENA:INFOTU_Pol_PlanUrbMun'
+WFS_FILTER = 'CMUNICIPIO = 907'
+IDENA_HOSTS = {
+    'administracionelectronica.navarra.es', 'www.navarra.es', 'bon.navarra.es', 'idena.navarra.es',
+}
+IDENA_NOTE = (
+    'Municipal inventory unreachable; the row is the current Plan Municipal published by IDENA/SIUN, '
+    'not the document-by-document inventory.'
+)
 MONTHS = dict(zip(('enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre').split(), range(1, 13)))
 LIMITATIONS = [
     'Partial coverage: published Plan Municipal/Ardoi inventory and the new PUM exposure only; no complete municipal project or licence register.',
@@ -120,6 +131,73 @@ def parse_inventory(html, source=INVENTORY):
     return rows
 
 
+def _wfs_url():
+    params = {
+        'service': 'WFS', 'version': '2.0.0', 'request': 'GetFeature',
+        'typeNames': WFS_LAYER, 'count': '2', 'outputFormat': 'application/json',
+        'srsName': 'EPSG:4326', 'CQL_FILTER': WFS_FILTER,
+    }
+    return WFS_URL + '?' + urlencode(params)
+
+
+def _navarra_url(url):
+    parsed = urlparse(url)
+    if parsed.scheme not in {'https', 'http'} or parsed.hostname not in IDENA_HOSTS:
+        raise ValueError('Unexpected IDENA document URL: ' + url)
+    return url
+
+
+def _navarra_polygon(geom):
+    if not isinstance(geom, dict) or geom.get('type') != 'MultiPolygon':
+        return False
+    bbox = geometry_bbox(geom)
+    if not bbox:
+        return False
+    min_lng, min_lat, max_lng, max_lat = bbox
+    return (-2.6 <= min_lng <= max_lng <= -0.6) and (41.9 <= min_lat <= max_lat <= 43.4)
+
+
+def parse_idena(payload, source=None):
+    """One current municipal plan from IDENA. BEGINLIFE is the dataset stamp, not an approval date."""
+    source = source or _wfs_url()
+    features = payload.get('features') or []
+    if len(features) != 1:
+        raise ValueError('IDENA inventory no longer exposes exactly one Zizur Mayor plan')
+    feat = features[0]
+    props = feat.get('properties') or {}
+    municipio = str(props.get('MUNICIPIO') or '')
+    if props.get('CMUNICIPIO') != 907 or 'Zizur' not in municipio:
+        raise ValueError('IDENA feature is not Zizur Mayor')
+    instrument = str(props.get('INSTRUMENT') or '').strip()
+    siun = str(props.get('URLSIUN') or '').strip()
+    bon = str(props.get('URLBON') or '').strip()
+    feature_id = props.get('FEATURE')
+    if not instrument or not siun or not isinstance(feature_id, int):
+        raise ValueError('IDENA plan lacks its instrument name, SIUN URL or feature id')
+    _navarra_url(siun)
+    row = _row(instrument + ' — ' + municipio, 'idena:' + str(feature_id), source)
+    row['url'] = siun
+    row['origen'] = 'idena_wfs'
+    row['source'] = 'navarra_idena'
+    docs = [{'titulo': 'Ficha SIUN del instrumento vigente', 'url': siun, 'source_url': source}]
+    if bon:
+        _navarra_url(bon)
+        docs.append({'titulo': 'Publicación en el BON', 'url': bon, 'source_url': source})
+    row['documentos'] = docs
+    geom = feat.get('geometry')
+    if _navarra_polygon(geom):
+        row['geom_geojson'] = geom
+        row['geometry_crs'] = 'EPSG:4326'
+        row['geometry_source'] = 'idena_wfs'
+        row['geometry_source_url'] = source
+        row['coord_source'] = 'portal_geometry_centroid'
+        row['coordinates_crs'] = 'EPSG:4326'
+        centroid = geometry_centroid(geom)
+        if centroid:
+            row['lat'], row['lon'] = centroid
+    return [row]
+
+
 def parse_exposure(html, source=EXPOSURE):
     content = _content(html)
     headings = [p for p in content.select('p') if p.select_one('strong') and
@@ -158,6 +236,13 @@ class ZizurMayorAyuntamientoAdapter(AyuntamientoAdapter):
             (capture / (name + '.html')).write_text(response.text, encoding='utf-8')
         return response.text
 
+    def _fetch_idena(self):
+        response = requests.get(
+            _wfs_url(), timeout=40, headers={'User-Agent': 'MunicipalPlanningInventory/1.0'},
+        )
+        response.raise_for_status()
+        return response.json()
+
     @staticmethod
     def _write(out_jsonl, rows):
         output = Path(out_jsonl)
@@ -168,11 +253,29 @@ class ZizurMayorAyuntamientoAdapter(AyuntamientoAdapter):
         return {'count': len(rows), 'written': len(rows)}
 
     def backfill_proyectos(self, out_jsonl):
-        rows = parse_inventory(self._fetch(INVENTORY))
-        rows.extend(parse_exposure(self._fetch(EXPOSURE)))
+        rows = []
+        network = []
+        for url, parser in ((INVENTORY, parse_inventory), (EXPOSURE, parse_exposure)):
+            try:
+                rows.extend(parser(self._fetch(url)))
+            except (requests.Timeout, requests.ConnectionError) as exc:
+                network.append(exc)
+        used_idena = False
+        if not rows:
+            if not network:
+                raise ValueError('Incomplete planning inventory')
+            rows = parse_idena(self._fetch_idena())
+            used_idena = True
         result = self._write(out_jsonl, rows)
-        return {**result, 'source_urls': [INVENTORY, EXPOSURE], 'limitations': LIMITATIONS,
-                'coverage': 'published_planning_document_inventories', 'publication_ready': False}
+        limitations = list(LIMITATIONS)
+        source_urls = [INVENTORY, EXPOSURE]
+        coverage = 'published_planning_document_inventories'
+        if used_idena:
+            limitations.append(IDENA_NOTE)
+            source_urls = [_wfs_url()]
+            coverage = 'idena_plan_municipal_vigente'
+        return {**result, 'source_urls': source_urls, 'limitations': limitations,
+                'coverage': coverage, 'publication_ready': False}
 
     def update_proyectos(self, out_jsonl, state_path):
         return self.backfill_proyectos(out_jsonl)
