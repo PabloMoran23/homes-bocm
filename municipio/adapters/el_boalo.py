@@ -139,10 +139,22 @@ class ElBoaloAyuntamientoAdapter(AyuntamientoAdapter):
         self.wp_api = str(self.config.get("wp_api_base") or WP_API).rstrip("/")
         self.seed_pages = [str(u) for u in (self.config.get("seed_pages") or DEFAULT_SEED_PAGES)]
         self.search_terms = list(self.config.get("tablon_search_terms") or TABLON_SEARCH_TERMS)
-        self._ssl_ctx = ssl.create_default_context()
-        if self.config.get("sede_insecure_ssl", True):
-            self._ssl_ctx.check_hostname = False
-            self._ssl_ctx.verify_mode = ssl.CERT_NONE
+        self._unverified_ctx = ssl._create_unverified_context()
+        self._ssl_ctx = (
+            self._unverified_ctx
+            if self.config.get("sede_insecure_ssl", True)
+            else ssl.create_default_context()
+        )
+
+    def _request_context(self, url: str, use_sede_ssl: bool = False) -> ssl.SSLContext | None:
+        """La sede arrastra un certificado inválido. El WordPress corporativo
+        solo se lee sin verificación si el manifest lo pide (certificado caducado)."""
+        sede = use_sede_ssl or "sede.elboalo" in url
+        if sede and self.config.get("sede_insecure_ssl", True):
+            return self._unverified_ctx
+        if self.config.get("insecure_ssl") is True:
+            return self._unverified_ctx
+        return None
 
     def _fetch(self, url: str, use_sede_ssl: bool = False) -> str:
         time.sleep(self.delay_s)
@@ -150,8 +162,9 @@ class ElBoaloAyuntamientoAdapter(AyuntamientoAdapter):
             url,
             headers={"User-Agent": self.config.get("user_agent", "poc-bocm-el-boalo/1.0")},
         )
-        ctx = self._ssl_ctx if use_sede_ssl or "sede.elboalo" in url else None
-        with urllib.request.urlopen(req, timeout=60, context=ctx) as resp:
+        with urllib.request.urlopen(
+            req, timeout=60, context=self._request_context(url, use_sede_ssl)
+        ) as resp:
             return resp.read().decode("utf-8", errors="replace")
 
     def _fetch_post(self, url: str, data: dict[str, str]) -> str:
