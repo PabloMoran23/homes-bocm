@@ -7,7 +7,7 @@ portal:
   base_url: https://www.zizurmayor.es
   adapter: municipio.adapters.zizur_mayor:ZizurMayorAyuntamientoAdapter
   config: {}
-  notes: Inventarios documentales del Plan Municipal, Plan Parcial Ardoi y exposición del nuevo PUM; cobertura parcial, sin geometría verificada.
+  notes: Inventarios documentales del Plan Municipal, Plan Parcial Ardoi y exposición del nuevo PUM. Si el ayuntamiento no conecta, el Plan Municipal vigente de IDENA (CMUNICIPIO 907). Cobertura parcial.
 proyectos:
   enabled: true
   source: ayuntamiento
