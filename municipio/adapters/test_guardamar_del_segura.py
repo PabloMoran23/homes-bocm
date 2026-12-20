@@ -3,7 +3,9 @@ from pathlib import Path
 import tempfile
 import unittest
 from unittest.mock import patch
-from municipio.adapters.guardamar_del_segura import GuardamarDelSeguraAyuntamientoAdapter, record
+from municipio.adapters.guardamar_del_segura import (
+    INVENTORY, GuardamarDelSeguraAyuntamientoAdapter, collect_planning, parse_directory, record,
+)
 
 
 def post(title='Finalizan las obras de reforma de la Biblioteca Municipal', **extra):
@@ -43,6 +45,68 @@ class LaUnionTest(unittest.TestCase):
         with patch.object(adapter, '_fetch', return_value=([], 1)):
             with self.assertRaises(RuntimeError):
                 adapter._collect()
+
+
+def index(*links):
+    return (
+        '<h1 id="indextitle">Index of /2 ALICANTE/03076 GUARDAMAR DEL SEGURA/</h1>'
+        '<table id="indexlist">' + ''.join(
+            f'<tr><td class="indexcolname"><a href="{href}">{label}</a></td></tr>'
+            for href, label in links
+        ) + '</table>'
+    )
+
+
+class GuardamarPlanningTests(unittest.TestCase):
+    def tree(self):
+        section = INVENTORY + 'P.%20GENERAL/'
+        instrument = section + '03076-1000%20PLAN%20GENERAL/'
+        approval = instrument + '1%20APROBACION/'
+        return {
+            INVENTORY: index(('P.%20GENERAL/', 'P. GENERAL/')),
+            section: index(('03076-1000%20PLAN%20GENERAL/', '03076-1000 PLAN GENERAL/')),
+            instrument: index(
+                ('1%20APROBACION/', '1 APROBACION/'),
+                ('Thumbs.db', 'Thumbs.db'),
+                ('certificado.pdf', 'Certificado registro.pdf'),
+            ),
+            approval: index(('BOP.pdf', 'Publicación BOP.pdf')),
+        }
+
+    def test_groups_register_documents_without_dates_or_geometry(self):
+        rows, pages = collect_planning(self.tree().__getitem__)
+        self.assertEqual(len(pages), 4)
+        self.assertEqual(rows[0]['registro_autonomico_id'], '03076-1000')
+        self.assertEqual(len(rows[0]['documentos']), 2)
+        self.assertTrue(all(doc['titulo'] != 'Thumbs.db' for doc in rows[0]['documentos']))
+        self.assertIsNone(rows[0]['fecha_aprob'])
+        self.assertIsNone(rows[0]['geometry'])
+        self.assertFalse(rows[0]['publication_ready'])
+
+    def test_rejects_other_municipality_and_pagination(self):
+        with self.assertRaises(ValueError):
+            parse_directory(index(('https://example.org/a.pdf', 'A.pdf')), INVENTORY)
+        with self.assertRaises(ValueError):
+            parse_directory(index(('?page=2', 'Next')), INVENTORY)
+
+    def test_dead_site_falls_back_and_live_news_does_not(self):
+        adapter = GuardamarDelSeguraAyuntamientoAdapter('guardamar-del-segura', {})
+        tree = self.tree()
+        with patch.object(adapter, '_fetch', side_effect=TimeoutError('timed out')), patch.object(
+            adapter, '_fetch_inventory', side_effect=lambda url: tree[url],
+        ):
+            with tempfile.TemporaryDirectory() as folder:
+                stats = adapter.backfill_proyectos(Path(folder) / 'proyectos.jsonl')
+        self.assertEqual(stats['written'], 1)
+        self.assertEqual(stats['documents'], 2)
+        self.assertIn('TimeoutError', stats['municipal_error'])
+        with patch.object(adapter, '_fetch', return_value=([post()], 1)), patch.object(
+            adapter, '_fetch_inventory', side_effect=AssertionError('inventory'),
+        ), patch('municipio.adapters.guardamar_del_segura.time.sleep'):
+            with tempfile.TemporaryDirectory() as folder:
+                stats = adapter.backfill_proyectos(Path(folder) / 'proyectos.jsonl')
+        self.assertEqual(stats['written'], 1)
+        self.assertNotIn('source', stats)
 
 
 if __name__ == '__main__':

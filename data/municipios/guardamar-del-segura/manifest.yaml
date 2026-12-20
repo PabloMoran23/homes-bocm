@@ -8,8 +8,10 @@ portal:
   adapter: municipio.adapters.guardamar_del_segura:GuardamarDelSeguraAyuntamientoAdapter
   config:
     max_pages: 5
-  notes: Comunicados de obras concretas, no licencias concedidas ni registro de expedientes;
-    publicación desactivada por falta de geometría real.
+  notes: Comunicados de obras concretas cuando www.guardamardelsegura.es responde.
+    Desde 2026-12 el host acepta TCP y no completa TLS; en ese caso se lee el
+    registro de planeamiento de la Generalitat (INE 03076, mediambient.gva.es).
+    Sin licencias concedidas ni geometría.
 licencias:
   enabled: false
 proyectos:
