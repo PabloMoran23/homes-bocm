@@ -8,6 +8,9 @@ portal:
   adapter: municipio.adapters.baranain:BaranainAyuntamientoAdapter
   config:
     ine_code: '31901'
+  notes: |
+    Si www.baranain.es no completa el TLS, el plan general vigente se lee de IDENA
+    (CMUNICIPIO 901, SIUN 2040). Un HTTP 4xx del WordPress sigue siendo error.
 proyectos:
   enabled: true
   source: ayuntamiento
