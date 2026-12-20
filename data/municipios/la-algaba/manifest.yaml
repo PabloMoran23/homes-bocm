@@ -7,7 +7,7 @@ portal:
   base_url: https://laalgaba.sedelectronica.es/transparency/5985c8b3-4e2b-44ac-be3d-bd5515df4147/
   adapter: municipio.adapters.la_algaba:LaAlgabaAyuntamientoAdapter
   config: {}
-  notes: Carpeta PGOU de la sede oficial. Documentos agrupados por instrumento; cobertura municipal parcial, sin inferir aprobación, vigencia o geometría.
+  notes: Carpeta PGOU de la sede oficial. Si la sede no completa el TLS, el refresh lee el catálogo SITUA de planes aprobados (INE 41007). Cobertura parcial, sin inferir vigencia ni geometría.
 licencias:
   enabled: false
 proyectos:

@@ -5,7 +5,12 @@ import unittest
 from pathlib import Path
 from unittest.mock import Mock, patch
 
-from municipio.adapters.la_algaba import SOURCE, LaAlgabaAyuntamientoAdapter, parse_inventory
+import requests
+
+from municipio.adapters.la_algaba import (
+    SOURCE, SITUA_INVENTORY, SITUA_SEARCH, LaAlgabaAyuntamientoAdapter,
+    parse_inventory, parse_situa_detail, parse_situa_page,
+)
 from municipio.manifest import load_manifest, load_yaml
 
 
@@ -103,6 +108,72 @@ class LaAlgabaTests(unittest.TestCase):
             self.assertTrue(adapter.backfill_licencias(licences)["disabled"])
             self.assertEqual(licences.read_text(), "")
 
+    def test_situa_page_rejects_another_municipality(self):
+        payload = {
+            "iTotalDisplayRecords": 1,
+            "aaData": [[
+                "CÓRDOBA", "SANTAELLA", "PGOU", "03/07/09", "LOUA",
+                "", "<a class='docuPlan' name=25760 href='#'></a>", "",
+            ]],
+        }
+        with self.assertRaises(ValueError):
+            parse_situa_page(payload)
+
+    def test_situa_detail_keeps_published_documents(self):
+        instrument = {
+            "source_id": "25760", "figura": "PGOU",
+            "fecha_aprob": "2009-07-03", "conforme_a": "LOUA",
+        }
+        row = parse_situa_detail(_situa_detail(), instrument)
+        self.assertEqual(row["id"], "la-algaba-situa-25760")
+        self.assertEqual(row["codigo_ine"], "41007")
+        self.assertEqual(row["fecha_aprob"], "2009-07-03")
+        self.assertEqual(row["documentos"], [{
+            "titulo": "Normas urbanísticas",
+            "url": "https://ws132.juntadeandalucia.es/situadifusion/pages/descargaDocumentos.jsf?doc=3748",
+            "grupos_fuente": ["44789DocumentosTécnicos"],
+        }])
+        self.assertFalse(row["publication_ready"])
+        self.assertEqual(row["geometry_status"], "unavailable")
+
+    def test_sede_timeout_reads_situa_and_http_error_does_not(self):
+        adapter = LaAlgabaAyuntamientoAdapter("la-algaba")
+        responses = [
+            _Response(_SEARCH_HTML, SITUA_SEARCH),
+            _Response(_RESULT_HTML, "https://ws132.juntadeandalucia.es/situadifusion/pages/result.jsf"),
+            _Response("", SITUA_INVENTORY, payload={
+                "iTotalDisplayRecords": 1,
+                "aaData": [[
+                    "SEVILLA", "ALGABA, LA", "PGOU", "03/07/09", "LOUA",
+                    "", "<a class='docuPlan' name=25760 href='#'></a>", "",
+                ]],
+            }),
+            _Response(_situa_detail(), "https://ws132.juntadeandalucia.es/situadifusion/pages/result.jsf"),
+        ]
+        session = Mock()
+        session.headers = {}
+        session.request.side_effect = responses
+        session.__enter__ = Mock(return_value=session)
+        session.__exit__ = Mock(return_value=False)
+        with tempfile.TemporaryDirectory() as folder:
+            output = Path(folder) / "proyectos.jsonl"
+            with patch("municipio.adapters.la_algaba.requests.get", side_effect=requests.ConnectTimeout("handshake")), \
+                    patch("municipio.adapters.la_algaba.requests.Session", return_value=session):
+                result = adapter.backfill_proyectos(output)
+            self.assertEqual(result["coverage"], "situa_planes_aprobados")
+            self.assertEqual(result["count"], 1)
+            self.assertEqual(result["documents"], 1)
+            written = json.loads(output.read_text())
+            self.assertEqual(written["source"], "junta_de_andalucia")
+
+            http = Mock(url=SOURCE, text="denied")
+            http.raise_for_status.side_effect = requests.HTTPError("403")
+            with patch("municipio.adapters.la_algaba.requests.get", return_value=http), \
+                    patch("municipio.adapters.la_algaba.requests.Session") as situa:
+                with self.assertRaises(requests.HTTPError):
+                    adapter.backfill_proyectos(output)
+                situa.assert_not_called()
+
     def test_manifest(self):
         manifest = load_manifest("la-algaba")
         raw = load_yaml(manifest.path)
@@ -112,6 +183,49 @@ class LaAlgabaTests(unittest.TestCase):
         self.assertTrue(raw["schedule"]["enabled"])
         self.assertFalse(raw["geocode"]["jitter_missing"])
         self.assertEqual(manifest.portal.adapter, "municipio.adapters.la_algaba:LaAlgabaAyuntamientoAdapter")
+
+
+_SEARCH_HTML = """
+<form action="/situadifusion/pages/search.jsf">
+<input type="hidden" name="javax.faces.ViewState" value="v1">
+<a id="formulariomapa:commandRedirige"></a>
+</form>
+"""
+_RESULT_HTML = """
+<form action="/situadifusion/pages/result.jsf">
+<input type="hidden" name="javax.faces.ViewState" value="v2">
+<input type="hidden" name="codigosMunicipios" value="41007">
+<input type="hidden" name="codFigura" value="">
+<a id="j_id6:tipoPlaneamiento"></a>
+</form>
+"""
+
+
+def _situa_detail():
+    return """
+<input type="hidden" name="codFigura" value="25760">
+<table>
+<tr><td><span class="area-filter-label">Figura:</span></td><td>PGOU - Plan General de Ordenación Urbanística</td></tr>
+<tr><td><span class="area-filter-label">Ámbito Territorial:</span></td><td>MUNICIPAL - Municipal ALGABA, LA</td></tr>
+<tr><td><span class="area-filter-label">Fecha de Aprobación:</span></td><td>03/07/09</td></tr>
+<tr><td><span class="area-filter-label">Estado:</span></td><td>Vigente</td></tr>
+<tr><td><span class="area-filter-label">Objeto:</span></td><td>2009</td></tr>
+</table>
+<script>var mapa = [{"nombre": "Normas urbanísticas", "enlace": "<a class='descargaDoc' href='descargaDocumentos.jsf?doc=3748'></a>", "clave": "44789DocumentosTécnicos"}];</script>
+"""
+
+
+class _Response:
+    def __init__(self, text, url, payload=None):
+        self.text = text
+        self.url = url
+        self._payload = payload
+
+    def raise_for_status(self):
+        return None
+
+    def json(self):
+        return self._payload
 
 
 if __name__ == "__main__":
