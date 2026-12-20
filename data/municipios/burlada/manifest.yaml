@@ -7,6 +7,9 @@ portal:
   base_url: https://www.burlada.es
   adapter: municipio.adapters.burlada:BurladaAyuntamientoAdapter
   config: {}
+  notes: |
+    Si www.burlada.es no completa el TLS, el plan general vigente se lee de IDENA
+    (CMUNICIPIO 60, SIUN 19357). Un HTTP 4xx de la API de noticias sigue siendo error.
 proyectos:
   enabled: true
   source: ayuntamiento
