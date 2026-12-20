@@ -14,11 +14,20 @@ from pathlib import Path
 from typing import Any
 
 from municipio.adapters.portal import AyuntamientoAdapter
+from municipio.geometry import geometry_centroid
 
 WP_BASE = "https://www.aytoburgos.es"
 SEDE_BASE = "https://sede.aytoburgos.es"
 MUNICIPIO = "Burgos"
 ID_PREFIX = "burgos"
+
+WFS_BASE = "https://idecyl.jcyl.es/geoserver/urbanismo/ows"
+WFS_C_MUN = "09059"
+WFS_LAYERS: tuple[tuple[str, str], ...] = (
+    ("urbanismo:plau_cyl_instrumentos_ambito", "instrumento"),
+    ("urbanismo:plau_cyl_planes_parciales", "plan parcial"),
+    ("urbanismo:plau_cyl_sectores", "sector"),
+)
 
 TABLON_URL = f"{SEDE_BASE}/sta/CarpetaPublic/doEvent?APP_CODE=STA&PAGE_CODE=PTS2_TABLON"
 CATALOGO_URL = f"{SEDE_BASE}/sta/CarpetaPublic/doEvent?APP_CODE=STA&PAGE_CODE=CATALOGO"
@@ -59,6 +68,16 @@ def _parse_fecha_dmy(text: str) -> str | None:
         return None
     try:
         return datetime(int(m.group(3)), int(m.group(2)), int(m.group(1))).strftime("%Y-%m-%d")
+    except ValueError:
+        return None
+
+
+def _parse_fecha_iso(text: str) -> str | None:
+    m = re.search(r"\b((?:19|20)\d{2})-(\d{2})-(\d{2})\b", text or "")
+    if not m:
+        return None
+    try:
+        return datetime(int(m.group(1)), int(m.group(2)), int(m.group(3))).strftime("%Y-%m-%d")
     except ValueError:
         return None
 
@@ -106,6 +125,10 @@ def _proyecto_tipo(title: str, codigo: str = "") -> str:
         return "enajenación / tramitación"
     if "PLA-FOM" in blob or "PLAN DIRECTOR" in blob:
         return "plan director"
+    if "PLAN PARCIAL" in blob:
+        return "plan parcial"
+    if "PLAN GENERAL" in blob or re.search(r"\bPGOU\b", blob):
+        return "plan general"
     if "EXPROP" in blob:
         return "expropiación"
     if "CONVENIO" in blob:
@@ -124,6 +147,9 @@ class BurgosAyuntamientoAdapter(AyuntamientoAdapter):
         if self.config.get("sede_insecure_ssl", True):
             self._ssl_ctx.check_hostname = False
             self._ssl_ctx.verify_mode = ssl.CERT_NONE
+        self.wfs_base = str(self.config.get("wfs_base") or WFS_BASE).rstrip("/")
+        self.wfs_c_mun = str(self.config.get("wfs_c_mun") or WFS_C_MUN)
+        self._wfs_cache: list[dict[str, Any]] | None = None
 
     def _fetch(self, url: str, *, use_sede_ssl: bool = False) -> str:
         time.sleep(self.delay_s)
@@ -134,6 +160,90 @@ class BurgosAyuntamientoAdapter(AyuntamientoAdapter):
         ctx = self._ssl_ctx if use_sede_ssl or "sede.aytoburgos.es" in url else None
         with urllib.request.urlopen(req, timeout=60, context=ctx) as resp:
             return resp.read().decode("utf-8", errors="replace")
+
+    def _fetch_json(self, url: str) -> Any:
+        return json.loads(self._fetch(url))
+
+    def _wfs_query_url(self, layer: str) -> str:
+        params = urllib.parse.urlencode(
+            {
+                "service": "WFS",
+                "version": "2.0.0",
+                "request": "GetFeature",
+                "typeName": layer,
+                "outputFormat": "application/json",
+                "srsName": "EPSG:4326",
+                "count": "250",
+                "CQL_FILTER": f"c_prov_mun = '{self.wfs_c_mun}'",
+            }
+        )
+        return f"{self.wfs_base}?{params}"
+
+    def _collect_wfs_proyectos(self) -> list[dict[str, Any]]:
+        if self._wfs_cache is not None:
+            return self._wfs_cache
+        rows: list[dict[str, Any]] = []
+        for layer, default_tipo in WFS_LAYERS:
+            url = self._wfs_query_url(layer)
+            try:
+                data = self._fetch_json(url)
+            except urllib.error.HTTPError:
+                raise
+            except (urllib.error.URLError, json.JSONDecodeError, TimeoutError):
+                continue
+            features = data.get("features") or []
+            matched = data.get("numberMatched", data.get("totalFeatures"))
+            if isinstance(matched, int) and matched > len(features):
+                raise ValueError(
+                    f"IDECyL {layer} devolvió {len(features)} de {matched} instrumentos de Burgos"
+                )
+            for feat in features:
+                if not isinstance(feat, dict):
+                    continue
+                props = feat.get("properties") or {}
+                if str(props.get("c_prov_mun") or "") not in {"", self.wfs_c_mun}:
+                    continue
+                geom = feat.get("geometry")
+                titulo = _strip_html(str(props.get("n_titulo") or ""))
+                if not titulo:
+                    sector = str(props.get("n_sector") or "").strip()
+                    num = str(props.get("n_num_sect") or "").strip()
+                    titulo = f"{sector} ({num})" if sector else num
+                if not titulo:
+                    titulo = str(props.get("c_id_sect") or props.get("c_plan") or layer)
+                instrum = str(props.get("n_instrum") or props.get("c_instrum") or "")
+                tipo = _proyecto_tipo(titulo)
+                if tipo == "urbanismo":
+                    tipo = default_tipo
+                fecha = _parse_fecha_iso(str(props.get("f_bocyl") or "")) or _parse_fecha_iso(
+                    str(props.get("f_aprob") or "")
+                )
+                doc_url = str(props.get("url_doc_info") or "").strip() or url
+                key = str(props.get("c_id_sect") or props.get("c_plan") or props.get("fid") or titulo)
+                rec: dict[str, Any] = {
+                    "id": _stable_id("proy", f"wfs:{layer}:{key}"),
+                    "municipio": MUNICIPIO,
+                    "titulo": titulo[:500],
+                    "fecha": fecha,
+                    "tipo": tipo,
+                    "url": doc_url,
+                    "source": "ayuntamiento",
+                    "origen": "idecyl_wfs",
+                    "wfs_layer": layer,
+                    "sector_id": props.get("c_id_sect"),
+                    "instrumento": instrum or None,
+                }
+                if isinstance(geom, dict) and geom.get("type"):
+                    rec["geom_geojson"] = geom
+                    rec["geometry_source"] = "portal_wfs"
+                    rec["geometry_source_url"] = url
+                    rec["coord_source"] = "portal_geometry_centroid"
+                    centroid = geometry_centroid(geom)
+                    if centroid:
+                        rec["lat"], rec["lon"] = centroid
+                rows.append(rec)
+        self._wfs_cache = rows
+        return rows
 
     @staticmethod
     def _extract_sta_dataset(html: str, dataset_name: str) -> list[dict[str, Any]]:
@@ -435,20 +545,29 @@ class BurgosAyuntamientoAdapter(AyuntamientoAdapter):
                 seen.add(proy["id"])
                 rows.append(proy)
 
-        for rec in self._collect_instrumentos():
+        instrumentos = self._collect_instrumentos()
+        anuncios = self._collect_anuncios()
+        tablon = self._collect_tablon_proyectos()
+        for rec in instrumentos:
             add(rec)
-        for rec in self._collect_anuncios():
+        for rec in anuncios:
             add(rec)
-        for rec in self._collect_tablon_proyectos():
+        for rec in tablon:
             add(rec)
+        wfs_rows = self._collect_wfs_proyectos()
+        for rec in wfs_rows:
+            if rec["id"] not in seen:
+                seen.add(rec["id"])
+                rows.append(rec)
 
         self._write_jsonl(out_jsonl, rows)
         return {
             "rows": len(rows),
             "status": "ok",
-            "instrumentos": len(self._collect_instrumentos()),
-            "anuncios": len(self._collect_anuncios()),
-            "tablon": len(self._collect_tablon_proyectos()),
+            "instrumentos": len(instrumentos),
+            "anuncios": len(anuncios),
+            "tablon": len(tablon),
+            "idecyl": len(wfs_rows),
         }
 
     def update_proyectos(self, out_jsonl: Path, state_path: Path) -> dict[str, Any]:
