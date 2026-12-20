@@ -8,6 +8,8 @@ portal:
   adapter: municipio.adapters.utebo:UteboAyuntamientoAdapter
   config:
     ine_code: '50272'
+  notes: Si www.utebo.es no completa TLS, los proyectos salen de la ficha ICEARAGON
+    50272 (clasificación de suelo y uso global), no del PDF municipal.
 proyectos:
   enabled: true
   source: ayuntamiento
