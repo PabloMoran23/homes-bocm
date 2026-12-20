@@ -2,6 +2,8 @@
 
 Investigación y extracción real: 7 de noviembre de 2026.
 
+Actualización 2026-12-20: `www.guardamardelsegura.es` (`195.53.69.179`) acepta TCP 443/80 y no completa el handshake TLS. El adapter conserva el catálogo de noticias cuando esa API responde y, si no, lee el directorio oficial `mediambient.gva.es/.../03076 GUARDAMAR DEL SEGURA/` (plan general y modificaciones 03076-1000, 1001, 1002 y 1100).
+
 ## Fuente y cobertura
 
 Fuente: https://www.guardamardelsegura.es/wp-json/wp/v2/posts?search=obras&per_page=100&page=1&orderby=date&order=desc

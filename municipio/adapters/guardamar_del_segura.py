@@ -1,4 +1,8 @@
-"""Official municipal works announcements, with explicit publication semantics."""
+"""Works announcements, or the Generalitat planning register when the town site is down.
+
+www.guardamardelsegura.es accepts TCP and does not finish TLS. The refresh then
+reads the official RAIP directory for INE 03076 instead of failing closed.
+"""
 from __future__ import annotations
 
 from datetime import datetime
@@ -9,13 +13,20 @@ from pathlib import Path
 import re
 import time
 import unicodedata
-from urllib.parse import urlencode, urlparse
+from urllib.parse import unquote, urlencode, urljoin, urlparse, urlsplit
 from urllib.request import Request, urlopen
 
 from municipio.adapters.portal import AyuntamientoAdapter
 
 BASE = 'https://www.guardamardelsegura.es'
 API = BASE + '/wp-json/wp/v2/posts'
+INVENTORY = (
+    'https://mediambient.gva.es/auto/urbanismo/reg-planeamiento/'
+    '2%20ALICANTE/03076%20GUARDAMAR%20DEL%20SEGURA/'
+)
+INSTRUMENT = re.compile(r'^(03076-\d+)\s+(.+)$')
+SORT_QUERY = re.compile(r'^C=[NMSD];O=[AD]$')
+MUNICIPAL_MARKER = '03076 GUARDAMAR DEL SEGURA'
 
 
 class _Text(HTMLParser):
@@ -45,6 +56,120 @@ def plain(value):
     parser = _Text()
     parser.feed(str(value))
     return re.sub(r'\s+', ' ', unescape(''.join(parser.parts))).strip()
+
+
+class _Anchors(HTMLParser):
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.links = []
+        self._href = None
+        self._text = []
+
+    def handle_starttag(self, tag, attrs):
+        if tag == 'a':
+            self._href = dict(attrs).get('href')
+            self._text = []
+
+    def handle_data(self, data):
+        if self._href is not None:
+            self._text.append(data)
+
+    def handle_endtag(self, tag):
+        if tag == 'a' and self._href is not None:
+            self.links.append((self._href, ' '.join(''.join(self._text).split())))
+            self._href = None
+            self._text = []
+
+
+def parse_directory(html, url):
+    """Immediate Apache-index children of one Guardamar register page."""
+    match = re.search(r'<h1[^>]*>(.*?)</h1>', html, re.I | re.S)
+    heading = plain(match.group(1)) if match else ''
+    if MUNICIPAL_MARKER not in heading or 'id="indexlist"' not in html:
+        raise ValueError(f'Not a Guardamar del Segura directory inventory: {url}')
+    parser = _Anchors()
+    parser.feed(html)
+    entries = {}
+    for href, label in parser.links:
+        if not href or href.startswith(('#', '?', '../')):
+            query = urlsplit(href or '').query
+            if query and not SORT_QUERY.fullmatch(query):
+                raise ValueError(f'Unexpected pagination/query at {url}')
+            continue
+        query = urlsplit(href).query
+        if query and not SORT_QUERY.fullmatch(query):
+            raise ValueError(f'Unexpected pagination/query at {url}')
+        target = urljoin(url, href)
+        parts = urlsplit(target)
+        relative = target[len(url):] if target.startswith(url) else ''
+        decoded = unquote(parts.path)
+        if (parts.scheme != 'https' or parts.hostname != 'mediambient.gva.es'
+                or not target.startswith(INVENTORY) or parts.query or parts.fragment
+                or not relative or '/' in relative.rstrip('/')
+                or any(piece in ('.', '..') for piece in decoded.split('/'))):
+            raise ValueError(f'Out-of-scope directory entry: {target}')
+        name = unquote(relative).rstrip('/')
+        if name.lower() == 'thumbs.db':
+            continue
+        if not (target.endswith('/') or name.lower().endswith('.pdf')):
+            raise ValueError(f'Unsupported inventory entry: {target}')
+        title = label.rstrip('/').strip()
+        current = entries.get(target)
+        if current is None or len(title) > len(current['titulo']):
+            entries[target] = {'titulo': title, 'url': target}
+    if not entries:
+        raise ValueError(f'Empty or changed directory: {url}')
+    return list(entries.values())
+
+
+def collect_planning(fetch):
+    """Group every PDF under its RAIP instrument. No partial snapshot."""
+    queue = [(INVENTORY, None, None)]
+    seen = set()
+    instruments = {}
+    while queue:
+        url, instrument_id, section = queue.pop(0)
+        if url in seen:
+            continue
+        if len(seen) >= 120:
+            raise ValueError('Inventory exceeded safety bound; no partial output')
+        seen.add(url)
+        for entry in parse_directory(fetch(url), url):
+            target, title = entry['url'], entry['titulo']
+            if target.endswith('/'):
+                match = INSTRUMENT.fullmatch(title)
+                child_id, child_section = instrument_id, title
+                if match:
+                    if instrument_id or match.group(1) in instruments:
+                        raise ValueError('Duplicate or nested instrument identifier')
+                    child_id, child_section = match.group(1), None
+                    instruments[child_id] = {
+                        'id': f'guardamar-del-segura-plan-{child_id}',
+                        'registro_autonomico_id': child_id,
+                        'municipio': 'Guardamar del Segura', 'codigo_ine': '03076',
+                        'provincia': 'Alicante', 'titulo': title,
+                        'tipo': 'instrumento de planeamiento urbanístico',
+                        'url': target, 'inventory_url': INVENTORY,
+                        'source': 'ayuntamiento',
+                        'origen': 'registro_autonomico_planeamiento_gva',
+                        'document_publisher': 'Generalitat Valenciana',
+                        'documentos': [],
+                        'fecha_publicacion': None, 'fecha_acuerdo': None, 'fecha_aprob': None,
+                        'lat': None, 'lon': None, 'geometry': None,
+                        'geometry_status': 'unavailable', 'publication_ready': False,
+                        'coverage': 'inventario documental del registro autonómico; sin verificación de vigencia ni fechas',
+                    }
+                queue.append((target, child_id, child_section))
+            else:
+                if instrument_id is None:
+                    raise ValueError(f'Document outside an identified instrument: {target}')
+                instruments[instrument_id]['documentos'].append({**entry, 'seccion': section, 'source_url': url})
+    if not instruments or any(not row['documentos'] for row in instruments.values()):
+        raise ValueError('No complete instrument/document groups found')
+    rows = sorted(instruments.values(), key=lambda row: row['id'])
+    for row in rows:
+        row['documentos'].sort(key=lambda doc: doc['url'])
+    return rows, sorted(seen)
 
 
 def normalized(value):
@@ -91,7 +216,7 @@ class GuardamarDelSeguraAyuntamientoAdapter(AyuntamientoAdapter):
     def _fetch(self, page):
         params = urlencode({'search': 'obras', 'per_page': 100, 'page': page, 'orderby': 'date', 'order': 'desc'})
         req = Request(API + '?' + params, headers={'User-Agent': 'Mozilla/5.0 (compatible; municipio-guardamar-del-segura/1.0)', 'Accept': 'application/json'})
-        with urlopen(req, timeout=25) as response:
+        with urlopen(req, timeout=20) as response:
             if urlparse(response.url).hostname != 'www.guardamardelsegura.es':
                 raise ValueError('Unexpected API redirect')
             payload = json.load(response)
@@ -121,11 +246,43 @@ class GuardamarDelSeguraAyuntamientoAdapter(AyuntamientoAdapter):
             raise RuntimeError('No concrete works announcements extracted; source review required')
         return list(result.values()), {'pages_scanned': scanned, 'total_pages': total_pages, 'truncated': total_pages > scanned}
 
-    def backfill_proyectos(self, out_jsonl: Path):
-        rows, stats = self._collect()
+    def _fetch_inventory(self, url):
+        if not url.startswith(INVENTORY):
+            raise ValueError(f'Inventory fetch outside Guardamar register: {url}')
+        req = Request(url, headers={'User-Agent': 'homes-municipio-guardamar-del-segura/1.0', 'Accept': 'text/html'})
+        with urlopen(req, timeout=45) as response:
+            final = urlsplit(response.url)
+            if final.hostname != 'mediambient.gva.es' or unquote(final.path) != unquote(urlsplit(url).path):
+                raise ValueError(f'Unexpected inventory redirect: {response.url}')
+            data = response.read(2_000_001)
+            if len(data) > 2_000_000:
+                raise ValueError(f'Inventory page exceeds bounded response size: {url}')
+            try:
+                return data.decode('utf-8')
+            except UnicodeDecodeError:
+                return data.decode('iso-8859-1')
+
+    def _write(self, out_jsonl, rows):
         out_jsonl = Path(out_jsonl)
         out_jsonl.parent.mkdir(parents=True, exist_ok=True)
         out_jsonl.write_text(''.join(json.dumps(row, ensure_ascii=False) + '\n' for row in rows), encoding='utf-8')
+
+    def backfill_proyectos(self, out_jsonl: Path):
+        try:
+            rows, stats = self._collect()
+        except (OSError, ValueError) as exc:
+            if isinstance(exc, ValueError) and str(exc).startswith('max_pages'):
+                raise
+            rows, pages = collect_planning(self._fetch_inventory)
+            self._write(out_jsonl, rows)
+            return {
+                'count': len(rows), 'written': len(rows), 'publication_ready': False,
+                'source': INVENTORY, 'pages': pages,
+                'documents': sum(len(row['documentos']) for row in rows),
+                'municipal_error': f'{type(exc).__name__}: {exc}'[:300],
+                'coverage': 'registro autonómico de planeamiento; el ayuntamiento no respondió con el catálogo de noticias',
+            }
+        self._write(out_jsonl, rows)
         return {'count': len(rows), 'written': len(rows), 'publication_ready': False, **stats}
 
     def update_proyectos(self, out_jsonl: Path, state_path: Path):
