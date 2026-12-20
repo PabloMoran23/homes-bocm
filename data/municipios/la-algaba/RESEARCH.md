@@ -49,6 +49,14 @@ convierten formularios, anuncios de contratación, empleo, ordenanzas ni noticia
 en proyectos. `licencias.enabled=false` porque no se ha verificado un registro
 público de concesiones. Los métodos de licencias generan cero registros.
 
+El 2026-12-20 la sede `laalgaba.sedelectronica.es` volvió a no completar el TLS
+(connect timeout de 40 s). El catálogo SITUA de planes aprobados para el INE
+41007 responde y publica un solo instrumento: PGOU, ficha 25760, aprobación de
+catálogo 03/07/09, ámbito «MUNICIPAL - Municipal ALGABA, LA». Si la sede no
+conecta, el adaptador lee esa ficha y sus enlaces `descargaDocumentos.jsf`.
+Un HTTP de la sede, una carpeta cambiada o un municipio distinto en SITUA
+siguen abortando, sin cambiar de fuente.
+
 El 2026-12-12 la carpeta publicó además `Documento Modificacion Puntual 3 PGOU.report`.
 Ese título no dice «reformado», así que no entra en el reformado de la n.º 3:
 queda como instrumento propio, «Modificación Puntual n.º 3 del PGOU de La Algaba»,
