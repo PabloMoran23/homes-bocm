@@ -9,6 +9,9 @@ portal:
   config:
     request_delay_s: 0.35
     user_agent: "poc-bocm-el-boalo/1.0 (+urbanismo research)"
+    # Let's Encrypt de elboalo-cerceda-mataelpino.org caducó el 2026-12-20 14:01:49 GMT.
+    # El mismo host sigue sirviendo la normativa y la API de WordPress.
+    insecure_ssl: true
     sede_insecure_ssl: true
     sede_base: "https://sede.elboalo-cerceda-mataelpino.org/eAdmin"
     wp_api_base: "https://elboalo-cerceda-mataelpino.org/wp-json/wp/v2"
@@ -19,6 +22,9 @@ portal:
   notes: |
     WordPress normativa urbanística (PGOU/planos/ordenanzas) +
     noticias WP + tablón sede add4u (eAdmin/Tablon.do).
+    Desde el 2026-12-20 14:01:49 GMT el certificado del dominio corporativo
+    está caducado; insecure_ssl permite leer esas páginas. La sede sigue
+    con certificado inválido (sede_insecure_ssl).
 
 licencias:
   enabled: true

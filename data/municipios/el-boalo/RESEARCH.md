@@ -64,5 +64,6 @@ IDs estables: `el-boalo-{lic|proy}-{sha256[:14]}`.
 - Tablón digital vacío en el momento de la investigación; histórico no expuesto.
 - Sin API JSON de licencias concedidas ni coordenadas/distrito.
 - Certificado SSL de `sede.elboalo-cerceda-mataelpino.org` inválido; scrape con verificación desactivada.
+- Certificado Let's Encrypt de `elboalo-cerceda-mataelpino.org` caducado el 2026-12-20 14:01:49 GMT (`notAfter`). El HTML y los PDF siguen en el mismo host; el manifest activa `insecure_ssl` solo para ese dominio.
 - Trámites en `elboalo.sedelectronica.es` usan URLs firmadas no deterministas.
 - No replicar pipeline Madrid capital (`sector_geometry/madrid_*`).
