@@ -17,7 +17,7 @@ portal:
     plai_municipio: 186
     plai_provincia: 47
     drous_years: [2026, 2025]
-    drous_page_size: 1000
+    drous_page_size: 50
     geometry:
       kind: arcgis_featureserver
       drous_layers:
