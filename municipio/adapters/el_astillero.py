@@ -2,11 +2,14 @@
 
 The inventory moved from three Drupal pages under /content/ to the tabs on
 /servicios/urbanismo. Licence forms elsewhere on that page are not planning
-documents. A new tab or an unexpected link fails closed.
+documents. A new tab or an unexpected link fails closed. The host sometimes
+answers with a short wait page ("One moment, please...") that reloads itself;
+that interstitial is retried and is not treated as a tab change.
 """
 from __future__ import annotations
 import hashlib
 import json
+import time
 from pathlib import Path
 from urllib.parse import parse_qs, urljoin, urlparse
 import requests
@@ -26,6 +29,9 @@ TABS = (
     'seccion-ordenanzas',
 )
 DOCUMENT_TABS = TABS[1:]
+USER_AGENT = 'Mozilla/5.0 (compatible; municipal-inventory/1.0)'
+FETCH_ATTEMPTS = 4
+INTERSTITIAL_WAIT_S = 5.5
 
 
 def _planning_document(url, page_host):
@@ -38,6 +44,36 @@ def _planning_document(url, page_host):
     query = parse_qs(parsed.query)
     return (parsed.hostname == 'boc.cantabria.es' and parsed.path == '/boces/verAnuncioAction.do'
             and list(query) == ['idAnuBlob'] and query['idAnuBlob'][0].isdigit())
+
+
+def is_interstitial(html):
+    text = html or ''
+    return 'One moment, please...' in text and 'data-filtro' not in text
+
+
+def fetch_inventory(session=None):
+    getter = session.get if session is not None else requests.get
+    last_interstitial = False
+    for attempt in range(1, FETCH_ATTEMPTS + 1):
+        response = getter(
+            SETTINGS['url'], timeout=30,
+            headers={'User-Agent': USER_AGENT},
+        )
+        response.raise_for_status()
+        final = urlparse(response.url)
+        expected = urlparse(SETTINGS['url'])
+        if final.hostname != expected.hostname or final.path.rstrip('/') != expected.path.rstrip('/'):
+            raise ValueError('Unexpected inventory redirect')
+        if is_interstitial(response.text):
+            last_interstitial = True
+            if attempt < FETCH_ATTEMPTS:
+                time.sleep(INTERSTITIAL_WAIT_S)
+                continue
+            raise ValueError('Municipal inventory interstitial')
+        return response
+    if last_interstitial:
+        raise ValueError('Municipal inventory interstitial')
+    raise ValueError('Municipal inventory missing')
 
 
 def parse_inventory(html, url):
@@ -82,15 +118,7 @@ def build_record(documents):
 
 class ElAstilleroAyuntamientoAdapter(AyuntamientoAdapter):
     def backfill_proyectos(self, out_jsonl: Path):
-        response = requests.get(
-            SETTINGS['url'], timeout=30,
-            headers={'User-Agent': 'Mozilla/5.0 (compatible; municipal-inventory/1.0)'},
-        )
-        response.raise_for_status()
-        final = urlparse(response.url)
-        expected = urlparse(SETTINGS['url'])
-        if final.hostname != expected.hostname or final.path.rstrip('/') != expected.path.rstrip('/'):
-            raise ValueError('Unexpected inventory redirect')
+        response = fetch_inventory()
         rows = [build_record(parse_inventory(response.text, response.url))]
         output = Path(out_jsonl)
         output.parent.mkdir(parents=True, exist_ok=True)

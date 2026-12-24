@@ -1,5 +1,11 @@
 # El Astillero — INE 39008
 
+## Fuente y alcance comprobados (2026-12-24)
+
+El inventario vigente está en [Urbanismo](https://www.astillero.es/servicios/urbanismo). `/content/urbanismo` redirige ahí. El planeamiento se publica en cinco pestañas: planos, normativa urbanística, anexos, memoria y ordenanzas. El adaptador lee los PDF municipales `/sites/default/files/` y los anuncios del BOC de Cantabria enlazados en esas pestañas. Los impresos de licencia de la misma página quedan fuera. Falla si cambian las pestañas, falta una sección o aparece un enlace inesperado.
+
+El mismo host responde a veces con una página de espera (`One moment, please...`) que se recarga sola a los 5 segundos. Esa respuesta no es un cambio de pestañas: el adaptador reintenta y, si el inventario real llega, extrae 1 instrumento y 36 documentos.
+
 ## Fuente y alcance comprobados (2026-11-07)
 
 El [inventario de Urbanismo del Ayuntamiento](https://www.astillero.es/content/urbanismo) enlaza directamente sus secciones [Normativa](https://www.astillero.es/content/normas-urbanismo), [Anexos](https://www.astillero.es/content/anexos-urbanismo) y [Memoria](https://www.astillero.es/content/memoria-urbanismo). Las cuatro páginas responden HTTP 200. El adaptador vuelve a descubrir esos enlaces en cada ejecución y extrae los PDF actuales dentro del contenido municipal, excluyendo navegación y dominios externos. Falla si desaparece una sección o no contiene documentos.

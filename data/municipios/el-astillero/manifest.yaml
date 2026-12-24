@@ -8,7 +8,9 @@ portal:
   adapter: municipio.adapters.el_astillero:ElAstilleroAyuntamientoAdapter
   config: {}
   notes: Inventario oficial en las pestañas de /servicios/urbanismo (antes
-    /content/urbanismo). Sin geometría real verificada ni ejecución programada.
+    /content/urbanismo). Si el host responde con la página de espera
+    "One moment, please...", el adapter reintenta. Sin geometría real
+    verificada.
 licencias:
   enabled: false
 proyectos:
