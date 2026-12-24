@@ -15,6 +15,10 @@ from typing import Any
 
 from municipio.adapters.portal import AyuntamientoAdapter
 
+# urllib envuelve HTTPError en URLError, pero un corte de lectura lanza
+# TimeoutError (OSError) y, si no se captura, tira las filas ya leídas.
+_FETCH_ERRORS = (urllib.error.URLError, TimeoutError, OSError)
+
 WP_BASE = "https://elboalo-cerceda-mataelpino.org"
 WP_API = f"{WP_BASE}/wp-json/wp/v2"
 SEDE_BASE = "https://sede.elboalo-cerceda-mataelpino.org/eAdmin"
@@ -206,7 +210,7 @@ class ElBoaloAyuntamientoAdapter(AyuntamientoAdapter):
         for page_url in self.seed_pages:
             try:
                 html = self._fetch(page_url)
-            except urllib.error.URLError:
+            except _FETCH_ERRORS:
                 continue
             for title, pdf_url in self._extract_pdfs(html):
                 blob = f"{title} {pdf_url}"
@@ -233,7 +237,7 @@ class ElBoaloAyuntamientoAdapter(AyuntamientoAdapter):
             url = f"{self.wp_api}/posts?per_page=100&page={page}&status=publish"
             try:
                 batch = self._fetch_json(url)
-            except (urllib.error.URLError, json.JSONDecodeError):
+            except (*_FETCH_ERRORS, json.JSONDecodeError):
                 break
             if not isinstance(batch, list) or not batch:
                 break
@@ -349,7 +353,10 @@ class ElBoaloAyuntamientoAdapter(AyuntamientoAdapter):
             html = self._fetch(self.tablon_url, use_sede_ssl=True)
             for item in self._parse_tablon_html(html, self.tablon_url):
                 add(item)
-        except urllib.error.URLError:
+        except TimeoutError:
+            # La sede a veces cuelga la lectura; no seguir preguntando.
+            return list(by_key.values())
+        except _FETCH_ERRORS:
             pass
 
         for term in self.search_terms:
@@ -357,7 +364,9 @@ class ElBoaloAyuntamientoAdapter(AyuntamientoAdapter):
                 html = self._fetch_post(self.tablon_url, {"referenciaBusqueda": term})
                 for item in self._parse_tablon_html(html, f"{self.tablon_url}#q={term}"):
                     add(item)
-            except urllib.error.URLError:
+            except TimeoutError:
+                break
+            except _FETCH_ERRORS:
                 continue
 
         return list(by_key.values())
@@ -412,7 +421,7 @@ class ElBoaloAyuntamientoAdapter(AyuntamientoAdapter):
         for page_url in (urbanismo_url, normativa_url):
             try:
                 html = self._fetch(page_url)
-            except urllib.error.URLError:
+            except _FETCH_ERRORS:
                 continue
 
             plain = _strip_html(html)

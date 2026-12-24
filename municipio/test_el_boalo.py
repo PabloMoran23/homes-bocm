@@ -39,6 +39,45 @@ class ElBoaloAdapterTests(unittest.TestCase):
         self.assertEqual(rows[0]["tipo"], "PGOU")
         self.assertTrue(rows[0]["pdf_url"].endswith("Normas-Subsidiarias-BOCM.pdf"))
 
+    def test_tablon_timeout_keeps_wordpress_rows(self):
+        adapter = self._adapter(True)
+        posts = [
+            {
+                "title": {"rendered": "Aprobación inicial del PGOU"},
+                "link": "https://elboalo-cerceda-mataelpino.org/pgou/",
+                "date": "2026-12-01T10:00:00",
+                "content": {"rendered": ""},
+            }
+        ]
+
+        def fake_fetch(url, use_sede_ssl=False):
+            if "sede.elboalo" in url:
+                raise TimeoutError("The read operation timed out")
+            if "wp-json" in url:
+                return "[]"
+            return HTML
+
+        with patch.object(adapter, "_fetch", side_effect=fake_fetch), patch.object(
+            adapter, "_fetch_json", return_value=posts
+        ), patch.object(adapter, "_fetch_post") as fetch_post:
+            collected = adapter._collect_seed_pdfs() + adapter._collect_wp_proyectos()
+            tablon = adapter._collect_tablon()
+        self.assertEqual(len(collected), 2)
+        self.assertEqual(tablon, [])
+        fetch_post.assert_not_called()
+        self.assertTrue(any(row["pdf_url"].endswith("Normas-Subsidiarias-BOCM.pdf") for row in collected))
+        self.assertTrue(any(row.get("origen") == "wp_posts" for row in collected))
+
+    def test_tablon_post_timeout_stops_remaining_searches(self):
+        adapter = self._adapter(True)
+        adapter.search_terms = ("urbanismo", "licencia", "edicto")
+        with patch.object(adapter, "_fetch", return_value="<html></html>"), patch.object(
+            adapter, "_fetch_post", side_effect=TimeoutError("The read operation timed out")
+        ) as fetch_post:
+            rows = adapter._collect_tablon()
+        self.assertEqual(rows, [])
+        self.assertEqual(fetch_post.call_count, 1)
+
     @staticmethod
     def _adapter(insecure_ssl: bool) -> ElBoaloAyuntamientoAdapter:
         return ElBoaloAyuntamientoAdapter(
