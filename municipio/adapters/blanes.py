@@ -16,6 +16,8 @@ from typing import Any
 from municipio.adapters.portal import AyuntamientoAdapter
 
 WEB_BASE = "https://www.blanes.cat"
+APEX_BASE = "https://blanes.cat"
+MUNICIPAL_HOSTS = {"www.blanes.cat", "blanes.cat"}
 SEDE_BASE = "https://seu.blanes.cat"
 MUNICIPIO = "Blanes"
 ID_PREFIX = "blanes"
@@ -121,6 +123,15 @@ def _parse_fecha(text: str) -> str | None:
     return None
 
 
+def rewrite_municipal_host(url: str, host: str) -> str:
+    parts = urllib.parse.urlsplit(url)
+    if parts.hostname not in MUNICIPAL_HOSTS:
+        return url
+    return urllib.parse.urlunsplit(
+        (parts.scheme or "https", host, parts.path, parts.query, parts.fragment)
+    )
+
+
 def _proyecto_tipo(blob: str) -> str:
     n = blob.lower()
     if "pmu" in n or "pla general" in n or "poum" in n:
@@ -147,8 +158,23 @@ class BlanesAyuntamientoAdapter(AyuntamientoAdapter):
         self.seed_pages = [str(u) for u in (self.config.get("seed_pages") or DEFAULT_SEED_PAGES)]
         self.max_seed_pages = int(self.config.get("max_seed_pages", 14))
         self.crawl_docweb_links = bool(self.config.get("crawl_docweb_links", False))
+        self._apex_fallback = urllib.parse.urlsplit(self.web_base).hostname == "blanes.cat"
 
-    def _fetch(self, url: str, *, timeout: int = 90) -> str | None:
+    def _municipal_url(self, path: str) -> str:
+        return f"{self.web_base}{path}"
+
+    def _prefer_working_host(self, url: str) -> str:
+        host = urllib.parse.urlsplit(self.web_base).hostname or "www.blanes.cat"
+        return rewrite_municipal_host(url, host)
+
+    def _activate_apex(self) -> None:
+        if self._apex_fallback:
+            return
+        self._apex_fallback = True
+        self.web_base = APEX_BASE
+        self.seed_pages = [rewrite_municipal_host(url, "blanes.cat") for url in self.seed_pages]
+
+    def _fetch_with_retries(self, url: str, *, timeout: int) -> str | None:
         last_err: Exception | None = None
         for attempt in range(2):
             time.sleep(self.delay_s)
@@ -167,8 +193,22 @@ class BlanesAyuntamientoAdapter(AyuntamientoAdapter):
             return None
         return None
 
+    def _fetch(self, url: str, *, timeout: int = 90) -> str | None:
+        preferred = self._prefer_working_host(url)
+        html = self._fetch_with_retries(preferred, timeout=timeout)
+        if html is not None:
+            return html
+        host = urllib.parse.urlsplit(preferred).hostname
+        if host == "www.blanes.cat":
+            apex = rewrite_municipal_host(preferred, "blanes.cat")
+            html = self._fetch_with_retries(apex, timeout=timeout)
+            if html is not None:
+                self._activate_apex()
+                return html
+        return None
+
     def _abs(self, href: str) -> str:
-        return urllib.parse.urljoin(f"{self.web_base}/", href)
+        return self._prefer_working_host(urllib.parse.urljoin(f"{self.web_base}/", href))
 
     @staticmethod
     def _extract_sta_dataset(html: str, dataset_name: str) -> list[dict[str, Any]]:
@@ -206,9 +246,11 @@ class BlanesAyuntamientoAdapter(AyuntamientoAdapter):
         return fallback
 
     def _collect_projectes_aprovats(self) -> list[dict[str, Any]]:
-        html = self._fetch(PROJECTES_APROVATS)
+        page = self._municipal_url("/docweb/urbanisme.projectes.aprovats")
+        html = self._fetch(page)
         if not html:
             return []
+        page = self._municipal_url("/docweb/urbanisme.projectes.aprovats")
         chunk = self._content_column(html)
         rows: list[dict[str, Any]] = []
         for block in re.split(r"<h2[^>]*>", chunk, flags=re.I):
@@ -223,7 +265,7 @@ class BlanesAyuntamientoAdapter(AyuntamientoAdapter):
             body = block[end + 5 :]
             pdf_m = RE_PDF.search(body)
             pdf = self._abs(pdf_m.group(1)) if pdf_m else None
-            url = pdf or PROJECTES_APROVATS
+            url = pdf or page
             fecha = _parse_fecha(title) or _parse_fecha(body)
             key = title[:200] + (pdf or "")
             rows.append(
@@ -260,7 +302,7 @@ class BlanesAyuntamientoAdapter(AyuntamientoAdapter):
                     if nxt not in seen_urls and len(seen_urls) + len(queue) < self.max_seed_pages:
                         queue.append(nxt)
 
-            if url == PROJECTES_APROVATS:
+            if url.rstrip("/").endswith("/docweb/urbanisme.projectes.aprovats"):
                 continue
 
             title = self._page_title(html, url.rsplit("/", 1)[-1])
@@ -346,18 +388,20 @@ class BlanesAyuntamientoAdapter(AyuntamientoAdapter):
                     }
                 )
 
-        amic = self._fetch(AMIC_URBANISME)
+        amic_url = self._municipal_url("/docweb/amic_urbanisme")
+        amic = self._fetch(amic_url)
         if amic:
+            amic_url = self._municipal_url("/docweb/amic_urbanisme")
             rows.append(
                 {
-                    "id": _stable_id("lic", AMIC_URBANISME),
+                    "id": _stable_id("lic", amic_url),
                     "fecha_concesion": None,
                     "tipo": "información licencias urbanismo",
                     "distrito": None,
                     "lat": None,
                     "lon": None,
                     "titulo": "Llicències d'urbanisme (AMIC)",
-                    "url": AMIC_URBANISME,
+                    "url": amic_url,
                     "source": "ayuntamiento",
                     "nota": "Página informativa AMIC; edictes en e-Tauler (SPA)",
                 }
