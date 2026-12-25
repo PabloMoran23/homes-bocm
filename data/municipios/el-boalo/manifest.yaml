@@ -24,7 +24,9 @@ portal:
     noticias WP + tablón sede add4u (eAdmin/Tablon.do).
     Desde el 2026-12-20 14:01:49 GMT el certificado del dominio corporativo
     está caducado; insecure_ssl permite leer esas páginas. La sede sigue
-    con certificado inválido (sede_insecure_ssl).
+    con certificado inválido (sede_insecure_ssl) y a veces corta la lectura
+    del tablón con TimeoutError; el adapter conserva entonces la normativa
+    y las noticias de WordPress.
 
 licencias:
   enabled: true
