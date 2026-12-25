@@ -18,7 +18,7 @@ from typing import Any
 from municipio.adapters.portal import AyuntamientoAdapter
 from municipio.geometry import geometry_centroid, record_geometry
 from municipio.gis.icv import enable_icv_compression
-from municipio.http import fetch_text, read_response
+from municipio.http import PortalReadError, fetch_text, read_response
 
 WEB_BASE = "https://torrevieja.es"
 SEDE_BASE = "https://torrevieja.sedelectronica.es"
@@ -81,6 +81,9 @@ RE_CONSULTA_LINK = re.compile(r'href="(/es/consulta-publica-previa[^"]*)"', re.I
 RE_H2_SKIP = re.compile(
     r"(?i)^(protocolo de colaboraci|reglamento evaluaci|men[uú] footer|pie de p[aá]gina)",
 )
+# fetch_text convierte el timeout agotado en TimeoutError y un corte de
+# lectura en PortalReadError. URLError ya se trataba como página opcional.
+_OPTIONAL_READ_ERRORS = (urllib.error.URLError, TimeoutError, PortalReadError)
 
 
 def _stable_id(kind: str, key: str) -> str:
@@ -217,7 +220,7 @@ class TorreviejaAyuntamientoAdapter(AyuntamientoAdapter):
     def _collect_board(self) -> list[dict[str, Any]]:
         try:
             html = self._fetch(self.board_url)
-        except urllib.error.URLError:
+        except _OPTIONAL_READ_ERRORS:
             return []
 
         rows: list[dict[str, Any]] = []
@@ -269,7 +272,7 @@ class TorreviejaAyuntamientoAdapter(AyuntamientoAdapter):
     def _collect_exposicion_publica(self) -> list[dict[str, Any]]:
         try:
             html = self._fetch(self.exposicion_url)
-        except urllib.error.URLError:
+        except _OPTIONAL_READ_ERRORS:
             return []
 
         rows: list[dict[str, Any]] = []
@@ -309,7 +312,7 @@ class TorreviejaAyuntamientoAdapter(AyuntamientoAdapter):
             url = self._abs_web(path)
             try:
                 html = self._fetch(url)
-            except urllib.error.URLError:
+            except _OPTIONAL_READ_ERRORS:
                 continue
             for m in RE_CONSULTA_LINK.finditer(html):
                 href = m.group(1)
