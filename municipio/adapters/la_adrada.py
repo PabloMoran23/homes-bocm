@@ -17,6 +17,7 @@ from typing import Any
 from municipio.idecyl import fetch_text_with_idecyl_chain
 from municipio.adapters.portal import AyuntamientoAdapter
 from municipio.geometry import geometry_centroid, record_geometry
+from municipio.http import PortalReadError
 
 WP_BASE = "https://www.laadrada.es"
 SEDE_BASE = "https://adrada.sedelectronica.es"
@@ -61,6 +62,9 @@ RE_EXCLUDE = re.compile(
 )
 RE_FECHA_DMY = re.compile(r"(\d{1,2})/(\d{1,2})/(\d{4})")
 RE_FECHA_ISO = re.compile(r"\b((?:19|20)\d{2})-(\d{2})-(\d{2})\b")
+# fetch_text convierte el timeout agotado en TimeoutError y un corte de
+# lectura en PortalReadError. URLError ya se trataba como página opcional.
+_OPTIONAL_READ_ERRORS = (urllib.error.URLError, TimeoutError, PortalReadError, OSError)
 
 
 def _stable_id(kind: str, key: str) -> str:
@@ -179,7 +183,7 @@ class LaAdradaAyuntamientoAdapter(AyuntamientoAdapter):
             url = self._wfs_query_url(layer)
             try:
                 data = self._fetch_json(url)
-            except (urllib.error.URLError, json.JSONDecodeError):
+            except (*_OPTIONAL_READ_ERRORS, json.JSONDecodeError):
                 continue
             for feat in data.get("features") or []:
                 if not isinstance(feat, dict):
@@ -303,7 +307,7 @@ class LaAdradaAyuntamientoAdapter(AyuntamientoAdapter):
     def _collect_plau(self) -> list[dict[str, Any]]:
         try:
             html = self._fetch(self._plau_print_url())
-        except urllib.error.URLError:
+        except _OPTIONAL_READ_ERRORS:
             return []
         return self._parse_plau_rows(html)
 
@@ -343,7 +347,7 @@ class LaAdradaAyuntamientoAdapter(AyuntamientoAdapter):
     def _collect_board(self) -> list[dict[str, Any]]:
         try:
             html = self._fetch(self.board_url, sede=True)
-        except urllib.error.URLError:
+        except _OPTIONAL_READ_ERRORS:
             return []
         return self._parse_board_table(html, "tablon")
 
