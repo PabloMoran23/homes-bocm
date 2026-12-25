@@ -25,6 +25,8 @@ portal:
     Drupal portalesmunicipales (www.lapobladefarnals.es) + sede espublico gestiona.
     Urbanismo: PGOU/NNSS, edicto DRIPALIA (2016). Tablón /board con categoría Urbanisme.
     Geometría partial: ICV WFS zonificación (cod_ine_mun 46139, 3 instrumentos PG).
+    2026-12-25: el tablón /board a veces agota el timeout. El adapter sigue con
+    Drupal e ICV para no aparcar el municipio.
 
 licencias:
   enabled: true
