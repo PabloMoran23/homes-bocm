@@ -34,8 +34,8 @@
 
 - **geometry_status:** `unavailable`
 - **Fuentes:**
-  - MUC Generalitat: https://ptop.gencat.cat/muc-visor/AppJava/home.do?municipi=08125 — cartografía de planeamiento (capas normativas), sin enlace estable expediente→polígono.
-  - RPUC: https://dtes.gencat.cat/rpucportal/ (`municipiSel=08125`) — consulta interactiva, sin API batch para el adapter.
+  - MUC Generalitat: https://ptop.gencat.cat/muc-visor/AppJava/home.do?municipi=08118 — cartografía de planeamiento (capas normativas), sin enlace estable expediente→polígono.
+  - RPUC: `https://planejamenturbanisme.territori.gencat.cat/RPUC-portal/rest/consulta/basica?municipi=08118` — inventario oficial. El código 08125 es Montcada i Reixac, no El Masnou. Si la web municipal no completa TLS, el refresh lee este registro.
   - Geoportal municipal enlaza al estándar MUC / descarga municipal Gencat; no visor ArcGIS propio con query por código de expediente.
 - **Estrategia:** ingestar metadatos PDF + enlaces e-TAULER; geocode con centroide municipal (`manifest.config.centroid`).
 - **Limitaciones:** PDFs sin georreferencia; e-TAULER SPA; sin WFS municipal enlazado al código X20… del expediente.

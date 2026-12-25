@@ -20,13 +20,15 @@ MEDIA_BASE = "https://elmasnou.webmunicipal.diba.cat"
 SEU_E_BASE = "https://seu-e.cat/ca/web/elmasnou"
 MUNICIPIO = "El Masnou"
 ID_PREFIX = "el-masnou"
-INE_MUN = "08125"
+INE_MUN = "08118"
 TAULER_URL = "https://tauler.seu.cat/inici.do?idens=811890004"
 MUC_VISOR = f"https://ptop.gencat.cat/muc-visor/AppJava/home.do?municipi={INE_MUN}&set-locale=ca"
 RPUC_PORTAL = (
     f"https://dtes.gencat.cat/rpucportal/AppJava/cercaExpedient.do?"
     f"reqCode=cerca&municipiSel={INE_MUN}"
 )
+RPUC_SEARCH = "https://planejamenturbanisme.territori.gencat.cat/RPUC-portal/rest/consulta/basica"
+RPUC_DETAIL = "https://planejamenturbanisme.territori.gencat.cat/rpucportal/#/consulta/detallExpedient/"
 
 DEFAULT_SEED_PAGES: list[str] = [
     f"{WEB_BASE}/informacio-oficial/informacio-urbanistica",
@@ -48,7 +50,7 @@ DEFAULT_LICENCIA_PAGES: list[tuple[str, str]] = [
         "Catàleg de tràmits (seu-e.cat)",
     ),
     (TAULER_URL, "e-TAULER — anuncis i edictes"),
-    (MUC_VISOR, "Visor MUC — cartografia urbanística (08125)"),
+    (MUC_VISOR, "Visor MUC — cartografia urbanística (08118)"),
     (
         f"{WEB_BASE}/serveis-i-tramits/tramits-i-gestions/cataleg-de-tramits",
         "Catàleg de tràmits (web municipal)",
@@ -88,6 +90,79 @@ RE_TAULER = re.compile(
 def _stable_id(kind: str, key: str) -> str:
     h = hashlib.sha256(key.encode("utf-8")).hexdigest()[:14]
     return f"{ID_PREFIX}-{kind}-{h}"
+
+
+def _site_unreachable(exc: BaseException) -> bool:
+    text = f"{type(exc).__name__} {exc}".lower()
+    return any(
+        marker in text
+        for marker in (
+            "timed out",
+            "timeout",
+            "ssl",
+            "eof",
+            "connection",
+            "unreachable",
+            "name or service",
+            "network is unreachable",
+        )
+    )
+
+
+def _iso_date(value: Any) -> str | None:
+    if not value:
+        return None
+    raw = str(value).strip()
+    for fmt in ("%Y-%m-%d", "%d/%m/%Y", "%Y-%m-%d %H:%M:%S.%f", "%Y-%m-%d %H:%M:%S"):
+        try:
+            return datetime.strptime(raw, fmt).date().isoformat()
+        except ValueError:
+            pass
+    try:
+        return datetime.fromisoformat(raw[:10]).date().isoformat()
+    except ValueError:
+        return None
+
+
+def parse_rpuc_planning(payload: dict[str, Any]) -> list[dict[str, Any]]:
+    rows = payload.get("llistat")
+    if not isinstance(rows, list) or not isinstance(payload.get("totals"), int):
+        raise ValueError("respuesta RPUC sin llistat municipal")
+    if len(rows) < int(payload["totals"]):
+        raise ValueError("la página RPUC retornada está incompleta")
+    out: list[dict[str, Any]] = []
+    for row in rows:
+        if not isinstance(row, dict) or not row.get("codi"):
+            continue
+        if str(row.get("municipi") or "").strip() != MUNICIPIO:
+            continue
+        code = str(row["codi"])
+        title = str(row.get("tema") or row.get("instrumentca") or "Instrument de planejament urbanístic")
+        out.append(
+            {
+                "id": f"{ID_PREFIX}-rpuc-{code}",
+                "municipio": MUNICIPIO,
+                "codigo_ine": INE_MUN,
+                "titulo": title[:500],
+                "tipo": row.get("instrumentca") or _proyecto_tipo(title),
+                "fecha": _iso_date(row.get("data")),
+                "fecha_aprob": _iso_date(row.get("dataAprovacio")),
+                "fecha_publicacion": _iso_date(row.get("dataPublicacio")),
+                "expediente": row.get("nomComplet"),
+                "url": RPUC_DETAIL + code,
+                "url_documento": RPUC_DETAIL + code,
+                "source": "RPUC - Generalitat de Catalunya",
+                "origen": "planejament_municipal",
+                "estado_vigencia": row.get("vigencia"),
+                "lat": None,
+                "lon": None,
+                "geometry": None,
+                "publication_ready": False,
+            }
+        )
+    if not out:
+        raise ValueError("RPUC no devolvió instrumentos de El Masnou")
+    return out
 
 
 def _strip_html(text: str) -> str:
@@ -249,12 +324,19 @@ class ElMasnouAyuntamientoAdapter(AyuntamientoAdapter):
             )
         return rows
 
-    def _collect_proyectos(self) -> list[dict[str, Any]]:
+    def _collect_proyectos(self) -> tuple[list[dict[str, Any]], int, BaseException | None, bool]:
         by_id: dict[str, dict[str, Any]] = {}
+        loaded = 0
+        last_error: BaseException | None = None
+        unreachable = True
         for seed in self.seed_pages:
-            html = self._fetch_maybe(seed)
-            if not html:
+            try:
+                html = self._fetch(seed)
+            except (urllib.error.URLError, TimeoutError, OSError, urllib.error.HTTPError) as exc:
+                last_error = exc
+                unreachable = unreachable and _site_unreachable(exc)
                 continue
+            loaded += 1
             for href in RE_HREF.findall(html):
                 if href.startswith(("#", "mailto:", "javascript:")):
                     continue
@@ -264,7 +346,33 @@ class ElMasnouAyuntamientoAdapter(AyuntamientoAdapter):
                     by_id[row["id"]] = row
             for row in self._tauler_rows(html, seed):
                 by_id[row["id"]] = row
-        return list(by_id.values())
+        return list(by_id.values()), loaded, last_error, unreachable
+
+    def _fetch_rpuc(self) -> dict[str, Any]:
+        params = urllib.parse.urlencode(
+            {
+                "municipi": INE_MUN,
+                "idioma": "ca",
+                "firstRecord": 0,
+                "rpp": 1000,
+                "sortDirection": "desc",
+            }
+        )
+        req = urllib.request.Request(
+            f"{RPUC_SEARCH}?{params}",
+            headers={"User-Agent": self.ua, "Accept": "application/json"},
+        )
+        with urllib.request.urlopen(req, timeout=45) as resp:
+            raw = resp.read(2_000_001)
+        if len(raw) > 2_000_000:
+            raise ValueError("respuesta RPUC demasiado grande")
+        payload = json.loads(raw.decode("utf-8"))
+        if not isinstance(payload, dict):
+            raise ValueError("respuesta RPUC inesperada")
+        return payload
+
+    def _rpuc_rows(self) -> list[dict[str, Any]]:
+        return parse_rpuc_planning(self._fetch_rpuc())
 
     def _collect_licencias(self) -> list[dict[str, Any]]:
         rows: list[dict[str, Any]] = []
@@ -321,20 +429,47 @@ class ElMasnouAyuntamientoAdapter(AyuntamientoAdapter):
             for row in rows:
                 f.write(json.dumps(row, ensure_ascii=False) + "\n")
 
+    def _proyectos_rows(self) -> tuple[list[dict[str, Any]], dict[str, Any]]:
+        rows, loaded, last_error, unreachable = self._collect_proyectos()
+        meta: dict[str, Any] = {"source": WEB_BASE}
+        if rows:
+            return rows, meta
+        if loaded == 0 and last_error is not None and unreachable:
+            rows = self._rpuc_rows()
+            meta = {
+                "source": RPUC_SEARCH,
+                "fallback": "municipal_tls",
+                "municipal_error": f"{type(last_error).__name__}: {last_error}"[:300],
+                "coverage": (
+                    "registro RPUC de planeamiento (INE 08118); "
+                    "el ayuntamiento no completó TLS"
+                ),
+            }
+            return rows, meta
+        if loaded == 0 and last_error is not None:
+            raise last_error
+        return rows, meta
+
     def backfill_proyectos(self, out_jsonl: Path) -> dict[str, Any]:
-        rows = self._collect_proyectos()
+        rows, meta = self._proyectos_rows()
         self._write_jsonl(out_jsonl, rows)
-        return {"rows": len(rows), "mode": "backfill"}
+        written = 0
+        if out_jsonl.is_file():
+            written = sum(1 for line in out_jsonl.read_text(encoding="utf-8").splitlines() if line.strip())
+        return {"rows": written, "mode": "backfill", **meta}
 
     def update_proyectos(self, out_jsonl: Path, state_path: Path) -> dict[str, Any]:
-        rows = self._collect_proyectos()
+        rows, meta = self._proyectos_rows()
         self._write_jsonl(out_jsonl, rows)
+        written = 0
+        if out_jsonl.is_file():
+            written = sum(1 for line in out_jsonl.read_text(encoding="utf-8").splitlines() if line.strip())
         state_path.parent.mkdir(parents=True, exist_ok=True)
         state_path.write_text(
-            json.dumps({"updated_at": datetime.now(timezone.utc).isoformat(), "count": len(rows)}),
+            json.dumps({"updated_at": datetime.now(timezone.utc).isoformat(), "count": written}),
             encoding="utf-8",
         )
-        return {"rows": len(rows), "mode": "update"}
+        return {"rows": written, "mode": "update", **meta}
 
     def backfill_licencias(self, out_jsonl: Path) -> dict[str, Any]:
         rows = self._collect_licencias()

@@ -12,12 +12,13 @@ portal:
     request_delay_s: 0.35
     user_agent: "poc-bocm-el-masnou/1.0"
     tauler_url: "https://tauler.seu.cat/inici.do?idens=811890004"
-    ine_mun: "08125"
+    ine_mun: "08118"
     centroid: [41.4798, 2.3158]
   notes: |
     CMS Diputació Barcelona (webmunicipal.diba.cat): informació urbanística, exposició pública (PDFs),
     planejament general/derivat. Seu-e.cat (Liferay) tràmits. e-TAULER idens=811890004.
-    Geoportal enllaça visor MUC (08125); sense join expedient→geometria.
+    Geoportal enllaça visor MUC (08118); sense join expedient→geometria.
+    Si www.elmasnou.cat no completa TLS, els projectes surten del RPUC (INE 08118).
 
 licencias:
   enabled: true
