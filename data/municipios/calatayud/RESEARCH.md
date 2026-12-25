@@ -26,6 +26,12 @@ La página declara codificación HTML que se respeta pasando bytes al parser;
 `requests.text` interpretaba incorrectamente algunos acentos. Corregido y repetida
 extracción: los tres títulos se reconocen sin pérdida de instrumentos.
 
+Desde 2026-12 el ayuntamiento intercala a veces una página de espera
+(`One moment, please...`, recarga a los 5 s). Esa respuesta no trae el inventario
+ni `h1.titulo`, y el adapter la tomaba por inventario ausente o ficha sin
+encabezado. Ahora se espera 6 s y se reintenta hasta cuatro veces antes de
+fallar.
+
 ## Geometría / visor
 
 geometry_status: unavailable
