@@ -1,5 +1,8 @@
 import unittest
-from municipio.adapters.el_astillero import TABS, build_record, parse_inventory, SETTINGS
+from unittest.mock import Mock, patch
+from municipio.adapters.el_astillero import (
+    TABS, build_record, fetch_inventory, is_interstitial, parse_inventory, SETTINGS,
+)
 
 PAGE = 'https://www.astillero.es/servicios/urbanismo'
 
@@ -52,3 +55,31 @@ class AstilleroTest(unittest.TestCase):
         for html in cases:
             with self.subTest(html=html[:80]), self.assertRaises(ValueError):
                 parse_inventory(html, PAGE)
+
+    def test_interstitial_is_not_a_tab_change(self):
+        wait_page = '<html><head><title>One moment, please...</title></head><body></body></html>'
+        self.assertTrue(is_interstitial(wait_page))
+        self.assertFalse(is_interstitial(inventory()))
+
+    def test_fetch_retries_interstitial_then_reads_inventory(self):
+        wait = Mock(status_code=200, url=PAGE, text='<title>One moment, please...</title>')
+        wait.raise_for_status = Mock()
+        ready = Mock(status_code=200, url=PAGE, text=inventory())
+        ready.raise_for_status = Mock()
+        session = Mock()
+        session.get.side_effect = [wait, ready]
+        with patch('municipio.adapters.el_astillero.time.sleep') as sleeper:
+            response = fetch_inventory(session)
+        self.assertEqual(response.text, inventory())
+        self.assertEqual(session.get.call_count, 2)
+        sleeper.assert_called_once()
+
+    def test_fetch_fails_when_interstitial_persists(self):
+        wait = Mock(status_code=200, url=PAGE, text='<title>One moment, please...</title>')
+        wait.raise_for_status = Mock()
+        session = Mock()
+        session.get.return_value = wait
+        with patch('municipio.adapters.el_astillero.time.sleep'):
+            with self.assertRaisesRegex(ValueError, 'interstitial'):
+                fetch_inventory(session)
+        self.assertEqual(session.get.call_count, 4)
