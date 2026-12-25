@@ -21,6 +21,8 @@ portal:
     SAGA Suite: tablón Solr Urbanismo (PROYA) + Establecimientos/Información (APER).
     PGOU y transparencia en /normativa/. Sede espublico (board) + sede.antequera.es (SWAL).
     SITUADIFUSION Junta de Andalucía (INE 29015).
+    2026-12-25: el tablón /board a veces agota el timeout. El adapter sigue con
+    el tablón Solr municipal, el PGOU y SITUA para no aparcar el municipio.
 
 licencias:
   enabled: true
