@@ -14,6 +14,7 @@ from typing import Any
 
 from municipio.adapters.portal import AyuntamientoAdapter
 from municipio.geometry import geometry_centroid
+from municipio.http import PortalReadError, fetch_text, read_response
 
 BASE = "https://www.valladolid.gob.es"
 SEDE_BASE = "https://sede.valladolid.es"
@@ -124,7 +125,8 @@ class ValladolidAyuntamientoAdapter(AyuntamientoAdapter):
         self.tablon_timeout_s = int(self.config.get("tablon_timeout_s", 45))
         self.plai_max_pages = int(self.config.get("plai_max_pages", 12))
         self.plai_page_size = int(self.config.get("plai_page_size", 15))
-        self.drous_page_size = int(self.config.get("drous_page_size", 1000))
+        # Páginas GeoJSON de 100+ geometrías llegan cortadas; 50 cabe entero.
+        self.drous_page_size = int(self.config.get("drous_page_size", 50))
         raw_searches = self.config.get("tablon_searches")
         if raw_searches:
             self.tablon_searches = [(s["param"], s["value"]) for s in raw_searches]
@@ -148,13 +150,12 @@ class ValladolidAyuntamientoAdapter(AyuntamientoAdapter):
         time.sleep(self.delay_s)
         headers = {"User-Agent": self.config.get("user_agent", "poc-bocm-valladolid/1.0")}
         req = urllib.request.Request(url, data=data, headers=headers)
-        with urllib.request.urlopen(req, timeout=timeout_s or 90) as resp:
-            return resp.read().decode("utf-8", errors="replace")
+        return fetch_text(req, timeout=timeout_s or 90)
 
     def _safe_fetch(self, url: str, *, timeout_s: int | None = None) -> str | None:
         try:
             return self._fetch(url, timeout_s=timeout_s)
-        except (urllib.error.URLError, TimeoutError, OSError, ValueError):
+        except (urllib.error.URLError, TimeoutError, OSError, ValueError, PortalReadError):
             return None
 
     def _fetch_json(self, url: str) -> dict[str, Any]:
@@ -163,8 +164,8 @@ class ValladolidAyuntamientoAdapter(AyuntamientoAdapter):
             url,
             headers={"User-Agent": self.config.get("user_agent", "poc-bocm-valladolid/1.0")},
         )
-        with urllib.request.urlopen(req, timeout=90) as resp:
-            return json.loads(resp.read().decode("utf-8", errors="replace"))
+        raw, _headers = read_response(req, timeout=90)
+        return json.loads(raw.decode("utf-8", errors="replace"))
 
     @staticmethod
     def _parse_tablon_items(html: str) -> list[dict[str, str]]:
