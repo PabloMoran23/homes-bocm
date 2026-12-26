@@ -18,7 +18,7 @@ from typing import Any
 from municipio.adapters.portal import AyuntamientoAdapter
 from municipio.geometry import geometry_centroid, record_geometry
 from municipio.gis.icv import enable_icv_compression
-from municipio.http import fetch_text, read_response
+from municipio.http import PortalReadError, fetch_text, read_response
 
 WEB_BASE = "https://lalcora.es"
 SEDE_BASE = "https://lalcora.sedelectronica.es"
@@ -101,6 +101,10 @@ RE_YEAR = re.compile(r"\b((?:19|20)\d{2})\b")
 RE_SECTOR = re.compile(
     r"(?i)\b(?:sector|ue|sua|suz|agr[ií]cola|barranc|monte|pont|playa)\s*[\w\s-]{0,30}"
 )
+
+# fetch_text convierte el timeout agotado en TimeoutError y un corte de
+# lectura en PortalReadError. URLError ya se trataba como página opcional.
+_OPTIONAL_READ_ERRORS = (urllib.error.URLError, TimeoutError, PortalReadError)
 
 
 def _stable_id(kind: str, key: str) -> str:
@@ -230,7 +234,7 @@ class LAlcoraAyuntamientoAdapter(AyuntamientoAdapter):
             url = self.board_url if page == 1 else f"{self.board_url}?page={page}"
             try:
                 html = self._fetch(url)
-            except urllib.error.URLError:
+            except _OPTIONAL_READ_ERRORS:
                 break
             page_rows = 0
             for m in RE_BOARD_ROW.finditer(html):
@@ -313,7 +317,7 @@ class LAlcoraAyuntamientoAdapter(AyuntamientoAdapter):
         for sitemap_url in POST_SITEMAPS:
             try:
                 xml = self._fetch(sitemap_url, timeout=30)
-            except urllib.error.URLError:
+            except _OPTIONAL_READ_ERRORS:
                 continue
             for loc in re.findall(r"<loc>([^<]+)</loc>", xml):
                 if not self._post_url_relevant(loc) or loc in seen:
@@ -321,7 +325,7 @@ class LAlcoraAyuntamientoAdapter(AyuntamientoAdapter):
                 seen.add(loc)
                 try:
                     html = self._fetch(loc, timeout=30)
-                except urllib.error.URLError:
+                except _OPTIONAL_READ_ERRORS:
                     continue
                 title_m = re.search(r"<title>([^<]+)</title>", html, re.I)
                 titulo = _strip_html(title_m.group(1)) if title_m else loc
@@ -354,7 +358,7 @@ class LAlcoraAyuntamientoAdapter(AyuntamientoAdapter):
         rows: list[dict[str, Any]] = []
         try:
             html = self._fetch(URBANISMO_URL)
-        except urllib.error.URLError:
+        except _OPTIONAL_READ_ERRORS:
             return rows
         rows.append(
             {
@@ -457,7 +461,7 @@ class LAlcoraAyuntamientoAdapter(AyuntamientoAdapter):
             try:
                 raw = self._fetch_bytes(url)
                 root = ET.fromstring(raw)
-            except (urllib.error.URLError, ET.ParseError):
+            except (*_OPTIONAL_READ_ERRORS, ET.ParseError):
                 break
             members = [el for el in root if el.tag.endswith("member")]
             if not members:
