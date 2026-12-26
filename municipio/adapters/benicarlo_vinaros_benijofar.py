@@ -65,6 +65,9 @@ _GML_NS = {
     "ms": "http://mapserver.gis.umn.edu/mapserver",
     "wfs": "http://www.opengis.net/wfs/2.0",
 }
+# fetch_text convierte el timeout agotado en TimeoutError y un corte de
+# lectura en PortalReadError. Un TLS cortado llega como URLError.
+_OPTIONAL_READ_ERRORS = (urllib.error.URLError, TimeoutError, PortalReadError)
 
 
 @dataclass
@@ -271,9 +274,9 @@ class BenicarloVinarosBenijofarAyuntamientoAdapter(AyuntamientoAdapter):
                 self._request(town.tablon_rss), opener=self._opener.open,
                 timeout=15 if benicarlo_feed else 60, attempts=2 if benicarlo_feed else 3,
             )
-        except (urllib.error.URLError, TimeoutError, PortalReadError) as exc:
+        except _OPTIONAL_READ_ERRORS as exc:
             if not benicarlo_feed:
-                raise
+                return [], None
             return [], f"{type(exc).__name__}: {exc}"
         rows: list[dict[str, Any]] = []
         try:
@@ -313,7 +316,10 @@ class BenicarloVinarosBenijofarAyuntamientoAdapter(AyuntamientoAdapter):
     def _collect_espublico_board(self, town: TownConfig) -> list[dict[str, Any]]:
         if not town.board_url:
             return []
-        html = self._fetch(town.board_url)
+        try:
+            html = self._fetch(town.board_url)
+        except _OPTIONAL_READ_ERRORS:
+            return []
 
         rows: list[dict[str, Any]] = []
         for m in RE_BOARD_ROW.finditer(html):
@@ -365,7 +371,10 @@ class BenicarloVinarosBenijofarAyuntamientoAdapter(AyuntamientoAdapter):
         rows: list[dict[str, Any]] = []
         seen: set[str] = set()
         for page_url in town.seed_pages:
-            html = self._fetch(page_url)
+            try:
+                html = self._fetch(page_url)
+            except _OPTIONAL_READ_ERRORS:
+                continue
             h1_m = re.search(r"<h1[^>]*>(.*?)</h1>", html, re.I | re.S)
             page_title = _strip_html(h1_m.group(1)) if h1_m else page_url
             for m in RE_PDF_HREF.finditer(html):

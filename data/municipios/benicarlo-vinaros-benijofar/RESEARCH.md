@@ -50,6 +50,8 @@
 
 Cuando falla el RSS de Sedipualb@, el refresco conserva los edictos de Benicarló ya recogidos y actualiza las fuentes de urbanismo y planeamiento accesibles, además de los tablones de Vinaròs y Benijófar. El resultado queda marcado como `partial` con la fuente que falta. Las páginas de urbanismo de Benicarló cubren una parte de los edictos.
 
+Si el tablón espublico de Vinaròs o Benijófar, el RSS o las páginas semilla de Benijófar agotan el timeout o cortan TLS, el adapter omite esa fuente y conserva el inventario ICV, las semillas de Benicarló y Vinaròs y el RSS de Benicarló.
+
 ## Licencias de obra
 
 - No hay dataset histórico público con coordenadas en ninguno de los tres municipios.
