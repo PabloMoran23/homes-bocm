@@ -10,6 +10,7 @@ from municipio.adapters.benicarlo_vinaros_benijofar import (
     TOWNS,
     BenicarloVinarosBenijofarAyuntamientoAdapter,
 )
+from municipio.http import PortalReadError
 
 
 class CoastalTownSourceTests(TestCase):
@@ -61,20 +62,101 @@ class CoastalTownSourceTests(TestCase):
             self.assertTrue(all(url in accessed for town in TOWNS for url in town.seed_pages))
             self.assertFalse(any("sedipualba.es" in url for url in accessed))
 
-    def test_mandatory_espublico_and_wfs_fail_instead_of_discarding_coverage(self) -> None:
+    def test_optional_sede_and_seed_reads_skip_unavailable_pages(self) -> None:
         vinaros = TOWNS[1]
         with patch.object(self.adapter, "_fetch", side_effect=URLError("unavailable")):
-            with self.assertRaises(URLError):
-                self.adapter._collect_espublico_board(vinaros)
-            with self.assertRaises(URLError):
-                self.adapter._collect_seed_docs(vinaros)
+            self.assertEqual(self.adapter._collect_espublico_board(vinaros), [])
+            self.assertEqual(self.adapter._collect_seed_docs(vinaros), [])
             with self.assertRaises(URLError):
                 self.adapter._load_wfs_for_town(vinaros)
         with patch(
             "municipio.adapters.benicarlo_vinaros_benijofar.read_response", side_effect=URLError("unavailable")
         ):
-            with self.assertRaises(URLError):
-                self.adapter._collect_tablon_rss(TOWNS[2])
+            rows, error = self.adapter._collect_tablon_rss(TOWNS[2])
+        self.assertEqual(rows, [])
+        self.assertIsNone(error)
+
+    def test_board_timeout_keeps_icv_and_working_seeds(self) -> None:
+        seed = '<h1>Planeamiento municipal</h1><a href="/files/planeamiento.pdf">Plan</a>'
+        wfs_row = {
+            "titulo": "Sector 1",
+            "fecha": "2010-01-01",
+            "pp": "Sector 1",
+            "ue": "",
+            "clasificacion": "SU",
+            "wfs_id": "InventarioSuSuz:1",
+            "geom": None,
+            "origen": "icv_wfs",
+        }
+
+        def fake_fetch(url: str, **kwargs) -> str:
+            if "sedelectronica.es/board" in url:
+                raise TimeoutError(
+                    f"{url}: timeout after 3 attempts (60s per attempt): "
+                    "<urlopen error timed out>"
+                )
+            if "benijofar.es" in url:
+                raise URLError("SSL: UNEXPECTED_EOF_WHILE_READING")
+            return seed
+
+        with (
+            TemporaryDirectory() as tmp,
+            patch.object(self.adapter, "_fetch", side_effect=fake_fetch),
+            patch.object(self.adapter, "_load_wfs_for_town", return_value=[wfs_row]),
+            patch.object(
+                self.adapter,
+                "_collect_tablon_rss",
+                side_effect=lambda town: (
+                    ([{"titulo": "Informació pública PGOU", "fecha": "2026-09-01",
+                       "url": "https://example.org/edicto", "blob": "Informació pública PGOU",
+                       "origen": "tablon_rss"}], None)
+                    if town.id_prefix == "benicarlo"
+                    else ([], None)
+                ),
+            ),
+            patch.object(self.adapter, "_attach_geometry"),
+        ):
+            out = Path(tmp) / "proyectos.jsonl"
+            result = self.adapter.update_proyectos(out, Path(tmp) / "state.json")
+            rows = self.adapter._load_jsonl(out)
+
+        self.assertGreaterEqual(result["rows"], 3)
+        origenes = {row["origen"] for row in rows}
+        self.assertIn("icv_wfs", origenes)
+        self.assertIn("web_seed", origenes)
+        self.assertNotIn("tablon", origenes)
+        self.assertTrue(any(row.get("municipio") == "Vinaròs" for row in rows))
+
+    def test_board_portal_read_error_is_optional(self) -> None:
+        with patch.object(
+            self.adapter,
+            "_fetch",
+            side_effect=PortalReadError(
+                "https://vinaros.sedelectronica.es/board: IncompleteRead after 3 attempts"
+            ),
+        ):
+            self.assertEqual(self.adapter._collect_espublico_board(TOWNS[1]), [])
+
+    def test_board_rows_still_collected_when_sede_responds(self) -> None:
+        html = """
+        <table><tbody>
+        <tr>
+        <td class="class_name"><a href="https://vinaros.sedelectronica.es/preview-document/aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee" title="Información pública del plan parcial">Anuncio</a></td>
+        <td class="class_folderCode">12/2026</td>
+        <td class="class_folderName">Planeamiento</td>
+        <td class="class_boardCategory">Urbanismo</td>
+        <td class="class_description">Información pública</td>
+        <td class="class_dateFrom">01/09/2026</td>
+        </tr>
+        </tbody></table>
+        """
+        with patch.object(self.adapter, "_fetch", return_value=html):
+            rows = self.adapter._collect_espublico_board(TOWNS[1])
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0]["expediente"], "12/2026")
+        proyecto = self.adapter._board_to_proyecto(TOWNS[1], rows[0])
+        self.assertIsNotNone(proyecto)
+        self.assertEqual(proyecto["origen"], "tablon")
 
     def test_rss_uses_the_xml_declared_encoding(self) -> None:
         rss = (
