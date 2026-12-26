@@ -16,7 +16,12 @@ from typing import Any
 from municipio.adapters.portal import AyuntamientoAdapter
 from municipio.geometry import geometry_centroid, record_geometry
 from municipio.gis.icv import enable_icv_compression
-from municipio.http import fetch_text, read_response
+from municipio.http import PortalReadError, fetch_text, read_response
+
+# fetch_text reintenta el timeout y, si se agota, lanza TimeoutError.
+# Un corte de lectura acaba en PortalReadError. Los colectores solo
+# ignoraban URLError, así que el tablón tumbaba Drupal e ICV.
+_OPTIONAL_READ_ERRORS = (urllib.error.URLError, TimeoutError, OSError, PortalReadError)
 
 WEB_BASE = "https://www.lallosaderanes.es"
 SEDE_BASE = "https://lallosaderanes.sedelectronica.es"
@@ -244,7 +249,7 @@ class LaLlosaDeRanesAyuntamientoAdapter(AyuntamientoAdapter):
             try:
                 raw = self._fetch_bytes(url, timeout=120)
                 root = ET.fromstring(raw)
-            except (urllib.error.URLError, ET.ParseError):
+            except (*_OPTIONAL_READ_ERRORS, ET.ParseError):
                 break
             members = root.findall(".//wfs:member", GML_NS)
             if not members:
@@ -320,7 +325,7 @@ class LaLlosaDeRanesAyuntamientoAdapter(AyuntamientoAdapter):
         for page_url in self.seed_pages:
             try:
                 html = self._fetch(page_url)
-            except urllib.error.URLError:
+            except _OPTIONAL_READ_ERRORS:
                 continue
             h1_m = re.search(r"<h1[^>]*>(.*?)</h1>", html, re.I | re.S)
             page_title = _strip_html(h1_m.group(1)) if h1_m else page_url
@@ -385,7 +390,7 @@ class LaLlosaDeRanesAyuntamientoAdapter(AyuntamientoAdapter):
     def _collect_board(self) -> list[dict[str, Any]]:
         try:
             html = self._fetch(self.board_url)
-        except urllib.error.URLError:
+        except _OPTIONAL_READ_ERRORS:
             return []
 
         rows: list[dict[str, Any]] = []

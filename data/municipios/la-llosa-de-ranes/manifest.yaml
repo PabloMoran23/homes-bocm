@@ -22,6 +22,7 @@ portal:
     Web Drupal 10 portalesmunicipales (urbanisme, informació pública Narengs/PG, instàncies).
     Sede espublico gestiona: tablón /board/.
     ICV WFS InventarioSuSuz (INE 46157) para geometría de sectores/UE.
+    Si la sede agota el timeout o corta TLS, se conservan Drupal e ICV.
 
 licencias:
   enabled: true
