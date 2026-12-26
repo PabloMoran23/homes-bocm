@@ -26,6 +26,8 @@ portal:
     Fuentes: WordPress gatadegorgos.org (planejament + tauler d'anuncis) +
     sede espublico gestiona (tablón / dossier) + registro GVA planeamiento +
     ICV WFS zonificación (cod_ine_mun=03071).
+    2026-12-25: el tablón /board a veces agota el timeout. El adapter sigue con
+    WordPress, el registro GVA e ICV para no aparcar el municipio.
 
 licencias:
   enabled: true
