@@ -14,9 +14,15 @@ from html import unescape
 from pathlib import Path
 from typing import Any
 
+from municipio.http import PortalReadError
 from municipio.idecyl import fetch_text_with_idecyl_chain
 from municipio.adapters.portal import AyuntamientoAdapter
 from municipio.geometry import geometry_centroid, record_geometry
+
+# fetch_text reintenta el timeout y, si se agota, lanza TimeoutError.
+# Un corte de lectura acaba en PortalReadError. Los colectores solo
+# ignoraban URLError, así que el tablón tumbaba WordPress, PLAI e IDECyL.
+_FETCH_ERRORS = (urllib.error.URLError, TimeoutError, OSError, PortalReadError)
 
 WP_BASE = "https://medinaderioseco.org"
 WP_API = f"{WP_BASE}/wp-json/wp/v2"
@@ -263,7 +269,7 @@ class MedinaDeRiosecoAyuntamientoAdapter(AyuntamientoAdapter):
             url = self._wfs_query_url(layer)
             try:
                 data = self._fetch_json(url)
-            except (urllib.error.URLError, json.JSONDecodeError):
+            except (*_FETCH_ERRORS, json.JSONDecodeError):
                 continue
             for feat in data.get("features") or []:
                 if not isinstance(feat, dict):
@@ -333,7 +339,7 @@ class MedinaDeRiosecoAyuntamientoAdapter(AyuntamientoAdapter):
                     source_url = url
                     if isinstance(geom, dict) and geom.get("type"):
                         break
-            except (urllib.error.URLError, json.JSONDecodeError):
+            except (*_FETCH_ERRORS, json.JSONDecodeError):
                 continue
 
         if isinstance(geom, dict) and geom.get("type"):
@@ -438,7 +444,7 @@ class MedinaDeRiosecoAyuntamientoAdapter(AyuntamientoAdapter):
         for url, origen in ((self.board_url, "tablon"), (f"{self.sede_base}/info", "info_tablon")):
             try:
                 html = self._fetch(url, sede=True)
-            except urllib.error.URLError:
+            except _FETCH_ERRORS:
                 continue
             items = self._parse_board_table(html, origen)
             if not items:
@@ -504,7 +510,7 @@ class MedinaDeRiosecoAyuntamientoAdapter(AyuntamientoAdapter):
             offset = page * self.plai_page_size
             try:
                 html = self._fetch(self._plai_page_url(offset))
-            except urllib.error.URLError:
+            except _FETCH_ERRORS:
                 break
             parsed = self._parse_plai_rows(html)
             if not parsed:
@@ -533,7 +539,7 @@ class MedinaDeRiosecoAyuntamientoAdapter(AyuntamientoAdapter):
         for page_url in self.seed_pages:
             try:
                 html = self._fetch(page_url)
-            except urllib.error.URLError:
+            except _FETCH_ERRORS:
                 continue
             page_title = ""
             m = re.search(r"<title>([^<]+)", html, re.I)
@@ -581,7 +587,7 @@ class MedinaDeRiosecoAyuntamientoAdapter(AyuntamientoAdapter):
             url = f"{WP_API}/{endpoint}?{query}"
             try:
                 batch = self._fetch_json(url)
-            except (urllib.error.URLError, json.JSONDecodeError):
+            except (*_FETCH_ERRORS, json.JSONDecodeError):
                 break
             if not isinstance(batch, list) or not batch:
                 break
