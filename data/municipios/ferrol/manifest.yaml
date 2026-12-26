@@ -19,6 +19,8 @@ portal:
     Tabla Sede/PlaneamentoUrbanistico + inventario SIOTUGA (INE 15036).
     Licencias: catálogo trámites Urbanismo (sin tablón de concesiones).
     Red cloud: timeout a ferrol.gal → fallback archive.org.
+    Si archive.org rechaza la conexión, licencias_update conserva el jsonl
+    previo (o escribe 0 filas) y el refresh sigue con los proyectos SIOTUGA.
 
 licencias:
   enabled: true
