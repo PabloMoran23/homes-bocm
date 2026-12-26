@@ -17,6 +17,7 @@ portal:
     CMS municipal (article-item): planejament en tràmit, exposició pública, projectes urbanístics.
     Sede STA seu.staperpetua.cat (tabló/catàleg; timeout intermitent des de cloud).
     PIU Nexus Geographics (piu.staperpetua.cat) + referències MUC/RPUC Gencat (08260).
+    Si www.staperpetua.cat no completa TLS, proyectos_update lee el inventario RPUC (INE 08260).
 
 licencias:
   enabled: true
