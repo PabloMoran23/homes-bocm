@@ -43,3 +43,4 @@ Códigos de expediente en título (p. ej. `2022/5737c`, `2023/7220A`).
 - Sin boletín regional asociado en cola (`bocm_count: 0`).
 - Sede `seu.staperpetua.cat` responde lento o no responde en algunos entornos automatizados.
 - Licencias concedidas no se publican en listado dedicado; solo trámites/edictes puntuales.
+- Si `www.staperpetua.cat` corta TLS, el adapter lee el inventario RPUC (`consulta/basica`, INE 08260) y conserva solo instrumentos de Santa Perpètua de Mogoda. Las referencias de portal y los trámites informativos siguen sin contar como filas revisadas.
