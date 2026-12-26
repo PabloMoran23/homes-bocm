@@ -17,6 +17,7 @@ portal:
   notes: |
     Web Jimdo Creator (/areas/urbanismo/* con PDFs /app/download/).
     Sede espublico gestiona: tablón /board (vacío), catálogo /dossier.
+    Si la sede agota el timeout o corta TLS, se conservan Jimdo e IDECyL.
     Planeamiento: NS municipales + modificación puntual + PEOD Las Liebres.
     Geometría: IDECyL WFS PLAU CyL (instrumento NUM + 4 sectores).
 

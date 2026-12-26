@@ -14,9 +14,15 @@ from html import unescape
 from pathlib import Path
 from typing import Any
 
+from municipio.http import PortalReadError
 from municipio.idecyl import fetch_text_with_idecyl_chain
 from municipio.adapters.portal import AyuntamientoAdapter
 from municipio.geometry import geometry_centroid, record_geometry
+
+# fetch_text reintenta el timeout y, si se agota, lanza TimeoutError.
+# Un corte de lectura acaba en PortalReadError. Los colectores solo
+# ignoraban URLError, así que el tablón tumbaba Jimdo e IDECyL.
+_FETCH_ERRORS = (urllib.error.URLError, TimeoutError, OSError, PortalReadError)
 
 JIMDO_BASE = "https://www.mirandadeazan.com"
 SEDE_BASE = "https://mirandadeazan.sedelectronica.es"
@@ -230,7 +236,7 @@ class MirandaDeAzanAyuntamientoAdapter(AyuntamientoAdapter):
             url = self._wfs_query_url(layer)
             try:
                 data = self._fetch_json(url)
-            except (urllib.error.URLError, json.JSONDecodeError):
+            except (*_FETCH_ERRORS, json.JSONDecodeError):
                 continue
             for feat in data.get("features") or []:
                 if not isinstance(feat, dict):
@@ -348,7 +354,7 @@ class MirandaDeAzanAyuntamientoAdapter(AyuntamientoAdapter):
         for page_url in self.seed_pages:
             try:
                 html = self._fetch(page_url)
-            except urllib.error.URLError:
+            except _FETCH_ERRORS:
                 continue
             page_title = ""
             m = re.search(r"<title>([^<]+)", html, re.I)
@@ -411,7 +417,7 @@ class MirandaDeAzanAyuntamientoAdapter(AyuntamientoAdapter):
         for url, origen in ((self.board_url, "tablon"), (f"{self.sede_base}/info", "info_tablon")):
             try:
                 html = self._fetch(url, sede=True)
-            except urllib.error.URLError:
+            except _FETCH_ERRORS:
                 continue
             for rec in self._parse_board_table(html, origen):
                 by_url[rec["url"]] = rec
@@ -420,7 +426,7 @@ class MirandaDeAzanAyuntamientoAdapter(AyuntamientoAdapter):
     def _collect_tramites(self) -> list[dict[str, Any]]:
         try:
             html = self._fetch(self.dossier_url, sede=True, timeout=90)
-        except urllib.error.URLError:
+        except _FETCH_ERRORS:
             return []
         rows: list[dict[str, Any]] = []
         seen: set[str] = set()
