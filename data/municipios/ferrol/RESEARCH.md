@@ -38,5 +38,6 @@
 ## Limitaciones técnicas
 
 - Timeout / bloqueo de red a `www.ferrol.gal` y `www.ferrol.es` desde cloud agents → `wayback_fallback` + `prefer_wayback` opcional.
+- Si archive.org rechaza la conexión al catálogo `Sede/Tramites`, `licencias_update` no aborta el municipio: conserva el jsonl previo o deja 0 licencias. Los trámites informativos no pasan `reviewed_records`; el inventario útil son los proyectos SIOTUGA.
 - Sede `:8443` requiere TLS; puede necesitar `sede_insecure_ssl` en redes restrictivas.
 - Tabla planeamiento puede crecer; el parser recorre todas las filas con enlace `PlaneamentoUrbanisticoAmpliar`.

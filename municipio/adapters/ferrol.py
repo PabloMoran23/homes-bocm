@@ -333,9 +333,24 @@ class FerrolAyuntamientoAdapter(AyuntamientoAdapter):
         return out
 
     def backfill_licencias(self, out_jsonl: Path) -> dict[str, Any]:
+        # El catálogo de trámites no acredita concesiones: reviewed_records lo
+        # descarta. Si la sede y archive.org no responden, no hay que tumbar un
+        # refresh cuyos proyectos ya salieron de SIOTUGA.
+        try:
+            items = self._collect_tramites_licencias()
+        except (urllib.error.URLError, TimeoutError, PortalReadError, OSError):
+            if out_jsonl.is_file():
+                rows = self._load_jsonl(out_jsonl)
+                return {
+                    "rows": len(rows),
+                    "status": "ok",
+                    "source": "sede_tramites_info",
+                    "kept_previous": True,
+                }
+            items = []
         seen: set[str] = set()
         rows: list[dict[str, Any]] = []
-        for item in self._collect_tramites_licencias():
+        for item in items:
             rec = self._to_licencia(item)
             if rec["id"] not in seen:
                 seen.add(rec["id"])

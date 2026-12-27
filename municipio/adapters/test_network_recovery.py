@@ -8,6 +8,7 @@ from urllib.error import HTTPError
 from urllib.parse import parse_qs, urlsplit
 
 from municipio.adapters.ferrol import SIOTUGA_QUERY_DOC, TRAMITES_LIST, FerrolAyuntamientoAdapter
+from municipio.http import PortalReadError
 from municipio.adapters.medina_de_rioseco import MedinaDeRiosecoAyuntamientoAdapter
 from municipio.adapters.vic import (
     PLANEJAMENT_EN_TRAMIT,
@@ -58,6 +59,47 @@ class MunicipalSourceRecoveryTest(TestCase):
         request = fetch.call_args.args[0]
         self.assertEqual(request.full_url, SIOTUGA_QUERY_DOC)
         self.assertEqual(request.get_method(), "POST")
+
+    def test_ferrol_licencias_survive_archive_connection_refused(self):
+        adapter = FerrolAyuntamientoAdapter("ferrol", {"request_delay_s": 0})
+        previous = {
+            "id": "ferrol-lic-prev",
+            "titulo": "Licencia previa",
+            "url": "https://www.ferrol.gal/Sede/TramitesAmpliar/1",
+        }
+        with TemporaryDirectory() as tmp:
+            out = Path(tmp) / "licencias.jsonl"
+            state = Path(tmp) / "licencias.state.json"
+            out.write_text(json.dumps(previous, ensure_ascii=False) + "\n", encoding="utf-8")
+            with patch.object(
+                adapter,
+                "_collect_tramites_licencias",
+                side_effect=PortalReadError(
+                    "https://web.archive.org/web/2024/https://www.ferrol.gal/Sede/Tramites: "
+                    "ConnectionRefusedError after 2 attempts"
+                ),
+            ):
+                result = adapter.update_licencias(out, state)
+            self.assertEqual(result["status"], "ok")
+            self.assertEqual(result["rows"], 1)
+            kept = json.loads(out.read_text(encoding="utf-8").splitlines()[0])
+            self.assertEqual(kept["id"], "ferrol-lic-prev")
+
+    def test_ferrol_licencias_write_empty_when_archive_fails_and_no_previous_file(self):
+        adapter = FerrolAyuntamientoAdapter("ferrol", {"request_delay_s": 0})
+        with TemporaryDirectory() as tmp:
+            out = Path(tmp) / "licencias.jsonl"
+            state = Path(tmp) / "licencias.state.json"
+            with patch.object(
+                adapter,
+                "_collect_tramites_licencias",
+                side_effect=PortalReadError("ConnectionRefusedError"),
+            ):
+                result = adapter.update_licencias(out, state)
+            self.assertEqual(result["status"], "ok")
+            self.assertEqual(result["rows"], 0)
+            self.assertTrue(out.is_file())
+            self.assertEqual(out.read_text(encoding="utf-8"), "")
 
 
 class VicPlanningRecoveryTest(TestCase):
