@@ -8,7 +8,8 @@ portal:
   adapter: municipio.adapters.cardedeu:CardedeuAyuntamientoAdapter
   config: {}
   notes: Inventario público oficial de planes/proyectos concretos. Cobertura parcial
-    documentada; sin geometría verificada ni publicación.
+    documentada; sin geometría verificada ni publicación. Si www.cardedeu.cat no
+    completa TLS, proyectos_update lee el inventario RPUC (INE 08046).
 licencias:
   enabled: false
 proyectos:

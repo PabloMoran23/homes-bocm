@@ -23,3 +23,9 @@ Pruebas: `python3 -m unittest municipio.adapters.test_cardedeu -v`, correctas. E
 Ejemplo extraído: **Pla de millora urbana - xamfrà c. J. C. I Busquets i av. Aviació catalana**, https://dtes.gencat.cat/rpucportal/#/consulta/detallExpedient/239478
 
 Verificación puntual de destino: HTTP 200, tipo `text/html; charset=UTF-8`, firma PDF `False` en https://dtes.gencat.cat/rpucportal/#/consulta/detallExpedient/239478. Solo se leyó un fragmento inicial de muestra; no se descargó todo el archivo masivamente.
+
+## DLQ 2026-12-27
+
+El refresh de `proyectos_update` falló con ConnectTimeout a `www.cardedeu.cat` en el cron y, en local, el mismo host corta TLS (`UNEXPECTED_EOF`). El registro oficial RPUC `consulta/basica` con INE `08046` lista 61 filas; 54 son de Cardedeu y 7 de otros municipios (planes territoriales o directores), que se descartan.
+
+Si el ayuntamiento no completa TLS, no responde o es inalcanzable, `proyectos_update` lee ese inventario RPUC. Si la web municipal responde, se mantiene el inventario HTML. Un HTTP 403/404 de un sitio alcanzable no se sustituye por RPUC.
