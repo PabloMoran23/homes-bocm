@@ -5,9 +5,13 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
+import requests
+
 from municipio.adapters.corbera_de_llobregat import (
     BASE, INVENTORY, CorberaDeLlobregatAyuntamientoAdapter as Adapter, inventory_links,
+    parse_rpuc_planning,
 )
+from municipio.onboarding_snapshot import reviewed_records
 
 
 def page(title, body='', extra=''):
@@ -78,6 +82,93 @@ class CorberaTests(unittest.TestCase):
             result = Adapter('corbera-de-llobregat').backfill_licencias(output)
             self.assertEqual(result['status'], 'disabled')
             self.assertEqual(output.read_text(), '')
+
+    def test_rpuc_keeps_only_corbera_and_rejects_incomplete_pages(self):
+        payload = {
+            'totals': 2,
+            'llistat': [
+                {
+                    'codi': '92038',
+                    'municipi': 'Corbera de Llobregat',
+                    'instrumentca': "Revisió pla general d'ordenació urbana municipal",
+                    'tema': "Revisió del Pla general d'ordenació",
+                    'vigencia': 'SI',
+                    'data': '2010-05-12 00:00:00.0',
+                },
+                {
+                    'codi': '252472',
+                    'municipi': 'Barcelona',
+                    'instrumentca': 'Pla territorial general',
+                    'tema': 'Pla territorial metropolità de Barcelona',
+                },
+            ],
+        }
+        rows = parse_rpuc_planning(payload)
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0]['id'], 'corbera-de-llobregat-rpuc-92038')
+        self.assertEqual(rows[0]['codigo_ine'], '08072')
+        self.assertEqual(rows[0]['fecha'], '2010-05-12')
+        self.assertEqual(len(reviewed_records(Path('proyectos.jsonl'), rows)), 1)
+        with self.assertRaises(ValueError):
+            parse_rpuc_planning({'totals': 2, 'llistat': [{'codi': '92038', 'municipi': 'Corbera de Llobregat'}]})
+
+    def test_unreachable_town_site_reads_rpuc(self):
+        adapter = Adapter('corbera-de-llobregat')
+        payload = {
+            'totals': 2,
+            'llistat': [
+                {
+                    'codi': '92038',
+                    'municipi': 'Corbera de Llobregat',
+                    'instrumentca': "Revisió pla general d'ordenació urbana municipal",
+                    'tema': "Revisió del Pla general d'ordenació",
+                    'vigencia': 'SI',
+                    'data': '2010-05-12 00:00:00.0',
+                },
+                {
+                    'codi': '252472',
+                    'municipi': 'Barcelona',
+                    'instrumentca': 'Pla territorial general',
+                    'tema': 'Pla territorial metropolità de Barcelona',
+                },
+            ],
+        }
+        error = requests.exceptions.SSLError('UNEXPECTED_EOF_WHILE_READING')
+        with patch.object(adapter, '_municipal_rows', side_effect=error), patch.object(
+            adapter, '_fetch_rpuc', return_value=payload
+        ):
+            with tempfile.TemporaryDirectory() as directory:
+                output = Path(directory) / 'proyectos.jsonl'
+                stats = adapter.update_proyectos(output, Path(directory) / 'state.json')
+                written = output.read_text(encoding='utf-8')
+        self.assertEqual(stats['rows'], 1)
+        self.assertEqual(stats['fallback'], 'municipal_tls')
+        self.assertIn('corbera-de-llobregat-rpuc-92038', written)
+        self.assertNotIn('252472', written)
+
+    def test_http_error_does_not_replace_the_municipal_inventory(self):
+        adapter = Adapter('corbera-de-llobregat')
+        forbidden = requests.exceptions.HTTPError('403 Client Error: Forbidden')
+        with patch.object(adapter, '_municipal_rows', side_effect=forbidden), patch.object(
+            adapter, '_rpuc_rows', side_effect=AssertionError('fallback')
+        ):
+            with self.assertRaises(requests.exceptions.HTTPError):
+                adapter.backfill_proyectos(Path('unused.jsonl'))
+
+    def test_municipal_inventory_is_kept_when_the_town_site_responds(self):
+        adapter = Adapter('corbera-de-llobregat')
+        municipal = [{
+            'id': 'corbera-proy-example',
+            'titulo': 'Projecte de reparcel·lació de prova',
+        }]
+        with tempfile.TemporaryDirectory() as directory, patch.object(
+            adapter, '_municipal_rows', return_value=(municipal, [INVENTORY])
+        ), patch.object(adapter, '_rpuc_rows', side_effect=AssertionError('fallback')):
+            output = Path(directory) / 'proyectos.jsonl'
+            stats = adapter.backfill_proyectos(output)
+            self.assertEqual(stats['rows'], 1)
+            self.assertNotIn('fallback', stats)
+            self.assertIn('Projecte de reparcel·lació de prova', output.read_text(encoding='utf-8'))
 
 
 if __name__ == '__main__':

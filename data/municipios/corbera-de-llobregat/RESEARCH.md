@@ -63,7 +63,13 @@ Responsive duplicate links are deduplicated. Pagination links cause an explicit
 error, so a future paginated inventory cannot silently produce a partial first
 page. Empty inventories, unexpected entry types, absent technical headings,
 missing PDFs, orphaned project documents, error/login markup and duplicate
-identities also fail before replacing output. The live CMS has a trailing empty
+identities also fail before replacing output. If `www.corberadellobregat.cat`
+does not complete TLS, times out or is unreachable, `proyectos_update` reads the
+official RPUC `consulta/basica` inventory for INE 08072 and keeps only rows whose
+`municipi` is `Corbera de Llobregat`. Other towns in the same payload are
+dropped. The municipal HTML inventories remain the primary source when the town
+site responds. HTTP errors from a reachable town site are not replaced by RPUC.
+The live CMS has a trailing empty
 heading on Can Coll; it is ignored only while verifying that every PDF in the
 technical body belongs to an extracted project. PDF links are retained, not
 expanded into separate records. The adapter does not fetch/parse every PDF or
@@ -77,11 +83,14 @@ Run from the repository root:
 /home/pablo/homes/artifacts/municipio-local-batches-20261107/venv/bin/python -m unittest municipio.test_corbera_de_llobregat -v
 ```
 
-Eight offline tests passed: agreement/update/publication semantics, document
+Twelve offline tests passed: agreement/update/publication semantics, document
 label phase without invented dates, grouping distinct fire projects, duplicate
 menus, empty headings/orphan documents, pagination rejection, rejection of
-forms/login/missing documents, and preservation of an existing snapshot when
-fetching fails (also disabled licences).
+forms/login/missing documents, preservation of an existing snapshot when
+fetching fails (also disabled licences), RPUC filtering of other towns,
+fallback when the town site is unreachable, HTTP errors that do not replace the
+municipal inventory, and keeping the municipal inventory when the town site
+responds.
 
 A real live extraction used `load_manifest('corbera-de-llobregat')` and
 `load_portal_adapter(...).backfill_proyectos(Path('evidence/proyectos.jsonl'))`.
