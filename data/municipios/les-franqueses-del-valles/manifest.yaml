@@ -8,6 +8,9 @@ portal:
   adapter: municipio.adapters.les_franqueses_del_valles:LesFranquesesDelVallesAyuntamientoAdapter
   config:
     ine_code: '08086'
+  notes: |
+    Noticias municipales de modificaciones de planeamiento.
+    Si www.lesfranqueses.cat no completa TLS, proyectos_update lee el inventario RPUC (INE 08086).
 proyectos:
   enabled: true
   source: ayuntamiento
