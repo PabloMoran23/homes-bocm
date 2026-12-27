@@ -8,6 +8,9 @@ portal:
   adapter: municipio.adapters.calella:CalellaAyuntamientoAdapter
   config:
     ine_code: '08035'
+  notes: >-
+    Catálogo municipal de obra pública. Si www.calella.cat no completa TLS,
+    proyectos_update lee el inventario RPUC (INE 08035).
 proyectos:
   enabled: true
   source: ayuntamiento

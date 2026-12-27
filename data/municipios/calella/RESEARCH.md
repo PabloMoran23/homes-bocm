@@ -14,3 +14,16 @@ http://sitmun.diba.cat/idelocals?id=08035. Generic municipal SITMUN is not a ver
 join to these work records. No project-linked vector geometry in catalogue; no
 centroid/jitter substituted. publication_ready false and schedule/licences off.
 Direct live extraction evidence and validation stored in task artifacts/calella.
+
+## DLQ 2026-12-27
+
+El refresh de `proyectos_update` falló con timeout en el cron y, en local,
+`www.calella.cat` corta TLS (`UNEXPECTED_EOF`). El registro oficial RPUC
+`consulta/basica` con INE `08035` lista 50 filas; 39 son de Calella y 11 de
+otros municipios (planes territoriales o directores), que se descartan.
+
+Si el ayuntamiento no completa TLS, no responde o es inalcanzable,
+`proyectos_update` lee ese inventario RPUC. Si la web municipal responde, se
+mantiene el catálogo HTML de obra pública. Un HTTP 403/404 de un sitio
+alcanzable no se sustituye por RPUC.
+
