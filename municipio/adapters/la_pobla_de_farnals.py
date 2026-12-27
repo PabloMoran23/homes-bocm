@@ -17,7 +17,7 @@ from typing import Any
 from municipio.adapters.portal import AyuntamientoAdapter
 from municipio.geometry import geometry_centroid, record_geometry
 from municipio.gis.icv import enable_icv_compression
-from municipio.http import fetch_text
+from municipio.http import PortalReadError, fetch_text
 
 WEB_BASE = "https://www.lapobladefarnals.es"
 SEDE_BASE = "https://lapobladefarnals.sedelectronica.es"
@@ -63,6 +63,9 @@ RE_PDF_HREF = re.compile(
 RE_FECHA_DMY = re.compile(r"(\d{1,2})/(\d{1,2})/(\d{4})")
 RE_YEAR = re.compile(r"\b((?:19|20)\d{2})\b")
 RE_SECTOR = re.compile(r"(?i)sector\s*([0-9IVXLC]+)")
+# fetch_text convierte el timeout agotado en TimeoutError y un corte de
+# lectura en PortalReadError. URLError ya se trataba como página opcional.
+_OPTIONAL_READ_ERRORS = (urllib.error.URLError, TimeoutError, PortalReadError)
 
 
 def _stable_id(kind: str, key: str) -> str:
@@ -192,7 +195,7 @@ class LaPoblaDeFarnalsAyuntamientoAdapter(AyuntamientoAdapter):
     def _collect_board(self) -> list[dict[str, Any]]:
         try:
             html = self._fetch(self.board_url)
-        except urllib.error.URLError:
+        except _OPTIONAL_READ_ERRORS:
             return []
 
         rows: list[dict[str, Any]] = []
@@ -244,7 +247,7 @@ class LaPoblaDeFarnalsAyuntamientoAdapter(AyuntamientoAdapter):
     def _collect_drupal_urbanismo(self) -> list[dict[str, Any]]:
         try:
             html = self._fetch(self.urbanismo_url, timeout=90)
-        except urllib.error.URLError:
+        except _OPTIONAL_READ_ERRORS:
             return []
 
         rows: list[dict[str, Any]] = []
@@ -304,7 +307,7 @@ class LaPoblaDeFarnalsAyuntamientoAdapter(AyuntamientoAdapter):
             url = f"{self.icv_wfs_url}?{params}"
             try:
                 data = self._fetch_json(url, timeout=120)
-            except (urllib.error.URLError, json.JSONDecodeError):
+            except (*_OPTIONAL_READ_ERRORS, json.JSONDecodeError):
                 continue
             batch = data.get("features") or []
             if not batch:
