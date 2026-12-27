@@ -6,15 +6,21 @@ import json
 import re
 from datetime import datetime
 from pathlib import Path
-from urllib.parse import urljoin, urlparse
+from typing import Any
+from urllib.parse import urlencode, urljoin, urlparse
 
 import requests
 from bs4 import BeautifulSoup
 
 from municipio.adapters.portal import AyuntamientoAdapter
+from municipio.onboarding_snapshot import reviewed_records
 
 SOURCE = 'https://www.cubelles.cat/ajuntament/urbanisme/projectes'
 HOST = 'www.cubelles.cat'
+MUNICIPIO = 'Cubelles'
+INE = '08074'
+RPUC_SEARCH = 'https://planejamenturbanisme.territori.gencat.cat/RPUC-portal/rest/consulta/basica'
+RPUC_DETAIL = 'https://planejamenturbanisme.territori.gencat.cat/rpucportal/#/consulta/detallExpedient/'
 
 
 def _text(node):
@@ -26,6 +32,78 @@ def _official(url):
     if parsed.scheme != 'https' or parsed.netloc != HOST:
         raise ValueError(f'Unexpected non-municipal URL: {url}')
     return url
+
+
+def _site_unreachable(exc: BaseException) -> bool:
+    text = f'{type(exc).__name__} {exc}'.lower()
+    return any(
+        marker in text
+        for marker in (
+            'timed out',
+            'timeout',
+            'ssl',
+            'eof',
+            'connection',
+            'unreachable',
+            'name or service',
+            'network is unreachable',
+        )
+    )
+
+
+def _iso_date(value: Any) -> str | None:
+    if not value:
+        return None
+    raw = str(value).strip()
+    for fmt in ('%Y-%m-%d', '%d/%m/%Y', '%Y-%m-%d %H:%M:%S.%f', '%Y-%m-%d %H:%M:%S'):
+        try:
+            return datetime.strptime(raw, fmt).date().isoformat()
+        except ValueError:
+            pass
+    try:
+        return datetime.fromisoformat(raw[:10]).date().isoformat()
+    except ValueError:
+        return None
+
+
+def parse_rpuc_planning(payload: dict[str, Any]) -> list[dict[str, Any]]:
+    rows = payload.get('llistat')
+    if not isinstance(rows, list) or not isinstance(payload.get('totals'), int):
+        raise ValueError('respuesta RPUC sin llistat municipal')
+    if len(rows) < int(payload['totals']):
+        raise ValueError('la página RPUC retornada está incompleta')
+    out: list[dict[str, Any]] = []
+    for row in rows:
+        if not isinstance(row, dict) or not row.get('codi'):
+            continue
+        if str(row.get('municipi') or '').strip() != MUNICIPIO:
+            continue
+        code = str(row['codi'])
+        title = str(row.get('tema') or row.get('instrumentca') or 'Instrument de planejament urbanístic')
+        out.append({
+            'id': f'cubelles-rpuc-{code}',
+            'municipio': MUNICIPIO,
+            'provincia': 'Barcelona',
+            'codigo_ine': INE,
+            'titulo': title[:500],
+            'tipo': row.get('instrumentca') or 'planeamiento',
+            'fecha': _iso_date(row.get('data')),
+            'fecha_aprob': _iso_date(row.get('dataAprovacio')),
+            'fecha_publicacion': _iso_date(row.get('dataPublicacio')),
+            'expediente': row.get('nomComplet'),
+            'url': RPUC_DETAIL + code,
+            'url_documento': RPUC_DETAIL + code,
+            'source': 'RPUC - Generalitat de Catalunya',
+            'origen': 'planejament_municipal',
+            'estado_vigencia': row.get('vigencia'),
+            'lat': None,
+            'lon': None,
+            'geometry': None,
+            'publication_ready': False,
+        })
+    if not out:
+        raise ValueError('RPUC no devolvió instrumentos de Cubelles')
+    return out
 
 
 def parse_inventory(html: str, url: str = SOURCE):
@@ -113,6 +191,30 @@ class CubellesAyuntamientoAdapter(AyuntamientoAdapter):
     def __init__(self, slug='cubelles', config=None, base_url=''):
         super().__init__(slug, config, base_url or SOURCE)
 
+    def _fetch_rpuc(self) -> dict[str, Any]:
+        params = urlencode({
+            'municipi': INE,
+            'idioma': 'ca',
+            'firstRecord': 0,
+            'rpp': 1000,
+            'sortDirection': 'desc',
+        })
+        response = requests.get(
+            f'{RPUC_SEARCH}?{params}',
+            timeout=45,
+            headers={'User-Agent': 'municipio-cubelles/1.0', 'Accept': 'application/json'},
+        )
+        response.raise_for_status()
+        if len(response.content) > 2_000_000:
+            raise ValueError('respuesta RPUC demasiado grande')
+        payload = response.json()
+        if not isinstance(payload, dict):
+            raise ValueError('respuesta RPUC inesperada')
+        return payload
+
+    def _rpuc_rows(self) -> list[dict[str, Any]]:
+        return parse_rpuc_planning(self._fetch_rpuc())
+
     def _fetch(self, url):
         _official(url)
         with requests.get(url, timeout=45, stream=True,
@@ -134,7 +236,7 @@ class CubellesAyuntamientoAdapter(AyuntamientoAdapter):
             (directory / name).write_text(html, encoding='utf-8')
         return html
 
-    def backfill_proyectos(self, out_jsonl: Path):
+    def _municipal_records(self):
         pending, visited, entries = [SOURCE], [], {}
         while pending:
             url = pending.pop(0)
@@ -151,12 +253,41 @@ class CubellesAyuntamientoAdapter(AyuntamientoAdapter):
                 entries.setdefault(row['url'], row)
             pending.extend(page for page in pages if page not in visited)
         records = [parse_project(self._fetch(row['url']), row) for row in entries.values()]
+        return records, visited + list(entries)
+
+    def backfill_proyectos(self, out_jsonl: Path):
         output = Path(out_jsonl)
+        try:
+            records, source_urls = self._municipal_records()
+            meta = {
+                'status': 'ok',
+                'rows': len(records),
+                'source_urls': source_urls,
+                'coverage': 'current municipal Projectes inventory; partial municipal coverage',
+                'publication_ready': False,
+            }
+        except (requests.RequestException, TimeoutError, OSError) as exc:
+            if not _site_unreachable(exc):
+                raise
+            records = reviewed_records(Path('proyectos.jsonl'), self._rpuc_rows())
+            if not records:
+                raise ValueError('RPUC no devolvió instrumentos revisados de Cubelles') from exc
+            meta = {
+                'status': 'ok',
+                'rows': len(records),
+                'source': RPUC_SEARCH,
+                'fallback': 'municipal_tls',
+                'municipal_error': f'{type(exc).__name__}: {exc}'[:300],
+                'coverage': (
+                    'registro RPUC de planeamiento (INE 08074); '
+                    'el ayuntamiento no completó TLS'
+                ),
+                'publication_ready': False,
+            }
         output.parent.mkdir(parents=True, exist_ok=True)
         output.write_text(''.join(json.dumps(row, ensure_ascii=False) + '\n' for row in records), encoding='utf-8')
-        return {'status': 'ok', 'rows': len(records), 'source_urls': visited + list(entries),
-                'coverage': 'current municipal Projectes inventory; partial municipal coverage',
-                'publication_ready': False}
+        meta['rows'] = len(records)
+        return meta
 
     def update_proyectos(self, out_jsonl: Path, state_path: Path):
         return self.backfill_proyectos(out_jsonl)
