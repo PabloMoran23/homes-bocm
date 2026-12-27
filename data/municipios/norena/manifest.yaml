@@ -20,6 +20,7 @@ portal:
     Liferay aytonorena.es (PGO/Catálogo, proyecto urbanización PL-8).
     Sede norena.sedelectronica.e-ayuntamiento.es — tablón RSS.
     RPGUR idConcejo=54 (Noreña). Geometría parcial WFS visorrpgur (filtro NORE%).
+    Un timeout de lectura en RPGUR, WFS o el tablón no aborta las filas Liferay.
 
 licencias:
   enabled: true

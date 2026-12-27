@@ -175,8 +175,17 @@ class NorenaAyuntamientoAdapter(AyuntamientoAdapter):
         if data is not None:
             headers["Content-Type"] = "application/x-www-form-urlencoded"
         req = urllib.request.Request(url, data=data, headers=headers)
-        with urllib.request.urlopen(req, timeout=self.fetch_timeout) as resp:
-            raw = resp.read()
+        try:
+            with urllib.request.urlopen(req, timeout=self.fetch_timeout) as resp:
+                raw = resp.read()
+        except urllib.error.HTTPError:
+            raise
+        except urllib.error.URLError:
+            raise
+        except (TimeoutError, OSError) as exc:
+            # urlopen lanza TimeoutError en el timeout de lectura; no es URLError.
+            # Sin esta conversión, un RPGUR o tablón lento aborta Liferay.
+            raise urllib.error.URLError(exc) from exc
         if encoding == "iso-8859-1":
             return raw.decode("iso-8859-1", errors="replace")
         return raw.decode("utf-8", errors="replace")
