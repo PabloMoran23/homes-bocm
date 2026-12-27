@@ -27,6 +27,8 @@ RPUC_MUNICI = (
     f"https://dtes.gencat.cat/rpucportal/AppJava/cercaExpedient.do"
     f"?reqCode=cerca&municipiSel={INE_MUN}"
 )
+RPUC_SEARCH = "https://planejamenturbanisme.territori.gencat.cat/RPUC-portal/rest/consulta/basica"
+RPUC_DETAIL = "https://planejamenturbanisme.territori.gencat.cat/rpucportal/#/consulta/detallExpedient/"
 
 DEFAULT_LIST_PAGES: tuple[str, ...] = (
     "/ajuntament/normativa/urbanisme/planejament-en-tramit",
@@ -98,6 +100,79 @@ def _strip_html(text: str) -> str:
     return unescape(re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", text or ""))).strip()
 
 
+def _site_unreachable(exc: BaseException) -> bool:
+    text = f"{type(exc).__name__} {exc}".lower()
+    return any(
+        marker in text
+        for marker in (
+            "timed out",
+            "timeout",
+            "ssl",
+            "eof",
+            "connection",
+            "unreachable",
+            "name or service",
+            "network is unreachable",
+        )
+    )
+
+
+def _iso_date(value: Any) -> str | None:
+    if not value:
+        return None
+    raw = str(value).strip()
+    for fmt in ("%Y-%m-%d", "%d/%m/%Y", "%Y-%m-%d %H:%M:%S.%f", "%Y-%m-%d %H:%M:%S"):
+        try:
+            return datetime.strptime(raw, fmt).date().isoformat()
+        except ValueError:
+            pass
+    try:
+        return datetime.fromisoformat(raw[:10]).date().isoformat()
+    except ValueError:
+        return None
+
+
+def parse_rpuc_planning(payload: dict[str, Any]) -> list[dict[str, Any]]:
+    rows = payload.get("llistat")
+    if not isinstance(rows, list) or not isinstance(payload.get("totals"), int):
+        raise ValueError("respuesta RPUC sin llistat municipal")
+    if len(rows) < int(payload["totals"]):
+        raise ValueError("la página RPUC retornada está incompleta")
+    out: list[dict[str, Any]] = []
+    for row in rows:
+        if not isinstance(row, dict) or not row.get("codi"):
+            continue
+        if str(row.get("municipi") or "").strip() != MUNICIPIO:
+            continue
+        code = str(row["codi"])
+        title = str(row.get("tema") or row.get("instrumentca") or "Instrument de planejament urbanístic")
+        out.append(
+            {
+                "id": f"{ID_PREFIX}-rpuc-{code}",
+                "municipio": MUNICIPIO,
+                "codigo_ine": INE_MUN,
+                "titulo": title[:500],
+                "tipo": row.get("instrumentca") or _proyecto_tipo(title),
+                "fecha": _iso_date(row.get("data")),
+                "fecha_aprob": _iso_date(row.get("dataAprovacio")),
+                "fecha_publicacion": _iso_date(row.get("dataPublicacio")),
+                "expediente": row.get("nomComplet"),
+                "url": RPUC_DETAIL + code,
+                "url_documento": RPUC_DETAIL + code,
+                "source": "RPUC - Generalitat de Catalunya",
+                "origen": "planejament_municipal",
+                "estado_vigencia": row.get("vigencia"),
+                "lat": None,
+                "lon": None,
+                "geometry": None,
+                "publication_ready": False,
+            }
+        )
+    if not out:
+        raise ValueError("RPUC no devolvió instrumentos de Santa Perpètua de Mogoda")
+    return out
+
+
 def _parse_fecha_dmy(text: str) -> str | None:
     m = RE_FECHA_DMY.search(text or "")
     if not m:
@@ -157,15 +232,30 @@ class SantaPerpetuaDeMogodaAyuntamientoAdapter(AyuntamientoAdapter):
             (str(u), str(label)) for u, label in (self.config.get("licencia_pages") or DEFAULT_LICENCIA_PAGES)
         )
         self.fetch_timeout = float(self.config.get("fetch_timeout_s", 75))
+        self._municipal_unreachable = False
+        self._municipal_error: BaseException | None = None
 
     def _fetch(self, url: str) -> str | None:
+        html, _error = self._fetch_result(url)
+        return html
+
+    def _fetch_result(self, url: str) -> tuple[str | None, BaseException | None]:
+        municipal = url.startswith(self.web_base) or url.startswith(SEDE_BASE)
+        if municipal and self._municipal_unreachable:
+            return None, self._municipal_error or urllib.error.URLError(
+                "SSL: municipal site already unreachable"
+            )
         time.sleep(self.delay_s)
         req = urllib.request.Request(url, headers={"User-Agent": self.ua})
         try:
             with urllib.request.urlopen(req, timeout=self.fetch_timeout) as resp:
-                return resp.read().decode(resp.headers.get_content_charset() or "utf-8", errors="replace")
-        except (urllib.error.URLError, TimeoutError, OSError, urllib.error.HTTPError, ValueError):
-            return None
+                html = resp.read().decode(resp.headers.get_content_charset() or "utf-8", errors="replace")
+            return html, None
+        except (urllib.error.URLError, TimeoutError, OSError, urllib.error.HTTPError, ValueError) as exc:
+            if municipal and _site_unreachable(exc):
+                self._municipal_unreachable = True
+                self._municipal_error = exc
+            return None, exc
 
     def _abs_url(self, href: str, base: str) -> str:
         href = unescape(href.split("#")[0])
@@ -219,21 +309,32 @@ class SantaPerpetuaDeMogodaAyuntamientoAdapter(AyuntamientoAdapter):
             )
         return out
 
-    def _collect_proyectos(self) -> list[dict[str, Any]]:
+    def _collect_proyectos(self) -> tuple[list[dict[str, Any]], int, BaseException | None, bool]:
         by_id: dict[str, dict[str, Any]] = {}
         raw: list[dict[str, Any]] = []
-        for page_url in self.list_pages:
-            html = self._fetch(page_url)
+        loaded = 0
+        last_error: BaseException | None = None
+        unreachable = True
+        pages = list(self.list_pages) + [
+            f"{self.web_base}/ajuntament/normativa/urbanisme/exposicio-publica-activitats"
+        ]
+        for page_url in pages:
+            html, error = self._fetch_result(page_url)
             if html:
-                raw.extend(self._parse_article_list(page_url, html))
+                loaded += 1
+                parsed = self._parse_article_list(page_url, html)
+                if page_url.endswith("/exposicio-publica-activitats"):
+                    parsed = [
+                        row
+                        for row in parsed
+                        if RE_PROYECTO.search(row["titulo"]) or RE_LICENCIA.search(row["titulo"])
+                    ]
+                raw.extend(parsed)
+                continue
+            if error is not None:
+                last_error = error
+                unreachable = unreachable and _site_unreachable(error)
         raw.extend(self._static_proyecto_refs())
-
-        activitats_url = f"{self.web_base}/ajuntament/normativa/urbanisme/exposicio-publica-activitats"
-        act_html = self._fetch(activitats_url)
-        if act_html:
-            for row in self._parse_article_list(activitats_url, act_html):
-                if RE_PROYECTO.search(row["titulo"]) or RE_LICENCIA.search(row["titulo"]):
-                    raw.append(row)
 
         for row in raw:
             titulo = row["titulo"]
@@ -258,7 +359,35 @@ class SantaPerpetuaDeMogodaAyuntamientoAdapter(AyuntamientoAdapter):
             if row.get("expediente"):
                 rec["expediente"] = row["expediente"]
             by_id[rec["id"]] = rec
-        return list(by_id.values())
+        if loaded:
+            unreachable = False
+        return list(by_id.values()), loaded, last_error, unreachable
+
+    def _fetch_rpuc(self) -> dict[str, Any]:
+        params = urllib.parse.urlencode(
+            {
+                "municipi": INE_MUN,
+                "idioma": "ca",
+                "firstRecord": 0,
+                "rpp": 1000,
+                "sortDirection": "desc",
+            }
+        )
+        req = urllib.request.Request(
+            f"{RPUC_SEARCH}?{params}",
+            headers={"User-Agent": self.ua, "Accept": "application/json"},
+        )
+        with urllib.request.urlopen(req, timeout=45) as resp:
+            raw = resp.read(2_000_001)
+        if len(raw) > 2_000_000:
+            raise ValueError("respuesta RPUC demasiado grande")
+        payload = json.loads(raw.decode("utf-8"))
+        if not isinstance(payload, dict):
+            raise ValueError("respuesta RPUC inesperada")
+        return payload
+
+    def _rpuc_rows(self) -> list[dict[str, Any]]:
+        return parse_rpuc_planning(self._fetch_rpuc())
 
     def _collect_licencias(self) -> list[dict[str, Any]]:
         by_id: dict[str, dict[str, Any]] = {}
@@ -329,10 +458,40 @@ class SantaPerpetuaDeMogodaAyuntamientoAdapter(AyuntamientoAdapter):
             for row in rows:
                 f.write(json.dumps(row, ensure_ascii=False) + "\n")
 
+    def _proyectos_rows(self) -> tuple[list[dict[str, Any]], dict[str, Any]]:
+        rows, loaded, last_error, unreachable = self._collect_proyectos()
+        reviewed = reviewed_records(Path("proyectos.jsonl"), rows)
+        meta: dict[str, Any] = {"source": WEB_BASE}
+        if reviewed:
+            return reviewed, meta
+        if loaded == 0 and last_error is not None and unreachable:
+            rows = self._rpuc_rows()
+            meta = {
+                "source": RPUC_SEARCH,
+                "fallback": "municipal_tls",
+                "municipal_error": f"{type(last_error).__name__}: {last_error}"[:300],
+                "coverage": (
+                    "registro RPUC de planeamiento (INE 08260); "
+                    "el ayuntamiento no completó TLS"
+                ),
+            }
+            return rows, meta
+        if loaded == 0 and last_error is not None:
+            raise last_error
+        return reviewed, meta
+
     def backfill_proyectos(self, out_jsonl: Path) -> dict[str, Any]:
-        rows = self._collect_proyectos()
+        rows, meta = self._proyectos_rows()
         self._write_jsonl(out_jsonl, rows)
-        return {"rows": len(rows), "mode": "backfill", "fetched_at": datetime.now(timezone.utc).isoformat()}
+        written = 0
+        if out_jsonl.is_file():
+            written = sum(1 for line in out_jsonl.read_text(encoding="utf-8").splitlines() if line.strip())
+        return {
+            "rows": written,
+            "mode": "backfill",
+            "fetched_at": datetime.now(timezone.utc).isoformat(),
+            **meta,
+        }
 
     def update_proyectos(self, out_jsonl: Path, state_path: Path) -> dict[str, Any]:
         meta = self.backfill_proyectos(out_jsonl)
