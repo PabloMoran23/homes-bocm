@@ -42,7 +42,8 @@ Municipio: **Ruente** (`ruente`), Cantabria. INE **39066**. Boletín: `boc_canta
 
 - Portal transparencia con protección WAF (Incapsula) en HTTPS desde el entorno del agente.
 - Sede electrónica redirige a `info.0` (sin listado de anuncios scrapeado).
-- Paginación WP REST acotada a 20 páginas × 100 posts.
+- Paginación WP REST acotada a 20 páginas × 100 posts. Una sola lectura de `/posts` (sin repetir categorías y búsquedas) para no agotar el timeout del cron.
+- `anuncios.enabled: false`: `/board/` de la sede no responde a tiempo desde el cron.
 - Licencias concedidas no publicadas de forma tabular.
 
 ## Referencia adapter

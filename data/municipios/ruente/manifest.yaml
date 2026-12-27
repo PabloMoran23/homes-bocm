@@ -14,6 +14,7 @@ portal:
     aucan_url: "https://aplicacionesweb.cantabria.es/aucan/public/zona/saja/ruente"
     cod_ine: "39066"
     request_delay_s: 0.35
+    fetch_timeout: 120
     user_agent: "poc-bocm-ruente/1.0"
     wfs_base: "https://geoservicios.cantabria.es/inspire/services/Urbanismo/MapServer/WFSServer"
     centroid: [43.23748, -4.23909]
@@ -29,6 +30,12 @@ licencias:
 proyectos:
   enabled: true
   source: ayuntamiento
+
+anuncios:
+  enabled: false
+  notes: |
+    La sede ruente.sedelectronica.es no expone un tablón Gestiona usable:
+    el cron agota el timeout en /board/ y el refresh de 1800 s aparca el municipio.
 
 geocode:
   jitter_missing: false
