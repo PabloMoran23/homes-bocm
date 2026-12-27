@@ -21,6 +21,9 @@ portal:
     - Vinaròs: vinaros.es + urbanisme.vinaros.es + sede espublico (INE 12138)
     - Benijófar: benijofar.es WP + sede espublico (INE 03012)
     Geometría partial vía ICV WFS InventarioSuSuz por municipio.
+    2026-12-26: el tablón de Vinaròs y las páginas de Benijófar a veces agotan
+    el timeout o cortan TLS. El adapter sigue con ICV, Benicarló y las
+    semillas que respondan para no aparcar el municipio.
 
 licencias:
   enabled: true
