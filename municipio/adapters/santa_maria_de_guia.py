@@ -13,9 +13,14 @@ from html import unescape
 from pathlib import Path
 from typing import Any
 
-from municipio.http import fetch_text
+from municipio.http import PortalReadError, fetch_text
 from municipio.adapters.portal import AyuntamientoAdapter
 from municipio.geometry import geometry_centroid
+
+# fetch_text reintenta el timeout y, si se agota, lanza TimeoutError.
+# Un corte de lectura acaba en PortalReadError. Los colectores solo
+# ignoraban URLError, así que el tablón tumbaba WordPress y SITCAN.
+_FETCH_ERRORS = (urllib.error.URLError, TimeoutError, OSError, PortalReadError)
 
 WP_BASE = "https://santamariadeguia.es"
 SEDE_BASE = "https://santamariadeguia.sedelectronica.es"
@@ -278,7 +283,7 @@ class SantaMariaDeGuiaAyuntamientoAdapter(AyuntamientoAdapter):
         index: dict[str, str] = {}
         try:
             html = self._fetch(self.geobdp_municipio)
-        except urllib.error.URLError:
+        except _FETCH_ERRORS:
             self._geobdp_doc_index = index
             return index
         for m in RE_GEOBDP_DOC.finditer(html):
@@ -319,7 +324,7 @@ class SantaMariaDeGuiaAyuntamientoAdapter(AyuntamientoAdapter):
                     raw_geom = features[0].get("geometry")
                     if isinstance(raw_geom, dict):
                         geom_out = _reproject_geometry(raw_geom)
-        except (urllib.error.URLError, json.JSONDecodeError, ValueError):
+        except (*_FETCH_ERRORS, json.JSONDecodeError, ValueError):
             geom_out = None
         self._geometry_cache[doc_id] = geom_out
         return geom_out
@@ -347,7 +352,7 @@ class SantaMariaDeGuiaAyuntamientoAdapter(AyuntamientoAdapter):
         )
         try:
             payload = self._fetch_json(api)
-        except (urllib.error.URLError, json.JSONDecodeError):
+        except (*_FETCH_ERRORS, json.JSONDecodeError):
             return rows
         resources = (payload.get("result") or {}).get("resources") or []
         seen: set[str] = set()
@@ -385,7 +390,7 @@ class SantaMariaDeGuiaAyuntamientoAdapter(AyuntamientoAdapter):
             sitemap = f"{self.wp_base}/post-sitemap{i}.xml"
             try:
                 xml = self._fetch(sitemap)
-            except urllib.error.URLError:
+            except _FETCH_ERRORS:
                 continue
             for m in RE_SITEMAP_LOC.finditer(xml):
                 loc = m.group(1).strip()
@@ -421,7 +426,7 @@ class SantaMariaDeGuiaAyuntamientoAdapter(AyuntamientoAdapter):
             seen_pages.add(page_url)
             try:
                 html = self._fetch(page_url)
-            except urllib.error.URLError:
+            except _FETCH_ERRORS:
                 continue
             title = _page_title(html, page_url.rsplit("/", 2)[-2].replace("-", " "))
             blob = f"{title} {page_url}"

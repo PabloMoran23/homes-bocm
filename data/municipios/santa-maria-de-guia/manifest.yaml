@@ -19,6 +19,7 @@ portal:
     Fuentes: WordPress (área desarrollo urbanismo, ordenanzas PDF)
     + sede espublico gestiona (tablón, dossier urbanismo, transparencia)
     + SITCAN CKAN + GEOBDP Grafcan (instrumentos PGO/PEPRI con geometría parcial).
+    Si la sede agota el timeout o corta TLS, se conservan WordPress y SITCAN.
 
 licencias:
   enabled: true
