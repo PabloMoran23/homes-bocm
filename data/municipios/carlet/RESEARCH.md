@@ -66,6 +66,22 @@ los instrumentos ni ejecución de obras. El PAI y el plan parcial son instrument
 distintos, aunque compartan el ámbito Ausias March. Otras ramas, como proyectos
 arqueológicos o la agenda de reconstrucción, no están implementadas.
 
+## Fallback si la sede no completa TLS (27 de diciembre de 2026)
+
+El refresh del 27 de diciembre de 2026 quedó en `proyectos_update` por timeout
+de conexión a `carlet.sedelectronica.es`. Desde este entorno la sede corta TLS
+(`UNEXPECTED_EOF`). La web `https://www.carlet.es/va/pagina/pla-general-dordenacio`
+responde y publica PDFs reales del PGO, modificaciones puntuales 1–5 y 7, y
+los planes parciales Ausias March I y II. La modificación 6 no enlaza documentos
+y no genera registro. El registro GVA
+`https://mediambient.gva.es/auto/urbanismo/reg-planeamiento/4 VALENCIA/46085 CARLET/`
+lista el Plan General 2005 y las PGMOD 7, 8 y 9, con PDF que empiezan por `%PDF-`.
+
+Si la sede falla por TLS, timeout o red, `proyectos_update` lee esas dos fuentes.
+Un HTTP 403/404 de un sitio alcanzable no se sustituye. No se inventan filas.
+Reproducción local sin credenciales: 13 instrumentos y 123 documentos
+(9 de la web municipal y 4 del registro GVA).
+
 No se fabrican coordenadas, fechas o fases. Los títulos de algunos documentos
 contienen fechas, entre ellas «Certificat acord Ple 21-07-2022», pero no se toma
 una fecha de archivo o de documento como aprobación de todo el instrumento.
