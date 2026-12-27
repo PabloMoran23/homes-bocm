@@ -2,12 +2,15 @@
 from __future__ import annotations
 
 import hashlib
+import io
 import json
 import re
 import unicodedata
 import uuid
-from datetime import date
+import zipfile
+from datetime import date, datetime, timezone
 from pathlib import Path
+from typing import Any
 from urllib.parse import urljoin, urlparse
 
 import requests
@@ -17,6 +20,16 @@ from municipio.adapters.portal import AyuntamientoAdapter
 
 SOURCE = 'https://tarancon.sedelectronica.es/transparency/b2c2d540-4140-4c21-adfa-3e98cbf24323/'
 HOST = 'tarancon.sedelectronica.es'
+LAYER = 'https://geoservicios.castillalamancha.es/arcgis/rest/services/Vector/Planeamiento_Municipal/MapServer/0'
+ARCHIVE = 'https://ficheroscomunes.castillalamancha.es/planeamiento/CUENCA/16203_TARANCON.zip'
+INE = '16203'
+QUERY = {'where': f"COD_INE='{INE}'", 'f': 'json'}
+JCCM_LIMITATIONS = [
+    'Cobertura parcial: depósito autonómico de planeamiento general; no el inventario municipal de la sede.',
+    'El ZIP puede omitir tomos o modificaciones no remitidos a la Junta; las carpetas plantilla no se tratan como instrumentos.',
+    'FECHA_APRO es la fecha de catálogo; FECHA_ACTU es una actualización del catálogo, no publicación ni acuerdo.',
+    'Sin geometría verificada del instrumento.',
+]
 
 
 def _norm(value):
@@ -131,6 +144,96 @@ def parse_inventory(root_html: str, folder_pages: dict[str, str]):
     return rows
 
 
+def _site_unreachable(exc: BaseException) -> bool:
+    text = f'{type(exc).__name__} {exc}'.lower()
+    return any(
+        marker in text
+        for marker in (
+            'timed out',
+            'timeout',
+            'ssl',
+            'eof',
+            'connection',
+            'unreachable',
+            'name or service',
+            'network is unreachable',
+        )
+    )
+
+
+def _jccm_date(value):
+    if value is None:
+        return None
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        raise ValueError('Invalid ArcGIS date')
+    return datetime.fromtimestamp(value / 1000, timezone.utc).date().isoformat()
+
+
+def parse_jccm_inventory(payload: dict[str, Any], count: int) -> list[dict[str, Any]]:
+    if 'error' in payload or payload.get('exceededTransferLimit'):
+        raise ValueError('ArcGIS error or truncated inventory')
+    features = payload.get('features')
+    if not isinstance(features, list) or len(features) != count or count != 1:
+        raise ValueError('Expected exactly one complete Tarancón general-plan inventory entry; review changed inventory')
+    attributes = features[0]['attributes']
+    if (attributes.get('COD_INE'), attributes.get('COD_PROV'), attributes.get('MUNICIPIO')) != (INE, '16', 'Tarancón'):
+        raise ValueError('Wrong municipality/province')
+    if (attributes.get('PLAN_'), attributes.get('NOM_PLAN'), attributes.get('DISPONIBLE'), attributes.get('DESCARGA')) != (
+            'NNSS-B', 'Normas Subsidiarias tipo b', 'SI', ARCHIVE):
+        raise ValueError('General plan or document location changed; review source')
+    return [{
+        'id': 'tarancon-proy-16203-nnss-b',
+        'municipio': 'Tarancón',
+        'provincia': 'Cuenca',
+        'codigo_ine': INE,
+        'titulo': 'Normas Subsidiarias tipo b de Tarancón',
+        'tipo': 'Normas Subsidiarias',
+        'fase': None,
+        'fecha': None,
+        'fecha_publicacion': None,
+        'fecha_acuerdo': None,
+        'fecha_aprob': _jccm_date(attributes.get('FECHA_APRO')),
+        'fecha_actualizacion_catalogo': _jccm_date(attributes.get('FECHA_ACTU')),
+        'url': LAYER + '/query?' + requests.compat.urlencode({**QUERY, 'outFields': '*', 'returnGeometry': 'false'}),
+        'url_documento': ARCHIVE,
+        'source': 'jccm',
+        'origen': 'deposito_regional_planeamiento_municipal',
+        'source_entity_type': 'documento',
+        'descripcion': 'Instrumento general del catálogo JCCM. El archivo agrupa la documentación remitida; no implica aprobación nueva.',
+        'source_attributes': attributes,
+        'lat': None, 'lon': None, 'geometry': None,
+        'geometry_status': 'unavailable',
+        'publication_ready': False,
+        'coverage': 'Depósito autonómico de planeamiento general; no acredita vigencia actual ni ejecución',
+        'limitations': JCCM_LIMITATIONS,
+    }]
+
+
+def parse_jccm_archive(content: bytes) -> list[dict[str, str]]:
+    with zipfile.ZipFile(io.BytesIO(content)) as archive:
+        members = [member for member in archive.infolist() if not member.is_dir()]
+        documents = []
+        for member in members:
+            name = member.filename
+            if (not name.startswith('16203_TARANCON/') or '..' in name.split('/')
+                    or not name.lower().endswith('.pdf')):
+                raise ValueError('Unexpected planning archive contents')
+            # Template folders such as AAAA-MM-DD are catalogue scaffolding, not instruments.
+            if any(part.startswith('AAAA-MM-DD') for part in name.split('/')):
+                continue
+            documents.append({
+                'titulo': name.rsplit('/', 1)[-1],
+                'url': ARCHIVE,
+                'archivo_interno': name,
+                'contenedor': 'zip',
+            })
+        if not documents:
+            raise ValueError('Planning archive has no municipal PDF documents')
+        if len({document['archivo_interno'] for document in documents}) != len(documents):
+            raise ValueError('Duplicate archive members')
+        return documents
+
+
 class TaranconAyuntamientoAdapter(AyuntamientoAdapter):
     def _get(self, session, url, capture):
         if urlparse(url).hostname != HOST:
@@ -145,7 +248,7 @@ class TaranconAyuntamientoAdapter(AyuntamientoAdapter):
             (path / capture).write_text(response.text, encoding='utf-8')
         return response.text
 
-    def backfill_proyectos(self, out_jsonl: Path):
+    def _municipal_rows(self):
         with requests.Session() as session:
             session.headers['User-Agent'] = 'municipio-tarancon/1.0 (public planning inventory)'
             # A cache-busting public GET creates a fresh anonymous Wicket session;
@@ -163,12 +266,70 @@ class TaranconAyuntamientoAdapter(AyuntamientoAdapter):
                 # The public folder callback also serves a full HTML page without
                 # AJAX headers. Never persist its ephemeral URL as document identity.
                 pages[name] = self._get(session, urljoin(SOURCE, fresh[name][1]), f'inventory-folder-{index}.html')
-            rows = parse_inventory(html, pages)
+            return parse_inventory(html, pages)
+
+    def _fetch_jccm(self, url, params=None, limit=2_000_000):
+        with requests.get(url, params=params, stream=True, timeout=(15, 60),
+                          headers={'User-Agent': self.config.get('user_agent', 'municipio-tarancon/1.0')}) as response:
+            response.raise_for_status()
+            if urlparse(response.url).hostname != urlparse(url).hostname:
+                raise ValueError('Unexpected JCCM redirect')
+            content = bytearray()
+            for chunk in response.iter_content(65536):
+                content.extend(chunk)
+                if len(content) > limit:
+                    raise ValueError('Source exceeds response limit; no partial output accepted')
+            body = bytes(content)
+        if self.config.get('capture_dir'):
+            path = Path(self.config['capture_dir'])
+            path.mkdir(parents=True, exist_ok=True)
+            name = ('jccm-archive.zip' if url == ARCHIVE else
+                    'jccm-count.json' if params and params.get('returnCountOnly') else 'jccm-inventory.json')
+            (path / name).write_bytes(body)
+        return body
+
+    def _jccm_rows(self):
+        count_payload = json.loads(self._fetch_jccm(LAYER + '/query', {**QUERY, 'returnCountOnly': 'true'}))
+        if 'error' in count_payload or type(count_payload.get('count')) is not int:
+            raise ValueError('ArcGIS count unavailable')
+        payload = json.loads(self._fetch_jccm(LAYER + '/query', {**QUERY, 'outFields': '*', 'returnGeometry': 'false'}))
+        rows = parse_jccm_inventory(payload, count_payload['count'])
+        content = self._fetch_jccm(ARCHIVE, limit=20_000_000)
+        rows[0]['documentos'] = parse_jccm_archive(content)
+        rows[0]['archivo_sha256'] = hashlib.sha256(content).hexdigest()
+        return rows
+
+    def backfill_proyectos(self, out_jsonl: Path):
+        try:
+            rows = self._municipal_rows()
+            meta = {'status': 'ok', 'rows': len(rows), 'source_urls': [SOURCE],
+                    'documents': sum(len(r['documentos']) for r in rows), 'publication_ready': False}
+        except requests.HTTPError:
+            raise
+        except (requests.RequestException, TimeoutError, OSError) as exc:
+            if not _site_unreachable(exc):
+                raise
+            rows = self._jccm_rows()
+            if not rows:
+                raise ValueError('JCCM no devolvió el planeamiento de Tarancón') from exc
+            meta = {
+                'status': 'ok',
+                'rows': len(rows),
+                'source_urls': [LAYER, ARCHIVE],
+                'fallback': 'municipal_tls',
+                'municipal_error': f'{type(exc).__name__}: {exc}'[:300],
+                'coverage': (
+                    'depósito JCCM de planeamiento (INE 16203); '
+                    'la sede municipal no completó TLS o agotó el timeout'
+                ),
+                'documents': sum(len(r['documentos']) for r in rows),
+                'publication_ready': False,
+            }
         output = Path(out_jsonl)
         output.parent.mkdir(parents=True, exist_ok=True)
         output.write_text(''.join(json.dumps(r, ensure_ascii=False) + '\n' for r in rows), encoding='utf-8')
-        return {'status': 'ok', 'rows': len(rows), 'source_urls': [SOURCE],
-                'documents': sum(len(r['documentos']) for r in rows), 'publication_ready': False}
+        meta['rows'] = len(rows)
+        return meta
 
     def update_proyectos(self, out_jsonl: Path, state_path: Path):
         return self.backfill_proyectos(out_jsonl)

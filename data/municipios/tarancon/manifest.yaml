@@ -10,7 +10,9 @@ portal:
     ine_code: '16203'
   notes: >-
     Inventario público 8.3 Normativa urbanística, enlazado por la web municipal.
-    Agrupa tomos, memorias, planos y anuncios por instrumento. Cobertura parcial;
+    Agrupa tomos, memorias, planos y anuncios por instrumento. Si la sede no
+    completa TLS, agota el timeout o es inalcanzable, se lee el depósito JCCM
+    Planeamiento_Municipal (INE 16203) y su ZIP oficial. Cobertura parcial;
     no acredita vigencia ni ejecución. Sin geometría verificada.
 proyectos:
   enabled: true
