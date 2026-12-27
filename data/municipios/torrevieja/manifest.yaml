@@ -27,6 +27,8 @@ portal:
     Drupal 10 (torrevieja.es): taxonomía Exposición Pública + consulta pública previa.
     Sede espublico gestiona: tablón /board y trámites licencia (dossier).
     Geometría: ICV terramapas WFS InventarioSuSuz filtrado cod_ine_mun=03133.
+    2026-12-25: el tablón /board a veces agota el timeout. El adapter sigue con
+    Drupal, exposición pública e ICV para no aparcar el municipio.
 
 licencias:
   enabled: true
