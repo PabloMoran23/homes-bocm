@@ -7,6 +7,7 @@ import json
 import re
 import ssl
 import time
+import urllib.error
 import urllib.parse
 import urllib.request
 from datetime import datetime, timezone
@@ -16,7 +17,7 @@ from typing import Any
 
 from municipio.adapters.portal import AyuntamientoAdapter
 from municipio.geometry import record_geometry
-from municipio.http import fetch_text
+from municipio.http import PortalReadError, fetch_text
 
 WEB_BASE = "https://www.santantoni.net"
 SEDE_BASE = "https://santantoni.sedelectronica.es"
@@ -76,6 +77,9 @@ RE_URBAN_SIGNAL = re.compile(
 )
 RE_FECHA_DMY = re.compile(r"(\d{1,2})/(\d{1,2})/(\d{4})")
 RE_YEAR = re.compile(r"\b((?:19|20)\d{2})\b")
+# fetch_text convierte el timeout agotado en TimeoutError y un corte de
+# lectura en PortalReadError. URLError cubre el corte TLS de la sede.
+_OPTIONAL_READ_ERRORS = (urllib.error.URLError, TimeoutError, OSError, PortalReadError)
 
 
 def _stable_id(kind: str, key: str) -> str:
@@ -183,7 +187,10 @@ class SantAntoniDePortmanyAyuntamientoAdapter(AyuntamientoAdapter):
         return urllib.parse.urljoin(f"{self.web_base}/", href)
 
     def _collect_board(self) -> list[dict[str, Any]]:
-        html = self._fetch(self.board_url)
+        try:
+            html = self._fetch(self.board_url)
+        except _OPTIONAL_READ_ERRORS:
+            return []
 
         rows: list[dict[str, Any]] = []
         for m in RE_BOARD_ROW.finditer(html):
@@ -282,7 +289,10 @@ class SantAntoniDePortmanyAyuntamientoAdapter(AyuntamientoAdapter):
         }
 
     def _collect_pgou_sede_docs(self) -> list[dict[str, Any]]:
-        html = self._fetch(self.pgou_avance_url)
+        try:
+            html = self._fetch(self.pgou_avance_url)
+        except _OPTIONAL_READ_ERRORS:
+            return []
 
         rows: list[dict[str, Any]] = []
         seen: set[str] = set()
