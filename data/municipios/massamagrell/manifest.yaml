@@ -30,6 +30,8 @@ portal:
     Tablón /board: edictos municipales (sin licencias urbanísticas recientes).
     Transparencia sede sección 7: 60 docs urbanismo (Wicket AJAX).
     Geometría partial: ICV WFS zonificación + InventarioSuSuz (cod_ine_mun 46164, 8+1 instrumentos).
+    2026-12-26: el tablón /board a veces agota el timeout. El adapter sigue con
+    las páginas municipales e ICV para no aparcar el municipio.
 
 licencias:
   enabled: true
