@@ -22,6 +22,7 @@ portal:
     WordPress Elementor (medinaderioseco.org) con sección Urbanismo y Vivienda (PGOU, PECH, ARU, sectores).
     Sede espublico (medinaderioseco.sedelectronica.es/board) — tablón licencias/urbanismo.
     PLAI JCYL municipio 086 + SIUCyL WFS (26 sectores PGOU).
+    Si la sede agota el timeout o corta TLS, se conservan WordPress, PLAI e IDECyL.
 
 licencias:
   enabled: true
