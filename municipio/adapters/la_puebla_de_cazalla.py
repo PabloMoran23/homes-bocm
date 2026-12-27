@@ -15,7 +15,7 @@ from pathlib import Path
 from typing import Any
 
 from municipio.adapters.portal import AyuntamientoAdapter
-from municipio.http import fetch_text
+from municipio.http import PortalReadError, fetch_text
 
 SEDE_BASE = "https://lapuebladecazalla.sedelectronica.es"
 WEB_BASE = "http://www.pueblacazalla.org/ayto"
@@ -77,6 +77,9 @@ RE_FECHA_DMY = re.compile(r"(\d{1,2})/(\d{1,2})/(\d{4})")
 RE_FECHA_YM = re.compile(r"/(\d{4})[-_/](\d{2})")
 RE_YEAR = re.compile(r"\b((?:19|20)\d{2})\b")
 RE_UR_CODE = re.compile(r"(?i)\b(UR-\d+)\b")
+# fetch_text convierte el timeout agotado en TimeoutError y un corte de
+# lectura en PortalReadError. URLError ya se trataba como página opcional.
+_OPTIONAL_READ_ERRORS = (urllib.error.URLError, TimeoutError, PortalReadError, OSError)
 
 
 def _stable_id(kind: str, key: str) -> str:
@@ -193,7 +196,7 @@ class LaPueblaDeCazallaAyuntamientoAdapter(AyuntamientoAdapter):
     def _collect_board(self) -> list[dict[str, Any]]:
         try:
             html = self._fetch(self.board_url)
-        except urllib.error.URLError:
+        except _OPTIONAL_READ_ERRORS:
             return []
 
         rows: list[dict[str, Any]] = []
@@ -251,7 +254,7 @@ class LaPueblaDeCazallaAyuntamientoAdapter(AyuntamientoAdapter):
                 continue
             try:
                 html = self._fetch(page_url)
-            except urllib.error.URLError:
+            except _OPTIONAL_READ_ERRORS:
                 continue
             for m in RE_JOOMLA_PDF.finditer(html):
                 pdf_url = _abs_web_url(m.group(1))
@@ -286,7 +289,7 @@ class LaPueblaDeCazallaAyuntamientoAdapter(AyuntamientoAdapter):
         rows: list[dict[str, Any]] = []
         try:
             html = self._fetch(self.transp_urbanismo_url)
-        except urllib.error.URLError:
+        except _OPTIONAL_READ_ERRORS:
             return rows
 
         seen: set[str] = set()
