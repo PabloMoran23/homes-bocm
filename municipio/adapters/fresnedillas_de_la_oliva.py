@@ -12,7 +12,7 @@ from html import unescape
 from pathlib import Path
 from typing import Any
 
-from municipio.http import fetch_text
+from municipio.http import PortalReadError, fetch_text
 from municipio.adapters.portal import AyuntamientoAdapter
 from municipio.geometry import geometry_centroid, record_geometry
 
@@ -70,6 +70,9 @@ RE_BOARD_CELL = re.compile(
     re.I | re.S,
 )
 RE_H1 = re.compile(r"<h1[^>]*>([^<]+)", re.I)
+# fetch_text convierte el timeout agotado en TimeoutError y un corte de
+# lectura en PortalReadError. URLError ya se trataba como página opcional.
+_OPTIONAL_READ_ERRORS = (urllib.error.URLError, TimeoutError, PortalReadError)
 
 
 def _stable_id(kind: str, key: str) -> str:
@@ -260,7 +263,7 @@ class FresnedillasDeLaOlivaAyuntamientoAdapter(AyuntamientoAdapter):
             )
             try:
                 pages = self._fetch_json(url)
-            except (urllib.error.URLError, json.JSONDecodeError):
+            except (*_OPTIONAL_READ_ERRORS, json.JSONDecodeError):
                 break
             if not isinstance(pages, list) or not pages:
                 break
@@ -293,7 +296,7 @@ class FresnedillasDeLaOlivaAyuntamientoAdapter(AyuntamientoAdapter):
     def _collect_transparency(self) -> list[dict[str, Any]]:
         try:
             html = self._fetch(self.transparency_url)
-        except urllib.error.URLError:
+        except _OPTIONAL_READ_ERRORS:
             return []
         rows: list[dict[str, Any]] = []
         seen: set[str] = set()
@@ -324,7 +327,7 @@ class FresnedillasDeLaOlivaAyuntamientoAdapter(AyuntamientoAdapter):
         for page_url in self.seed_pages:
             try:
                 html = self._fetch(page_url)
-            except urllib.error.URLError:
+            except _OPTIONAL_READ_ERRORS:
                 continue
             for rec in self._parse_page_pdfs(html, page_url):
                 key = rec.get("pdf_url") or rec["url"] + "|" + rec["titulo"]
@@ -400,7 +403,7 @@ class FresnedillasDeLaOlivaAyuntamientoAdapter(AyuntamientoAdapter):
     def _collect_board(self) -> list[dict[str, Any]]:
         try:
             html = self._fetch(self.board_url)
-        except urllib.error.URLError:
+        except _OPTIONAL_READ_ERRORS:
             return []
         return self._parse_board(html)
 
@@ -448,7 +451,7 @@ class FresnedillasDeLaOlivaAyuntamientoAdapter(AyuntamientoAdapter):
         ]
         try:
             html = self._fetch(self.urbanismo_url)
-        except urllib.error.URLError:
+        except _OPTIONAL_READ_ERRORS:
             return tramites
         seen_urls: set[str] = set()
         for m in re.finditer(
@@ -501,7 +504,7 @@ class FresnedillasDeLaOlivaAyuntamientoAdapter(AyuntamientoAdapter):
         url = f"{self.wfs_url}?{params}"
         try:
             data = self._fetch_json(url)
-        except (urllib.error.URLError, json.JSONDecodeError):
+        except (*_OPTIONAL_READ_ERRORS, json.JSONDecodeError):
             return []
         if not isinstance(data, dict):
             return []
