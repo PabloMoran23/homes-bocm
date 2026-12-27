@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from municipio.http import fetch_text
+from municipio.http import PortalReadError, fetch_text
 from municipio.onboarding_snapshot import reviewed_records
 import hashlib
 import http.cookiejar
@@ -89,6 +89,9 @@ RE_EXPDTE = re.compile(
 )
 RE_FECHA_DMY = re.compile(r"(\d{1,2})/(\d{1,2})/(\d{4})")
 RE_YEAR = re.compile(r"\b((?:19|20)\d{2})\b")
+# fetch_text convierte el timeout agotado en TimeoutError y un corte de
+# lectura en PortalReadError. URLError ya se trataba como página opcional.
+_OPTIONAL_READ_ERRORS = (urllib.error.URLError, TimeoutError, PortalReadError, OSError)
 
 
 def _stable_id(kind: str, key: str) -> str:
@@ -209,7 +212,7 @@ class AntequeraAyuntamientoAdapter(AyuntamientoAdapter):
         for page_url in self._tablon_page_urls(base, param, max_page):
             try:
                 html = self._fetch(page_url)
-            except urllib.error.URLError:
+            except _OPTIONAL_READ_ERRORS:
                 continue
             for m in RE_SOLR_ITEM.finditer(html):
                 href, title_attr, title_text, desc, fecha_iso = m.groups()
@@ -237,7 +240,7 @@ class AntequeraAyuntamientoAdapter(AyuntamientoAdapter):
     def _collect_board(self) -> list[dict[str, Any]]:
         try:
             html = self._fetch(self.board_url, use_sede_ssl=True)
-        except urllib.error.URLError:
+        except _OPTIONAL_READ_ERRORS:
             return []
 
         rows: list[dict[str, Any]] = []
@@ -292,7 +295,7 @@ class AntequeraAyuntamientoAdapter(AyuntamientoAdapter):
         for seed in self.pgou_seeds:
             try:
                 html = self._fetch(seed)
-            except urllib.error.URLError:
+            except _OPTIONAL_READ_ERRORS:
                 continue
             for m in RE_PDF_HREF.finditer(html):
                 href = self._abs_web(m.group(1))
