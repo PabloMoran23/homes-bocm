@@ -2,14 +2,15 @@ from __future__ import annotations
 import hashlib
 import json
 import re
-from datetime import date
+from datetime import datetime
 from html import unescape
-from html.parser import HTMLParser
 from pathlib import Path
-from urllib.parse import urljoin, quote
-from http.cookiejar import CookieJar
-from urllib.request import Request, urlopen, build_opener, HTTPCookieProcessor
+from typing import Any
+from urllib.error import HTTPError
+from urllib.parse import urljoin, urlencode
+from urllib.request import Request, urlopen
 from municipio.adapters.portal import AyuntamientoAdapter
+from municipio.onboarding_snapshot import reviewed_records
 
 def clean(value):
     return ' '.join(unescape(re.sub(r'<[^>]+>', ' ', value)).split())
@@ -18,6 +19,8 @@ SOURCE = 'https://www.ajmalgrat.cat/informacio-oficial/urbanisme-i-obra-publica/
 NAME = 'Malgrat de Mar'
 INE = '08110'
 SLUG = 'malgrat-de-mar'
+RPUC_SEARCH = 'https://planejamenturbanisme.territori.gencat.cat/RPUC-portal/rest/consulta/basica'
+RPUC_DETAIL = 'https://planejamenturbanisme.territori.gencat.cat/rpucportal/#/consulta/detallExpedient/'
 
 def record(title, key, **extra):
     return dict(id=SLUG+'-proy-'+hashlib.sha256(key.encode()).hexdigest()[:14],
@@ -49,10 +52,112 @@ def parse_projects(html):
         rows.append(row)
     return rows
 
+
+def _site_unreachable(exc: BaseException) -> bool:
+    if isinstance(exc, HTTPError):
+        return False
+    text = f"{type(exc).__name__} {exc}".lower()
+    return any(
+        marker in text
+        for marker in (
+            "timed out",
+            "timeout",
+            "ssl",
+            "eof",
+            "connection",
+            "unreachable",
+            "name or service",
+            "network is unreachable",
+        )
+    )
+
+
+def _iso_date(value: Any) -> str | None:
+    if not value:
+        return None
+    raw = str(value).strip()
+    for fmt in ("%Y-%m-%d", "%d/%m/%Y", "%Y-%m-%d %H:%M:%S.%f", "%Y-%m-%d %H:%M:%S"):
+        try:
+            return datetime.strptime(raw, fmt).date().isoformat()
+        except ValueError:
+            pass
+    try:
+        return datetime.fromisoformat(raw[:10]).date().isoformat()
+    except ValueError:
+        return None
+
+
+def parse_rpuc_planning(payload: dict[str, Any]) -> list[dict[str, Any]]:
+    rows = payload.get("llistat")
+    if not isinstance(rows, list) or not isinstance(payload.get("totals"), int):
+        raise ValueError("respuesta RPUC sin llistat municipal")
+    if len(rows) < int(payload["totals"]):
+        raise ValueError("la página RPUC retornada está incompleta")
+    out: list[dict[str, Any]] = []
+    for row in rows:
+        if not isinstance(row, dict) or not row.get("codi"):
+            continue
+        if str(row.get("municipi") or "").strip() != NAME:
+            continue
+        code = str(row["codi"])
+        title = str(row.get("tema") or row.get("instrumentca") or "Instrument de planejament urbanístic")
+        out.append(
+            {
+                "id": f"{SLUG}-rpuc-{code}",
+                "municipio": NAME,
+                "codigo_ine": INE,
+                "titulo": title[:500],
+                "tipo": row.get("instrumentca") or "planeamiento",
+                "fecha": _iso_date(row.get("data")),
+                "fecha_aprob": _iso_date(row.get("dataAprovacio")),
+                "fecha_publicacion": _iso_date(row.get("dataPublicacio")),
+                "expediente": row.get("nomComplet"),
+                "url": RPUC_DETAIL + code,
+                "url_documento": RPUC_DETAIL + code,
+                "source": "RPUC - Generalitat de Catalunya",
+                "origen": "planejament_municipal",
+                "estado_vigencia": row.get("vigencia"),
+                "lat": None,
+                "lon": None,
+                "geometry": None,
+                "publication_ready": False,
+            }
+        )
+    if not out:
+        raise ValueError("RPUC no devolvió instrumentos de Malgrat de Mar")
+    return out
+
+
 class MalgratDeMarAyuntamientoAdapter(AyuntamientoAdapter):
     parse_projects = staticmethod(parse_projects)
 
-    def backfill_proyectos(self, out_jsonl: Path):
+    def _fetch_rpuc(self) -> dict[str, Any]:
+        params = urlencode(
+            {
+                "municipi": INE,
+                "idioma": "ca",
+                "firstRecord": 0,
+                "rpp": 1000,
+                "sortDirection": "desc",
+            }
+        )
+        req = Request(
+            f"{RPUC_SEARCH}?{params}",
+            headers={"User-Agent": "homes-municipal-research/1.0", "Accept": "application/json"},
+        )
+        with urlopen(req, timeout=45) as resp:
+            raw = resp.read(2_000_001)
+        if len(raw) > 2_000_000:
+            raise ValueError("respuesta RPUC demasiado grande")
+        payload = json.loads(raw.decode("utf-8"))
+        if not isinstance(payload, dict):
+            raise ValueError("respuesta RPUC inesperada")
+        return payload
+
+    def _rpuc_rows(self) -> list[dict[str, Any]]:
+        return parse_rpuc_planning(self._fetch_rpuc())
+
+    def _municipal_rows(self):
         import time
         from bs4 import BeautifulSoup
         rows = []
@@ -80,9 +185,36 @@ class MalgratDeMarAyuntamientoAdapter(AyuntamientoAdapter):
         rows = list({row['id']:row for row in rows}.values())
         if not rows:
             raise ValueError('No verified projects; source structure may have changed')
+        return rows
+
+    def backfill_proyectos(self, out_jsonl: Path):
+        meta = {
+            'status':'ok',
+            'source':SOURCE,
+            'publication_ready':False,
+        }
+        try:
+            rows = self._municipal_rows()
+        except Exception as exc:
+            if not _site_unreachable(exc):
+                raise
+            rows = self._rpuc_rows()
+            meta.update({
+                'source': RPUC_SEARCH,
+                'fallback': 'municipal_tls',
+                'municipal_error': f"{type(exc).__name__}: {exc}"[:300],
+                'coverage': (
+                    "registro RPUC de planeamiento (INE 08110); "
+                    "el ayuntamiento no completó TLS"
+                ),
+            })
+        rows = reviewed_records(out_jsonl, rows)
+        if not rows:
+            raise ValueError('No verified projects after municipal review')
         out_jsonl.parent.mkdir(parents=True, exist_ok=True)
         out_jsonl.write_text(''.join(json.dumps(r, ensure_ascii=False)+'\n' for r in rows), encoding='utf-8')
-        return {'status':'ok','rows':len(rows),'source':SOURCE,'publication_ready':False}
+        meta['rows'] = len(rows)
+        return meta
 
     def update_proyectos(self, out_jsonl: Path, state_path: Path):
         return self.backfill_proyectos(out_jsonl)

@@ -14,3 +14,10 @@ assets and changes viewers; these display classification/zoning/sectors, but no
 verified per-record vector join is extracted. No geometry or dates invented;
 publication_ready false, schedules/licences/jitter disabled. Live extraction and
 regression evidence stored under task artifacts/malgrat-de-mar.
+
+If www.ajmalgrat.cat does not complete TLS, times out or is unreachable, the
+adapter reads the official RPUC `consulta/basica` register for INE 08110 and keeps
+only instruments whose `municipi` is Malgrat de Mar. Regional rows from other
+towns in the same payload are dropped. HTTP errors and a catalogue that responds
+without matching projects still fail; they do not switch to RPUC. INE 08110 is
+Malgrat de Mar.
