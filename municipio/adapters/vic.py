@@ -16,7 +16,12 @@ from pathlib import Path
 from typing import Any
 
 from municipio.adapters.portal import AyuntamientoAdapter
-from municipio.http import fetch_text
+from municipio.http import PortalReadError, fetch_text
+
+# fetch_text reintenta el timeout y, si se agota, lanza TimeoutError.
+# Un corte de lectura acaba en PortalReadError. El tablón solo ignoraba
+# URLError, y si Plone no respondía el timeout de la sede tumbaba el RPUC.
+_OPTIONAL_READ_ERRORS = (urllib.error.URLError, TimeoutError, OSError, PortalReadError)
 
 WEB_BASE = "https://www.vic.cat"
 SEDE_BASE = "https://seuelectronica.vic.cat"
@@ -253,6 +258,9 @@ class VicAyuntamientoAdapter(AyuntamientoAdapter):
                     raise
                 reason = f"{url} (HTTP {exc.code})"
                 continue
+            except _OPTIONAL_READ_ERRORS as exc:
+                reason = f"{url} ({type(exc).__name__})"
+                continue
             cdata = re.findall(r"<!\[CDATA\[(.*?)\]\]>", markup, re.S)
             rows = self._parse_planejament_tables("\n".join(cdata) if cdata else markup, url)
             if rows:
@@ -268,7 +276,7 @@ class VicAyuntamientoAdapter(AyuntamientoAdapter):
         if current_error:
             current = self._collect_rpuc_inventory()
         if pending_error:
-            pending = [row for row in self._collect_board(required=True) if row.get("categoria") == "Urbanisme"]
+            pending = [row for row in self._collect_board() if row.get("categoria") == "Urbanisme"]
         for row in current + pending:
             by_key[row.get("key") or row["url"]] = row
         by_key[RPUC_MUNICI] = {
@@ -281,12 +289,10 @@ class VicAyuntamientoAdapter(AyuntamientoAdapter):
         }
         return list(by_key.values()), [error for error in (current_error, pending_error) if error]
 
-    def _collect_board(self, *, required: bool = False) -> list[dict[str, Any]]:
+    def _collect_board(self) -> list[dict[str, Any]]:
         try:
             html = self._fetch(self.board_url)
-        except urllib.error.URLError:
-            if required:
-                raise
+        except _OPTIONAL_READ_ERRORS:
             return []
         rows: list[dict[str, Any]] = []
         for m in RE_BOARD_ROW.finditer(html):
@@ -320,7 +326,7 @@ class VicAyuntamientoAdapter(AyuntamientoAdapter):
     def _collect_dossier_tramites(self) -> list[dict[str, Any]]:
         try:
             html = self._fetch(self.dossier_url)
-        except urllib.error.URLError:
+        except _OPTIONAL_READ_ERRORS:
             return []
         rows: list[dict[str, Any]] = []
         seen: set[str] = set()
