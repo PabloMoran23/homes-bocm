@@ -4,9 +4,43 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from municipio.adapters.berga import BergaAyuntamientoAdapter, LANDING, SOURCE, parse_projects
+import requests
+
+from municipio.adapters.berga import (
+    BergaAyuntamientoAdapter,
+    LANDING,
+    SOURCE,
+    TITLE,
+    parse_projects,
+    parse_rpuc_planning,
+)
 from municipio.adapters.registry import load_portal_adapter
 from municipio.manifest import load_manifest, load_yaml
+from municipio.onboarding_snapshot import reviewed_records
+
+
+def _payload(rows, totals=None):
+    return {'totals': len(rows) if totals is None else totals, 'llistat': rows}
+
+
+BERGA_ROW = {
+    'codi': '209858',
+    'municipi': 'Berga',
+    'instrumentca': "Pla d'ordenació urbanística municipal",
+    'tema': "Pla d'ordenació urbanística municipal",
+    'vigencia': 'SI',
+    'data': '2005-03-11 00:00:00.0',
+    'nomComplet': '2004 / 012000 / B',
+}
+
+OTHER_ROW = {
+    'codi': '232528',
+    'municipi': 'Solsona',
+    'instrumentca': 'Pla territorial general',
+    'tema': 'Pla territorial de les Comarques Centrals',
+    'vigencia': 'SI',
+    'data': '2010-05-12 00:00:00.0',
+}
 
 
 # Small representative archive, intentionally independent of live network access.
@@ -110,6 +144,57 @@ class BergaParserTests(unittest.TestCase):
             result = adapter.backfill_licencias(out)
             self.assertEqual(result['rows'], 0)
             self.assertEqual(out.read_text(), '')
+
+    def test_rpuc_keeps_only_berga_and_rejects_incomplete_pages(self):
+        rows = parse_rpuc_planning(_payload([BERGA_ROW, OTHER_ROW]))
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0]['id'], 'berga-rpuc-209858')
+        self.assertEqual(rows[0]['codigo_ine'], '08022')
+        self.assertEqual(rows[0]['fecha'], '2005-03-11')
+        self.assertEqual(len(reviewed_records(Path('proyectos.jsonl'), rows)), 1)
+        with self.assertRaises(ValueError):
+            parse_rpuc_planning(_payload([BERGA_ROW], totals=2))
+
+    def test_unreachable_town_site_reads_rpuc(self):
+        adapter = BergaAyuntamientoAdapter('berga')
+        error = requests.exceptions.SSLError('SSL: UNEXPECTED_EOF_WHILE_READING')
+        with patch.object(adapter, '_municipal_rows', side_effect=error), patch.object(
+            adapter, '_fetch_rpuc', return_value=_payload([BERGA_ROW, OTHER_ROW])
+        ):
+            with tempfile.TemporaryDirectory() as directory:
+                output = Path(directory) / 'proyectos.jsonl'
+                stats = adapter.update_proyectos(output, Path(directory) / 'state.json')
+                written = output.read_text(encoding='utf-8')
+        self.assertEqual(stats['rows'], 1)
+        self.assertEqual(stats['fallback'], 'municipal_tls')
+        self.assertIn('berga-rpuc-209858', written)
+        self.assertNotIn('232528', written)
+
+    def test_http_error_does_not_replace_the_municipal_inventory(self):
+        adapter = BergaAyuntamientoAdapter('berga')
+        forbidden = requests.HTTPError('403 Client Error: Forbidden')
+        with patch.object(adapter, '_municipal_rows', side_effect=forbidden), patch.object(
+            adapter, '_rpuc_rows', side_effect=AssertionError('fallback')
+        ):
+            with self.assertRaises(requests.HTTPError):
+                adapter.backfill_proyectos(Path('unused.jsonl'))
+
+    def test_municipal_inventory_is_kept_when_the_town_site_responds(self):
+        adapter = BergaAyuntamientoAdapter('berga')
+        municipal = [{
+            'id': 'berga-poum-example',
+            'titulo': TITLE,
+            'documentos': [{'url': SOURCE}],
+        }]
+        meta = {'status': 'ok', 'rows': 1, 'publication_ready': False}
+        with tempfile.TemporaryDirectory() as directory, patch.object(
+            adapter, '_municipal_rows', return_value=(municipal, meta)
+        ), patch.object(adapter, '_rpuc_rows', side_effect=AssertionError('fallback')):
+            output = Path(directory) / 'proyectos.jsonl'
+            stats = adapter.backfill_proyectos(output)
+            self.assertEqual(stats['rows'], 1)
+            self.assertNotIn('fallback', stats)
+            self.assertIn('berga-poum-example', output.read_text(encoding='utf-8'))
 
 
 if __name__ == '__main__':
