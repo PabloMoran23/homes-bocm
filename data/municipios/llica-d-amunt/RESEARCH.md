@@ -79,6 +79,8 @@ Parser tests:
 /home/pablo/homes/artifacts/municipio-local-batches-20261107/venv/bin/python -m unittest municipio.test_llica_d_amunt -v
 ```
 
+2026-12-27: el refresh de las 04:41 UTC aparcó el municipio con timeout de conexión a `www.llicamunt.cat`. En local el host corta TLS (`UNEXPECTED_EOF` / `SSL_ERROR_SYSCALL`). Si la web municipal no responde por TLS, timeout o red, el adapter lee el registro oficial RPUC (`consulta/basica`, INE 08107) y conserva solo instrumentos de Lliçà d'Amunt. Un 403 o un cambio de esquema del inventario no sustituye las páginas municipales. Si la web responde, se siguen leyendo Planejament urbanístic y Estudis de detall.
+
 Six tests cover grouping, separate modification identity, date semantics, missing
 coordinates, stable PMU identity, 75-row extraction without truncation, changed
 schemas, pagination, login/navigation-only content, unrelated forms, manifest

@@ -13,6 +13,8 @@ portal:
     Documentos agrupados por instrumento. Cobertura parcial del planeamiento
     municipal; no incluye todo el RPUC ni todas las obras públicas.
     Sin fechas de acuerdo verificadas ni geometrías; publication_ready false.
+    Si www.llicamunt.cat no completa TLS, timeout o red, proyectos_update
+    lee el registro RPUC (INE 08107).
 proyectos:
   enabled: true
   source: ayuntamiento

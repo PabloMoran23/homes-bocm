@@ -4,8 +4,10 @@ from __future__ import annotations
 import hashlib
 import json
 import re
+from datetime import datetime
 from pathlib import Path
-from urllib.parse import urljoin, urlparse
+from typing import Any
+from urllib.parse import urlencode, urljoin, urlparse
 
 import requests
 from bs4 import BeautifulSoup
@@ -15,6 +17,11 @@ from municipio.adapters.portal import AyuntamientoAdapter
 BASE = 'https://www.llicamunt.cat'
 PLANNING = BASE + '/seu-electronica/urbanisme/planejament-urbanistic-'
 STUDIES = BASE + '/seu-electronica/urbanisme/estudis-de-detall'
+MUNICIPIO = "Lliçà d'Amunt"
+INE_MUN = '08107'
+RPUC_SEARCH = 'https://planejamenturbanisme.territori.gencat.cat/RPUC-portal/rest/consulta/basica'
+RPUC_DETAIL = 'https://planejamenturbanisme.territori.gencat.cat/rpucportal/#/consulta/detallExpedient/'
+USER_AGENT = 'municipio-llica-d-amunt/1.0'
 
 
 def text(node):
@@ -57,6 +64,77 @@ def record(key, title, source, kind, phase=None):
         'lat': None, 'lon': None, 'geometry': None, 'publication_ready': False,
         'geometry_status': 'No verified instrument geometry extracted',
     }
+
+
+def _iso_date(value: Any) -> str | None:
+    if not value:
+        return None
+    raw = str(value).strip()
+    for fmt in ('%Y-%m-%d', '%d/%m/%Y', '%Y-%m-%d %H:%M:%S.%f', '%Y-%m-%d %H:%M:%S'):
+        try:
+            return datetime.strptime(raw, fmt).date().isoformat()
+        except ValueError:
+            pass
+    try:
+        return datetime.fromisoformat(raw[:10]).date().isoformat()
+    except ValueError:
+        return None
+
+
+def parse_rpuc_planning(payload: dict[str, Any]) -> list[dict[str, Any]]:
+    rows = payload.get('llistat')
+    if not isinstance(rows, list) or not isinstance(payload.get('totals'), int):
+        raise ValueError('respuesta RPUC sin llistat municipal')
+    if len(rows) < int(payload['totals']):
+        raise ValueError('la página RPUC retornada está incompleta')
+    out: list[dict[str, Any]] = []
+    for row in rows:
+        if not isinstance(row, dict) or not row.get('codi'):
+            continue
+        if str(row.get('municipi') or '').strip() != MUNICIPIO:
+            continue
+        code = str(row['codi'])
+        title = str(row.get('tema') or row.get('instrumentca') or 'Instrument de planejament urbanístic')
+        item = record('rpuc:' + code, title[:500], RPUC_DETAIL + code,
+                      row.get('instrumentca') or 'instrumento de planeamiento')
+        item.update({
+            'id': f'llica-d-amunt-rpuc-{code}',
+            'fecha': _iso_date(row.get('data')),
+            'fecha_aprob': _iso_date(row.get('dataAprovacio')),
+            'fecha_publicacion': _iso_date(row.get('dataPublicacio')),
+            'expediente': row.get('nomComplet'),
+            'url_documento': RPUC_DETAIL + code,
+            'source': 'RPUC - Generalitat de Catalunya',
+            'origen': 'planejament_municipal',
+            'estado_vigencia': row.get('vigencia'),
+        })
+        out.append(item)
+    if not out:
+        raise ValueError("RPUC no devolvió instrumentos de Lliçà d'Amunt")
+    return out
+
+
+def _municipal_unreachable(exc: BaseException) -> bool:
+    if isinstance(exc, requests.HTTPError):
+        return False
+    if isinstance(exc, (requests.Timeout, requests.ConnectionError, requests.exceptions.SSLError)):
+        return True
+    text = str(exc).lower()
+    return any(
+        marker in text
+        for marker in (
+            'timed out',
+            'timeout',
+            'unexpected_eof',
+            'eof occurred',
+            'connection reset',
+            'connection aborted',
+            'connection refused',
+            'network is unreachable',
+            'name or service not known',
+            'temporary failure in name resolution',
+        )
+    )
 
 
 class LlicaDAmuntAyuntamientoAdapter(AyuntamientoAdapter):
@@ -160,7 +238,7 @@ class LlicaDAmuntAyuntamientoAdapter(AyuntamientoAdapter):
 
     def _fetch(self, url, capture_name):
         with requests.get(url, timeout=40, stream=True,
-                          headers={'User-Agent': 'municipio-llica-d-amunt/1.0'}) as response:
+                          headers={'User-Agent': USER_AGENT}) as response:
             response.raise_for_status()
             if urlparse(response.url).hostname != 'www.llicamunt.cat':
                 raise ValueError('Unexpected inventory redirect')
@@ -185,9 +263,51 @@ class LlicaDAmuntAyuntamientoAdapter(AyuntamientoAdapter):
         temp.write_text(''.join(json.dumps(row, ensure_ascii=False) + '\n' for row in rows), encoding='utf-8')
         temp.replace(path)
 
+    def _fetch_rpuc(self) -> dict[str, Any]:
+        params = urlencode({
+            'municipi': INE_MUN,
+            'idioma': 'ca',
+            'firstRecord': 0,
+            'rpp': 1000,
+            'sortDirection': 'desc',
+        })
+        response = requests.get(
+            f'{RPUC_SEARCH}?{params}',
+            timeout=45,
+            headers={'User-Agent': USER_AGENT, 'Accept': 'application/json'},
+        )
+        response.raise_for_status()
+        if len(response.content) > 2_000_000:
+            raise ValueError('respuesta RPUC demasiado grande')
+        payload = response.json()
+        if not isinstance(payload, dict):
+            raise ValueError('respuesta RPUC inesperada')
+        return payload
+
+    def _rpuc_rows(self) -> list[dict[str, Any]]:
+        return parse_rpuc_planning(self._fetch_rpuc())
+
     def backfill_proyectos(self, out_jsonl):
-        rows = self.parse_planning(self._fetch(PLANNING, 'planejament.html'))
-        rows += self.parse_studies(self._fetch(STUDIES, 'estudis.html'))
+        try:
+            rows = self.parse_planning(self._fetch(PLANNING, 'planejament.html'))
+            rows += self.parse_studies(self._fetch(STUDIES, 'estudis.html'))
+        except Exception as exc:
+            if not _municipal_unreachable(exc):
+                raise
+            rows = self._rpuc_rows()
+            self._write(out_jsonl, rows)
+            return {
+                'status': 'ok',
+                'rows': len(rows),
+                'source': RPUC_SEARCH,
+                'fallback': 'municipal_tls',
+                'municipal_error': f'{type(exc).__name__}: {exc}'[:300],
+                'coverage': (
+                    "registro RPUC de planeamiento (INE 08107); "
+                    'el ayuntamiento no completó TLS'
+                ),
+                'publication_ready': False,
+            }
         self._write(out_jsonl, rows)
         return {'status': 'ok', 'rows': len(rows), 'source_urls': [PLANNING, STUDIES],
                 'coverage': 'Two municipal inventories only; not the complete RPUC register',
