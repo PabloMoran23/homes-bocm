@@ -14,6 +14,7 @@ from html import unescape
 from pathlib import Path
 from typing import Any
 
+from municipio.http import PortalReadError, fetch_text
 from municipio.idecyl import fetch_text_with_idecyl_chain
 from municipio.adapters.portal import AyuntamientoAdapter
 from municipio.geometry import geometry_centroid, record_geometry
@@ -26,6 +27,14 @@ MUNICIPIO = "Melgar de Fernamental"
 ID_PREFIX = "melgar-de-fernamental"
 PLAI_MUNICIPIO = 211
 PLAI_PROVINCIA = 9
+
+SEDE_ERRORS = (
+    urllib.error.URLError,
+    TimeoutError,
+    OSError,
+    ConnectionError,
+    PortalReadError,
+)
 
 WFS_LAYERS: tuple[tuple[str, str], ...] = (
     ("urbanismo:plau_cyl_instrumentos_ambito", "instrumento"),
@@ -178,6 +187,9 @@ class MelgarDeFernamentalAyuntamientoAdapter(AyuntamientoAdapter):
         )
         self._wfs_cache: list[dict[str, Any]] | None = None
         self._sector_geom_cache: dict[str, dict[str, Any] | None] = {}
+        self._sede_unavailable = False
+        self._board_rows: list[dict[str, Any]] | None = None
+        self._tramite_rows: list[dict[str, Any]] | None = None
 
     def _fetch(self, url: str, *, sede: bool = False) -> str:
         time.sleep(self.delay_s)
@@ -185,8 +197,21 @@ class MelgarDeFernamentalAyuntamientoAdapter(AyuntamientoAdapter):
             url,
             headers={"User-Agent": self.config.get("user_agent", "poc-bocm-melgar-de-fernamental/1.0")},
         )
-        opener = self._opener if sede else urllib.request.build_opener()
-        return fetch_text_with_idecyl_chain(req, opener=opener.open, timeout=90 if sede else 60)
+        if sede:
+            # The municipal timeout is 1800s. A hung sede used to spend ~90s x 3
+            # attempts on board, info and dossier, twice per step.
+            return fetch_text(req, encoding="utf-8", opener=self._opener.open, timeout=45, attempts=2)
+        opener = urllib.request.build_opener()
+        return fetch_text_with_idecyl_chain(req, opener=opener.open, timeout=60)
+
+    def _fetch_sede(self, url: str) -> str:
+        if self._sede_unavailable:
+            raise PortalReadError(f"{url}: sede skipped after an earlier failure")
+        try:
+            return self._fetch(url, sede=True)
+        except SEDE_ERRORS:
+            self._sede_unavailable = True
+            raise
 
     def _fetch_json(self, url: str) -> Any:
         time.sleep(self.delay_s)
@@ -256,25 +281,30 @@ class MelgarDeFernamentalAyuntamientoAdapter(AyuntamientoAdapter):
         return rows
 
     def _collect_board(self) -> list[dict[str, Any]]:
+        if self._board_rows is not None:
+            return list(self._board_rows)
         by_url: dict[str, dict[str, Any]] = {}
         for url, origen in ((self.board_url, "tablon"), (self.info_url, "info_tablon")):
             try:
-                html = self._fetch(url, sede=True)
-            except (urllib.error.URLError, OSError, ConnectionError):
+                html = self._fetch_sede(url)
+            except SEDE_ERRORS:
                 continue
             items = self._parse_board_table(html, origen)
             if not items:
                 items = self._parse_board_links(html, origen)
             for rec in items:
                 by_url[rec["url"]] = rec
-        return list(by_url.values())
+        self._board_rows = list(by_url.values())
+        return list(self._board_rows)
 
     def _collect_tramites(self) -> list[dict[str, Any]]:
+        if self._tramite_rows is not None:
+            return list(self._tramite_rows)
         rows: list[dict[str, Any]] = []
         seen: set[str] = set()
         try:
-            html = self._fetch(self.dossier_url, sede=True)
-        except (urllib.error.URLError, OSError, ConnectionError):
+            html = self._fetch_sede(self.dossier_url)
+        except SEDE_ERRORS:
             html = ""
         if html:
             for m in RE_CATALOG.finditer(html):
@@ -293,7 +323,8 @@ class MelgarDeFernamentalAyuntamientoAdapter(AyuntamientoAdapter):
                 continue
             seen.add(url)
             rows.append({"titulo": titulo[:500], "url": url, "origen": "pagina_informativa"})
-        return rows
+        self._tramite_rows = rows
+        return list(self._tramite_rows)
 
     def _plai_page_url(self, offset: int) -> str:
         params = {
