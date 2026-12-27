@@ -17,7 +17,7 @@ from typing import Any
 from municipio.adapters.portal import AyuntamientoAdapter
 from municipio.geometry import geometry_centroid, record_geometry
 from municipio.gis.icv import enable_icv_compression
-from municipio.http import fetch_text
+from municipio.http import PortalReadError, fetch_text
 
 WEB_BASE = "https://www.gatadegorgos.org"
 SEDE_BASE = "https://gatadegorgos.sedelectronica.es"
@@ -75,6 +75,9 @@ RE_WP_TITLE = re.compile(
 )
 RE_DATETIME = re.compile(r'datetime="((?:19|20)\d{2}-\d{2}-\d{2})"', re.I)
 RE_DIR_LINK = re.compile(r'<a href="([^"]+)">([^<]+)</a>', re.I)
+# fetch_text convierte el timeout agotado en TimeoutError y un corte de
+# lectura en PortalReadError. URLError ya se trataba como página opcional.
+_OPTIONAL_READ_ERRORS = (urllib.error.URLError, TimeoutError, PortalReadError)
 
 
 def _stable_id(kind: str, key: str) -> str:
@@ -228,7 +231,7 @@ class GataDeGorgosAyuntamientoAdapter(AyuntamientoAdapter):
     def _collect_board(self) -> list[dict[str, Any]]:
         try:
             html = self._fetch(self.board_url)
-        except urllib.error.URLError:
+        except _OPTIONAL_READ_ERRORS:
             return []
 
         rows: list[dict[str, Any]] = []
@@ -284,7 +287,7 @@ class GataDeGorgosAyuntamientoAdapter(AyuntamientoAdapter):
             url = self.tauler_url if page == 1 else f"{self.tauler_url}page/{page}/"
             try:
                 html = self._fetch(url)
-            except urllib.error.URLError:
+            except _OPTIONAL_READ_ERRORS:
                 break
             found = 0
             for article in RE_WP_ARTICLE.findall(html):
@@ -316,7 +319,7 @@ class GataDeGorgosAyuntamientoAdapter(AyuntamientoAdapter):
     def _collect_gva_entries(self, base_url: str, prefix: str = "") -> list[dict[str, Any]]:
         try:
             html = self._fetch(base_url)
-        except urllib.error.URLError:
+        except _OPTIONAL_READ_ERRORS:
             return []
         rows: list[dict[str, Any]] = []
         for m in RE_DIR_LINK.finditer(html):
@@ -365,7 +368,7 @@ class GataDeGorgosAyuntamientoAdapter(AyuntamientoAdapter):
             url = f"{self.icv_wfs_url}?{params}"
             try:
                 data = self._fetch_json(url, timeout=120)
-            except (urllib.error.URLError, json.JSONDecodeError):
+            except (*_OPTIONAL_READ_ERRORS, json.JSONDecodeError):
                 continue
             batch = data.get("features") or []
             if not batch:
