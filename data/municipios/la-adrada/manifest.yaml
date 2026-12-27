@@ -20,6 +20,8 @@ portal:
     Web WordPress Elementor (urbanismo enlaza a SIUR y PlanPublica JCyL).
     Sede espublico gestiona: tablón /board (pocas filas, sin urbanismo reciente).
     Geometría: IDECyL WFS PLAU CyL (1 instrumento + 66 sectores).
+    2026-12-25: el tablón /board a veces agota el timeout. El adapter sigue con
+    WFS, PLAU y la web municipal para no aparcar el municipio.
 
 licencias:
   enabled: true
