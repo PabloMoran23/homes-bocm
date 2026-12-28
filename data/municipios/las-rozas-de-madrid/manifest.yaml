@@ -11,9 +11,11 @@ portal:
     user_agent: "poc-bocm-las-rozas/1.0 (+urbanismo research)"
     sede_insecure_ssl: true
   notes: |
-    Fuentes: transparencia WordPress (ordenación, planes, modificaciones PGOU),
-    Drupal PGOU/NPGOU, convenios urbanísticos, Portal del Ciudadano (licencias).
-    Sede home inaccesible (bucle 302); catálogo directo con SSL bypass.
+    Fuentes: API pública del portal de transparencia oGov (PGOU, planos,
+    modificaciones, planes parciales y especiales, parcelación, comisión de obras)
+    y Drupal PGOU/NPGOU. www.lasrozas.es responde a veces con la página de espera
+    «One moment, please...»; el adapter reintenta y no la trata como inventario vacío.
+    Portal del Ciudadano para trámites de licencia. Sede home inaccesible (bucle 302).
 
 licencias:
   enabled: true
