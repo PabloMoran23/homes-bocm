@@ -15,6 +15,9 @@ from html import unescape
 from pathlib import Path
 from typing import Any
 
+import requests
+from bs4 import BeautifulSoup
+
 from municipio.adapters.portal import AyuntamientoAdapter
 
 WP_BASE = "https://www.utrera.org"
@@ -25,13 +28,24 @@ MUNICIPIO = "Utrera"
 ID_PREFIX = "utrera"
 INE_CODE = "41095"
 CIF = "P4109500I"
+SITUA_BASE = "https://ws132.juntadeandalucia.es/situadifusion/pages/"
+SITUA_SEARCH = SITUA_BASE + "search.jsf"
+SITUA_INVENTORY = SITUA_BASE + "figuras.jsf"
+SITUA_PROVINCIA = "SEVILLA"
+SITUA_MUNICIPIO = "UTRERA"
+SITUA_SCOPE = "MUNICIPAL - Municipal UTRERA"
+SITUA_LIMITATIONS = [
+    "La web municipal no completó TLS o agotó el timeout; el inventario es el catálogo SITUA de planes aprobados (INE 41095).",
+    "La fecha de aprobación es la de la ficha SITUA, no el último acuerdo del expediente.",
+    "Los enlaces de descarga son los que publica SITUA y pueden exigir la sesión del visor.",
+]
+FETCH_ERRORS = (urllib.error.URLError, TimeoutError, OSError, ssl.SSLError)
+MUNICIPAL_TIMEOUT_S = 20
 
 DIPUSEVILLA_LICENCIAS = (
     f"https://portal.dipusevilla.es/LicytalPub/jsp/pub/index.faces?cif={CIF}"
 )
-SITUA_SEARCH = (
-    f"https://ws132.juntadeandalucia.es/situadifusion/pages/search.jsf?cid={INE_CODE}"
-)
+SITUA_SEARCH_CID = f"{SITUA_SEARCH}?cid={INE_CODE}"
 
 PGOU_2015_URL = (
     "https://www.utrera.org/documento-pgou-aprobacion-provisional-3a-aprobado-por-el-"
@@ -45,17 +59,6 @@ TRANSP_PGOU_URL = (
 )
 
 WP_PROJECT_CATEGORIES = (12, 685)  # área + servicios urbanismo
-WP_SEARCH_TERMS = (
-    "pgou",
-    "plan parcial",
-    "informacion publica",
-    "licencia urban",
-    "planeamiento",
-    "urbanizacion",
-    "estudio de detalle",
-    "convenio urban",
-)
-WP_POST_SEARCH_TERMS = ("pgou", "planeamiento", "licencia obra", "plan parcial")
 
 RE_LICENCIA = re.compile(
     r"(?i)(solicitud de licencia|licencia(?:s)?(?: de)?(?: obra| urban| municipal| de actividad)?|"
@@ -142,6 +145,123 @@ def _proyecto_tipo(title: str, procedimiento: str = "") -> str:
     return "urbanismo"
 
 
+def _situa_hidden_fields(html: str):
+    soup = BeautifulSoup(html, "html.parser")
+    form = soup.find("form")
+    if not form or not form.select_one('input[name="javax.faces.ViewState"]'):
+        raise ValueError("SITUA form/ViewState missing")
+    fields = {
+        item["name"]: item.get("value", "")
+        for item in form.select("input[type=hidden][name]")
+    }
+    return form, fields
+
+
+def parse_situa_page(payload: dict[str, Any]) -> tuple[int, list[dict[str, Any]]]:
+    total = int(payload["iTotalDisplayRecords"])
+    rows = payload["aaData"]
+    if total < 1 or not isinstance(rows, list):
+        raise ValueError("Invalid SITUA inventory page")
+    parsed: list[dict[str, Any]] = []
+    for cells in rows:
+        if (
+            len(cells) != 8
+            or cells[0].strip() != SITUA_PROVINCIA
+            or cells[1].strip() != SITUA_MUNICIPIO
+        ):
+            raise ValueError("Unexpected municipality or inventory schema")
+        anchor = BeautifulSoup(cells[6], "html.parser").select_one("a.docuPlan[name]")
+        if not anchor or not re.fullmatch(r"\d+", str(anchor["name"])):
+            raise ValueError("Missing instrument identifier")
+        parsed.append(
+            {
+                "source_id": str(anchor["name"]),
+                "figura": cells[2].strip(),
+                "fecha_aprob": datetime.strptime(cells[3], "%d/%m/%y").date().isoformat(),
+                "conforme_a": cells[4].strip(),
+            }
+        )
+    return total, parsed
+
+
+def parse_situa_detail(html: str, instrument: dict[str, Any]) -> dict[str, Any]:
+    soup = BeautifulSoup(html, "html.parser")
+    code = soup.select_one('input[name="codFigura"]')
+    if not code or code.get("value") != instrument["source_id"]:
+        raise ValueError("Wrong instrument detail")
+    fields: dict[str, str] = {}
+    for label in soup.select(".area-filter-label"):
+        value = label.find_parent("td").find_next_sibling("td")
+        if value:
+            fields[label.get_text(" ", strip=True).rstrip(":")] = value.get_text(
+                " ", strip=True
+            )
+    if fields.get("Ámbito Territorial") != SITUA_SCOPE:
+        raise ValueError("Detail territory mismatch")
+    figure = fields.get("Figura", "")
+    if not figure.startswith(instrument["figura"] + " - "):
+        raise ValueError("Detail figure mismatch")
+    expected_date = datetime.fromisoformat(instrument["fecha_aprob"]).strftime("%d/%m/%y")
+    if fields.get("Fecha de Aprobación") != expected_date:
+        raise ValueError("Detail approval date mismatch")
+    script = next(
+        (
+            node.get_text()
+            for node in soup.select("script")
+            if re.search(r"\bvar\s+mapa\s*=", node.get_text())
+        ),
+        "",
+    )
+    match = re.search(r"\bvar\s+mapa\s*=\s*", script)
+    if not match:
+        raise ValueError("Missing complete document map")
+    entries, _ = json.JSONDecoder().raw_decode(script[match.end() :].lstrip())
+    documents: dict[str, dict[str, Any]] = {}
+    for entry in entries:
+        anchor = BeautifulSoup(entry["enlace"], "html.parser").select_one(
+            "a.descargaDoc[href]"
+        )
+        if not anchor or not re.fullmatch(
+            r"descargaDocumentos\.jsf\?doc=\d+", anchor["href"]
+        ):
+            raise ValueError("Unexpected document link")
+        url = urllib.parse.urljoin(SITUA_BASE, anchor["href"])
+        document = documents.setdefault(
+            url,
+            {"titulo": entry["nombre"].strip(), "url": url, "grupos_fuente": []},
+        )
+        if entry["clave"] not in document["grupos_fuente"]:
+            document["grupos_fuente"].append(entry["clave"])
+    if not documents:
+        raise ValueError("Instrument without source documents")
+    title = figure + " — Utrera"
+    if fields.get("Objeto"):
+        title += " — " + fields["Objeto"]
+    return {
+        "id": "utrera-situa-" + instrument["source_id"],
+        "municipio": MUNICIPIO,
+        "codigo_ine": INE_CODE,
+        "provincia": "Sevilla",
+        "titulo": title,
+        "tipo": "planeamiento_urbanistico",
+        "fecha_aprob": instrument["fecha_aprob"],
+        "fecha_aprob_alcance": "fecha de la ficha SITUA, no último acuerdo ni vigencia consolidada",
+        "estado_fuente": fields.get("Estado"),
+        "conforme_a": instrument["conforme_a"],
+        "url": SITUA_SEARCH,
+        "inventory_url": SITUA_INVENTORY,
+        "source_id": instrument["source_id"],
+        "source": "junta_de_andalucia",
+        "origen": "situa_planes_aprobados",
+        "source_request": {"method": "POST", "url": SITUA_INVENTORY, "codigos": INE_CODE},
+        "documentos": list(documents.values()),
+        "publication_ready": False,
+        "geometry_status": "unavailable",
+        "coverage": "situa_planes_aprobados",
+        "limitations": SITUA_LIMITATIONS,
+    }
+
+
 class UtreraAyuntamientoAdapter(AyuntamientoAdapter):
     """WordPress Extra (utrera.org) + transparencia Divi + sede espublico (deshabilitada) + Licytal."""
 
@@ -161,8 +281,18 @@ class UtreraAyuntamientoAdapter(AyuntamientoAdapter):
             urllib.request.HTTPCookieProcessor(self._jar),
             urllib.request.HTTPSHandler(context=self._ssl_ctx),
         )
+        self._down_hosts: set[str] = set()
+        self._board_cache: list[dict[str, Any]] | None = None
+        self._wp_projects_cache: list[dict[str, Any]] | None = None
+        self._wp_posts_cache: list[dict[str, Any]] | None = None
 
-    def _fetch(self, url: str, timeout: float = 90) -> str:
+    def _host(self, url: str) -> str:
+        return urllib.parse.urlparse(url).hostname or ""
+
+    def _fetch(self, url: str, timeout: float = MUNICIPAL_TIMEOUT_S) -> str:
+        host = self._host(url)
+        if host in self._down_hosts:
+            raise urllib.error.URLError(f"{host}: skipped after an earlier failure")
         time.sleep(self.delay_s)
         req = urllib.request.Request(
             url,
@@ -173,16 +303,24 @@ class UtreraAyuntamientoAdapter(AyuntamientoAdapter):
                 ),
             },
         )
-        with self._opener.open(req, timeout=timeout) as resp:
-            return resp.read().decode("utf-8", errors="replace")
+        try:
+            with self._opener.open(req, timeout=timeout) as resp:
+                return resp.read().decode("utf-8", errors="replace")
+        except FETCH_ERRORS:
+            if host:
+                self._down_hosts.add(host)
+            raise
 
-    def _fetch_json(self, url: str, timeout: float = 90) -> Any:
+    def _fetch_json(self, url: str, timeout: float = MUNICIPAL_TIMEOUT_S) -> Any:
         return json.loads(self._fetch(url, timeout=timeout))
 
     def _collect_board(self) -> list[dict[str, Any]]:
+        if self._board_cache is not None:
+            return list(self._board_cache)
         try:
-            html = self._fetch(self.board_url, timeout=45)
-        except (urllib.error.URLError, OSError, TimeoutError):
+            html = self._fetch(self.board_url, timeout=MUNICIPAL_TIMEOUT_S)
+        except FETCH_ERRORS:
+            self._board_cache = []
             return []
         if "deshabilitada" in html.lower() or "disabled" in html.lower():
             return []
@@ -222,7 +360,8 @@ class UtreraAyuntamientoAdapter(AyuntamientoAdapter):
                     "origen": "tablon",
                 }
             )
-        return rows
+        self._board_cache = rows
+        return list(rows)
 
     def _collect_wp_api_items(
         self,
@@ -238,10 +377,11 @@ class UtreraAyuntamientoAdapter(AyuntamientoAdapter):
             url = f"{self.wp_base}/wp-json/wp/v2/{endpoint}?" + urllib.parse.urlencode(q)
             try:
                 data = self._fetch_json(url)
-            except (urllib.error.URLError, json.JSONDecodeError, OSError):
+            except (*FETCH_ERRORS, json.JSONDecodeError):
                 break
             if not isinstance(data, list) or not data:
                 break
+            page_size = len(data)
             for item in data:
                 if not isinstance(item, dict):
                     continue
@@ -250,53 +390,64 @@ class UtreraAyuntamientoAdapter(AyuntamientoAdapter):
                 if not title or not link:
                     continue
                 fecha = str(item.get("date") or item.get("modified") or "")[:10] or None
+                categories = item.get("project_category") or []
                 rows.append(
                     {
                         "titulo": title[:500],
                         "fecha": fecha,
                         "url": link,
                         "origen": f"wordpress_{endpoint}",
+                        "project_category": categories if isinstance(categories, list) else [],
                     }
                 )
+            if page_size < 100:
+                break
             page += 1
         return rows
 
     def _collect_wp_projects(self) -> list[dict[str, Any]]:
-        seen: set[str] = set()
+        if self._wp_projects_cache is not None:
+            return list(self._wp_projects_cache)
         rows: list[dict[str, Any]] = []
-        for cat_id in WP_PROJECT_CATEGORIES:
-            for item in self._collect_wp_api_items(
-                "project", {"project_category": cat_id}
+        seen: set[str] = set()
+        for item in self._collect_wp_api_items(
+            "project", {"_fields": "id,date,modified,link,title,project_category"}
+        ):
+            if item["url"] in seen:
+                continue
+            categories = {
+                int(cat)
+                for cat in item.get("project_category") or []
+                if str(cat).isdigit()
+            }
+            if not (
+                categories.intersection(WP_PROJECT_CATEGORIES)
+                or RE_PROYECTO.search(item["titulo"])
+                or RE_LICENCIA.search(item["titulo"])
             ):
-                if item["url"] in seen:
-                    continue
-                seen.add(item["url"])
-                rows.append(item)
-        for term in WP_SEARCH_TERMS:
-            for item in self._collect_wp_api_items("project", {"search": term}):
-                if item["url"] in seen:
-                    continue
-                if not RE_PROYECTO.search(item["titulo"]) and not RE_LICENCIA.search(
-                    item["titulo"]
-                ):
-                    continue
-                seen.add(item["url"])
-                rows.append(item)
-        return rows
+                continue
+            seen.add(item["url"])
+            rows.append(item)
+        self._wp_projects_cache = rows
+        return list(rows)
 
     def _collect_wp_posts(self) -> list[dict[str, Any]]:
-        seen: set[str] = set()
+        if self._wp_posts_cache is not None:
+            return list(self._wp_posts_cache)
         rows: list[dict[str, Any]] = []
-        for term in WP_POST_SEARCH_TERMS:
-            for item in self._collect_wp_api_items("posts", {"search": term}):
-                if item["url"] in seen:
-                    continue
-                if not RE_PROYECTO.search(item["titulo"]):
-                    continue
-                seen.add(item["url"])
-                item["origen"] = "wordpress_posts"
-                rows.append(item)
-        return rows
+        seen: set[str] = set()
+        for item in self._collect_wp_api_items(
+            "posts", {"_fields": "id,date,modified,link,title"}
+        ):
+            if item["url"] in seen:
+                continue
+            if not RE_PROYECTO.search(item["titulo"]):
+                continue
+            seen.add(item["url"])
+            item["origen"] = "wordpress_posts"
+            rows.append(item)
+        self._wp_posts_cache = rows
+        return list(rows)
 
     def _collect_pgou_pdfs(self) -> list[dict[str, Any]]:
         rows: list[dict[str, Any]] = []
@@ -308,7 +459,7 @@ class UtreraAyuntamientoAdapter(AyuntamientoAdapter):
         ):
             try:
                 html = self._fetch(page_url)
-            except (urllib.error.URLError, OSError):
+            except FETCH_ERRORS:
                 continue
             for m in RE_PDF_HREF.finditer(html):
                 pdf_url = _abs_url(m.group(1), page_url)
@@ -505,6 +656,92 @@ class UtreraAyuntamientoAdapter(AyuntamientoAdapter):
         )
         return {"rows": len(rows), "added": max(0, added), "status": "ok"}
 
+    def _situa_request(self, session: requests.Session, method: str, url: str, **kwargs):
+        host = urllib.parse.urlparse(SITUA_BASE).hostname
+        if urllib.parse.urlparse(url).hostname != host:
+            raise ValueError("Unexpected SITUA host")
+        response = session.request(method, url, timeout=40, **kwargs)
+        response.raise_for_status()
+        if urllib.parse.urlparse(response.url).hostname != host:
+            raise ValueError("Unexpected SITUA redirect")
+        return response
+
+    def _open_situa(self, session: requests.Session):
+        initial = self._situa_request(session, "GET", SITUA_SEARCH)
+        form, data = _situa_hidden_fields(initial.text)
+        data.update(
+            {
+                "municipiosseleccionados": INE_CODE,
+                "munNomCod": json.dumps(
+                    [{"id": INE_CODE, "nombre": "Utrera"}], ensure_ascii=False
+                ),
+                "radioButton": "aprobado",
+            }
+        )
+        button = form.select_one('a[id$=":commandRedirige"]')
+        if not button:
+            raise ValueError("Missing SITUA search command")
+        data[button["id"]] = button["id"]
+        result = self._situa_request(
+            session, "POST", urllib.parse.urljoin(SITUA_SEARCH, form["action"]), data=data
+        )
+        _, fields = _situa_hidden_fields(result.text)
+        if fields.get("codigosMunicipios") != INE_CODE:
+            raise ValueError("SITUA search lost municipality filter")
+        return result
+
+    def _collect_situa(self) -> list[dict[str, Any]]:
+        with requests.Session() as session:
+            session.headers["User-Agent"] = "municipio-utrera/1.0 (public planning inventory)"
+            result = self._open_situa(session)
+            instruments: list[dict[str, Any]] = []
+            expected = None
+            while expected is None or len(instruments) < expected:
+                offset = len(instruments)
+                response = self._situa_request(
+                    session,
+                    "POST",
+                    SITUA_INVENTORY,
+                    data={
+                        "codigos": INE_CODE,
+                        "iDisplayStart": offset,
+                        "iDisplayLength": 8,
+                        "sEcho": offset + 1,
+                    },
+                )
+                total, page = parse_situa_page(response.json())
+                if expected is not None and total != expected:
+                    raise ValueError("Inventory changed during pagination")
+                expected = total
+                known = {item["source_id"] for item in instruments}
+                if not page or any(item["source_id"] in known for item in page):
+                    raise ValueError("Empty/repeated inventory page; refusing partial output")
+                instruments.extend(page)
+                if (
+                    len({item["source_id"] for item in instruments}) != len(instruments)
+                    or len(instruments) > total
+                ):
+                    raise ValueError("Inconsistent inventory totals/identifiers")
+            rows: list[dict[str, Any]] = []
+            for instrument in instruments:
+                if rows:
+                    result = self._open_situa(session)
+                form, data = _situa_hidden_fields(result.text)
+                button = form.select_one('a[id$=":tipoPlaneamiento"]')
+                if not button:
+                    raise ValueError("Missing document command")
+                data.update({"codFigura": instrument["source_id"], button["id"]: button["id"]})
+                detail = self._situa_request(
+                    session,
+                    "POST",
+                    urllib.parse.urljoin(SITUA_BASE, form["action"]),
+                    data=data,
+                )
+                rows.append(parse_situa_detail(detail.text, instrument))
+        if not rows:
+            raise ValueError("SITUA no devolvió el planeamiento de Utrera")
+        return rows
+
     def backfill_proyectos(self, out_jsonl: Path) -> dict[str, Any]:
         seen: set[str] = set()
         rows: list[dict[str, Any]] = []
@@ -528,14 +765,28 @@ class UtreraAyuntamientoAdapter(AyuntamientoAdapter):
         for item in self._collect_pgou_pdfs():
             add(self._item_to_proyecto(item))
 
+        municipal_rows = len(rows)
+        if municipal_rows == 0:
+            rows = self._collect_situa()
+            self._write_jsonl(out_jsonl, rows)
+            return {
+                "rows": len(rows),
+                "status": "ok",
+                "coverage": "situa_planes_aprobados",
+                "fallback": "municipal_tls",
+                "wordpress": 0,
+                "pgou_pdf": 0,
+                "transparencia": 0,
+            }
+
         add(
             {
-                "id": _stable_id("proy", SITUA_SEARCH),
+                "id": _stable_id("proy", SITUA_SEARCH_CID),
                 "municipio": MUNICIPIO,
                 "titulo": "PGOU / planeamiento Utrera — consulta SITUA (Junta de Andalucía)",
                 "fecha": None,
                 "tipo": "PGOU",
-                "url": SITUA_SEARCH,
+                "url": SITUA_SEARCH_CID,
                 "source": "ayuntamiento",
                 "origen": "situa",
             }
