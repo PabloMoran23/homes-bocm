@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import hashlib
+import http.client
 import json
 import re
 import time
@@ -60,6 +61,10 @@ RE_FECHA_DMY = re.compile(r"(\d{1,2})/(\d{1,2})/(\d{4})")
 RE_FECHA_ISO = re.compile(r"\b((?:19|20)\d{2})-(\d{2})-(\d{2})\b")
 RE_YEAR = re.compile(r"\b((?:19|20)\d{2})\b")
 RE_TABLON_PAGER_LAST = re.compile(r'href="\?page=(\d+)"[^>]*class="page-link"[^>]*>\s*\d+\s*</a>', re.I)
+
+# urllib wraps TLS errors as URLError, but a plain HTTP timeout or a closed
+# connection can surface as TimeoutError or RemoteDisconnected.
+_FETCH_ERRORS = (OSError, http.client.HTTPException)
 
 
 def _stable_id(kind: str, key: str) -> str:
@@ -202,7 +207,7 @@ class MurciaAyuntamientoAdapter(AyuntamientoAdapter):
                         "geom": geom,
                         "clase_suel": props.get("clase_suel"),
                     }
-        except (urllib.error.URLError, json.JSONDecodeError, TypeError, ValueError):
+        except (*_FETCH_ERRORS, json.JSONDecodeError, TypeError, ValueError):
             mapping = {}
         self._sector_by_code = mapping
         return mapping
@@ -303,7 +308,7 @@ class MurciaAyuntamientoAdapter(AyuntamientoAdapter):
 
         try:
             first_html = self._fetch(f"{TABLON_URL}?page=0")
-        except urllib.error.URLError:
+        except _FETCH_ERRORS:
             return proyectos, licencias
 
         pages = [int(x) for x in RE_TABLON_PAGER_LAST.findall(first_html)]
@@ -314,7 +319,7 @@ class MurciaAyuntamientoAdapter(AyuntamientoAdapter):
             page_url = f"{TABLON_URL}?page={page}"
             try:
                 html = first_html if page == 0 else self._fetch(page_url)
-            except urllib.error.URLError:
+            except _FETCH_ERRORS:
                 continue
             for item in self._parse_tablon_cards(html):
                 title = item["titulo"]
@@ -373,7 +378,7 @@ class MurciaAyuntamientoAdapter(AyuntamientoAdapter):
         rows: list[dict[str, Any]] = []
         try:
             html = self._fetch(ULTIMAS_URL)
-        except urllib.error.URLError:
+        except _FETCH_ERRORS:
             return rows
 
         seen: set[str] = set()

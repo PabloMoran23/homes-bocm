@@ -47,3 +47,13 @@ La revisión en vivo detectó anuncios ajenos al urbanismo capturados por palabr
 genéricas (expediente, proyecto, aprobación). Se exige ahora contexto urbanístico.
 Se omiten las geometrías WFS con topología inválida, conservando el anuncio
 sin asignarle un polígono incorrecto.
+
+## Timeout en proyectos_update (2026-12-28)
+
+El refresh aparcó Murcia con `TimeoutError: timed out` en `proyectos_update`.
+El tablón de la sede seguía publicando anuncios de planeamiento; infourb
+(`Ultimas.aspx`) no contestaba a tiempo. El adapter solo capturaba `URLError`,
+así que un `TimeoutError` o un corte HTTP en infourb o en el WFS abortaba el
+paso aunque el tablón hubiera podido devolver filas. Esos fallos de red se
+tratan ahora como fuente no disponible y se conservan las filas de las demás
+fuentes.
