@@ -1,8 +1,20 @@
+import io
+import json
 import tempfile
 import unittest
+import zipfile
 from pathlib import Path
+from unittest.mock import patch
 
-from municipio.adapters.tarancon import TaranconAyuntamientoAdapter, parse_inventory
+import requests
+
+from municipio.adapters.tarancon import (
+    ARCHIVE,
+    TaranconAyuntamientoAdapter,
+    parse_inventory,
+    parse_jccm_archive,
+    parse_jccm_inventory,
+)
 from municipio.manifest import load_manifest, load_yaml
 
 
@@ -31,6 +43,33 @@ def fixtures():
                       + doc('ed3', 'URB ED MANZANA NORIA DOCM 20231027',
                             'Acuerdo del Pleno, de fecha 11/10/2023, por el que se aprueba definitivamente expediente de estudio de detalle.'))}
     return root, pages
+
+
+def jccm_inventory():
+    return {'features': [{'attributes': {
+        'COD_INE': '16203', 'COD_PROV': '16', 'MUNICIPIO': 'Tarancón',
+        'PLAN_': 'NNSS-B', 'NOM_PLAN': 'Normas Subsidiarias tipo b',
+        'DISPONIBLE': 'SI', 'DESCARGA': ARCHIVE,
+        'FECHA_APRO': 925776000000, 'FECHA_ACTU': 1710115200000,
+    }}]}
+
+
+def jccm_archive(extra=None):
+    stream = io.BytesIO()
+    with zipfile.ZipFile(stream, 'w') as archive:
+        archive.writestr(
+            '16203_TARANCON/1_Plan General_NNSS-B 1999/2_Modificaciones puntuales/'
+            '17-02-203 NN SS 26/diligencia.pdf',
+            b'%PDF-1.4 fixture',
+        )
+        archive.writestr(
+            '16203_TARANCON/2_Otros Planes/ED_Estudios de Detalle/'
+            'AAAA-MM-DD ED NOMBRE/plantilla.pdf',
+            b'%PDF-1.4 template',
+        )
+        if extra:
+            archive.writestr(extra, b'not a pdf')
+    return stream.getvalue()
 
 
 class TaranconTests(unittest.TestCase):
@@ -87,6 +126,71 @@ class TaranconTests(unittest.TestCase):
             result = TaranconAyuntamientoAdapter('tarancon').backfill_licencias(output)
             self.assertEqual(result['status'], 'disabled')
             self.assertEqual(output.read_text(), '')
+
+    def test_jccm_inventory_identity_and_dates(self):
+        row = parse_jccm_inventory(jccm_inventory(), 1)[0]
+        self.assertEqual(row['id'], 'tarancon-proy-16203-nnss-b')
+        self.assertEqual(row['fecha_aprob'], '1999-05-04')
+        self.assertEqual(row['fecha_actualizacion_catalogo'], '2024-03-11')
+        self.assertIsNone(row['fecha'])
+        self.assertIsNone(row['fecha_publicacion'])
+        self.assertFalse(row['publication_ready'])
+        self.assertEqual(row['codigo_ine'], '16203')
+
+    def test_jccm_rejects_wrong_or_truncated_inventory(self):
+        for field, value in [('COD_INE', '16001'), ('COD_PROV', '45'), ('MUNICIPIO', 'Cuenca'),
+                             ('DESCARGA', 'https://example.org/file.zip'), ('PLAN_', 'POM')]:
+            with self.subTest(field=field):
+                payload = jccm_inventory()
+                payload['features'][0]['attributes'][field] = value
+                with self.assertRaises(ValueError):
+                    parse_jccm_inventory(payload, 1)
+        with self.assertRaises(ValueError):
+            parse_jccm_inventory(jccm_inventory(), 2)
+        with self.assertRaises(ValueError):
+            parse_jccm_inventory({**jccm_inventory(), 'exceededTransferLimit': True}, 1)
+
+    def test_jccm_archive_keeps_real_pdfs_and_skips_templates(self):
+        documents = parse_jccm_archive(jccm_archive())
+        self.assertEqual(len(documents), 1)
+        self.assertEqual(documents[0]['titulo'], 'diligencia.pdf')
+        self.assertEqual(documents[0]['url'], ARCHIVE)
+        with self.assertRaises(ValueError):
+            parse_jccm_archive(jccm_archive(extra='16203_TARANCON/nota.txt'))
+        empty = io.BytesIO()
+        with zipfile.ZipFile(empty, 'w') as archive:
+            archive.writestr('16203_TARANCON/2_Otros Planes/AAAA-MM-DD ED NOMBRE/plantilla.pdf', b'%PDF')
+        with self.assertRaises(ValueError):
+            parse_jccm_archive(empty.getvalue())
+
+    def test_unreachable_sede_falls_back_to_jccm(self):
+        adapter = TaranconAyuntamientoAdapter('tarancon')
+        responses = [
+            json.dumps({'count': 1}).encode(),
+            json.dumps(jccm_inventory()).encode(),
+            jccm_archive(),
+        ]
+        with tempfile.TemporaryDirectory() as tmp:
+            output = Path(tmp) / 'proyectos.jsonl'
+            with patch.object(adapter, '_municipal_rows', side_effect=requests.exceptions.SSLError('UNEXPECTED_EOF')), \
+                    patch.object(adapter, '_fetch_jccm', side_effect=responses):
+                result = adapter.update_proyectos(output, Path(tmp) / 'state.json')
+            rows = [json.loads(line) for line in output.read_text().splitlines()]
+            self.assertEqual(result['fallback'], 'municipal_tls')
+            self.assertEqual(result['rows'], 1)
+            self.assertEqual(len(rows[0]['documentos']), 1)
+
+    def test_http_error_from_reachable_sede_is_not_replaced(self):
+        adapter = TaranconAyuntamientoAdapter('tarancon')
+        error = requests.HTTPError('403 Client Error')
+        with tempfile.TemporaryDirectory() as tmp:
+            output = Path(tmp) / 'proyectos.jsonl'
+            with patch.object(adapter, '_municipal_rows', side_effect=error), \
+                    patch.object(adapter, '_jccm_rows') as fallback:
+                with self.assertRaises(requests.HTTPError):
+                    adapter.backfill_proyectos(output)
+            fallback.assert_not_called()
+            self.assertFalse(output.exists())
 
 
 if __name__ == '__main__':

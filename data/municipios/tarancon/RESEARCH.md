@@ -95,3 +95,26 @@ Evidencia local, fuera de los cuatro ficheros fuente: `evidence/proyectos.jsonl`
 `inventory-folder-*.html`, `normativa.html` y `preview-tomo-i.html`.
 La validación incluye recuentos, enlaces de origen, resultado de la política
 compartida y limitaciones. No hay publicación, base de datos ni geocodificación.
+
+## Fallback JCCM (27 de diciembre de 2026)
+
+El refresh del 27 de diciembre de 2026 dejó Tarancón en la DLQ:
+`proyectos_update` agotó el timeout de conexión a `tarancon.sedelectronica.es`.
+Desde el entorno de reproducción la misma sede corta TLS (`UNEXPECTED_EOF`).
+La web municipal https://nuevaweb.tarancon.es/normativa/ responde, pero los
+tomos de las NNSS no tienen enlace descargable y las carpetas de planeamiento
+siguen apuntando a la sede.
+
+Si la sede no completa TLS, agota el timeout o es inalcanzable, el adapter lee
+el inventario oficial JCCM:
+
+- Capa `Planeamiento_Municipal` filtrada por `COD_INE='16203'`: una ficha,
+  `NNSS-B` / Normas Subsidiarias tipo b, municipio Tarancón, provincia 16.
+- `FECHA_APRO` 1999-05-04; `FECHA_ACTU` 2024-03-11 (actualización de catálogo).
+- ZIP https://ficheroscomunes.castillalamancha.es/planeamiento/CUENCA/16203_TARANCON.zip
+  (1 294 155 bytes). Solo se conservan PDF reales bajo `16203_TARANCON/`; las
+  carpetas plantilla `AAAA-MM-DD …` no generan instrumentos. El 27 de diciembre
+  de 2026 el ZIP contenía dos PDF de la modificación `17-02-203 NN SS 26`.
+
+Un HTTP 403/404 de una sede alcanzable no se sustituye por el depósito
+autonómico. Si la sede vuelve a responder, se mantiene el inventario municipal.
