@@ -48,4 +48,10 @@ Comando ejecutado: `/home/pablo/homes/artifacts/municipio-local-batches-20261107
 
 La ejecución real instanció `PuntaUmbriaAyuntamientoAdapter` con el manifest y llamó únicamente a `backfill_proyectos(Path('evidence/proyectos.jsonl'))`, configurando `evidence_dir` para capturar las respuestas. `evidence/validation.json` contiene recuentos, URLs, limitaciones y capturas `live-*.html` (las respuestas incrementales son XML aunque lleven esa extensión). La evidencia es local y no forma parte de los cuatro archivos fuente.
 
+## Fallback SITUA (27 de diciembre de 2026)
+
+El cron del 27 de diciembre dejó `punta-umbria` en la cola de fallos: `proyectos_update` agotó el timeout de conexión a `umbria.sedelectronica.es`. En esta reproducción local la misma URL cortó TLS (`SSL: UNEXPECTED_EOF_WHILE_READING`). Un error HTTP o un inventario municipal cambiado sigue fallando cerrado.
+
+Si la sede no completa TLS o agota el timeout, el adapter consulta el catálogo oficial SITUA de planes aprobados para INE 21060 (`https://ws132.juntadeandalucia.es/situadifusion/pages/search.jsf`). La captura en vivo devolvió 2 instrumentos: NNSS (29/07/91, Adaptado LOUA, ficha 16450, 24 documentos únicos) y PAP (15/04/09, LOUA, ficha 42208, 20 documentos únicos). El ámbito publicado es `MUNICIPAL - Municipal PUNTA UMBRÍA`. Esa cobertura es parcial: no sustituye las carpetas municipales de estudios de detalle y proyectos de urbanización, no acredita vigencia consolidada y no inventa licencias.
+
 Muestra documental verificada: https://umbria.sedelectronica.es/preview-document/682bcedd-32e6-4cbf-8794-28185d5a38ae (Estudio de Detalle de Bellavista). La previsualización contiene iframe PDF; se descargó el documento completo con HTTP 200, `application/pdf`, firma `%PDF-`, 964574 bytes y SHA-256 `28cbb1d87c12655b64904005076db8af6b8e921f67c7d5ebbebe4f017faf53e3`. Capturas: `evidence/document-preview.html`, `evidence/bellavista.pdf` y `evidence/document-validation.json`. Esta comprobación no implica inspección o descarga de todos los PDF del inventario.

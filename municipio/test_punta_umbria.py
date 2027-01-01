@@ -3,10 +3,13 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
-from unittest.mock import patch
+from unittest.mock import Mock, patch
+
+import requests
 
 from municipio.adapters.punta_umbria import (
-    SOURCE, PuntaUmbriaAyuntamientoAdapter, make_record, parse_page,
+    SOURCE, SITUA_INVENTORY, SITUA_SEARCH, PuntaUmbriaAyuntamientoAdapter,
+    make_record, parse_page, parse_situa_detail, parse_situa_page,
 )
 from municipio.manifest import load_manifest, load_yaml
 
@@ -112,6 +115,116 @@ class PuntaUmbriaTests(unittest.TestCase):
             path = Path(directory) / 'licencias.jsonl'
             self.assertTrue(self.adapter.backfill_licencias(path)['disabled'])
             self.assertEqual(path.read_text(), '')
+        self.assertIn('SITUA', raw['portal']['notes'])
+
+    def test_situa_page_rejects_another_municipality(self):
+        payload = {
+            'iTotalDisplayRecords': 1,
+            'aaData': [[
+                'CÓRDOBA', 'SANTAELLA', 'PGOU', '03/07/09', 'LOUA',
+                '', "<a class='docuPlan' name=25760 href='#'></a>", '',
+            ]],
+        }
+        with self.assertRaises(ValueError):
+            parse_situa_page(payload)
+
+    def test_situa_detail_keeps_published_documents(self):
+        instrument = {
+            'source_id': '16450', 'figura': 'NNSS',
+            'fecha_aprob': '1991-07-29', 'conforme_a': 'Adaptado LOUA',
+        }
+        row = parse_situa_detail(_situa_detail(), instrument)
+        self.assertEqual(row['id'], 'punta-umbria-situa-16450')
+        self.assertEqual(row['codigo_ine'], '21060')
+        self.assertEqual(row['fecha_aprob'], '1991-07-29')
+        self.assertEqual(row['documentos'], [{
+            'titulo': 'Normas urbanísticas',
+            'url': 'https://ws132.juntadeandalucia.es/situadifusion/pages/descargaDocumentos.jsf?doc=61924',
+            'grupos_fuente': ['59702DocumentosTécnicos'],
+        }])
+        self.assertFalse(row['publication_ready'])
+        self.assertEqual(row['geometry_status'], 'unavailable')
+        for invented in ['fecha', 'fecha_publicacion', 'fecha_acuerdo', 'lat', 'lon', 'fase']:
+            self.assertNotIn(invented, row)
+
+    def test_sede_tls_reads_situa_and_http_error_does_not(self):
+        adapter = PuntaUmbriaAyuntamientoAdapter('punta-umbria')
+        responses = [
+            _Response(_SEARCH_HTML, SITUA_SEARCH),
+            _Response(_RESULT_HTML, 'https://ws132.juntadeandalucia.es/situadifusion/pages/result.jsf'),
+            _Response('', SITUA_INVENTORY, payload={
+                'iTotalDisplayRecords': 1,
+                'aaData': [[
+                    'HUELVA', 'PUNTA UMBRÍA', 'NNSS', '29/07/91', 'Adaptado LOUA',
+                    '', "<a class='docuPlan' name=16450 href='#'></a>", '',
+                ]],
+            }),
+            _Response(_situa_detail(), 'https://ws132.juntadeandalucia.es/situadifusion/pages/result.jsf'),
+        ]
+        session = Mock()
+        session.headers = {}
+        session.request.side_effect = responses
+        session.__enter__ = Mock(return_value=session)
+        session.__exit__ = Mock(return_value=False)
+        with tempfile.TemporaryDirectory() as folder:
+            output = Path(folder) / 'proyectos.jsonl'
+            with patch.object(adapter, '_municipal_rows', side_effect=requests.exceptions.SSLError('eof')), \
+                    patch('municipio.adapters.punta_umbria.requests.Session', return_value=session):
+                result = adapter.backfill_proyectos(output)
+            self.assertEqual(result['coverage'], 'situa_planes_aprobados')
+            self.assertEqual(result['count'], 1)
+            self.assertEqual(result['documents'], 1)
+            written = json.loads(output.read_text())
+            self.assertEqual(written['source'], 'junta_de_andalucia')
+
+            with patch.object(adapter, '_municipal_rows', side_effect=requests.HTTPError('403')), \
+                    patch('municipio.adapters.punta_umbria.requests.Session') as situa:
+                with self.assertRaises(requests.HTTPError):
+                    adapter.backfill_proyectos(output)
+                situa.assert_not_called()
+
+
+_SEARCH_HTML = '''
+<form action="/situadifusion/pages/search.jsf">
+<input type="hidden" name="javax.faces.ViewState" value="v1">
+<a id="formulariomapa:commandRedirige"></a>
+</form>
+'''
+_RESULT_HTML = '''
+<form action="/situadifusion/pages/result.jsf">
+<input type="hidden" name="javax.faces.ViewState" value="v2">
+<input type="hidden" name="codigosMunicipios" value="21060">
+<input type="hidden" name="codFigura" value="">
+<a id="j_id6:tipoPlaneamiento"></a>
+</form>
+'''
+
+
+def _situa_detail():
+    return '''
+<input type="hidden" name="codFigura" value="16450">
+<table>
+<tr><td><span class="area-filter-label">Figura:</span></td><td>NNSS - Normas Subsidiarias Municipales</td></tr>
+<tr><td><span class="area-filter-label">Ámbito Territorial:</span></td><td>MUNICIPAL - Municipal PUNTA UMBRÍA</td></tr>
+<tr><td><span class="area-filter-label">Fecha de Aprobación:</span></td><td>29/07/91</td></tr>
+<tr><td><span class="area-filter-label">Estado:</span></td><td>Vigente</td></tr>
+<tr><td><span class="area-filter-label">Objeto:</span></td><td>1991</td></tr>
+</table>
+<script>var mapa = [{"nombre": "Normas urbanísticas", "enlace": "<a class='descargaDoc' href=descargaDocumentos.jsf?doc=61924></a>", "clave": "59702DocumentosTécnicos"}];</script>
+'''
+
+
+class _Response:
+    def __init__(self, text, url, payload=None):
+        self.text = text
+        self.url = url
+        self._payload = payload
+
+    def raise_for_status(self):
+        return None
+
+    def json(self):
+        return self._payload
 
 
 if __name__ == '__main__':
