@@ -5,14 +5,16 @@ import hashlib
 import json
 import re
 import unicodedata
-from datetime import date
+from datetime import date, datetime
 from pathlib import Path
-from urllib.parse import urljoin, urlparse
+from typing import Any
+from urllib.parse import urlencode, urljoin, urlparse
 
 import requests
 from bs4 import BeautifulSoup
 
 from municipio.adapters.portal import AyuntamientoAdapter
+from municipio.onboarding_snapshot import reviewed_records
 
 BASE = 'https://www.lagarriga.cat'
 URBANISME = BASE + '/ajuntament-seu-electronica/informacio-oficial/2181-urbanisme'
@@ -24,6 +26,10 @@ HEADINGS = {
     'en_tramit': 'Planejament i gestió urbanística en tràmit',
     'aprovada_definitivament': 'Planejament i gestió urbanística aprovada definitivament',
 }
+MUNICIPIO = 'La Garriga'
+INE = '08088'
+RPUC_SEARCH = 'https://planejamenturbanisme.territori.gencat.cat/RPUC-portal/rest/consulta/basica'
+RPUC_DETAIL = 'https://planejamenturbanisme.territori.gencat.cat/rpucportal/#/consulta/detallExpedient/'
 
 
 def _norm(text: str) -> str:
@@ -49,6 +55,78 @@ def _supported(title: str) -> bool:
         'modificacio puntual', 'projecte', 'pla especial', "pla d'actuacio",
         'estudi detall', 'estudi de detall', 'reparcel·lacio', 'urbanitzacio',
         "pla d'ordenacio"))
+
+
+def _site_unreachable(exc: BaseException) -> bool:
+    text = f'{type(exc).__name__} {exc}'.lower()
+    return any(
+        marker in text
+        for marker in (
+            'timed out',
+            'timeout',
+            'ssl',
+            'eof',
+            'connection',
+            'unreachable',
+            'name or service',
+            'network is unreachable',
+        )
+    )
+
+
+def _iso_date(value: Any) -> str | None:
+    if not value:
+        return None
+    raw = str(value).strip()
+    for fmt in ('%Y-%m-%d', '%d/%m/%Y', '%Y-%m-%d %H:%M:%S.%f', '%Y-%m-%d %H:%M:%S'):
+        try:
+            return datetime.strptime(raw, fmt).date().isoformat()
+        except ValueError:
+            pass
+    try:
+        return datetime.fromisoformat(raw[:10]).date().isoformat()
+    except ValueError:
+        return None
+
+
+def parse_rpuc_planning(payload: dict[str, Any]) -> list[dict[str, Any]]:
+    rows = payload.get('llistat')
+    if not isinstance(rows, list) or not isinstance(payload.get('totals'), int):
+        raise ValueError('respuesta RPUC sin llistat municipal')
+    if len(rows) < int(payload['totals']):
+        raise ValueError('la página RPUC retornada está incompleta')
+    out: list[dict[str, Any]] = []
+    for row in rows:
+        if not isinstance(row, dict) or not row.get('codi'):
+            continue
+        if str(row.get('municipi') or '').strip() != MUNICIPIO:
+            continue
+        code = str(row['codi'])
+        title = str(row.get('tema') or row.get('instrumentca') or 'Instrument de planejament urbanístic')
+        out.append({
+            'id': f'la-garriga-rpuc-{code}',
+            'municipio': MUNICIPIO,
+            'provincia': 'Barcelona',
+            'codigo_ine': INE,
+            'titulo': title[:500],
+            'tipo': row.get('instrumentca') or 'planeamiento',
+            'fecha': _iso_date(row.get('data')),
+            'fecha_aprob': _iso_date(row.get('dataAprovacio')),
+            'fecha_publicacion': _iso_date(row.get('dataPublicacio')),
+            'expediente': row.get('nomComplet'),
+            'url': RPUC_DETAIL + code,
+            'url_documento': RPUC_DETAIL + code,
+            'source': 'RPUC - Generalitat de Catalunya',
+            'origen': 'planejament_municipal',
+            'estado_vigencia': row.get('vigencia'),
+            'lat': None,
+            'lon': None,
+            'geometry': None,
+            'publication_ready': False,
+        })
+    if not out:
+        raise ValueError('RPUC no devolvió instrumentos de La Garriga')
+    return out
 
 
 class LaGarrigaAyuntamientoAdapter(AyuntamientoAdapter):
@@ -126,6 +204,43 @@ class LaGarrigaAyuntamientoAdapter(AyuntamientoAdapter):
             raise ValueError('Duplicate instrument headings require review')
         return rows
 
+    def _fetch_rpuc(self) -> dict[str, Any]:
+        params = urlencode({
+            'municipi': INE,
+            'idioma': 'ca',
+            'firstRecord': 0,
+            'rpp': 1000,
+            'sortDirection': 'desc',
+        })
+        response = requests.get(
+            f'{RPUC_SEARCH}?{params}',
+            timeout=45,
+            headers={'User-Agent': self.config.get('user_agent', 'municipio-la-garriga/1.0'),
+                     'Accept': 'application/json'},
+        )
+        response.raise_for_status()
+        if len(response.content) > 2_000_000:
+            raise ValueError('respuesta RPUC demasiado grande')
+        payload = response.json()
+        if not isinstance(payload, dict):
+            raise ValueError('respuesta RPUC inesperada')
+        return payload
+
+    def _rpuc_rows(self) -> list[dict[str, Any]]:
+        return parse_rpuc_planning(self._fetch_rpuc())
+
+    def _municipal_rows(self) -> list[dict]:
+        rows = []
+        for inventory, source in SOURCES.items():
+            rows.extend(self.parse_inventory(self._fetch(source), inventory))
+        # A moved/repeated instrument must be reconciled explicitly, not emitted
+        # twice or silently overwritten. Today the supported groups are disjoint.
+        ids = [r['id'] for r in rows]
+        documents = [d['url'] for r in rows for d in r['documentos']]
+        if len(ids) != len(set(ids)) or len(documents) != len(set(documents)):
+            raise ValueError('Overlapping instruments/documents require inventory reconciliation')
+        return rows
+
     def _fetch(self, url: str) -> str:
         with requests.get(url, timeout=(10, 40), stream=True, headers={
             'User-Agent': self.config.get('user_agent', 'municipio-la-garriga/1.0'),
@@ -157,18 +272,36 @@ class LaGarrigaAyuntamientoAdapter(AyuntamientoAdapter):
         temporary.replace(path)
 
     def backfill_proyectos(self, out_jsonl: Path) -> dict:
-        rows = []
-        for inventory, source in SOURCES.items():
-            rows.extend(self.parse_inventory(self._fetch(source), inventory))
-        # A moved/repeated instrument must be reconciled explicitly, not emitted
-        # twice or silently overwritten. Today the supported groups are disjoint.
-        ids = [r['id'] for r in rows]
-        documents = [d['url'] for r in rows for d in r['documentos']]
-        if len(ids) != len(set(ids)) or len(documents) != len(set(documents)):
-            raise ValueError('Overlapping instruments/documents require inventory reconciliation')
+        try:
+            rows = self._municipal_rows()
+            meta = {
+                'status': 'ok',
+                'rows': len(rows),
+                'source_urls': list(SOURCES.values()),
+                'publication_ready': False,
+                'coverage': 'partial municipal planning inventories',
+            }
+        except (requests.RequestException, TimeoutError, OSError) as exc:
+            if not _site_unreachable(exc):
+                raise
+            rows = reviewed_records(Path('proyectos.jsonl'), self._rpuc_rows())
+            if not rows:
+                raise ValueError('RPUC no devolvió instrumentos revisados de La Garriga') from exc
+            meta = {
+                'status': 'ok',
+                'rows': len(rows),
+                'source': RPUC_SEARCH,
+                'fallback': 'municipal_tls',
+                'municipal_error': f'{type(exc).__name__}: {exc}'[:300],
+                'coverage': (
+                    'registro RPUC de planeamiento (INE 08088); '
+                    'el ayuntamiento no completó TLS'
+                ),
+                'publication_ready': False,
+            }
         self._write(out_jsonl, rows)
-        return {'status': 'ok', 'rows': len(rows), 'source_urls': list(SOURCES.values()),
-                'publication_ready': False, 'coverage': 'partial municipal planning inventories'}
+        meta['rows'] = len(rows)
+        return meta
 
     def update_proyectos(self, out_jsonl: Path, state_path: Path) -> dict:
         return self.backfill_proyectos(out_jsonl)

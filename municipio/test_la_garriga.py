@@ -4,9 +4,14 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from municipio.adapters.la_garriga import HEADINGS, SOURCES, LaGarrigaAyuntamientoAdapter
+import requests
+
+from municipio.adapters.la_garriga import (
+    HEADINGS, SOURCES, LaGarrigaAyuntamientoAdapter, parse_rpuc_planning,
+)
 from municipio.adapters.registry import load_portal_adapter
 from municipio.manifest import load_manifest
+from municipio.onboarding_snapshot import reviewed_records
 
 
 def row(title='', label='Memòria', href='/media/memoria.pdf'):
@@ -85,6 +90,92 @@ class LaGarrigaTests(unittest.TestCase):
                 report = adapter.update_proyectos(path, Path(tmp) / 'state.json')
             self.assertEqual(report['rows'], 2)
             self.assertEqual(len([json.loads(line) for line in path.read_text().splitlines()]), 2)
+
+    def test_rpuc_keeps_only_la_garriga_and_rejects_incomplete_pages(self):
+        payload = {
+            'totals': 2,
+            'llistat': [
+                {
+                    'codi': '88898',
+                    'municipi': 'La Garriga',
+                    'instrumentca': "Revisió pla general d'ordenació urbana municipal",
+                    'tema': "Revisió del Pla general d'ordenació",
+                    'vigencia': 'SI',
+                    'data': '2010-05-12 00:00:00.0',
+                },
+                {
+                    'codi': '252472',
+                    'municipi': 'Barcelona',
+                    'instrumentca': 'Pla territorial general',
+                    'tema': 'Pla territorial metropolità de Barcelona',
+                },
+            ],
+        }
+        rows = parse_rpuc_planning(payload)
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0]['id'], 'la-garriga-rpuc-88898')
+        self.assertEqual(rows[0]['codigo_ine'], '08088')
+        self.assertEqual(rows[0]['fecha'], '2010-05-12')
+        self.assertEqual(len(reviewed_records(Path('proyectos.jsonl'), rows)), 1)
+        with self.assertRaises(ValueError):
+            parse_rpuc_planning({'totals': 2, 'llistat': [{'codi': '88898', 'municipi': 'La Garriga'}]})
+
+    def test_unreachable_town_site_reads_rpuc(self):
+        adapter = LaGarrigaAyuntamientoAdapter()
+        payload = {
+            'totals': 2,
+            'llistat': [
+                {
+                    'codi': '88898',
+                    'municipi': 'La Garriga',
+                    'instrumentca': "Revisió pla general d'ordenació urbana municipal",
+                    'tema': "Revisió del Pla general d'ordenació",
+                    'vigencia': 'SI',
+                    'data': '2010-05-12 00:00:00.0',
+                },
+                {
+                    'codi': '252472',
+                    'municipi': 'Barcelona',
+                    'instrumentca': 'Pla territorial general',
+                    'tema': 'Pla territorial metropolità de Barcelona',
+                },
+            ],
+        }
+        error = requests.exceptions.SSLError('UNEXPECTED_EOF_WHILE_READING')
+        with patch.object(adapter, '_municipal_rows', side_effect=error), patch.object(
+            adapter, '_fetch_rpuc', return_value=payload
+        ):
+            with tempfile.TemporaryDirectory() as directory:
+                output = Path(directory) / 'proyectos.jsonl'
+                stats = adapter.update_proyectos(output, Path(directory) / 'state.json')
+                written = output.read_text(encoding='utf-8')
+        self.assertEqual(stats['rows'], 1)
+        self.assertEqual(stats['fallback'], 'municipal_tls')
+        self.assertIn('la-garriga-rpuc-88898', written)
+        self.assertNotIn('252472', written)
+
+    def test_http_error_does_not_replace_the_municipal_inventory(self):
+        adapter = LaGarrigaAyuntamientoAdapter()
+        forbidden = requests.exceptions.HTTPError('403 Client Error: Forbidden')
+        with patch.object(adapter, '_municipal_rows', side_effect=forbidden), patch.object(
+            adapter, '_rpuc_rows', side_effect=AssertionError('fallback')
+        ):
+            with self.assertRaises(requests.exceptions.HTTPError):
+                adapter.backfill_proyectos(Path('unused.jsonl'))
+
+    def test_municipal_inventory_is_kept_when_the_town_site_responds(self):
+        adapter = LaGarrigaAyuntamientoAdapter()
+        with tempfile.TemporaryDirectory() as directory, patch.object(
+            adapter, '_fetch', side_effect=[
+                page(row('Projecte UA6')),
+                page(row('Estudi detall UA3', href='/ua3.pdf'), 'aprovada_definitivament'),
+            ]
+        ), patch.object(adapter, '_rpuc_rows', side_effect=AssertionError('fallback')):
+            output = Path(directory) / 'proyectos.jsonl'
+            stats = adapter.backfill_proyectos(output)
+            self.assertEqual(stats['rows'], 2)
+            self.assertNotIn('fallback', stats)
+            self.assertIn('Projecte UA6', output.read_text(encoding='utf-8'))
 
 
 if __name__ == '__main__':

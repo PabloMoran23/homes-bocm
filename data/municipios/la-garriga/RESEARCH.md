@@ -89,6 +89,13 @@ two-page snapshot. Output is replaced atomically only after both inventories
 parse and overlap checks succeed; the state argument does not represent a
 historical change feed.
 
+If `www.lagarriga.cat` does not complete TLS, times out or is unreachable,
+`proyectos_update` reads the official RPUC `consulta/basica` inventory for INE
+08088 and keeps only rows whose `municipi` is `La Garriga`. Other towns in the
+same payload are dropped. The municipal HTML inventories remain the primary
+source when the town site responds. HTTP errors from a reachable town site are
+not replaced by RPUC.
+
 `/home/pablo/homes/artifacts/municipio-local-batches-20261107/venv/bin/python -m unittest municipio.test_la_garriga -v`
 passed six tests: document grouping/date provenance, category versus phase,
 administrative/form exclusion, pagination and invalid-content rejection, stable

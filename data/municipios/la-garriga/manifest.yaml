@@ -13,6 +13,7 @@ portal:
     Inventarios HTML municipales de planeamiento en trámite y aprobado.
     Documentos agrupados por título del instrumento. Cobertura parcial;
     sin lectura de PDF ni geometrías verificadas; publication_ready false.
+    Si www.lagarriga.cat no completa TLS, proyectos_update lee el inventario RPUC (INE 08088).
 proyectos:
   enabled: true
   source: ayuntamiento
