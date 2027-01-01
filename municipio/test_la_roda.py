@@ -3,10 +3,10 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 from municipio.adapters.la_roda import (
-    LaRodaAyuntamientoAdapter, PAI, POM, parse_pai, parse_pom,
+    LaRodaAyuntamientoAdapter, PAI, POM, is_interstitial, parse_pai, parse_pom,
 )
 from municipio.manifest import load_manifest
 
@@ -90,6 +90,48 @@ class LaRodaTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     adapter.backfill_proyectos(output)
             self.assertEqual(output.read_bytes(), original)
+
+    def test_interstitial_is_not_missing_article_content(self):
+        wait_page = '<html><head><title>One moment, please...</title></head><body></body></html>'
+        self.assertTrue(is_interstitial(wait_page))
+        self.assertFalse(is_interstitial(POM_HTML))
+
+    def test_fetch_retries_interstitial_then_reads_inventory(self):
+        wait = Mock(status_code=200, url=POM, headers={'Content-Type': 'text/html'})
+        wait.raise_for_status = Mock()
+        wait.iter_content = Mock(return_value=[b'<title>One moment, please...</title>'])
+        wait.__enter__ = Mock(return_value=wait)
+        wait.__exit__ = Mock(return_value=False)
+        ready_body = POM_HTML.encode('utf-8')
+        ready = Mock(status_code=200, url=POM, headers={'Content-Type': 'text/html'})
+        ready.raise_for_status = Mock()
+        ready.iter_content = Mock(return_value=[ready_body])
+        ready.__enter__ = Mock(return_value=ready)
+        ready.__exit__ = Mock(return_value=False)
+        adapter = LaRodaAyuntamientoAdapter('la-roda')
+        session = Mock()
+        session.get.side_effect = [wait, ready]
+        adapter._http = session
+        with patch('municipio.adapters.la_roda.time.sleep') as sleeper:
+            html = adapter._fetch(POM)
+        self.assertEqual(html, POM_HTML)
+        self.assertEqual(session.get.call_count, 2)
+        sleeper.assert_called_once()
+
+    def test_fetch_fails_when_interstitial_persists(self):
+        wait = Mock(status_code=200, url=POM, headers={'Content-Type': 'text/html'})
+        wait.raise_for_status = Mock()
+        wait.iter_content = Mock(return_value=[b'<title>One moment, please...</title>'])
+        wait.__enter__ = Mock(return_value=wait)
+        wait.__exit__ = Mock(return_value=False)
+        adapter = LaRodaAyuntamientoAdapter('la-roda')
+        session = Mock()
+        session.get.return_value = wait
+        adapter._http = session
+        with patch('municipio.adapters.la_roda.time.sleep'):
+            with self.assertRaisesRegex(ValueError, 'interstitial'):
+                adapter._fetch(POM)
+        self.assertEqual(session.get.call_count, 8)
 
     def test_manifest_adapter_and_disabled_licences(self):
         manifest = load_manifest('la-roda')

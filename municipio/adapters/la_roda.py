@@ -1,8 +1,14 @@
-"""La Roda: municipal POM documents and the PAI's actual building projects."""
+"""La Roda: municipal POM documents and the PAI's actual building projects.
+
+The host sometimes answers with a short wait page ("One moment, please...")
+that reloads itself. That interstitial is retried and is not treated as a
+missing inventory.
+"""
 from __future__ import annotations
 
 import hashlib
 import json
+import time
 from pathlib import Path
 from typing import Any
 from urllib.parse import urljoin, urlsplit
@@ -16,6 +22,9 @@ BASE = 'https://laroda.es'
 POM = BASE + '/urbanismo/plan-de-ordenacion-municipal/'
 PAI = BASE + '/urbanismo/plan-de-actuacion-integrado-de-la-roda/'
 SOURCES = (POM, PAI)
+USER_AGENT = 'Mozilla/5.0 (compatible; municipal-inventory/1.0)'
+FETCH_ATTEMPTS = 8
+INTERSTITIAL_WAIT_S = 6.0
 LIMITATIONS = [
     'Partial coverage: only the municipal POM document page and PAI building projects; '
     'subsidiary planning rules/modifications and other works are outside this adapter.',
@@ -23,6 +32,11 @@ LIMITATIONS = [
     'No granted-licence register, verified geometry, agreement, approval or publication dates extracted.',
     'Document links are inventoried, not all PDFs downloaded or their contents parsed.',
 ]
+
+
+def is_interstitial(html: str) -> bool:
+    text = html or ''
+    return 'One moment, please...' in text and 'entry-content' not in text
 
 
 def _content(html: str):
@@ -133,25 +147,43 @@ class LaRodaAyuntamientoAdapter(AyuntamientoAdapter):
     def __init__(self, slug, config=None, base_url=''):
         super().__init__(slug, config, base_url or BASE)
 
+    def _session(self):
+        session = getattr(self, '_http', None)
+        if session is None:
+            session = requests.Session()
+            self._http = session
+        return session
+
     def _fetch(self, url):
-        with requests.get(url, timeout=40, stream=True,
-                          headers={'User-Agent': 'Mozilla/5.0 (compatible; municipal-inventory/1.0)'}) as response:
-            response.raise_for_status()
-            if urlsplit(response.url).hostname != 'laroda.es':
-                raise ValueError('Unexpected inventory redirect')
-            if 'text/html' not in response.headers.get('Content-Type', ''):
-                raise ValueError('Inventory response is not HTML')
-            body = bytearray()
-            for chunk in response.iter_content(65536):
-                body.extend(chunk)
-                if len(body) > 2_000_000:
-                    raise ValueError('Inventory exceeds response size limit')
-            html = body.decode('utf-8')
-        if self.config.get('evidence_dir'):
-            directory = Path(self.config['evidence_dir'])
-            directory.mkdir(parents=True, exist_ok=True)
-            (directory / ('live-pom.html' if url == POM else 'live-pai.html')).write_bytes(body)
-        return html
+        last_interstitial = False
+        for attempt in range(1, FETCH_ATTEMPTS + 1):
+            with self._session().get(url, timeout=40, stream=True,
+                                     headers={'User-Agent': USER_AGENT}) as response:
+                response.raise_for_status()
+                if urlsplit(response.url).hostname != 'laroda.es':
+                    raise ValueError('Unexpected inventory redirect')
+                if 'text/html' not in response.headers.get('Content-Type', ''):
+                    raise ValueError('Inventory response is not HTML')
+                body = bytearray()
+                for chunk in response.iter_content(65536):
+                    body.extend(chunk)
+                    if len(body) > 2_000_000:
+                        raise ValueError('Inventory exceeds response size limit')
+                html = body.decode('utf-8')
+            if is_interstitial(html):
+                last_interstitial = True
+                if attempt < FETCH_ATTEMPTS:
+                    time.sleep(INTERSTITIAL_WAIT_S)
+                    continue
+                raise ValueError('Municipal inventory interstitial')
+            if self.config.get('evidence_dir'):
+                directory = Path(self.config['evidence_dir'])
+                directory.mkdir(parents=True, exist_ok=True)
+                (directory / ('live-pom.html' if url == POM else 'live-pai.html')).write_bytes(body)
+            return html
+        if last_interstitial:
+            raise ValueError('Municipal inventory interstitial')
+        raise ValueError('Municipal inventory missing')
 
     def backfill_proyectos(self, out_jsonl: Path) -> dict[str, Any]:
         rows = parse_pom(self._fetch(POM)) + parse_pai(self._fetch(PAI))

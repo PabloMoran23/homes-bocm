@@ -72,17 +72,25 @@ article content, missing substantive POM documents or a building section without
 its technical project fail validation. Both sources must parse successfully before
 the output snapshot is written. Updates refresh the full scoped snapshot.
 
+On 2026-12-28 `laroda.es` interleaved a wait page (`One moment, please...` /
+`Please wait while your request is being verified...`) with HTTP 200. The adapter
+treated that HTML as a missing `main article .entry-content` and parked the
+municipality. The wait page reloads itself after about five seconds. `_fetch`
+now retries that interstitial up to eight times, waiting 6 s between attempts,
+and fails with `Municipal inventory interstitial` if it persists. A later live
+`proyectos_update` still has to return the same three scoped records.
+
 Commands run from the workspace:
 
 ```sh
 /home/pablo/homes/artifacts/municipio-local-batches-20261107/venv/bin/python -m unittest municipio.test_la_roda -v
 ```
 
-Seven tests passed: grouping and document aliases; two buildings with procurement
+Parser tests cover grouping and document aliases; two buildings with procurement
 excluded as a record; stable identity across document revisions; retaining more
 than 150 documents; forms/menu/procurement-only rejection; pagination rejection;
-full refresh and failure preserving existing output; manifest and disabled
-licences (several assertions share a test).
+full refresh and failure preserving existing output; interstitial detection and
+retry; manifest and disabled licences (several assertions share a test).
 
 A real `LaRodaAyuntamientoAdapter.backfill_proyectos` call with
 `config={"evidence_dir": "<workspace>/evidence"}` wrote `evidence/proyectos.jsonl`:
