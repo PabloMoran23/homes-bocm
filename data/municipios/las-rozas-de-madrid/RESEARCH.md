@@ -59,7 +59,13 @@ Fuentes disponibles:
 
 ## Estrategia de ingesta
 
-Adapter híbrido estilo Pozuelo (Drupal PDF crawl) + transparencia WordPress:
+Adapter híbrido: API pública del portal de transparencia oGov + Drupal PGOU.
 
-- **proyectos.jsonl:** PDFs y enlaces de páginas semilla transparencia + PGOU Drupal + convenios urbanísticos.
+- **proyectos.jsonl:** `GET /api/v1/entity-record/index-all?dynamic_entity_id=` para PGOU (189), planos (188), modificaciones (143), planes parciales (141), planes especiales (140), parcelación (137), comisión de obras (13) y convenios urbanísticos (142). Si `www.lasrozas.es` entrega el inventario Drupal, se añaden esos PDF.
 - **licencias.jsonl:** paneles del Portal del Ciudadano con trámites de licencia (paridad informativa, `min_rows: 0`).
+
+## Actualización 2026-12-28
+
+El portal `transparencia.lasrozas.es` dejó WordPress: las URLs antiguas sirven una aplicación Next.js sin enlaces `wp-content/uploads`. Los PDF siguen publicados en `/download/…` y el inventario está en la API `/api/v1/entity-record/index-all`.
+
+`www.lasrozas.es` intercala una página de espera (`One moment, please...`, verificación en el navegador). El adapter anterior interpretaba ese HTML como inventario vacío y el refresh terminaba en `empty_output`. Ahora reintenta esa página y, si el sitio municipal sigue bloqueado, conserva el inventario de transparencia. Un inventario vacío falla el paso en lugar de devolver 0 filas.
