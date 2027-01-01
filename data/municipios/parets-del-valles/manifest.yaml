@@ -8,7 +8,8 @@ portal:
   adapter: municipio.adapters.parets_del_valles:ParetsDelVallesAyuntamientoAdapter
   config: {}
   notes: Inventario documental de planeamiento actual. Sin geometría verificada; publicación
-    y schedule desactivados.
+    y schedule desactivados. Si www.parets.cat no completa TLS, timeout o red,
+    proyectos_update lee el registro RPUC (INE 08159).
 licencias:
   enabled: false
 proyectos:
