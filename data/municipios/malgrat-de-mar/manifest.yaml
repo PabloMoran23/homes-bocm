@@ -8,6 +8,9 @@ portal:
   adapter: municipio.adapters.malgrat_de_mar:MalgratDeMarAyuntamientoAdapter
   config:
     ine_code: '08110'
+  notes: |
+    Inventario municipal de planeamiento en www.ajmalgrat.cat.
+    Si el ayuntamiento no completa TLS, proyectos_update lee el inventario RPUC (INE 08110).
 proyectos:
   enabled: true
   source: ayuntamiento
