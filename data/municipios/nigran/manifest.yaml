@@ -8,6 +8,10 @@ portal:
   adapter: municipio.adapters.nigran:NigranAyuntamientoAdapter
   config:
     ine_code: '36035'
+  notes: >-
+    Fuente principal: sede electrónica (PXOM enlazado en info.0). Si la sede
+    no completa TLS, agota el timeout o falla la red, se lee el inventario
+    oficial SIOTUGA (INE 36035). Un 403 de la sede no sustituye esa fuente.
 proyectos:
   enabled: true
   source: ayuntamiento
