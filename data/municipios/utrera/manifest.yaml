@@ -16,9 +16,11 @@ portal:
     user_agent: "Mozilla/5.0 poc-bocm-utrera/1.0"
     centroid: [37.185, -5.781]
   notes: |
-    WordPress Extra (servicios urbanismo + búsqueda PGOU/planes) + transparencia Divi (PGOU 2015)
+    WordPress Extra (un listado REST de project/posts) + transparencia Divi (PGOU 2015)
     + PDFs PGOU 2002/2015. Sede espublico /board deshabilitada; sede.utrera.org no accesible desde cloud.
-    Licencias: LicytalPub Diputación Sevilla CIF P4109500I. Sin visor GIS municipal enlazable a expedientes.
+    Si la web municipal no completa TLS o agota el timeout, proyectos lee el catálogo SITUA
+    de planes aprobados (INE 41095). Licencias: LicytalPub Diputación Sevilla CIF P4109500I.
+    Sin visor GIS municipal enlazable a expedientes.
 
 licencias:
   enabled: true

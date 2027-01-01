@@ -46,3 +46,4 @@
 - `sedeutrera.dipusevilla.es` y `sede.utrera.org` inaccesibles (timeout) desde cloud.
 - Licytal requiere interacción JSF para listar concesiones.
 - SSL en sede espublico: `insecure_ssl: true` en manifest.
+- 2026-12-28: `www.utrera.org`, `transparencia.utrera.org` y la sede cortan TLS (~8 s) o agotan timeout. El adapter deja de reintentar el mismo host, lee WordPress en un solo listado y, si no hay inventario municipal, usa SITUA (PGOU 7030 y PAP 38167).
