@@ -178,7 +178,9 @@ class RuenteAyuntamientoAdapter(AyuntamientoAdapter):
         self.aucan_url = str(self.config.get("aucan_url") or AUCAN_URL)
         self.wfs_base = str(self.config.get("wfs_base") or WFS_BASE).rstrip("/")
         self.cod_ine = str(self.config.get("cod_ine") or COD_INE)
+        self.fetch_timeout = float(self.config.get("fetch_timeout", 120))
         self._wfs_cache: list[dict[str, Any]] | None = None
+        self._wp_cache: list[dict[str, Any]] | None = None
 
     def _fetch(self, url: str) -> str:
         time.sleep(self.delay_s)
@@ -186,7 +188,7 @@ class RuenteAyuntamientoAdapter(AyuntamientoAdapter):
             url,
             headers={"User-Agent": self.config.get("user_agent", "poc-bocm-ruente/1.0")},
         )
-        with urllib.request.urlopen(req, timeout=120) as resp:
+        with urllib.request.urlopen(req, timeout=self.fetch_timeout) as resp:
             return resp.read().decode("utf-8", errors="replace")
 
     def _fetch_json(self, url: str) -> Any:
@@ -199,11 +201,16 @@ class RuenteAyuntamientoAdapter(AyuntamientoAdapter):
         rows: list[dict[str, Any]] = []
         page = 1
         while page <= 20:
-            q = {"per_page": "100", "page": str(page), **{k: str(v) for k, v in params.items()}}
+            q = {
+                "per_page": "100",
+                "page": str(page),
+                "_fields": "id,date,link,title,content",
+                **{k: str(v) for k, v in params.items()},
+            }
             url = f"{self.wp_api}/posts?{urllib.parse.urlencode(q)}"
             try:
                 batch = self._fetch_json(url)
-            except (urllib.error.URLError, json.JSONDecodeError):
+            except (urllib.error.URLError, TimeoutError, OSError, json.JSONDecodeError):
                 break
             if not isinstance(batch, list) or not batch:
                 break
@@ -229,21 +236,20 @@ class RuenteAyuntamientoAdapter(AyuntamientoAdapter):
         return rows
 
     def _collect_wp_posts(self) -> list[dict[str, Any]]:
+        # Una sola paginación: el cron de 2026-12-27 tardó ~14 min por paso
+        # al repetir bandos, ordenanzas y cinco búsquedas, y el municipio
+        # agotó los 1800 s en anuncios_update.
+        if self._wp_cache is not None:
+            return self._wp_cache
         seen: set[str] = set()
         out: list[dict[str, Any]] = []
-        sources: list[tuple[str, dict[str, Any]]] = [
-            ("bandos", {"categories": 11}),
-            ("ordenanzas", {"categories": 10}),
-        ]
-        for term in ("urbanismo", "licencia", "ordenanza", "planeamiento", "pgou"):
-            sources.append((f"search:{term}", {"search": term}))
-        for _label, params in sources:
-            for row in self._iter_wp_posts(**params):
-                key = row.get("url") or row.get("titulo")
-                if key in seen:
-                    continue
-                seen.add(key)
-                out.append(row)
+        for row in self._iter_wp_posts():
+            key = row.get("url") or row.get("titulo")
+            if key in seen:
+                continue
+            seen.add(key)
+            out.append(row)
+        self._wp_cache = out
         return out
 
     def _wfs_query_url(self) -> str:
@@ -268,7 +274,7 @@ class RuenteAyuntamientoAdapter(AyuntamientoAdapter):
         try:
             raw = self._fetch(url)
             root = ET.fromstring(raw)
-        except (urllib.error.URLError, ET.ParseError):
+        except (urllib.error.URLError, TimeoutError, OSError, ET.ParseError):
             self._wfs_cache = rows
             return rows
 
