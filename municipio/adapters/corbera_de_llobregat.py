@@ -4,17 +4,23 @@ from __future__ import annotations
 import hashlib
 import json
 import re
-from datetime import date
+from datetime import date, datetime
 from pathlib import Path
-from urllib.parse import urljoin, urlsplit
+from typing import Any
+from urllib.parse import urlencode, urljoin, urlsplit
 
 import requests
 from bs4 import BeautifulSoup
 
 from municipio.adapters.portal import AyuntamientoAdapter
+from municipio.onboarding_snapshot import reviewed_records
 
 BASE = 'https://www.corberadellobregat.cat'
 INVENTORY = BASE + '/ajuntament/urbanisme-i-territori'
+MUNICIPIO = 'Corbera de Llobregat'
+INE = '08072'
+RPUC_SEARCH = 'https://planejamenturbanisme.territori.gencat.cat/RPUC-portal/rest/consulta/basica'
+RPUC_DETAIL = 'https://planejamenturbanisme.territori.gencat.cat/rpucportal/#/consulta/detallExpedient/'
 MONTHS = 'gener febrer març abril maig juny juliol agost setembre octubre novembre desembre'.split()
 LIMITATIONS = [
     'Partial municipal coverage: only the current Urbanisme i territori section, not a historical register or all municipal works.',
@@ -87,6 +93,78 @@ def updated_date(article):
     return date(int(match[3]), int(match[2]), int(match[1])).isoformat() if match else None
 
 
+def _site_unreachable(exc: BaseException) -> bool:
+    text = f'{type(exc).__name__} {exc}'.lower()
+    return any(
+        marker in text
+        for marker in (
+            'timed out',
+            'timeout',
+            'ssl',
+            'eof',
+            'connection',
+            'unreachable',
+            'name or service',
+            'network is unreachable',
+        )
+    )
+
+
+def _iso_date(value: Any) -> str | None:
+    if not value:
+        return None
+    raw = str(value).strip()
+    for fmt in ('%Y-%m-%d', '%d/%m/%Y', '%Y-%m-%d %H:%M:%S.%f', '%Y-%m-%d %H:%M:%S'):
+        try:
+            return datetime.strptime(raw, fmt).date().isoformat()
+        except ValueError:
+            pass
+    try:
+        return datetime.fromisoformat(raw[:10]).date().isoformat()
+    except ValueError:
+        return None
+
+
+def parse_rpuc_planning(payload: dict[str, Any]) -> list[dict[str, Any]]:
+    rows = payload.get('llistat')
+    if not isinstance(rows, list) or not isinstance(payload.get('totals'), int):
+        raise ValueError('respuesta RPUC sin llistat municipal')
+    if len(rows) < int(payload['totals']):
+        raise ValueError('la página RPUC retornada está incompleta')
+    out: list[dict[str, Any]] = []
+    for row in rows:
+        if not isinstance(row, dict) or not row.get('codi'):
+            continue
+        if str(row.get('municipi') or '').strip() != MUNICIPIO:
+            continue
+        code = str(row['codi'])
+        title = str(row.get('tema') or row.get('instrumentca') or 'Instrument de planejament urbanístic')
+        out.append({
+            'id': f'corbera-de-llobregat-rpuc-{code}',
+            'municipio': MUNICIPIO,
+            'provincia': 'Barcelona',
+            'codigo_ine': INE,
+            'titulo': title[:500],
+            'tipo': row.get('instrumentca') or 'planeamiento',
+            'fecha': _iso_date(row.get('data')),
+            'fecha_aprob': _iso_date(row.get('dataAprovacio')),
+            'fecha_publicacion': _iso_date(row.get('dataPublicacio')),
+            'expediente': row.get('nomComplet'),
+            'url': RPUC_DETAIL + code,
+            'url_documento': RPUC_DETAIL + code,
+            'source': 'RPUC - Generalitat de Catalunya',
+            'origen': 'planejament_municipal',
+            'estado_vigencia': row.get('vigencia'),
+            'lat': None,
+            'lon': None,
+            'geometry': None,
+            'publication_ready': False,
+        })
+    if not out:
+        raise ValueError('RPUC no devolvió instrumentos de Corbera de Llobregat')
+    return out
+
+
 class CorberaDeLlobregatAyuntamientoAdapter(AyuntamientoAdapter):
     def __init__(self, slug, config=None, base_url=''):
         super().__init__(slug, config, base_url or BASE)
@@ -140,6 +218,51 @@ class CorberaDeLlobregatAyuntamientoAdapter(AyuntamientoAdapter):
             raise ValueError('Ungrouped technical documents: ' + url)
         return rows
 
+    def _fetch_rpuc(self) -> dict[str, Any]:
+        params = urlencode({
+            'municipi': INE,
+            'idioma': 'ca',
+            'firstRecord': 0,
+            'rpp': 1000,
+            'sortDirection': 'desc',
+        })
+        response = requests.get(
+            f'{RPUC_SEARCH}?{params}',
+            timeout=45,
+            headers={'User-Agent': self.config.get('user_agent', 'municipio-corbera/1.0'),
+                     'Accept': 'application/json'},
+        )
+        response.raise_for_status()
+        if len(response.content) > 2_000_000:
+            raise ValueError('respuesta RPUC demasiado grande')
+        payload = response.json()
+        if not isinstance(payload, dict):
+            raise ValueError('respuesta RPUC inesperada')
+        return payload
+
+    def _rpuc_rows(self) -> list[dict[str, Any]]:
+        return parse_rpuc_planning(self._fetch_rpuc())
+
+    def _municipal_rows(self):
+        source_urls = [INVENTORY]
+        rows = []
+        for url in inventory_links(self._fetch(INVENTORY), INVENTORY, '.widgetMenu a[href]'):
+            source_urls.append(url)
+            html = self._fetch(url)
+            _, article = content(html)
+            title = article.select_one('h1').get_text(' ', strip=True)
+            if title.startswith('Projecte de reparcel·lació'):
+                rows.extend(self.parse_dossier(html, url))
+            elif title.startswith('Aprovació inicial dels projectes executius del Pla de prevenció'):
+                for child in inventory_links(html, url, '.card-title a[href]'):
+                    source_urls.append(child)
+                    rows.extend(self.parse_fire_projects(self._fetch(child), child, url, title))
+            else:
+                raise ValueError('Unreviewed inventory entry: ' + title)
+        if len({r['id'] for r in rows}) != len(rows):
+            raise ValueError('Duplicate project identity')
+        return rows, source_urls
+
     def _fetch(self, url):
         with requests.get(url, timeout=(10, 45), stream=True,
                           headers={'User-Agent': self.config.get('user_agent', 'municipio-corbera/1.0')}) as response:
@@ -169,26 +292,36 @@ class CorberaDeLlobregatAyuntamientoAdapter(AyuntamientoAdapter):
         temp.replace(path)
 
     def backfill_proyectos(self, out_jsonl):
-        source_urls = [INVENTORY]
-        rows = []
-        for url in inventory_links(self._fetch(INVENTORY), INVENTORY, '.widgetMenu a[href]'):
-            source_urls.append(url)
-            html = self._fetch(url)
-            _, article = content(html)
-            title = article.select_one('h1').get_text(' ', strip=True)
-            if title.startswith('Projecte de reparcel·lació'):
-                rows.extend(self.parse_dossier(html, url))
-            elif title.startswith('Aprovació inicial dels projectes executius del Pla de prevenció'):
-                for child in inventory_links(html, url, '.card-title a[href]'):
-                    source_urls.append(child)
-                    rows.extend(self.parse_fire_projects(self._fetch(child), child, url, title))
-            else:
-                raise ValueError('Unreviewed inventory entry: ' + title)
-        if len({r['id'] for r in rows}) != len(rows):
-            raise ValueError('Duplicate project identity')
+        try:
+            rows, source_urls = self._municipal_rows()
+            meta = {
+                'status': 'ok',
+                'rows': len(rows),
+                'source_urls': source_urls,
+                'limitations': LIMITATIONS,
+                'publication_ready': False,
+            }
+        except (requests.RequestException, TimeoutError, OSError) as exc:
+            if not _site_unreachable(exc):
+                raise
+            rows = reviewed_records(Path('proyectos.jsonl'), self._rpuc_rows())
+            if not rows:
+                raise ValueError('RPUC no devolvió instrumentos revisados de Corbera de Llobregat') from exc
+            meta = {
+                'status': 'ok',
+                'rows': len(rows),
+                'source': RPUC_SEARCH,
+                'fallback': 'municipal_tls',
+                'municipal_error': f'{type(exc).__name__}: {exc}'[:300],
+                'coverage': (
+                    'registro RPUC de planeamiento (INE 08072); '
+                    'el ayuntamiento no completó TLS'
+                ),
+                'publication_ready': False,
+            }
         self._write(out_jsonl, rows)
-        return {'status': 'ok', 'rows': len(rows), 'source_urls': source_urls,
-                'limitations': LIMITATIONS, 'publication_ready': False}
+        meta['rows'] = len(rows)
+        return meta
 
     def update_proyectos(self, out_jsonl, state_path):
         # Full current-section refresh; state is not a historic completeness claim.

@@ -13,6 +13,7 @@ portal:
     Inventario actual Urbanisme i territori: expedientes de reparcelación y
     proyectos ejecutivos de prevención de incendios, con documentos agrupados.
     Cobertura municipal parcial. Sin geometría verificada; publication_ready false.
+    Si www.corberadellobregat.cat no completa TLS, proyectos_update lee el inventario RPUC (INE 08072).
 proyectos:
   enabled: true
   source: ayuntamiento
