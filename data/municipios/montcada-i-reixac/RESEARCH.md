@@ -32,9 +32,9 @@
 
 - **geometry_status:** `unavailable`
 - **Fuentes revisadas:**
-  - MUC Generalitat: http://ptop.gencat.cat/muc-visor/AppJava/home.do?municipi=08124 — cartografía de planeamiento, sin enlace estable expediente→polígono para el adapter.
-  - RPUC: https://dtes.gencat.cat/rpucportal/ (municipiSel=08124) — consulta interactiva, sin API batch.
-  - Geoportal AMB Planejament/Expedients MapServer/3 — consulta `CODI_INE='08124'` devuelve 0 features en esta investigación.
+  - MUC Generalitat: http://ptop.gencat.cat/muc-visor/AppJava/home.do?municipi=08125 — cartografía de planeamiento, sin enlace estable expediente→polígono para el adapter.
+  - RPUC: `https://planejamenturbanisme.territori.gencat.cat/RPUC-portal/rest/consulta/basica?municipi=08125` — inventario oficial. El código INE de Montcada i Reixac es 08125; 08124 es Mollet del Vallès. Si la web municipal no completa TLS, el refresh lee este registro.
+  - Geoportal AMB Planejament/Expedients MapServer/3 — consulta `CODI_INE='08125'` no aporta join por expediente en esta investigación.
   - Geoportal planejament AMB (enlace desde web): https://geoportalplanejament.amb.cat/ — visor regional, no join por expediente municipal.
   - `/el-municipi/planol` — mapa callejero Leaflet/OSM, sin capas de expedientes.
 - **Estrategia:** ingestar metadatos HTML/PDF del CMS; el orquestador aplicará centroide municipal + jitter (`geocode`).

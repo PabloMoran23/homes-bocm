@@ -12,13 +12,15 @@ portal:
     user_agent: "poc-bocm-montcada-i-reixac/1.0"
     max_crawl_pages: 80
     tauler_url: "https://tauler.seu.cat/inici.do?idens=812520002"
-    ine_mun: "08124"
+    ine_mun: "08125"
     centroid: [41.4836, 2.1874]
   notes: |
     CMS municipal: /ajuntament/planejament, /ajuntament/gestio-urbanistica, /temes/urbanisme.
     PDFs en /media/repository/publicacions/ i anuncis_i_edictes.
     e-TAULER (AOC) idens=812520002 — edictes sense API pública.
-    Visors referencia: MUC (08124), RPUC, geoportal AMB (sense join per expedient).
+    Visors referencia: MUC (08125), RPUC, geoportal AMB (sense join per expedient).
+    El INE de Montcada i Reixac és 08125; 08124 és Mollet del Vallès.
+    Si www.montcada.cat no completa TLS, els projectes surten del RPUC (INE 08125).
 
 licencias:
   enabled: true
