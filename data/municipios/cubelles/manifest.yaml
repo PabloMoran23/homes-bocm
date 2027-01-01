@@ -11,6 +11,7 @@ portal:
   notes: >-
     Inventario municipal actual Projectes y fichas con documentos técnicos agrupados.
     Cobertura municipal parcial; sin geometría verificada ni registro de licencias.
+    Si www.cubelles.cat no completa TLS, proyectos_update lee el inventario RPUC (INE 08074).
 proyectos:
   enabled: true
   source: ayuntamiento

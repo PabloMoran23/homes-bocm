@@ -4,10 +4,14 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
+import requests
+
 from municipio.adapters.cubelles import (
     SOURCE, CubellesAyuntamientoAdapter, parse_inventory, parse_project,
+    parse_rpuc_planning,
 )
 from municipio.manifest import load_manifest
+from municipio.onboarding_snapshot import reviewed_records
 
 TITLE = "Projecte d'urbanització de l'antiga central tèrmica de Cubelles"
 URL = SOURCE + '/central.html'
@@ -96,6 +100,95 @@ class CubellesTests(unittest.TestCase):
         self.assertTrue(manifest.proyectos.enabled)
         self.assertEqual(manifest.portal.config['ine_code'], '08074')
         self.assertEqual(CubellesAyuntamientoAdapter().backfill_licencias(Path('/unused'))['status'], 'disabled')
+
+    def test_rpuc_keeps_cubelles_and_drops_other_towns(self):
+        payload = {
+            'totals': 2,
+            'llistat': [
+                {
+                    'codi': '73169',
+                    'municipi': 'Cubelles',
+                    'instrumentca': "Revisió pla general d'ordenació urbana municipal",
+                    'tema': "Revisió del Pla general d'ordenació",
+                    'vigencia': 'SI',
+                    'data': '1993-09-10 00:00:00.0',
+                    'nomComplet': '1989 / 000544 / B',
+                },
+                {
+                    'codi': '252472',
+                    'municipi': 'Barcelona',
+                    'instrumentca': 'Pla territorial general',
+                    'tema': 'Pla territorial metropolità de Barcelona',
+                    'vigencia': 'SI',
+                    'data': '2010-05-12 00:00:00.0',
+                },
+            ],
+        }
+        rows = parse_rpuc_planning(payload)
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0]['id'], 'cubelles-rpuc-73169')
+        self.assertEqual(rows[0]['codigo_ine'], '08074')
+        self.assertEqual(rows[0]['fecha'], '1993-09-10')
+        self.assertEqual(len(reviewed_records(Path('proyectos.jsonl'), rows)), 1)
+
+    def test_incomplete_rpuc_page_fails_closed(self):
+        with self.assertRaises(ValueError):
+            parse_rpuc_planning({'totals': 2, 'llistat': [{'codi': '73169', 'municipi': 'Cubelles'}]})
+
+    def test_unreachable_town_site_reads_rpuc(self):
+        adapter = CubellesAyuntamientoAdapter()
+        payload = {
+            'totals': 2,
+            'llistat': [
+                {
+                    'codi': '73169',
+                    'municipi': 'Cubelles',
+                    'instrumentca': "Revisió pla general d'ordenació urbana municipal",
+                    'tema': "Revisió del Pla general d'ordenació",
+                    'vigencia': 'SI',
+                    'data': '1993-09-10 00:00:00.0',
+                },
+                {
+                    'codi': '252472',
+                    'municipi': 'Barcelona',
+                    'instrumentca': 'Pla territorial general',
+                    'tema': 'Pla territorial metropolità de Barcelona',
+                },
+            ],
+        }
+        error = requests.exceptions.SSLError('UNEXPECTED_EOF_WHILE_READING')
+        with patch.object(adapter, '_municipal_records', side_effect=error), patch.object(
+            adapter, '_fetch_rpuc', return_value=payload
+        ):
+            with tempfile.TemporaryDirectory() as directory:
+                output = Path(directory) / 'proyectos.jsonl'
+                stats = adapter.update_proyectos(output, Path(directory) / 'state.json')
+                written = output.read_text(encoding='utf-8')
+        self.assertEqual(stats['rows'], 1)
+        self.assertEqual(stats['fallback'], 'municipal_tls')
+        self.assertIn('cubelles-rpuc-73169', written)
+        self.assertNotIn('252472', written)
+
+    def test_http_error_does_not_replace_the_municipal_inventory(self):
+        adapter = CubellesAyuntamientoAdapter()
+        forbidden = requests.exceptions.HTTPError('403 Client Error: Forbidden')
+        with patch.object(adapter, '_municipal_records', side_effect=forbidden), patch.object(
+            adapter, '_rpuc_rows', side_effect=AssertionError('fallback')
+        ):
+            with self.assertRaises(requests.exceptions.HTTPError):
+                adapter.backfill_proyectos(Path('unused.jsonl'))
+
+    def test_municipal_inventory_is_kept_when_the_town_site_responds(self):
+        adapter = CubellesAyuntamientoAdapter()
+        captures = {SOURCE: inventory(), URL: detail()}
+        with tempfile.TemporaryDirectory() as directory, patch.object(
+            adapter, '_fetch', side_effect=lambda url: captures[url]
+        ), patch.object(adapter, '_rpuc_rows', side_effect=AssertionError('fallback')):
+            output = Path(directory) / 'proyectos.jsonl'
+            stats = adapter.backfill_proyectos(output)
+            self.assertEqual(stats['rows'], 1)
+            self.assertNotIn('fallback', stats)
+            self.assertIn(TITLE, output.read_text(encoding='utf-8'))
 
 
 if __name__ == '__main__':

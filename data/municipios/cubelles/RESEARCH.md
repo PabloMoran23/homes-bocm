@@ -68,6 +68,12 @@ its URL recorded separately. Generic `fecha`, `fecha_acuerdo` and `fecha_aprob`
 remain null. Descriptions retain their original source semantics. Only the
 explicit initial-approval narrative determines `fase`; project type does not.
 
+If `www.cubelles.cat` fails TLS, times out or is unreachable, `proyectos_update`
+reads the official RPUC `consulta/basica` inventory for INE `08074` and keeps
+only rows whose `municipi` is `Cubelles`. Other towns in the same payload are
+dropped. The municipal Projectes inventory remains the primary source when the
+town site responds.
+
 This is not a full historical works, planning or urban-management inventory.
 Other projects may exist in municipal topic pages, regional registers or
 archives outside Projectes. PDFs may contain additional dates, identifiers or
