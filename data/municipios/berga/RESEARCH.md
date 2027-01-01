@@ -103,3 +103,9 @@ Local evidence, excluded from version control:
 
 No credentials, other workspaces, databases, publishing or deployment operations
 were used. Independent acceptance remains pending.
+
+## DLQ 2026-12-27
+
+El refresh de `proyectos_update` falló con ConnectTimeout a `ajberga.cat` en el cron y, en local, el mismo host corta TLS (`UNEXPECTED_EOF`). El registro oficial RPUC `consulta/basica` con INE `08022` lista 40 filas; 32 son de Berga y 8 de otros municipios (planes territoriales o directores), que se descartan.
+
+Si el ayuntamiento no completa TLS, no responde o es inalcanzable, `proyectos_update` lee ese inventario RPUC. Si la web municipal responde, se mantiene el inventario HTML del POUM. Un HTTP 403/404 de un sitio alcanzable no se sustituye por RPUC.

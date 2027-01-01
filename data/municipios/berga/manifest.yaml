@@ -12,7 +12,8 @@ portal:
   notes: >-
     Inventario documental oficial del POUM base, agrupado en un instrumento.
     Cobertura parcial: no incluye todas las modificaciones posteriores ni obras.
-    Sin geometría verificada; publication_ready false.
+    Sin geometría verificada; publication_ready false. Si ajberga.cat no
+    completa TLS, proyectos_update lee el inventario RPUC (INE 08022).
 proyectos:
   enabled: true
   source: ayuntamiento
