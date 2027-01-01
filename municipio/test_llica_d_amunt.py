@@ -5,10 +5,13 @@ from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
+import requests
+
 from municipio.adapters.llica_d_amunt import LlicaDAmuntAyuntamientoAdapter as Adapter
-from municipio.adapters.llica_d_amunt import PLANNING, STUDIES
+from municipio.adapters.llica_d_amunt import PLANNING, STUDIES, parse_rpuc_planning
 from municipio.manifest import load_manifest, load_yaml
 from municipio.adapters.registry import load_portal_adapter
+from municipio.onboarding_snapshot import reviewed_records
 
 
 def link(name, label):
@@ -126,6 +129,82 @@ class ParserTests(unittest.TestCase):
             self.assertEqual(result['source_urls'], [PLANNING, STUDIES])
             self.assertEqual(adapter.backfill_licencias(out)['status'], 'disabled')
             self.assertEqual(out.read_text(), '')
+
+
+def _payload(rows, totals=None):
+    return {'totals': len(rows) if totals is None else totals, 'llistat': rows}
+
+
+LLICA_ROW = {
+    'codi': '246525',
+    'municipi': "Lliçà d'Amunt",
+    'instrumentca': "Pla d'ordenació urbanística municipal",
+    'tema': "Pla d'ordenació urbanística municipal",
+    'vigencia': 'SI',
+    'data': '2015-03-16 00:00:00.0',
+    'nomComplet': '2009 / 036842 / B',
+}
+
+OTHER_ROW = {
+    'codi': '252472',
+    'municipi': 'Barcelona',
+    'instrumentca': 'Pla territorial general',
+    'tema': 'Pla territorial metropolità de Barcelona',
+    'vigencia': 'SI',
+    'data': '2010-05-12 00:00:00.0',
+}
+
+
+class RpucFallbackTests(unittest.TestCase):
+    def test_rpuc_keeps_local_instruments_and_drops_other_towns(self):
+        rows = parse_rpuc_planning(_payload([LLICA_ROW, OTHER_ROW]))
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0]['id'], 'llica-d-amunt-rpuc-246525')
+        self.assertEqual(rows[0]['codigo_ine'], '08107')
+        self.assertEqual(rows[0]['fecha'], '2015-03-16')
+        self.assertEqual(rows[0]['origen'], 'planejament_municipal')
+        kept = reviewed_records(Path('proyectos.jsonl'), rows)
+        self.assertEqual(len(kept), 1)
+
+    def test_incomplete_rpuc_page_fails_closed(self):
+        with self.assertRaises(ValueError):
+            parse_rpuc_planning(_payload([LLICA_ROW], totals=2))
+
+    def test_unreachable_town_site_reads_rpuc(self):
+        adapter = Adapter('llica-d-amunt')
+        timeout = requests.exceptions.SSLError('UNEXPECTED_EOF_WHILE_READING')
+        with TemporaryDirectory() as directory:
+            out = Path(directory) / 'proyectos.jsonl'
+            with patch.object(adapter, '_fetch', side_effect=timeout), patch.object(
+                    adapter, '_fetch_rpuc', return_value=_payload([LLICA_ROW, OTHER_ROW])):
+                stats = adapter.update_proyectos(out, Path(directory) / 'state.json')
+                written = out.read_text(encoding='utf-8')
+        self.assertEqual(stats['rows'], 1)
+        self.assertEqual(stats['fallback'], 'municipal_tls')
+        self.assertIn('llica-d-amunt-rpuc-246525', written)
+        self.assertNotIn('252472', written)
+
+    def test_http_error_does_not_replace_the_municipal_inventory(self):
+        adapter = Adapter('llica-d-amunt')
+        forbidden = requests.HTTPError('403 Client Error: Forbidden')
+        with patch.object(adapter, '_fetch', side_effect=forbidden), patch.object(
+                adapter, '_rpuc_rows', side_effect=AssertionError('fallback')):
+            with self.assertRaises(requests.HTTPError):
+                adapter.backfill_proyectos(Path('unused.jsonl'))
+
+    def test_municipal_inventory_is_kept_when_the_town_site_responds(self):
+        adapter = Adapter('llica-d-amunt')
+        with TemporaryDirectory() as directory:
+            out = Path(directory) / 'proyectos.jsonl'
+            with patch.object(adapter, '_fetch', side_effect=[planning(), studies()]), patch.object(
+                    adapter, '_rpuc_rows', side_effect=AssertionError('fallback')):
+                stats = adapter.backfill_proyectos(out)
+                written = out.read_text(encoding='utf-8')
+        self.assertEqual(stats['rows'], 6)
+        self.assertNotIn('fallback', stats)
+        records = [json.loads(line) for line in written.splitlines() if line.strip()]
+        self.assertEqual(records[0]['origen'], 'inventario_planeamiento_municipal')
+        self.assertTrue(any('POUM' in row['titulo'] or "Pla d'ordenació" in row['titulo'] for row in records))
 
 
 if __name__ == '__main__':
