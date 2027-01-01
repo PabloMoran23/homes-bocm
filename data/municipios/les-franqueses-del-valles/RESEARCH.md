@@ -19,3 +19,10 @@ Escorxador/Serra/Ferreria streets describe the scope but are not a polygon. No t
 hall coordinates, centroid or jitter is used. publication_ready false; schedule
 and licence scraping disabled. A future registry/geometry integration remains work.
 Validation output lives in task artifacts/les-franqueses-del-valles.
+
+If www.lesfranqueses.cat does not complete TLS, times out or is unreachable, the
+adapter reads the official RPUC `consulta/basica` register for INE 08086 and keeps
+only instruments whose `municipi` is Les Franqueses del Vallès. Regional rows from
+other towns in the same payload are dropped. HTTP errors and a news listing that
+responds without matching projects still fail; they do not switch to RPUC. INE
+08005 is L'Ametlla del Vallès, not this municipality.
