@@ -20,27 +20,17 @@ ID_PREFIX = "villaviciosa-de-odon"
 
 ANUNCIOS_URL = f"{BASE}/actualidad-municipal/anuncios-oficiales"
 PGOU_URL = f"{BASE}/es_ES/sede-electronica/plan-general-de-ordenacion-urbana"
-PLANEAMIENTO_URL = (
-    f"{BASE}/tu-ayuntamiento/servicios-y-areas/"
-    "urbanismo-y-planificacion-del-territorio/servicios/planeamiento-en-tramitacion"
-)
-ENTIDADES_URL = f"{BASE}/actualidad-municipal/entidades-urbanisticas"
+
+# El portal Liferay (anuncios, PGOU y planeamiento en tramitación) responde 404.
+# El catálogo vigente de trámites está en esta página de Drupal.
+URBANISMO_URL = f"{BASE}/es/areas-y-servicios/servicios-tecnicos/urbanismo"
 
 DEFAULT_URBANISMO_PAGES: list[str] = [
-    PLANEAMIENTO_URL,
-    f"{BASE}/tu-ayuntamiento/servicios-y-areas/urbanismo-y-planificacion-del-territorio/plan-general-de-ordenacion-urbana",
-    PGOU_URL,
-    ENTIDADES_URL,
-    f"{BASE}/tu-ayuntamiento/servicios-y-areas/urbanismo-y-planificacion-del-territorio/servicios/plan-especial-nuevo-cementerio-municipal",
-    f"{BASE}/tu-ayuntamiento/servicios-y-areas/urbanismo-y-planificacion-del-territorio/servicios/planeamiento-en-tramitacion/apr-9",
-    f"{BASE}/tu-ayuntamiento/servicios-y-areas/urbanismo-y-planificacion-del-territorio/servicios/planeamiento-en-tramitacion/plane-especial-del-cementerio",
-    f"{BASE}/tu-ayuntamiento/servicios-y-areas/urbanismo-y-planificacion-del-territorio/servicios/planeamiento-en-tramitacion/aprobacion-inicial-del-estudio-de-detalle-de-la-parcela-1-1-del-uzi-3-el-monte",
+    URBANISMO_URL,
 ]
 
 DEFAULT_LICENCIA_PAGES: list[str] = [
-    f"{BASE}/tu-ayuntamiento/servicios-y-areas/urbanismo-y-planificacion-del-territorio/servicios/licencias-urbanisticas",
-    f"{BASE}/tu-ayuntamiento/servicios-y-areas/urbanismo-y-planificacion-del-territorio/servicios/licencias-urbanisticas/licencias-de-obras",
-    f"{BASE}/tu-ayuntamiento/servicios-y-areas/urbanismo-y-planificacion-del-territorio/servicios/licencias-urbanisticas/licencias-de-primera-ocupacion",
+    URBANISMO_URL,
 ]
 
 RE_LICENCIA = re.compile(
@@ -113,6 +103,37 @@ def _iso_from_year(text: str) -> str | None:
     if not years:
         return None
     return f"{max(years)}-01-01"
+
+
+def parse_procedure_pdfs(html: str, page_url: str) -> list[dict[str, Any]]:
+    """Formularios PDF del catálogo de urbanismo. No son concesiones."""
+    rows: list[dict[str, Any]] = []
+    seen: set[str] = set()
+    for match in re.finditer(r'<a[^>]+href="([^"]+\.pdf[^"]*)"[^>]*>(.*?)</a>', html, re.I | re.S):
+        title = unescape(re.sub(r"<[^>]+>", " ", match.group(2)))
+        title = re.sub(r"\s+", " ", title).strip()
+        if not title or not RE_LICENCIA.search(title):
+            continue
+        pdf = urllib.parse.urljoin(BASE, unescape(match.group(1)).strip())
+        if pdf in seen:
+            continue
+        seen.add(pdf)
+        rows.append(
+            {
+                "id": _stable_id("lic", pdf),
+                "fecha_concesion": None,
+                "tipo": "trámite licencia",
+                "distrito": None,
+                "lat": None,
+                "lon": None,
+                "titulo": title[:500],
+                "url": page_url,
+                "pdf_url": pdf,
+                "source": "ayuntamiento",
+                "nota": "Formulario de trámite publicado en urbanismo; no es una concesión",
+            }
+        )
+    return rows
 
 
 def _title_from_pdf_url(url: str) -> str:
@@ -357,6 +378,7 @@ class VillaviciosaDeOdonAyuntamientoAdapter(AyuntamientoAdapter):
                         "nota": "Página informativa de trámites; no concesión publicada en tablón",
                     }
                 )
+            rows.extend(parse_procedure_pdfs(html, url))
             for m in re.finditer(r"<strong[^>]*>([^<]*[Ll]icencia[^<]{0,200})</strong>", html):
                 tramite = unescape(m.group(1).strip())
                 if len(tramite) < 12:
