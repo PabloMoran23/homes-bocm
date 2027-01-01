@@ -16,6 +16,8 @@ portal:
     Projectes aprovats + planejament en tràmit. Sede STA (seu.blanes.cat) catálogo
     de trámites URBANISME. Edictes vía e-Tauler (edictes.blanes.cat SPA).
     RPUC municipi 17023 (sin API REST pública para scrape).
+    Si www.blanes.cat no completa TLS, el adapter lee el mismo inventario en
+    https://blanes.cat. El catálogo STA no acredita licencias concedidas.
 
 licencias:
   enabled: true
