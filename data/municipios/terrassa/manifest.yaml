@@ -20,6 +20,10 @@ portal:
     Proyectos: capa ArcGIS «Sectors de planejament» (POUM 2021) en emap.terrassa.cat.
     Licencias: trámites en sede aoberta (sin tablón histórico de concesiones).
     seuelectronica.terrassa.cat protegido por Cloudflare (no scrapeable en CI).
+    2026-12-18: emap.terrassa.cat sirve la página por defecto de IIS.
+    /arcgis/rest/services y /mapGIS/?modul=POUM responden 404. La capa de
+    sectores del POUM desapareció. La sede aoberta sigue en pie, pero el
+    refresh falla en el MapServer, así que el schedule queda apagado.
 
 licencias:
   enabled: true
@@ -28,4 +32,9 @@ licencias:
 proyectos:
   enabled: true
   source: ayuntamiento
-  notes: Sectores/instrumentos del POUM vía MapServer iurb_terrassa + visor e-map.
+  notes: |
+    Sectores del POUM vía MapServer iurb_terrassa. Fuente retirada el
+    2026-12-18: el visor y el MapServer de emap.terrassa.cat ya no existen.
+schedule:
+  enabled: false
+  notes: Visor POUM y MapServer de emap.terrassa.cat desaparecidos (IIS vacío, 404 el 2026-12-18).
